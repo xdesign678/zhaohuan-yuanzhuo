@@ -809,6 +809,59 @@ for (const name in SPRITE_VARIANTS) {
 const Sprites = {};
 const SpritesW = {}; // 受击白闪用的纯白变体
 const SpritesO = {}; // 友方描边变体（区分敌我）
+const SpriteSizeCache = Object.create(null);
+
+function spriteDprBucket() {
+  const dpr = typeof DPR === 'number' && DPR > 0 ? DPR : (window.devicePixelRatio || 1);
+  return Math.max(1, Math.round(dpr * 100) / 100);
+}
+
+function spriteSource(name, variant) {
+  if (variant === 'white') return SpritesW[name];
+  if (variant === 'outline') return SpritesO[name];
+  return Sprites[name];
+}
+
+function spriteAnchor(name, scale, variant, drawW, drawH) {
+  if (variant === 'outline') {
+    const base = Sprites[name];
+    const bw = base ? base.width * scale : drawW;
+    const bh = base ? base.height * scale : drawH;
+    return { x: -bw / 2 - scale, y: -bh + bh * 0.25 - scale };
+  }
+  return { x: -drawW / 2, y: -drawH + drawH * 0.25 };
+}
+
+function buildSpriteSizeCache(name, scale = 1, variant = 'normal') {
+  const src = spriteSource(name, variant);
+  if (!src) return null;
+  const dpr = spriteDprBucket();
+  const s = Math.max(0.25, Math.round(scale * 100) / 100);
+  const key = name + '|' + variant + '|' + s + '|' + dpr;
+  let cached = SpriteSizeCache[key];
+  if (cached) return cached;
+  const drawW = src.width * s;
+  const drawH = src.height * s;
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.ceil(drawW * dpr));
+  c.height = Math.max(1, Math.ceil(drawH * dpr));
+  const x = c.getContext('2d', { alpha: true });
+  x.imageSmoothingEnabled = false;
+  x.drawImage(src, 0, 0, c.width, c.height);
+  const anchor = spriteAnchor(name, s, variant, drawW, drawH);
+  cached = SpriteSizeCache[key] = {
+    img: c,
+    w: c.width / dpr,
+    h: c.height / dpr,
+    dx: anchor.x,
+    dy: anchor.y,
+  };
+  return cached;
+}
+
+function clearSpriteSizeCache() {
+  for (const key in SpriteSizeCache) delete SpriteSizeCache[key];
+}
 
 function buildSprites() {
   for (const name in SPRITE_DEFS) {

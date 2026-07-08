@@ -31,6 +31,8 @@ const G = {
   merchant: null, merchantTimer: 0, pacts: [], lastWaveIdx: 0,
   affixBooms: [],
   mutations: [], mutationTimer: 0,
+  bench: null,
+  perf: { stage: 0, dprScale: 1, reduceText: false, reduceParticles: false, frameSkip: false, degradeEvents: [] },
 };
 
 // 定帧：短暂冻结时间，强化打击感（主循环按此缩放 dt）
@@ -94,6 +96,128 @@ function rand(a, b) { return a + Math.random() * (b - a); }
 function dist2(ax, ay, bx, by) { const dx = ax - bx, dy = ay - by; return dx * dx + dy * dy; }
 function goldMul() { return (1 + 0.1 * Save.shopLvl('gold')) * (hasPact('pact_greed') ? 2 : 1) * (hasMutation('greed_curse') ? 1.5 : 1); }
 function xpMul() { return 1 + 0.05 * Save.shopLvl('xp'); }
+function perfTextLimit(base) { return G.perf && G.perf.reduceText ? Math.max(8, base >> 1) : base; }
+
+const TextPool = [];
+function pushText(x, y, txt, t, ttl, color, size) {
+  if (G.texts.length >= perfTextLimit(50)) return null;
+  const o = TextPool.pop() || {};
+  o.x = x; o.y = y; o.txt = txt; o.t = t; o.ttl = ttl; o.color = color; o.size = size;
+  G.texts.push(o);
+  return o;
+}
+function recycleText(o) {
+  if (TextPool.length < 96) TextPool.push(o);
+}
+
+function compactLife(arr) {
+  let w = 0;
+  for (let i = 0; i < arr.length; i++) {
+    const o = arr[i];
+    if (o.life > 0) arr[w++] = o;
+  }
+  arr.length = w;
+}
+function compactTimed(arr, minT = 0) {
+  let w = 0;
+  for (let i = 0; i < arr.length; i++) {
+    const o = arr[i];
+    if (o.t > minT) arr[w++] = o;
+  }
+  arr.length = w;
+}
+function compactTexts() {
+  let w = 0;
+  for (let i = 0; i < G.texts.length; i++) {
+    const o = G.texts[i];
+    if (o.t > 0) G.texts[w++] = o;
+    else recycleText(o);
+  }
+  G.texts.length = w;
+}
+function compactEnemies() {
+  let w = 0;
+  for (let i = 0; i < G.enemies.length; i++) {
+    const e = G.enemies[i];
+    if (!e.dead && !e.gone) G.enemies[w++] = e;
+  }
+  G.enemies.length = w;
+}
+function compactGot(arr) {
+  let w = 0;
+  for (let i = 0; i < arr.length; i++) {
+    const o = arr[i];
+    if (!o.got) arr[w++] = o;
+  }
+  arr.length = w;
+}
+function countTmpUnits(units) {
+  let n = 0;
+  for (let i = 0; i < units.length; i++) if (units[i].tmp) n++;
+  return n;
+}
+
+const RenderSwap = [];
+let RenderAlpha = 1;
+function markPrevPoint(o) {
+  if (!o || typeof o.x !== 'number' || typeof o.y !== 'number') return;
+  o._px = o.x; o._py = o.y;
+}
+function visitRenderPoints(fn) {
+  fn(G.player);
+  for (let i = 0; i < G.enemies.length; i++) fn(G.enemies[i]);
+  for (let i = 0; i < G.projectiles.length; i++) fn(G.projectiles[i]);
+  for (let i = 0; i < G.eprojectiles.length; i++) fn(G.eprojectiles[i]);
+  for (let i = 0; i < G.flames.length; i++) fn(G.flames[i]);
+  for (let i = 0; i < G.gems.length; i++) fn(G.gems[i]);
+  for (let i = 0; i < G.items.length; i++) fn(G.items[i]);
+  for (let i = 0; i < G.effects.length; i++) {
+    const fx = G.effects[i];
+    fn(fx);
+    if (fx.parts) for (let j = 0; j < fx.parts.length; j++) fn(fx.parts[j]);
+  }
+  for (let i = 0; i < G.trails.length; i++) fn(G.trails[i]);
+  for (let i = 0; i < G.pools.length; i++) fn(G.pools[i]);
+  for (let i = 0; i < G.terrains.length; i++) fn(G.terrains[i]);
+  for (let i = 0; i < G.affixBooms.length; i++) fn(G.affixBooms[i]);
+  fn(G.merchant);
+  for (let i = 0; i < G.summons.length; i++) {
+    const s = G.summons[i];
+    fn(s);
+    if (s.units) for (let j = 0; j < s.units.length; j++) fn(s.units[j]);
+  }
+}
+function capturePrevPositions() {
+  visitRenderPoints(markPrevPoint);
+}
+function swapInterpolatedPoint(o, alpha) {
+  if (!o || typeof o._px !== 'number' || typeof o._py !== 'number') return;
+  if (typeof o.x !== 'number' || typeof o.y !== 'number') return;
+  o._sx = o.x; o._sy = o.y;
+  o.x = o._px + (o.x - o._px) * alpha;
+  o.y = o._py + (o.y - o._py) * alpha;
+  RenderSwap.push(o);
+}
+function beginInterpolatedRender(alpha) {
+  RenderSwap.length = 0;
+  const a = Math.max(0, Math.min(1, alpha === undefined ? 1 : alpha));
+  if (a >= 0.999) return;
+  RenderAlpha = a;
+  visitRenderPoints(swapInterpolatedVisit);
+}
+function swapInterpolatedVisit(o) { swapInterpolatedPoint(o, RenderAlpha); }
+function endInterpolatedRender() {
+  for (let i = RenderSwap.length - 1; i >= 0; i--) {
+    const o = RenderSwap[i];
+    o.x = o._sx; o.y = o._sy;
+  }
+  RenderSwap.length = 0;
+}
+function entityCount() {
+  let n = G.enemies.length + G.projectiles.length + G.eprojectiles.length + G.flames.length + G.gems.length + G.items.length + G.effects.length + G.trails.length + G.pools.length;
+  for (let i = 0; i < G.summons.length; i++) n += G.summons[i].units ? G.summons[i].units.length : 1;
+  return n;
+}
 
 // 恶魔契约：检查本局是否已签订某契约
 function hasPact(id) { return G.pacts && G.pacts.indexOf(id) >= 0; }
@@ -156,7 +280,7 @@ function damageEnemy(e, dmg, kx = 0, ky = 0, color = '#fff', src = null) {
     dmg -= ab;
     if (dmg <= 0.5) {
       e.jit = 0.1;
-      if (G.texts.length < 50) G.texts.push({ x: e.x + rand(-4, 4), y: e.y - e.r - 4, txt: '盾', t: 0.5, ttl: 0.5, color: '#7de4ff', size: 5.5 });
+      pushText(e.x + rand(-4, 4), e.y - e.r - 4, '盾', 0.5, 0.5, '#7de4ff', 5.5);
       Sfx.hit();
       return;
     }
@@ -169,9 +293,7 @@ function damageEnemy(e, dmg, kx = 0, ky = 0, color = '#fff', src = null) {
     const km = (e.elite && e.affixes && e.affixes.indexOf('magnet') >= 0) ? 0.3 : 1;
     e.kbx += kx * km; e.kby += ky * km;
   }
-  if (G.texts.length < 50) {
-    G.texts.push({ x: e.x + rand(-4, 4), y: e.y - e.r - 4, txt: Math.round(dmg), t: 0.6, ttl: 0.6, color, size: dmg >= 25 ? 7 : 5.5 });
-  }
+  pushText(e.x + rand(-4, 4), e.y - e.r - 4, Math.round(dmg), 0.6, 0.6, color, dmg >= 25 ? 7 : 5.5);
   Sfx.hit();
   if (e.hp <= 0) killEnemy(e);
   // 战斗经验与击杀归属（团队共享一部分，辅助型随从也能成长）
@@ -188,7 +310,7 @@ function damageEnemy(e, dmg, kx = 0, ky = 0, color = '#fff', src = null) {
   if (!e.dead && e.dotT > 0 && e.dotKind === 'poison' && !e.boss && !e.mini && !e.elite && e.hp < e.maxhp * 0.12) {
     const fs = getSummon('frog');
     if (fs && fs.has('fg_execute')) {
-      if (G.texts.length < 50) G.texts.push({ x: e.x, y: e.y - e.r - 6, txt: '毒发', t: 0.5, ttl: 0.5, color: '#9be84a', size: 6 });
+      pushText(e.x, e.y - e.r - 6, '毒发', 0.5, 0.5, '#9be84a', 6);
       killEnemy(e);
       if (src) G.killStats[src] = (G.killStats[src] || 0) + 1;
     }
@@ -284,6 +406,7 @@ function killEnemy(e) {
   }
   if (e.elite) {
     hitStop(0.04);
+    G.elitesKilled = (G.elitesKilled || 0) + 1;
     G.gems.push({ x: e.x, y: e.y, v: 35 });
     dropItem(e.x + 10, e.y, 'chest');
     // 精英爆炸词缀：死亡时延迟引爆（有预警圈）
@@ -350,6 +473,16 @@ function endRun(win) {
     totalGoblins: Save.totalGoblins,
     endless: G.endless,
     allStagesClear: STAGE_ORDER.every(k => Save.stageCleared(k)),
+    // —— P1 新增字段 ——
+    stageKey: G.stageKey,
+    goblinKills: G.goblinKills,
+    chestsOpened: G.chestsOpened || 0,
+    elitesKilled: G.elitesKilled || 0,
+    pactsSigned: (G.pacts || []).length,
+    shrinesUsed: G.shrinesUsed || 0,
+    ults: G.ults || 0,
+    summonArr: G.summons.map(s => ({ key: s.key, lvl: s.lvl, evolved: s.evolved, clvl: s.clvl })),
+    evolvedAny: G.summons.some(s => s.evolved),
   };
   G.achUnlocked = [];
   for (const a of ACHIEVEMENT_DEFS) {
@@ -359,6 +492,17 @@ function endRun(win) {
       G.achUnlocked.push(a);
     }
   }
+  // —— P1：统一解锁引擎 + 任务板结算 ——
+  G.unlockResult = Unlocks.onRunEnd({
+    win, stageKey: G.stageKey, endless: G.endless,
+    time: G.time, kills: G.kills, level: G.level, goldRun: G.goldRun,
+    summonArr: astats.summonArr,
+    combos: astats.combos, spellCasts: astats.spellCasts, goblinKills: astats.goblinKills,
+    chestsOpened: astats.chestsOpened, elitesKilled: astats.elitesKilled,
+    pactsSigned: astats.pactsSigned, shrinesUsed: astats.shrinesUsed,
+    ults: astats.ults, ultCasts: G.ultCasts,
+    evolvedCount: G.summons.filter(s => s.evolved).length,
+  });
   Save.flush();
   if (win) Sfx.win(); else Sfx.lose();
   UI.showOver(win);
@@ -479,7 +623,7 @@ function onCombatLevelUp(s) {
     G.skillQueue.push({ key: s.key, tier: s.clvl });
     Sfx.evolve();
   } else {
-    if (G.texts.length < 50) G.texts.push({ x: a.x, y: a.y - 18, txt: 'Lv' + s.clvl + ' ↑', t: 0.9, ttl: 0.9, color: '#ffd866', size: 7 });
+    pushText(a.x, a.y - 18, 'Lv' + s.clvl + ' ↑', 0.9, 0.9, '#ffd866', 7);
     Sfx.grow();
   }
   if (s.clvl >= CLVL_MAX) banner(d.name + ' 登峰造极！解锁大招【' + ULT_DEFS[s.key].name + '】', 1);
@@ -510,7 +654,7 @@ function overflowBurst(s) {
   const gold = Math.round(3 * goldMul());
   G.goldRun += gold;
   Save.addGold(gold);
-  if (G.texts.length < 50) G.texts.push({ x: a.x, y: a.y - 20, txt: '溢出爆发 +' + gold + '◆', t: 0.9, ttl: 0.9, color: '#ffe94a', size: 6.5 });
+  pushText(a.x, a.y - 20, '溢出爆发 +' + gold + '◆', 0.9, 0.9, '#ffe94a', 6.5);
   Sfx.coin();
 }
 
@@ -545,7 +689,7 @@ function tryCharm(e) {
   e.hp = Math.max(e.hp, e.maxhp * 0.4);
   G.effects.push({ type: 'charm', x: e.x, y: e.y - e.r, t: 0.8, ttl: 0.8 });
   if (!G.charmSeen) { G.charmSeen = true; banner('诱惑之光！' + nameOf(e.type) + ' 倒戈了！'); }
-  else if (G.texts.length < 50) G.texts.push({ x: e.x, y: e.y - e.r - 8, txt: '倒戈！', t: 0.8, ttl: 0.8, color: '#ff9ad5', size: 7 });
+  else pushText(e.x, e.y - e.r - 8, '倒戈！', 0.8, 0.8, '#ff9ad5', 7);
   Sfx.heal();
 }
 
@@ -559,7 +703,12 @@ class SkeletonSummon extends BaseSummon {
     const p = G.player, n = this.count();
     // 临时骷髅（亡者唤醒）倒计时
     for (const u of this.units) if (u.tmp) u.tmp -= dt;
-    this.units = this.units.filter(u => !u.tmp || u.tmp > 0);
+    let uw = 0;
+    for (let ui = 0; ui < this.units.length; ui++) {
+      const u = this.units[ui];
+      if (!u.tmp || u.tmp > 0) this.units[uw++] = u;
+    }
+    this.units.length = uw;
     let perm = 0;
     for (const u of this.units) if (!u.tmp) perm++;
     while (perm < n) {
@@ -613,7 +762,7 @@ class SkeletonSummon extends BaseSummon {
           Grid.query(u.x, u.y, 22, e2 => { if (e2 !== tgt) damageEnemy(e2, dm * 0.6, 0, 0, '#ffe8c0', 'skeleton'); });
         }
         // 亡者唤醒
-        if (tgt.dead && this.has('sk_revive') && Math.random() < 0.25 && this.units.filter(x => x.tmp).length < 5) {
+        if (tgt.dead && this.has('sk_revive') && Math.random() < 0.25 && countTmpUnits(this.units) < 5) {
           this.units.push({ x: tgt.x, y: tgt.y, cd: 0, face: 1, tmp: 8 });
           G.effects.push({ type: 'poof', x: tgt.x, y: tgt.y, t: 0.25, ttl: 0.25, r: 8 });
         }
@@ -952,7 +1101,7 @@ class WolfSummon extends BaseSummon {
 }
 
 class ButterflySummon extends BaseSummon {
-  constructor() { super('butterfly'); this.a = 0; this.beamCd = 8; this.beamT = 0; this.beamA = 0; this.beamTick = 0; this.healAcc = 0; this.flashCd = 7; this.guardCd = 0; this.boltCd = 6; }
+  constructor() { super('butterfly'); this.a = 0; this.beamCd = 8; this.beamT = 0; this.beamA = 0; this.beamTick = 0; this.healAcc = 0; this.flashCd = 7; this.guardCd = 0; this.boltCd = 6; this.px = 0; this.py = 0; }
   heal() { return (this.evolved ? 3.2 : [0.8, 1.1, 1.5, 2.0][this.lvl - 1]) * this.cMul() * (this.has('bf_heal') ? 1.4 : 1); }
   aura() { return (this.evolved ? 1.3 : [1.08, 1.12, 1.16, 1.2][this.lvl - 1]) + (this.has('bf_inspire') ? 0.08 : 0); }
   update(dt) {
@@ -968,7 +1117,7 @@ class ButterflySummon extends BaseSummon {
         const toHp = Math.min(p.maxhp - p.hp, h);
         if (toHp > 0) {
           p.hp += toHp;
-          if (G.texts.length < 50) G.texts.push({ x: p.x, y: p.y - 14, txt: '+' + toHp, t: 0.6, ttl: 0.6, color: '#7dff9a', size: 5.5 });
+          pushText(p.x, p.y - 14, '+' + toHp, 0.6, 0.6, '#7dff9a', 5.5);
         }
         // 圣光护盾：溢出治疗转护盾
         let toShield = 0;
@@ -1002,17 +1151,18 @@ class ButterflySummon extends BaseSummon {
     if (this.has('bf_bolt')) {
       this.boltCd -= dt;
       if (this.boltCd <= 0) {
-        const o = this.pos();
+        this.updatePos();
+        const o = this;
         const visited = new Set();
         let shot = 0;
         for (let i = 0; i < 3; i++) {
-          let tgt = nearestEnemy(o.x, o.y, 320, visited);
-          if (!tgt) tgt = nearestEnemy(o.x, o.y, 320);
+          let tgt = nearestEnemy(o.px, o.py, 320, visited);
+          if (!tgt) tgt = nearestEnemy(o.px, o.py, 320);
           if (!tgt) break;
           visited.add(tgt);
-          const dd = Math.hypot(tgt.x - o.x, tgt.y - o.y) || 1;
+          const dd = Math.hypot(tgt.x - o.px, tgt.y - o.py) || 1;
           G.projectiles.push({
-            x: o.x, y: o.y, vx: (tgt.x - o.x) / dd * 250, vy: (tgt.y - o.y) / dd * 250,
+            x: o.px, y: o.py, vx: (tgt.x - o.px) / dd * 250, vy: (tgt.y - o.py) / dd * 250,
             spd: 250, dmg: 12 * G.dmgMulV * this.cMul(), pierce: 0, life: 2.2, hit: new Set(),
             src: 'butterfly', kind: 'holy', home: tgt
           });
@@ -1042,12 +1192,18 @@ class ButterflySummon extends BaseSummon {
       }
     }
   }
-  pos() {
+  updatePos() {
     const p = G.player;
-    return { x: p.x + Math.cos(this.a) * 24, y: p.y - 18 + Math.sin(this.a) * 10 };
+    this.px = p.x + Math.cos(this.a) * 24;
+    this.py = p.y - 18 + Math.sin(this.a) * 10;
+  }
+  pos() {
+    this.updatePos();
+    return { x: this.px, y: this.py };
   }
   draw() {
-    const p = G.player, o = this.pos();
+    const p = G.player;
+    this.updatePos();
     if (this.evolved && this.beamT > 0) {
       const ca = Math.cos(this.beamA), sa = Math.sin(this.beamA);
       ctx.save();
@@ -1059,7 +1215,7 @@ class ButterflySummon extends BaseSummon {
       ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + ca * 280, p.y + sa * 280); ctx.stroke();
       ctx.restore();
     }
-    drawAlly(this.evolved ? 'angel' : 'butterfly', o.x, o.y + Math.sin(G.time * 7) * 1.5, 1, false);
+    drawAlly(this.evolved ? 'angel' : 'butterfly', this.px, this.py + Math.sin(G.time * 7) * 1.5, 1, false);
   }
 }
 
@@ -1303,7 +1459,7 @@ class ReaperSummon extends BaseSummon {
   execute(e) {
     if (e.dead || e.gone || e.boss || e.mini || e.elite) return false;
     G.dmgStats.reaper = (G.dmgStats.reaper || 0) + Math.max(0, e.hp);
-    if (G.texts.length < 50) G.texts.push({ x: e.x, y: e.y - e.r - 6, txt: '收割', t: 0.55, ttl: 0.55, color: '#d8b0ff', size: 6.5 });
+    pushText(e.x, e.y - e.r - 6, '收割', 0.55, 0.55, '#d8b0ff', 6.5);
     G.effects.push({ type: 'soul', x: e.x, y: e.y - 4, t: 0.6, ttl: 0.6 });
     const ex = e.x, ey = e.y;
     killEnemy(e);
@@ -1314,7 +1470,7 @@ class ReaperSummon extends BaseSummon {
     // 羁绊·亡灵军团：处决有几率化为临时骷髅
     if (G.comboSet.has('deadlegion') && Math.random() < 0.2) {
       const sk = getSummon('skeleton');
-      if (sk && sk.units.filter(x => x.tmp).length < 5) {
+      if (sk && countTmpUnits(sk.units) < 5) {
         sk.units.push({ x: ex, y: ey, cd: 0, face: 1, tmp: 8 });
         G.effects.push({ type: 'poof', x: ex, y: ey, t: 0.25, ttl: 0.25, r: 8 });
       }
@@ -1489,6 +1645,9 @@ function castUlt() {
   const casters = G.summons.filter(s => s.clvl >= CLVL_MAX);
   if (!casters.length) return;
   G.ultCharge = 0;
+  G.ults = (G.ults || 0) + 1;
+  G.ultCasts = G.ultCasts || {};
+  for (const s of casters) G.ultCasts[s.key] = (G.ultCasts[s.key] || 0) + 1;
   G.effects.push({ type: 'flash', t: 0.35, ttl: 0.35 });
   G.shake = Math.max(G.shake, 0.35);
   hitStop(0.1);
@@ -1499,7 +1658,7 @@ function castUlt() {
     summonUlt(s);
     const a = s.anchor();
     G.effects.push({ type: 'holy', x: a.x, y: a.y, t: 0.7, ttl: 0.7 });
-    if (G.texts.length < 50) G.texts.push({ x: a.x, y: a.y - 24, txt: '【' + ULT_DEFS[s.key].name + '】', t: 1.2, ttl: 1.2, color: '#ffd866', size: 7 });
+    pushText(a.x, a.y - 24, '【' + ULT_DEFS[s.key].name + '】', 1.2, 1.2, '#ffd866', 7);
   }
 }
 
@@ -1671,6 +1830,7 @@ function banner(txt, small) {
 
 // ===================== 开局 / 重置 =====================
 function startRun(starterKey, stageKey = 'graveyard', endless = false, spellKey = DEFAULT_SPELL) {
+  G.bench = null; // bench 模式在 startRun 之后才设置 G.bench，此处兜底清理上次残留
   G.stageKey = STAGE_DEFS[stageKey] ? stageKey : 'graveyard';
   G.endless = !!endless;
   G.frenzyOn = false; G.rageT = 0; G.ultCharge = 0;
@@ -1697,6 +1857,9 @@ function startRun(starterKey, stageKey = 'graveyard', endless = false, spellKey 
   G.spell = SPELL_DEFS[spellKey] ? spellKey : DEFAULT_SPELL;
   G.spellMax = SPELL_DEFS[G.spell].cd; G.spellCd = 0; G.eprojectiles = [];
   G.spellCasts = 0; G.goblinKills = 0; G.achUnlocked = [];
+  // P1 解锁引擎：局内事件计数
+  G.chestsOpened = 0; G.elitesKilled = 0; G.shrinesUsed = 0;
+  G.ults = 0; G.ultCasts = {};
   G.camera.x = 0; G.camera.y = 0;
   G.summons.push(new SUMMON_CLASSES[starterKey]());
   Save.unlockStarter(starterKey);
@@ -1885,7 +2048,7 @@ function bossSkillUpdate(e, dt) {
         }
       }
     }
-    e.warns = e.warns.filter(w => w.t > -0.2);
+    compactTimed(e.warns, -0.2);
   }
   // 冲锋中不触发新技能
   if (e.charging > 0) return;
@@ -1930,6 +2093,7 @@ function spawnShrine() {
 // 踩上祭坛触发增益；诅咒祭坛回报更大但永久提升刷怪速度
 function triggerShrine(cursed) {
   const p = G.player;
+  G.shrinesUsed = (G.shrinesUsed || 0) + 1;
   G.effects.push({ type: 'holy', x: p.x, y: p.y, t: 0.7, ttl: 0.7 });
   if (cursed) {
     G.curse++;
@@ -2160,6 +2324,10 @@ function pickSpawnType(w) {
 }
 
 function updateSpawns(dt) {
+  if (G.bench && G.bench.lockEnemies) {
+    G.spawnAcc = 0;
+    return;
+  }
   const stage = curStage();
   // 最终狂暴期：12 分钟起刷怪压力陡增
   if (!G.frenzyOn && G.time >= FRENZY_TIME) {
@@ -2287,6 +2455,7 @@ function buildOptions() {
   }
   if (G.summons.length < MAX_SUMMON_SLOTS) {
     for (const key in SUMMON_DEFS) {
+      if (!Unlocks.contentAvailable('summon', key)) continue;   // P1：未解锁随从不出现在升级池
       if (!getSummon(key)) pool.push({ kind: 'snew', key, w: 8 });
     }
   }
@@ -2507,7 +2676,7 @@ function terrainHazardPass(e, dt, isPlayer) {
       if (isPlayer) {
         // 统一走 damagePlayer：护盾/契约/天使守护/大天使复活等保护全部生效
         if (e.iframes <= 0) {
-          if (G.texts.length < 50) G.texts.push({ x: e.x, y: e.y - 16, txt: '-' + Math.round(dmg), t: 0.5, ttl: 0.5, color: '#ff7030', size: 6 });
+          pushText(e.x, e.y - 16, '-' + Math.round(dmg), 0.5, 0.5, '#ff7030', 6);
           damagePlayer(dmg, null);
         }
       } else {
@@ -2690,7 +2859,7 @@ function update(dt) {
       spawnPool(pr.x, pr.y, pr.glob, pr.dmg * 0.6, 3.2, pr.src, { slow: fs ? fs.poolSlow() : 0 });
     }
   }
-  G.projectiles = G.projectiles.filter(pr => pr.life > 0);
+  compactLife(G.projectiles);
 
   // 敌方弹丸（暗影弓手射出）：飞行并命中玩家
   if (G.eprojectiles.length) {
@@ -2711,7 +2880,7 @@ function update(dt) {
         pr.life = 0;
       }
     }
-    G.eprojectiles = G.eprojectiles.filter(pr => pr.life > 0);
+    compactLife(G.eprojectiles);
   }
 
   // 地面池（毒池 / 裂地带）
@@ -2732,13 +2901,13 @@ function update(dt) {
         // 羁绊·腐生之愈：站在毒池里回血
         if (bloom && pl.hue === 'green' && p.hp < p.maxhp && dist2(p.x, p.y, pl.x, pl.y) < pl.r * pl.r) {
           p.hp = Math.min(p.maxhp, p.hp + 2);
-          if (G.texts.length < 50) G.texts.push({ x: p.x, y: p.y - 14, txt: '+2', t: 0.5, ttl: 0.5, color: '#7dff9a', size: 5.5 });
+          pushText(p.x, p.y - 14, '+2', 0.5, 0.5, '#7dff9a', 5.5);
         }
       }
       const sl = Math.max(pl.slow || 0, (evoSlow && pl.hue === 'green') ? 0.25 : 0);
       if (sl) G.slowZones.push({ x: pl.x, y: pl.y, r: pl.r, slow: sl });
     }
-    G.pools = G.pools.filter(pl => pl.t > 0);
+    compactTimed(G.pools);
   }
 
   // 火焰粒子
@@ -2750,7 +2919,7 @@ function update(dt) {
       damageEnemy(e, f.dmg, f.vx * 0.04, f.vy * 0.04, '#ff9040', 'firesprite');
     });
   }
-  G.flames = G.flames.filter(f => f.t > 0);
+  compactTimed(G.flames);
 
   // 狼王暗影轨迹
   if (G.trails.length) {
@@ -2762,7 +2931,7 @@ function update(dt) {
       }
     }
     for (const tr of G.trails) tr.t -= dt;
-    G.trails = G.trails.filter(tr => tr.t > 0);
+    compactTimed(G.trails);
   }
 
   // 敌人
@@ -2791,7 +2960,7 @@ function update(dt) {
     if (e.charmT > 0) {
       e.charmT -= dt;
       if (e.charmT <= 0) {
-        if (G.texts.length < 50) G.texts.push({ x: e.x, y: e.y - e.r - 6, txt: '清醒了', t: 0.7, ttl: 0.7, color: '#aab', size: 5.5 });
+        pushText(e.x, e.y - e.r - 6, '清醒了', 0.7, 0.7, '#aab', 5.5);
       } else {
         if (e.atkCd > 0) e.atkCd -= dt;
         const tgt = nearestEnemy(e.x, e.y, 240);
@@ -2981,7 +3150,7 @@ function update(dt) {
       }
     }
   }
-  G.enemies = G.enemies.filter(e => !e.dead && !e.gone);
+  compactEnemies();
 
   // 地形：敌人岩石推出 + 岩浆/传送门（敌人 AI 移动之后做位置修正与区域效果）
   if (G.terrains.length) {
@@ -2990,7 +3159,7 @@ function update(dt) {
       pushOutTerrain(e, e.r);
       terrainHazardPass(e, dt, false);
     }
-    G.enemies = G.enemies.filter(e => !e.dead && !e.gone);
+    compactEnemies();
   }
 
   // 精英爆炸词缀：延迟引爆（有预警圈，到期造成范围伤害）
@@ -3006,7 +3175,7 @@ function update(dt) {
         Sfx.boom();
       }
     }
-    G.affixBooms = G.affixBooms.filter(b => b.t > -0.1);
+    compactTimed(G.affixBooms, -0.1);
   }
 
   // 宝石
@@ -3023,7 +3192,7 @@ function update(dt) {
       Sfx.pickup();
     }
   }
-  G.gems = G.gems.filter(g => !g.got);
+  compactGot(G.gems);
 
   // 掉落物
   for (const it of G.items) {
@@ -3042,7 +3211,7 @@ function update(dt) {
       } else if (it.type === 'chicken') {
         p.hp = Math.min(p.maxhp, p.hp + 30);
         Sfx.heal();
-        if (G.texts.length < 50) G.texts.push({ x: p.x, y: p.y - 14, txt: '+30', t: 0.8, ttl: 0.8, color: '#7dff9a', size: 7 });
+        pushText(p.x, p.y - 14, '+30', 0.8, 0.8, '#7dff9a', 7);
       } else if (it.type === 'magnet') {
         for (const g of G.gems) g.pull = true;
         for (const o of G.items) if (o.type === 'coin') o.pull = true;
@@ -3055,6 +3224,7 @@ function update(dt) {
         Sfx.boom();
       } else if (it.type === 'chest') {
         G.state = 'chest';
+        G.chestsOpened = (G.chestsOpened || 0) + 1;
         Sfx.chest();
         UI.showChest(openChest());
       } else if (it.type === 'shrine') {
@@ -3064,7 +3234,7 @@ function update(dt) {
       }
     }
   }
-  G.items = G.items.filter(it => !it.got);
+  compactGot(G.items);
 
   // 神秘商人：靠近自动开店 + 停留时间倒计时
   if (G.merchant) {
@@ -3078,15 +3248,20 @@ function update(dt) {
   }
 
   // 特效 & 文字
+  if (G.perf && G.perf.reduceParticles) {
+    if (G.effects.length > 80) G.effects.length = 80;
+    if (G.flames.length > 80) G.flames.length = 80;
+    if (G.trails.length > 80) G.trails.length = 80;
+  }
   for (const fx of G.effects) {
     fx.t -= dt;
     if (fx.type === 'shatter') {
       for (const pt of fx.parts) { pt.x += pt.vx * dt; pt.y += pt.vy * dt; }
     }
   }
-  G.effects = G.effects.filter(fx => fx.t > 0);
+  compactTimed(G.effects);
   for (const t of G.texts) { t.t -= dt; t.y -= 18 * dt; }
-  G.texts = G.texts.filter(t => t.t > 0);
+  compactTexts();
   if (G.shake > 0) G.shake -= dt;
 
   // 相机跟随
@@ -3129,32 +3304,112 @@ function update(dt) {
 }
 
 // ===================== 渲染 =====================
-function drawSprite(name, x, y, scale = 1, flip = false, alpha = 1, white = false) {
-  const img = (white ? SpritesW : Sprites)[name];
-  if (!img) return;
-  const w = img.width * scale, h = img.height * scale;
-  ctx.save();
+const DamageTextAtlases = Object.create(null);
+const FloatingTextCache = Object.create(null);
+const DamageGlyphs = '0123456789+-';
+function bakeDamageTextAtlas(color, size) {
+  const px = Math.ceil(size + 5);
+  const key = color + '|' + px;
+  let atlas = DamageTextAtlases[key];
+  if (atlas) return atlas;
+  const cellW = Math.ceil(px * 0.75) + 2;
+  const cellH = px + 4;
+  const c = document.createElement('canvas');
+  c.width = cellW * DamageGlyphs.length;
+  c.height = cellH;
+  const x = c.getContext('2d', { alpha: true });
+  x.font = 'bold ' + px + 'px monospace';
+  x.textAlign = 'center';
+  x.textBaseline = 'alphabetic';
+  x.fillStyle = color;
+  for (let i = 0; i < DamageGlyphs.length; i++) {
+    x.fillText(DamageGlyphs[i], i * cellW + cellW / 2, px + 1);
+  }
+  atlas = DamageTextAtlases[key] = { img: c, cellW, cellH, baseline: px + 1 };
+  return atlas;
+}
+function drawDamageText(txt, x, y, color, size) {
+  txt = String(txt);
+  for (let i = 0; i < txt.length; i++) {
+    if (DamageGlyphs.indexOf(txt.charAt(i)) < 0) return false;
+  }
+  const atlas = bakeDamageTextAtlas(color, size);
+  const totalW = atlas.cellW * txt.length;
+  let dx = ((x - totalW / 2) | 0);
+  const dy = ((y - atlas.baseline) | 0);
+  for (let i = 0; i < txt.length; i++) {
+    const idx = DamageGlyphs.indexOf(txt.charAt(i));
+    ctx.drawImage(atlas.img, idx * atlas.cellW, 0, atlas.cellW, atlas.cellH, dx, dy, atlas.cellW, atlas.cellH);
+    dx += atlas.cellW;
+  }
+  return true;
+}
+function drawCachedFloatingText(txt, x, y, color, size) {
+  txt = String(txt);
+  const px = Math.ceil(size + 5);
+  const key = txt + '|' + color + '|' + px;
+  let cached = FloatingTextCache[key];
+  if (!cached) {
+    const c = document.createElement('canvas');
+    const m = c.getContext('2d', { alpha: true });
+    m.font = 'bold ' + px + 'px monospace';
+    const w = Math.ceil(m.measureText(txt).width) + 4;
+    const h = px + 4;
+    c.width = Math.max(1, w);
+    c.height = h;
+    const x2 = c.getContext('2d', { alpha: true });
+    x2.font = 'bold ' + px + 'px monospace';
+    x2.textAlign = 'center';
+    x2.textBaseline = 'alphabetic';
+    x2.fillStyle = color;
+    x2.fillText(txt, w / 2, px + 1);
+    cached = FloatingTextCache[key] = { img: c, w, h, baseline: px + 1 };
+  }
+  ctx.drawImage(cached.img, (x - cached.w / 2) | 0, (y - cached.baseline) | 0, cached.w, cached.h);
+}
+
+function drawSpriteCache(cached, x, y, flip, alpha) {
+  const ix = x | 0, iy = y | 0;
   if (alpha < 1) ctx.globalAlpha = alpha;
-  ctx.translate(x, y);
-  if (flip) ctx.scale(-1, 1);
-  ctx.drawImage(img, -w / 2, -h + h * 0.25, w, h);
-  ctx.restore();
+  if (flip) {
+    ctx.save();
+    ctx.translate(ix, iy);
+    ctx.scale(-1, 1);
+    ctx.drawImage(cached.img, cached.dx | 0, cached.dy | 0, cached.w, cached.h);
+    ctx.restore();
+  } else {
+    ctx.drawImage(cached.img, (ix + cached.dx) | 0, (iy + cached.dy) | 0, cached.w, cached.h);
+  }
+  if (alpha < 1) ctx.globalAlpha = 1;
+}
+
+function drawSprite(name, x, y, scale = 1, flip = false, alpha = 1, white = false) {
+  const cached = buildSpriteSizeCache(name, scale, white ? 'white' : 'normal');
+  if (!cached) return;
+  drawSpriteCache(cached, x, y, flip, alpha);
 }
 // 友方绘制：带荧绿描边，和敌人一眼区分
 function drawAlly(name, x, y, scale = 1, flip = false, alpha = 1) {
-  const img = Sprites[name], o = SpritesO[name];
+  const img = buildSpriteSizeCache(name, scale, 'normal');
   if (!img) return;
-  const w = img.width * scale, h = img.height * scale;
-  ctx.save();
-  ctx.translate(x, y);
-  if (flip) ctx.scale(-1, 1);
-  if (o) {
-    ctx.globalAlpha = alpha * 0.8;
-    ctx.drawImage(o, -w / 2 - scale, -h + h * 0.25 - scale, w + 2 * scale, h + 2 * scale);
+  const outline = buildSpriteSizeCache(name, scale, 'outline');
+  if (flip) {
+    ctx.save();
+    const ix = x | 0, iy = y | 0;
+    ctx.translate(ix, iy);
+    ctx.scale(-1, 1);
+    if (outline) {
+      ctx.globalAlpha = alpha * 0.8;
+      ctx.drawImage(outline.img, outline.dx | 0, outline.dy | 0, outline.w, outline.h);
+    }
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(img.img, img.dx | 0, img.dy | 0, img.w, img.h);
+    ctx.restore();
+    ctx.globalAlpha = 1;
+    return;
   }
-  ctx.globalAlpha = alpha;
-  ctx.drawImage(img, -w / 2, -h + h * 0.25, w, h);
-  ctx.restore();
+  if (outline) drawSpriteCache(outline, x, y, false, alpha * 0.8);
+  drawSpriteCache(img, x, y, false, alpha);
 }
 function blob(x, y, r, color) {
   ctx.fillStyle = color;
@@ -3168,26 +3423,28 @@ function friendMark(x, y, r) {
   ctx.beginPath(); ctx.ellipse(x, y + 2, r + 3, (r + 3) * 0.45, 0, 0, Math.PI * 2); ctx.stroke();
 }
 // 召唤物头顶战斗等级
-function summonLabelPts(s) {
-  if (s.key === 'orbitblade') return [];
-  if (s.units) return s.units;
-  if (s.key === 'butterfly') return [s.pos()];
-  if (s.x !== undefined && s.y !== undefined) return [s];
-  return [];
+function drawSummonLevelAt(s, x, y, max) {
+  if (max) blob(x, y + 1, 9, 'rgba(255,216,102,0.10)');  // 满级金辉
+  ctx.fillStyle = 'rgba(0,0,0,0.55)';
+  ctx.fillText('Lv' + s.clvl, (x + 0.5) | 0, (y - 17.5) | 0);
+  ctx.fillStyle = max ? '#ffd866' : '#9fffc0';
+  ctx.fillText('Lv' + s.clvl, x | 0, (y - 18) | 0);
 }
 function drawSummonLevel(s) {
-  const pts = summonLabelPts(s);
-  if (!pts.length) return;
+  if (s.key === 'orbitblade') return;
   const max = s.clvl >= CLVL_MAX;
   ctx.font = 'bold 5px monospace';
   ctx.textAlign = 'center';
-  for (const u of pts) {
-    if (max) blob(u.x, u.y + 1, 9, 'rgba(255,216,102,0.10)');  // 满级金辉
-    ctx.fillStyle = 'rgba(0,0,0,0.55)';
-    ctx.fillText('Lv' + s.clvl, u.x + 0.5, u.y - 17.5);
-    ctx.fillStyle = max ? '#ffd866' : '#9fffc0';
-    ctx.fillText('Lv' + s.clvl, u.x, u.y - 18);
+  if (s.units) {
+    for (let i = 0; i < s.units.length; i++) drawSummonLevelAt(s, s.units[i].x, s.units[i].y, max);
+    return;
   }
+  if (s.key === 'butterfly') {
+    const p = G.player;
+    drawSummonLevelAt(s, p.x + Math.cos(s.a) * 24, p.y - 18 + Math.sin(s.a) * 10, max);
+    return;
+  }
+  if (s.x !== undefined && s.y !== undefined) drawSummonLevelAt(s, s.x, s.y, max);
 }
 let ShadowTex = null;
 function shadow(x, y, r) {
@@ -3198,7 +3455,7 @@ function shadow(x, y, r) {
     s.fillStyle = 'rgba(0,0,0,0.28)';
     s.beginPath(); s.ellipse(16, 8, 15, 7, 0, 0, Math.PI * 2); s.fill();
   }
-  ctx.drawImage(ShadowTex, x - r, y + 3 - r * 0.45, r * 2, r * 0.9);
+  ctx.drawImage(ShadowTex, (x - r) | 0, (y + 3 - r * 0.45) | 0, r * 2, r * 0.9);
 }
 
 // ===================== 地形渲染 =====================
@@ -3322,7 +3579,13 @@ function renderTerrain() {
   }
 }
 
-function render() {
+function render(alpha = 1) {
+  // F-001：渲染中途抛异常也必须恢复真实坐标，否则插值坐标会永久污染逻辑状态
+  beginInterpolatedRender(alpha);
+  try { renderFrame(alpha); } finally { endInterpolatedRender(); }
+}
+
+function renderFrame(alpha = 1) {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.fillStyle = GroundBg;
   ctx.fillRect(0, 0, VW, VH);
@@ -3372,7 +3635,7 @@ function render() {
     const big = g.v >= 10;
     const img = Sprites.gem;
     const s = big ? 1.5 : 1;
-    ctx.drawImage(img, g.x - img.width * s / 2, g.y - img.height * s / 2, img.width * s, img.height * s);
+    ctx.drawImage(img, (g.x - img.width * s / 2) | 0, (g.y - img.height * s / 2) | 0, img.width * s, img.height * s);
   }
   // 掉落物
   for (const it of G.items) {
@@ -3676,10 +3939,8 @@ function render() {
   // 飘字
   ctx.textAlign = 'center';
   for (const t of G.texts) {
-    ctx.font = `bold ${t.size}px monospace`;
-    ctx.fillStyle = t.color;
     ctx.globalAlpha = Math.min(1, t.t / t.ttl * 2);
-    ctx.fillText(t.txt, t.x, t.y);
+    if (!drawDamageText(t.txt, t.x, t.y, t.color, t.size)) drawCachedFloatingText(t.txt, t.x, t.y, t.color, t.size);
   }
   ctx.globalAlpha = 1;
 

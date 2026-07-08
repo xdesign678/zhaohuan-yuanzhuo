@@ -52,6 +52,7 @@
     <div id="menubtns">
       <button id="shopbtn" class="menubtn">⚒ 强化商店</button>
       <button id="codexbtn" class="menubtn">📖 随从图鉴</button>
+      <button id="questbtn" class="menubtn">📋 任务</button>
       <button id="achbtn" class="menubtn">🏅 成就</button>
     </div>
     <p class="hint small">手机：按住屏幕拖动摇杆移动 · 电脑：WASD / 方向键 · P 或 Esc 暂停</p>
@@ -122,6 +123,16 @@
   </div>
 </div>
 
+<div id="questov" class="overlay hidden">
+  <div class="panel">
+    <h2>任务板</h2>
+    <div id="questprog" class="hint small" style="margin:4px 0 8px"></div>
+    <div id="questtabs"></div>
+    <div id="questrows"></div>
+    <button id="questclose" class="bigbtn dim">返 回</button>
+  </div>
+</div>
+
 <div id="pausemenu" class="overlay hidden">
   <div class="panel">
     <h2>暂停</h2>
@@ -135,6 +146,7 @@
   <div class="panel">
     <h2 id="overtitle">你倒下了</h2>
     <div id="overstats"></div>
+    <div id="overunlocks"></div>
     <button id="restartbtn" class="bigbtn">返回基地</button>
   </div>
 </div>
@@ -143,6 +155,7 @@
 <script src="js/audio.js"></script>
 <script src="js/data.js"></script>
 <script src="js/save.js"></script>
+<script src="js/unlocks.js"></script>
 <script src="js/input.js"></script>
 <script src="js/game.js"></script>
 <script src="js/ui.js"></script>

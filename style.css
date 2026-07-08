@@ -366,3 +366,70 @@ h2 { font-size:24px; font-weight:900; color:#fff; margin-bottom:14px; }
 }
 .mutic .muticon { font-size:13px; line-height:1; }
 .mutic .mutlbl { font-size:10px; font-weight:800; color:#d8c8ff; text-shadow:0 1px 1px #000; }
+
+/* ---------- 任务板 ---------- */
+#questtabs { display:flex; gap:6px; margin-bottom:10px; }
+.questtab {
+  flex:1; padding:8px 2px; font-size:12px; font-weight:800; font-family:inherit;
+  border-radius:8px; border:2px solid #554d7d; background:#1c1730; color:#9a90c2;
+}
+.questtab:active { transform:scale(.96); }
+.questtab.sel { border-color:#6ee7ff; color:#bfeeff; background:#16304a; box-shadow:0 0 10px rgba(110,231,255,.3); }
+.questtab .qbadge {
+  display:inline-block; min-width:16px; padding:0 4px; margin-left:3px; border-radius:8px;
+  background:#3a3358; color:#cfc6ee; font-size:10px; vertical-align:1px;
+}
+.questtab.sel .qbadge { background:#1a4a6a; color:#bfeeff; }
+.questrow {
+  display:flex; align-items:center; gap:10px; text-align:left;
+  background:rgba(255,255,255,.05); border-radius:10px; padding:8px 10px; margin-bottom:7px;
+}
+.questrow.done { background:rgba(125,255,154,.10); border:1px solid rgba(125,255,154,.35); }
+.questrow.locked { opacity:.55; }
+.qicon { width:30px; height:30px; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:18px; }
+.qicon img { width:26px; height:26px; image-rendering:pixelated; }
+.qbody { flex:1; min-width:0; }
+.qname { font-size:13px; font-weight:800; color:#fff; }
+.questrow.done .qname { color:#7dff9a; }
+.qdesc { font-size:10.5px; color:#aaa0cf; margin-top:2px; line-height:1.4; }
+.qbar { height:6px; background:rgba(255,255,255,.08); border-radius:3px; overflow:hidden; margin-top:4px; }
+.qbar i { display:block; height:100%; background:linear-gradient(90deg,#3aa0ff,#6ee7ff); border-radius:3px; }
+.questrow.done .qbar i { background:#7dff9a; }
+.qreward { font-size:12px; font-weight:800; color:#ffd866; flex-shrink:0; white-space:nowrap; }
+.questrow.done .qreward { color:#7dff9a; }
+.qcheck { font-size:14px; color:#7dff9a; flex-shrink:0; font-weight:900; }
+
+/* ---------- 结算：本局解锁 + 进度推进 ---------- */
+#overunlocks { margin:4px 0 4px; }
+.unlocktitle { font-size:13px; font-weight:800; color:#ffd866; margin:10px 0 6px; text-shadow:0 0 8px rgba(255,216,102,.4); }
+.unlockcard {
+  display:flex; align-items:center; gap:10px; text-align:left;
+  background:linear-gradient(180deg,#3a2f14,#1f1908); border:2px solid #ffd866; border-radius:10px;
+  padding:9px 12px; margin-bottom:7px; box-shadow:0 0 12px rgba(255,216,102,.3);
+  animation:unlockpop .5s ease backwards;
+}
+.unlockcard:nth-child(2) { animation-delay:.12s; }
+.unlockcard:nth-child(3) { animation-delay:.24s; }
+.unlockcard:nth-child(4) { animation-delay:.36s; }
+.unlockcard:nth-child(5) { animation-delay:.48s; }
+@keyframes unlockpop { from { transform:translateY(14px) scale(.9); opacity:0; } to { transform:none; opacity:1; } }
+.unlockcard img { width:36px; height:36px; image-rendering:pixelated; flex-shrink:0; }
+.unlockcard .ubody { flex:1; min-width:0; }
+.unlockcard .uname { font-size:14px; font-weight:800; color:#ffd866; }
+.unlockcard .udesc { font-size:11px; color:#e8d8a0; margin-top:2px; }
+.unlockcard .utag { font-size:10px; color:#1a1208; background:#ffd866; border-radius:4px; padding:1px 5px; margin-left:6px; vertical-align:2px; font-weight:700; }
+.progtitle { font-size:12px; font-weight:700; color:#8d83b8; margin:10px 0 5px; }
+.progrow { margin-bottom:5px; }
+.progrow .prhead { display:flex; justify-content:space-between; font-size:11px; color:#cfc6ee; margin-bottom:2px; }
+.progrow .prbar { height:7px; background:rgba(255,255,255,.08); border-radius:4px; overflow:hidden; }
+.progrow .prbar i { display:block; height:100%; background:linear-gradient(90deg,#6ee7ff,#b08aff); border-radius:4px; }
+.nothingrow { font-size:11px; color:#776e9e; text-align:center; padding:6px; }
+
+/* ---------- 门控：未解锁锁定态（???）---------- */
+.scard.gated, .spellcard.gated, .stagecard.gated { opacity:.5; filter:grayscale(.85); border-style:dashed; border-color:#3a3358; }
+.scard.gated .scname, .spellcard.gated .spname { color:#7a73a0; }
+.gateq {
+  width:34px; height:34px; margin:0 auto; border-radius:8px;
+  background:#221c3a; color:#554d7d; font-size:20px; font-weight:900; line-height:34px; text-align:center;
+}
+.gatehint { font-size:9px; color:#8d7fff; line-height:1.4; margin-top:2px; text-align:center; padding:0 2px; }

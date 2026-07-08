@@ -365,6 +365,7 @@ const UI = (() => {
       t.className = '';
     }
     $('overstats').innerHTML = statsHTML() + dmgBarsHTML();
+    renderOverUnlocks();
     $('gameover').classList.remove('hidden');
     $('hud').classList.add('hidden');
   }
@@ -374,13 +375,12 @@ const UI = (() => {
   let endlessOn = false;
 
   function stageLocked(key) {
-    const u = STAGE_DEFS[key].unlock;
-    return !!u && !Save.stageCleared(u);
+    return !Unlocks.contentAvailable('stage', key);
   }
 
   function refreshEndlessBtn() {
     const btn = $('endlessbtn');
-    if (!Save.stageCleared(selStage)) {
+    if (!Unlocks.contentAvailable('endless') || !Save.stageCleared(selStage)) {
       endlessOn = false;
       btn.classList.add('hidden');
       return;
@@ -400,16 +400,24 @@ const UI = (() => {
     for (const key of STAGE_ORDER) {
       const d = STAGE_DEFS[key];
       const locked = stageLocked(key);
-      const c = el('button', 'stagecard' + (key === selStage ? ' sel' : '') + (locked ? ' locked' : ''));
-      const img = document.createElement('img');
-      img.src = spriteURL(d.icon, 34);
-      c.appendChild(img);
-      c.appendChild(el('span', 'stname', d.name));
-      c.appendChild(el('span', 'stsub', locked ? `通关${STAGE_DEFS[d.unlock].sub}解锁` : d.sub));
-      if (!locked && Save.stageCleared(key)) c.appendChild(el('span', 'stbest', '✓ 已通关'));
+      const c = el('button', 'stagecard' + (key === selStage ? ' sel' : '') + (locked ? ' gated' : ''));
+      if (locked) {
+        c.appendChild(el('div', 'gateq', '???'));
+        const def = Unlocks.defByReward('stage', key);
+        c.appendChild(el('span', 'stname', def ? def.name : '???'));
+        c.appendChild(el('span', 'stsub', def ? '未解锁' : d.sub));
+        if (def) c.appendChild(el('div', 'gatehint', def.desc));
+      } else {
+        const img = document.createElement('img');
+        img.src = spriteURL(d.icon, 34);
+        c.appendChild(img);
+        c.appendChild(el('span', 'stname', d.name));
+        c.appendChild(el('span', 'stsub', d.sub));
+        if (Save.stageCleared(key)) c.appendChild(el('span', 'stbest', '✓ 已通关'));
+      }
       c.addEventListener('click', () => {
         Sfx.click();
-        if (locked) { banner(`先通关【${STAGE_DEFS[d.unlock].name}】才能解锁此关卡`, 1); return; }
+        if (locked) { const def = Unlocks.defByReward('stage', key); banner(def ? ('解锁条件：' + def.desc) : '该关卡尚未解锁', 1); return; }
         selStage = key;
         refreshStages();
       });
@@ -424,17 +432,24 @@ const UI = (() => {
     mc.innerHTML = '';
     for (const key in SUMMON_DEFS) {
       const d = SUMMON_DEFS[key];
-      const unlocked = Save.hasStarter(key);
-      const c = el('button', 'scard' + (unlocked ? '' : ' locked'));
-      const img = document.createElement('img');
-      img.src = spriteURL(d.icon, 34);
-      c.appendChild(img);
-      c.appendChild(el('span', 'scname', d.name));
-      if (!unlocked) c.appendChild(el('span', 'sclock', '🔒'));
+      const avail = Unlocks.contentAvailable('summon', key);
+      const c = el('button', 'scard' + (avail ? '' : ' gated'));
+      if (avail) {
+        const img = document.createElement('img');
+        img.src = spriteURL(d.icon, 34);
+        c.appendChild(img);
+        c.appendChild(el('span', 'scname', d.name));
+      } else {
+        c.appendChild(el('div', 'gateq', '???'));
+        const def = Unlocks.defByReward('summon', key);
+        c.appendChild(el('span', 'scname', def ? def.name : '???'));
+        if (def) c.appendChild(el('div', 'gatehint', '解锁：' + def.desc));
+      }
       c.addEventListener('click', () => {
-        if (!unlocked) {
+        if (!avail) {
           Sfx.click();
-          banner('在战斗中获得【' + d.name + '】一次，即可永久解锁为初始随从', 1);
+          const def = Unlocks.defByReward('summon', key);
+          banner(def ? ('解锁条件：' + def.desc) : ('【' + d.name + '】尚未解锁'), 1);
           return;
         }
         Sfx.unlock();
@@ -449,17 +464,30 @@ const UI = (() => {
 
   let selSpell = DEFAULT_SPELL;
   function refreshSpells() {
+    if (!Unlocks.contentAvailable('spell', selSpell)) selSpell = DEFAULT_SPELL;
     const row = $('spellrow');
     row.innerHTML = '';
     for (const key of SPELL_KEYS) {
       const d = SPELL_DEFS[key];
-      const c = el('button', 'spellcard' + (key === selSpell ? ' sel' : ''));
-      const img = document.createElement('img');
-      img.src = spriteURL(d.icon, 28);
-      c.appendChild(img);
-      c.appendChild(el('span', 'spname', d.name));
-      c.appendChild(el('span', 'spdesc', d.desc));
-      c.addEventListener('click', () => { Sfx.click(); selSpell = key; refreshSpells(); });
+      const avail = Unlocks.contentAvailable('spell', key);
+      const c = el('button', 'spellcard' + (key === selSpell ? ' sel' : '') + (avail ? '' : ' gated'));
+      if (avail) {
+        const img = document.createElement('img');
+        img.src = spriteURL(d.icon, 28);
+        c.appendChild(img);
+        c.appendChild(el('span', 'spname', d.name));
+        c.appendChild(el('span', 'spdesc', d.desc));
+      } else {
+        c.appendChild(el('div', 'gateq', '???'));
+        c.appendChild(el('span', 'spname', '？？？'));
+        const def = Unlocks.defByReward('spell', key);
+        if (def) c.appendChild(el('span', 'spdesc', '解锁：' + def.desc));
+      }
+      c.addEventListener('click', () => {
+        Sfx.click();
+        if (!avail) { const def = Unlocks.defByReward('spell', key); banner(def ? ('解锁条件：' + def.desc) : '该法术尚未解锁', 1); return; }
+        selSpell = key; refreshSpells();
+      });
       row.appendChild(c);
     }
   }
@@ -472,6 +500,13 @@ const UI = (() => {
     refreshStages();
     refreshStarters();
     refreshSpells();
+    // 任务按钮角标：已完成 / 总数
+    const qb = $('questbtn');
+    if (qb) {
+      let total = 0, done = 0;
+      for (const q of Unlocks.QUEST_DEFS) { total++; if (Save.hasQuest(q.id)) done++; }
+      qb.textContent = `📋 任务 ${done}/${total}`;
+    }
   }
 
   function refreshShop() {
@@ -557,6 +592,127 @@ const UI = (() => {
     }
   }
 
+  // ---------- 任务板 ----------
+  let questTab = 'main';
+  const QUEST_TAB_INFO = [
+    { id: 'main',   name: '主线' },
+    { id: 'spec',   name: '专精' },
+    { id: 'mile',   name: '里程碑' },
+    { id: 'hidden', name: '隐藏' },
+  ];
+
+  function refreshQuests() {
+    const boards = Unlocks.questBoard();
+    let total = 0, done = 0;
+    for (const t of QUEST_TAB_INFO) for (const q of boards[t.id]) { total++; if (q.done) done++; }
+    $('questprog').textContent = `已完成 ${done} / ${total}`;
+    const tabs = $('questtabs');
+    tabs.innerHTML = '';
+    for (const t of QUEST_TAB_INFO) {
+      const cnt = boards[t.id].length;
+      const dcnt = boards[t.id].filter(q => q.done).length;
+      const c = el('button', 'questtab' + (t.id === questTab ? ' sel' : ''),
+        `${t.name}<span class="qbadge">${dcnt}/${cnt}</span>`);
+      c.addEventListener('click', () => { Sfx.click(); questTab = t.id; refreshQuests(); });
+      tabs.appendChild(c);
+    }
+    const wrap = $('questrows');
+    wrap.innerHTML = '';
+    for (const q of boards[questTab]) {
+      const row = el('div', 'questrow' + (q.done ? ' done' : '') + (q.hidden && !q.done ? ' locked' : ''));
+      const icon = el('div', 'qicon');
+      const img = document.createElement('img');
+      img.src = spriteURL(q.icon, 26);
+      icon.appendChild(img);
+      row.appendChild(icon);
+      const body = el('div', 'qbody');
+      body.appendChild(el('div', 'qname', q.name));
+      body.appendChild(el('div', 'qdesc', q.desc));
+      if (!q.done) {
+        const bar = el('div', 'qbar');
+        const fill = el('i', '', '');
+        fill.style.width = Math.floor(q.pct || 0) + '%';
+        bar.appendChild(fill);
+        body.appendChild(bar);
+      }
+      row.appendChild(body);
+      row.appendChild(el('div', 'qreward', q.done ? '<span class="qcheck">✓</span>' : '◆ ' + q.gold));
+      wrap.appendChild(row);
+    }
+  }
+
+  // ---------- 结算：本局解锁 + 进度推进 ----------
+  function rewardTag(reward) {
+    if (!reward) return '解锁';
+    switch (reward.type) {
+      case 'summon': return '新随从';
+      case 'spell': return '新法术';
+      case 'stage': return '新关卡';
+      case 'endless': return '无尽模式';
+      case 'gold': return '金币 +' + (reward.gold || 0);
+      case 'passive': return '新被动';
+      case 'cosmetic': return '收藏';
+      default: return '解锁';
+    }
+  }
+
+  function renderOverUnlocks() {
+    const wrap = $('overunlocks');
+    wrap.innerHTML = '';
+    const r = G.unlockResult;
+    if (!r) return;
+    const allNew = [];
+    for (const def of (r.newUnlocks || [])) {
+      allNew.push({ name: def.name, desc: def.desc, icon: def.icon, tag: rewardTag(def.reward) });
+    }
+    for (const a of (G.achUnlocked || [])) {
+      allNew.push({ name: a.name, desc: a.desc, emoji: a.icon, tag: '成就' });
+    }
+    if (allNew.length) {
+      wrap.appendChild(el('div', 'unlocktitle', '✦ 本局解锁'));
+      for (const u of allNew) {
+        const card = el('div', 'unlockcard');
+        if (u.icon) {
+          const img = document.createElement('img');
+          img.src = spriteURL(u.icon, 36);
+          card.appendChild(img);
+        } else if (u.emoji) {
+          card.appendChild(el('div', 'qicon', u.emoji));
+        }
+        const body = el('div', 'ubody');
+        body.appendChild(el('div', null, `<span class="uname">${u.name}</span><span class="utag">${u.tag}</span>`));
+        body.appendChild(el('div', 'udesc', u.desc));
+        card.appendChild(body);
+        wrap.appendChild(card);
+      }
+      // 新解锁音效钩子占位
+      try { Sfx.chest(); } catch (e) {}
+    }
+    // 本局完成任务
+    const nq = r.newQuests || [];
+    if (nq.length) {
+      const gold = nq.reduce((s, q) => s + (q.gold || 0), 0);
+      wrap.appendChild(el('div', 'progtitle', `本局完成任务 ${nq.length} 个 · 获得 ◆${gold}`));
+    }
+    // 进度条推进（最快的 3 条）
+    const prog = r.topProgress || [];
+    if (prog.length) {
+      if (!allNew.length) wrap.appendChild(el('div', 'progtitle', '进度推进'));
+      for (const p of prog) {
+        const row = el('div', 'progrow');
+        row.appendChild(el('div', 'prhead', `<span>${p.name}</span><span>${Math.floor(p.cur)}/${p.max}</span>`));
+        const bar = el('div', 'prbar');
+        const fill = el('i', '', '');
+        fill.style.width = Math.floor(p.pct) + '%';
+        bar.appendChild(fill);
+        row.appendChild(bar);
+        wrap.appendChild(row);
+      }
+    } else if (!allNew.length && !nq.length) {
+      wrap.appendChild(el('div', 'nothingrow', '继续战斗，解锁更多内容！'));
+    }
+  }
+
   // ---------- 神秘商人 ----------
   function showMerchant() {
     const m = G.merchant;
@@ -611,6 +767,7 @@ const UI = (() => {
   function backToMenu() {
     G.state = 'menu';
     banishMode = false;
+    G.unlockResult = null;
     Music.stop();
     $('gameover').classList.add('hidden');
     $('pausemenu').classList.add('hidden');
@@ -659,6 +816,8 @@ const UI = (() => {
     $('codexclose').addEventListener('click', () => { Sfx.click(); $('codexov').classList.add('hidden'); });
     $('achbtn').addEventListener('click', () => { Sfx.click(); refreshAch(); $('achov').classList.remove('hidden'); });
     $('achclose').addEventListener('click', () => { Sfx.click(); $('achov').classList.add('hidden'); });
+    $('questbtn').addEventListener('click', () => { Sfx.click(); refreshQuests(); $('questov').classList.remove('hidden'); });
+    $('questclose').addEventListener('click', () => { Sfx.click(); $('questov').classList.add('hidden'); refreshMenu(); });
 
     $('chestok').addEventListener('click', () => {
       Sfx.click();
@@ -685,5 +844,5 @@ const UI = (() => {
     });
   }
 
-  return { init, showLevelUp, showChest, showMerchant, updateSummonBar, updateHUD, updateMutationBar, showOver, pauseGame, togglePause, optionInfo, showSkillPick, hideSkillPick };
+  return { init, showLevelUp, showChest, showMerchant, updateSummonBar, updateHUD, updateMutationBar, showOver, pauseGame, togglePause, optionInfo, showSkillPick, hideSkillPick, refreshQuests, renderOverUnlocks };
 })();
