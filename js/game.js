@@ -16,6 +16,9 @@ const G = {
   auraAtk: 1, dmgMulV: 1, atkMulV: 1,
   dmgStats: {}, killStats: {},
   skillQueue: [], comboSet: new Set(), charmSeen: false, masteryUps: [],
+  pendingEvos: [],
+  // P2.2 系别阶梯羁绊
+  clanCounts: {}, clanTier: {}, clanNewT: {}, tempSkels: [], holyShieldT: 0,
   reviveReady: false,
   shake: 0,
   stageKey: 'graveyard', endless: false,
@@ -224,8 +227,12 @@ function hasPact(id) { return G.pacts && G.pacts.indexOf(id) >= 0; }
 
 // 无尽变异因子：检查本局是否已激活某变异
 function hasMutation(id) { return G.mutations && G.mutations.indexOf(id) >= 0; }
-// 血月变异下玩家治疗效果衰减
-function healMul() { return hasMutation('bloodmoon') ? 0.7 : 1; }
+// 血月变异下玩家治疗效果衰减；圣光羁绊一档：全体治疗量 +30%
+function healMul() {
+  let m = hasMutation('bloodmoon') ? 0.7 : 1;
+  if (clanBondTier('holy') >= 1) m *= BALANCE.bonds.holy.healMul;
+  return m;
+}
 
 // ---------- 空间网格（加速碰撞查询） ----------
 const Grid = {
@@ -265,6 +272,18 @@ function nearestEnemy(x, y, maxR, visited) {
   });
   return best;
 }
+// 优先索敌带某标记（如 huntT 蜂针标记）的敌人（羁绊·蜂雷天罗）
+function nearestEnemyMarked(x, y, maxR, visited, mark) {
+  let best = null, bd = maxR * maxR;
+  Grid.query(x, y, maxR, e => {
+    if (e.charmT > 0) return;
+    if (visited && visited.has(e)) return;
+    if (!(e[mark] > 0)) return;
+    const d = dist2(x, y, e.x, e.y);
+    if (d < bd) { bd = d; best = e; }
+  });
+  return best;
+}
 
 // ---------- 伤害与击杀 ----------
 function damageEnemy(e, dmg, kx = 0, ky = 0, color = '#fff', src = null) {
@@ -272,6 +291,8 @@ function damageEnemy(e, dmg, kx = 0, ky = 0, color = '#fff', src = null) {
   let mult = 1;
   if (e.vulnT > 0) mult += 0.15;                  // 静电烙印
   if (e.tauntT > 0 && G.golemVuln) mult += 0.15;  // 破绽打击
+  // 冰霜羁绊二档：被减速/冻结的敌人受全队伤害 +20%
+  if (clanBondTier('frost') >= 2 && (e.frozen > 0 || (e.bondSlowT || 0) > 0)) mult += BALANCE.bonds.frost.dmgMul - 1;
   dmg *= mult;
   // 精英护盾词缀：吸收伤害
   if (e.shieldHp > 0) {
@@ -305,6 +326,10 @@ function damageEnemy(e, dmg, kx = 0, ky = 0, color = '#fff', src = null) {
       s.gainCXP(v);
       for (const o of G.summons) if (o !== s) o.gainCXP(v * CXP_SHARE);
     }
+    // 亡灵羁绊一档：己方击杀有概率生成临时骷髅
+    if (e.dead && clanBondTier('undead') >= 1 && Math.random() < BALANCE.bonds.undead.skelChance) {
+      spawnBondSkeleton(e.x, e.y);
+    }
   }
   // 剧毒蔓延（毒蛙技能）：中毒残血直接毒发
   if (!e.dead && e.dotT > 0 && e.dotKind === 'poison' && !e.boss && !e.mini && !e.elite && e.hp < e.maxhp * 0.12) {
@@ -322,6 +347,8 @@ function damageEnemy(e, dmg, kx = 0, ky = 0, color = '#fff', src = null) {
 // 持续伤害（灼烧/中毒/流血共用一个槽位，强者覆盖弱者）
 function applyDot(e, dps, dur, color, src, kind) {
   if (e.dead || e.gone) return;
+  // 羁绊·冻毒凝滞：减速敌人中毒持续时间 ×2
+  if (kind === 'poison' && G.comboSet.has('frostvenom') && enemySlowed(e)) dur *= 2;
   if (e.dotT > 0 && e.dotDps > dps) { e.dotT = Math.max(e.dotT, dur); return; }
   e.dotDps = dps; e.dotT = dur; e.dotColor = color; e.dotSrc = src; e.dotKind = kind;
 }
@@ -339,6 +366,7 @@ function dropItem(x, y, type, v) {
   G.items.push({ x, y, type, v: v || 0, bob: Math.random() * Math.PI * 2 });
 }
 
+let infernalChainDepth = 0;
 function killEnemy(e) {
   e.dead = true;
   G.kills++;
@@ -347,6 +375,29 @@ function killEnemy(e) {
   if (e.dotT > 0 && e.dotKind === 'poison') {
     const fs = getSummon('frog');
     if (fs && fs.has('fg_splash')) spawnPool(e.x, e.y, 16, fs.dmg() * 0.5, 1.6, 'frog', { slow: fs.poolSlow() });
+    // 剧毒羁绊二档：中毒敌人死亡时毒素扩散到周围 1 个敌人
+    if (clanBondTier('venom') >= 2) {
+      const VB = BALANCE.bonds.venom;
+      const tgt = nearestEnemy(e.x, e.y, VB.spreadR);
+      if (tgt && tgt !== e) {
+        applyDot(tgt, (e.dotDps || 5 * G.dmgMulV), VB.spreadDur, '#9be84a', e.dotSrc || 'frog', 'poison');
+        G.effects.push({ type: 'spark', x: e.x, y: e.y, col: '122,255,90', r: 10, t: 0.2, ttl: 0.2 });
+      }
+    }
+  }
+  // 炎狱羁绊：灼烧状态的敌人死亡时小范围爆炸（二档额外点燃波及敌人）
+  // 爆炸击杀可再触发爆炸，限深 2 层防止密集敌群同步递归过深
+  if (e.dotT > 0 && e.dotKind === 'burn' && clanBondTier('infernal') >= 1 && infernalChainDepth < 2) {
+    const IB = BALANCE.bonds.infernal;
+    infernalChainDepth++;
+    G.effects.push({ type: 'boom', x: e.x, y: e.y, t: 0.25, ttl: 0.25, r: IB.boomR });
+    Grid.query(e.x, e.y, IB.boomR, e2 => {
+      if (e2 === e || e2.dead || e2.gone) return;
+      damageEnemy(e2, IB.boomDmg * G.dmgMulV, 0, 0, '#ff9040', 'infernal_bond');
+      // 二档：爆炸点燃波及的敌人
+      if (clanBondTier('infernal') >= 2) applyDot(e2, IB.igniteDps * G.dmgMulV, IB.igniteDur, '#ff9040', 'infernal_bond', 'burn');
+    });
+    infernalChainDepth--;
   }
   // 死亡碎裂粒子
   if (G.effects.length < 80) {
@@ -513,10 +564,18 @@ function damagePlayer(dmg, attacker) {
   if (p.iframes > 0 || G.state !== 'playing') return;
   // 贪婪契约：受到伤害 +30%
   if (hasPact('pact_greed')) dmg *= 1.3;
+  // 剧毒羁绊一档：中毒的敌人造成的伤害 -15%
+  if (attacker && attacker.dotT > 0 && attacker.dotKind === 'poison' && clanBondTier('venom') >= 1) {
+    dmg *= 1 - BALANCE.bonds.venom.dmgReduction;
+  }
   const tu = getSummon('turtle');
   const inAura = tu && tu.init && dist2(p.x, p.y, tu.x, tu.y) < tu.radius() * tu.radius();
   // 冰霜庇护：光环内减伤
   if (tu && tu.has('tt_guard') && inAura) dmg *= 0.85;
+  // P2.4 B 形态：寒冰守护者光环内玩家减伤 50%
+  if (tu && tu.isB() && inAura) dmg *= (1 - BALANCE.evoB.turtle.pDmgReduce);
+  // 冰霜护佑（天赋树新节点）：光环内额外减伤
+  if (tu && tu.has('tt_ward') && inAura) dmg *= (1 - BALANCE.talents.n.tt_ward);
   // 冰棘反甲：光环内攻击你的敌人被冰刺反伤
   if (tu && tu.has('tt_thorns') && inAura && attacker && !attacker.dead && !attacker.gone) {
     const dd = Math.hypot(attacker.x - p.x, attacker.y - p.y) || 1;
@@ -574,22 +633,57 @@ function masteryTier(key) {
   return t;
 }
 
+// ---------- P2.3 天赋树辅助 ----------
+// 主修分支：3 层中选择最多的分支；平手取第一层（tier 3）选择
+function dominantBranch(s) {
+  const bp = s.branchPicks || {};
+  const tiers = [3, 5, 7];
+  const counts = {};
+  let best = null, bestN = 0;
+  for (const t of tiers) {
+    const b = bp[t];
+    if (!b) continue;
+    counts[b] = (counts[b] || 0) + 1;
+    if (counts[b] > bestN) { bestN = counts[b]; best = b; }
+  }
+  return best;
+}
+// 分支专精：3 层全部同分支
+function isMastery(s) {
+  const bp = s.branchPicks || {};
+  return !!(bp[3] && bp[3] === bp[5] && bp[5] === bp[7]);
+}
+// 该随从某分支已点层数（用于 UI 显示 ●●○）
+function branchPickCount(s, branchId) {
+  const bp = s.branchPicks || {};
+  let n = 0;
+  for (const t of [3, 5, 7]) if (bp[t] === branchId) n++;
+  return n;
+}
+
 // 战斗等级基类：1~10 级，靠输出涨经验（队友共享一部分），3/5/7 弹出二选一技能
 class BaseSummon {
   constructor(key) {
     this.key = key; this.lvl = 1; this.evolved = false;
     this.cxp = 0; this.clvl = 1;
     this.sx = {};                       // 已选技能 {3:'id',5:'id',7:'id'}
+    this.branchPicks = {};              // 天赋树分支选择 {3:'branchId',5:'branchId',7:'branchId'}
     this.mtier = masteryTier(key);      // 跨局熟练度加成
     if (this.mtier >= 2) this.clvl = 2;
     else if (this.mtier === 1) this.cxp = 60;
   }
   cMul() {
-    return (1 + 0.06 * (this.clvl - 1)) * (this.clvl >= CLVL_MAX ? 1.15 : 1) * (1 + 0.02 * this.mtier) * (this.rDmg || 1);
+    let m = (1 + 0.06 * (this.clvl - 1)) * (this.clvl >= CLVL_MAX ? 1.15 : 1) * (1 + 0.02 * this.mtier) * (this.rDmg || 1);
+    // P2.3 天赋树专精：同分支 3 连点 → 伤害乘区 +masteryBonus
+    if (FEATURES.talentTree && isMastery(this)) m *= (1 + BALANCE.talents.masteryBonus);
+    return m;
   }
   cAtk() { return 1 + 0.04 * (this.clvl - 1); }
   sk(n) { return this.clvl >= n; }
   has(id) { return this.sx[3] === id || this.sx[5] === id || this.sx[7] === id; }
+  // P2.4：B 形态判定（evolved + evoForm==='b'）
+  isB() { return this.evolved && this.evoForm === 'b'; }
+  isA() { return this.evolved && this.evoForm !== 'b'; }
   gainCXP(v) {
     if (this.clvl >= CLVL_MAX) {
       // 满级溢出转化：攒满一管触发溢出爆发
@@ -618,7 +712,10 @@ function onCombatLevelUp(s) {
   const a = s.anchor();
   G.effects.push({ type: 'clevel', x: a.x, y: a.y, t: 0.7, ttl: 0.7 });
   const d = SUMMON_DEFS[s.key];
-  const opts = COMBAT_SKILLS[s.key] && COMBAT_SKILLS[s.key][s.clvl];
+  // P2.3：天赋树开启时走三选一（TALENT_TREES），否则走旧二选一（COMBAT_SKILLS）
+  const opts = FEATURES.talentTree
+    ? talentOptions(s.key, s.clvl)
+    : (COMBAT_SKILLS[s.key] && COMBAT_SKILLS[s.key][s.clvl]);
   if (opts) {
     G.skillQueue.push({ key: s.key, tier: s.clvl });
     Sfx.evolve();
@@ -630,17 +727,54 @@ function onCombatLevelUp(s) {
   UI.updateSummonBar();
 }
 
-// 技能二选一：玩家点选后调用
+// 技能选择：玩家点选后调用（天赋树三选一 / 旧二选一 共用）
 function applySkillChoice(item, opt) {
   const s = getSummon(item.key);
-  if (s) s.sx[item.tier] = opt.id;
+  if (s) {
+    s.sx[item.tier] = opt.id;
+    // P2.3：记录分支选择，用于专精判定与大招染色
+    if (FEATURES.talentTree && opt.branch) s.branchPicks[item.tier] = opt.branch;
+  }
   banner(SUMMON_DEFS[item.key].name + ' 习得【' + opt.name + '】', 1);
+  // P2.3：专精触发提示
+  if (FEATURES.talentTree && s && isMastery(s)) {
+    const bd = talentBranchDef(s.key, s.branchPicks[3]);
+    banner(SUMMON_DEFS[s.key].name + ' 【' + (bd ? bd.name : '') + '】专精达成！', 1);
+    Sfx.evolve();
+  }
   if (G.skillQueue.length) {
     UI.showSkillPick(G.skillQueue.shift());
   } else {
     UI.hideSkillPick();
     if (G.state === 'skillpick') G.state = 'playing';
   }
+}
+
+// P2.4：进化二选一选择回调（玩家在弹窗中选 A 或 B 后调用）
+function applyEvoChoice(item, form) {
+  const s = getSummon(item.key);
+  if (!s || s.evolved) { resumeAfterEvoPick(); return; }
+  s.evolved = true;
+  s.evoForm = form;
+  const d = SUMMON_DEFS[item.key];
+  if (form === 'b') {
+    Save.unlockCodex(item.key + '_evoB');
+    banner('进化！' + d.evoBName + ' 降临！');
+  } else {
+    if (item.key === 'butterfly') G.reviveReady = true;
+    Save.unlockCodex(item.key);
+    banner('进化！' + d.evoName + ' 降临！');
+  }
+  Sfx.evolve();
+  G.effects.push({ type: 'holy', x: G.player.x, y: G.player.y, t: 0.8, ttl: 0.8 });
+  resumeAfterEvoPick();
+}
+
+// 进化选择完成后恢复游戏状态 / 继续消费队列
+function resumeAfterEvoPick() {
+  UI.hideEvoPick();
+  if (G.state === 'evopick') G.state = 'playing';
+  UI.updateSummonBar();
 }
 
 // 满级溢出爆发：金色冲击波 + 小额金币
@@ -674,7 +808,149 @@ function refreshCombos() {
   }
 }
 
-// ---------- 诱惑之光：魅惑敌人倒戈 ----------
+// ---------- 系别阶梯羁绊（P2.2）----------
+// 同系随从在场 2 只激活一档(tier1)、3 只激活二档(tier2)。
+// FEATURES.bonds2=false 时阶梯完全不生效。
+function clanOf(key) { const d = SUMMON_DEFS[key]; return d ? d.clan : null; }
+function clanBondTier(clan) {
+  if (!FEATURES.bonds2) return 0;
+  return G.clanTier[clan] || 0;
+}
+// 风雷系攻速乘区（一档 +15%）
+function stormAtkFactor() {
+  return clanBondTier('storm') >= 1 ? 1 / BALANCE.bonds.storm.atkMul : 1;
+}
+function refreshClanBonds() {
+  if (!FEATURES.bonds2) { G.clanCounts = {}; G.clanTier = {}; return; }
+  const counts = {};
+  for (const s of G.summons) {
+    const c = clanOf(s.key);
+    if (!c) continue;
+    counts[c] = (counts[c] || 0) + 1;
+  }
+  G.clanCounts = counts;
+  const tier = {};
+  for (const c of CLAN_ORDER) {
+    const n = counts[c] || 0;
+    const t = n >= 3 ? 2 : n >= 2 ? 1 : 0;
+    tier[c] = t;
+    // 新激活高亮计时
+    if (t > 0 && (G.clanTier[c] || 0) < t) {
+      G.clanNewT[c] = 2.4;
+      const def = CLAN_BOND_DEFS[c];
+      const label = t === 2 ? def.tier2.name : def.tier1.name;
+      banner('系别羁绊觉醒！【' + label + '】', 1);
+      Sfx.evolve();
+      G.effects.push({ type: 'holy', x: G.player.x, y: G.player.y, t: 0.7, ttl: 0.7 });
+    }
+  }
+  G.clanTier = tier;
+}
+
+// 升级卡羁绊提示：若选某随从可使某系差 1 只即激活，返回提示文字（供 UI 展示角标）
+function bondHintForSummon(key) {
+  if (!FEATURES.bonds2) return null;
+  const c = clanOf(key);
+  if (!c) return null;
+  // 已持有该随从则不提示（升级不改变系别计数）
+  if (getSummon(key)) return null;
+  const n = G.clanCounts[c] || 0;
+  const def = CLAN_BOND_DEFS[c];
+  if (n === 1) return '羁绊提示：再上 1 只' + CLAN_DEFS[c].name + '激活【' + def.tier1.name + '】';
+  if (n === 2) return '羁绊提示：再上 1 只' + CLAN_DEFS[c].name + '激活【' + def.tier2.name + '】';
+  return null;
+}
+
+// 亡灵羁绊：生成临时骷髅（复用 skeleton 单位逻辑；无 skeleton 随从时走 G.tempSkels 弱化单位）
+function spawnBondSkeleton(x, y) {
+  const B = BALANCE.bonds.undead;
+  const t3 = clanBondTier('undead') >= 2;
+  const dur = t3 ? B.skelDurT3 : B.skelDur;
+  const dmgMul = t3 ? B.skelDmgMulT3 : 1;
+  const sk = getSummon('skeleton');
+  if (sk && sk.units && countTmpUnits(sk.units) < B.skelMax) {
+    sk.units.push({ x, y, cd: 0, face: 1, tmp: dur, bondMul: dmgMul });
+    G.effects.push({ type: 'poof', x, y, t: 0.25, ttl: 0.25, r: 8 });
+    return;
+  }
+  // 无 skeleton 随从：生成弱化临时骷髅单位
+  if (G.tempSkels.length < B.skelMax) {
+    G.tempSkels.push({ x, y, cd: 0, face: 1, tmp: dur, dmg: B.skelDmg * dmgMul * G.dmgMulV });
+    G.effects.push({ type: 'poof', x, y, t: 0.25, ttl: 0.25, r: 8 });
+  }
+}
+
+// 更新 + 绘制临时骷髅（无 skeleton 随从时的弱化单位）
+function updateTempSkels(dt) {
+  const B = BALANCE.bonds.undead;
+  let w = 0;
+  for (const u of G.tempSkels) {
+    u.tmp -= dt;
+    if (u.tmp > 0) {
+      u.cd -= dt;
+      const tgt = nearestEnemy(u.x, u.y, B.skelAtkR + 250);
+      let tx, ty;
+      if (tgt) { tx = tgt.x; ty = tgt.y; } else {
+        const a = Math.random() * Math.PI * 2;
+        tx = G.player.x + Math.cos(a) * 30; ty = G.player.y + Math.sin(a) * 30;
+      }
+      const dx = tx - u.x, dy = ty - u.y, d = Math.hypot(dx, dy) || 1;
+      if (dx !== 0) u.face = dx > 0 ? 1 : -1;
+      if (d > (tgt ? tgt.r + 8 : 2)) { u.x += dx / d * B.skelSpd * dt; u.y += dy / d * B.skelSpd * dt; }
+      if (tgt && d <= tgt.r + 12 && u.cd <= 0) {
+        u.cd = 0.75;
+        damageEnemy(tgt, u.dmg, dx / d * 30, dy / d * 30, '#ffe8c0', 'skeleton');
+        G.effects.push({ type: 'slash', x: tgt.x, y: tgt.y, t: 0.12, ttl: 0.12, a: Math.atan2(dy, dx) });
+      }
+      G.tempSkels[w++] = u;
+    }
+  }
+  G.tempSkels.length = w;
+}
+function drawTempSkels() {
+  for (const u of G.tempSkels) {
+    friendMark(u.x, u.y, 5);
+    drawAlly('skeleton', u.x, u.y, 0.85, u.face < 0, 0.8);
+  }
+}
+
+// 风雷羁绊二档：追加一道小闪电
+function bondStormBolt(x, y) {
+  const B = BALANCE.bonds.storm;
+  const tgt = nearestEnemy(x, y, 200);
+  if (!tgt) return;
+  G.effects.push({ type: 'bolt', x: tgt.x, y: tgt.y, t: 0.25, ttl: 0.25 });
+  Grid.query(tgt.x, tgt.y, B.boltR, e => damageEnemy(e, B.boltDmg * G.dmgMulV, 0, 0, '#9fdcff', 'storm_bond'));
+  Sfx.zap();
+}
+
+// 冰霜羁绊一档：冰霜系攻击 25% 概率减速敌人 2 秒（e.bondSlowT 由敌人 AI 的 slowMul 读取）
+function applyFrostBondSlow(e) {
+  if (clanBondTier('frost') < 1) return;
+  if (e.boss) return;
+  if (Math.random() < BALANCE.bonds.frost.slowChance) {
+    e.bondSlowT = Math.max(e.bondSlowT || 0, BALANCE.bonds.frost.slowDur);
+  }
+}
+// 判断敌人是否处于减速状态（冰霜羁绊二档伤害加成 / 冻毒凝滞连携用）
+function enemySlowed(e) {
+  if (e.frozen > 0 || (e.bondSlowT || 0) > 0) return true;
+  // 冰龟光环/地形/毒池等减速带也算减速状态
+  for (const z of G.slowZones) {
+    if (dist2(e.x, e.y, z.x, z.y) < z.r * z.r) return true;
+  }
+  return false;
+}
+// 判断敌人是否站在毒池中（羁绊·烈焰毒沼用）
+function enemyInGreenPool(e) {
+  for (const pl of G.pools) {
+    if (pl.hue !== 'green') continue;
+    if (dist2(e.x, e.y, pl.x, pl.y) < pl.r * pl.r) return true;
+  }
+  return false;
+}
+
+//---------- 诱惑之光：魅惑敌人倒戈 ----------
 function tryCharm(e) {
   const lv = plv('charm');
   if (!lv || e.dead || e.gone || e.boss || e.mini || e.elite || e.charmT > 0) return;
@@ -695,10 +971,14 @@ function tryCharm(e) {
 
 class SkeletonSummon extends BaseSummon {
   constructor() { super('skeleton'); this.units = []; this.chargeCd = 7; this.chargeT = 0; }
-  count() { return [1, 2, 3, 3][this.lvl - 1] + plv('horn') + (this.evolved ? 2 : 0); }
-  dmg() { return (this.evolved ? 30 : [8, 8, 12, 16][this.lvl - 1]) * G.dmgMulV * this.cMul() * (this.chargeT > 0 ? 1.5 : 1) * (this.has('sk_giant') ? 1.35 : 1); }
-  cd() { return (this.evolved ? 0.5 : (this.lvl >= 4 ? 0.6 : 0.75)) / (G.atkMulV * this.cAtk()); }
-  spd() { return (this.evolved ? 185 : 150) * (this.chargeT > 0 ? 1.8 : 1); }
+  count() {
+    let base = [1, 2, 3, 3][this.lvl - 1] + plv('horn') + (this.isA() ? 2 : 0) + (this.has('sk_reinforce') ? BALANCE.talents.n.sk_reinforce : 0);
+    if (this.isB()) { const eb = BALANCE.evoB.skeleton; base = Math.max(eb.countFloor, Math.ceil(base * eb.countMul)); }
+    return base;
+  }
+  dmg() { return (this.isB() ? 30 * BALANCE.evoB.skeleton.dmgMul : (this.isA() ? 30 : [8, 8, 12, 16][this.lvl - 1])) * G.dmgMulV * this.cMul() * (this.chargeT > 0 ? 1.5 : 1) * (this.has('sk_giant') ? 1.35 : 1); }
+  cd() { return (this.isA() ? 0.5 : (this.lvl >= 4 ? 0.6 : 0.75)) / (G.atkMulV * this.cAtk()); }
+  spd() { return (this.isA() ? 185 : 150) * (this.chargeT > 0 ? 1.8 : 1) * (this.has('sk_charge') ? (1 + BALANCE.talents.n.sk_charge) : 1); }
   update(dt) {
     const p = G.player, n = this.count();
     // 临时骷髅（亡者唤醒）倒计时
@@ -716,7 +996,7 @@ class SkeletonSummon extends BaseSummon {
       G.effects.push({ type: 'poof', x: this.units[this.units.length - 1].x, y: this.units[this.units.length - 1].y, t: 0.25, ttl: 0.25, r: 8 });
       perm++;
     }
-    if (this.evolved) {
+    if (this.isA()) {
       this.chargeCd -= dt;
       if (this.chargeCd <= 0) { this.chargeCd = 7; this.chargeT = 2; banner('骨潮冲锋！', 1); }
       if (this.chargeT > 0) this.chargeT -= dt;
@@ -752,14 +1032,26 @@ class SkeletonSummon extends BaseSummon {
       if (tgt && d <= tgt.r + 12 && u.cd <= 0) {
         u.cd = this.cd();
         let dm = this.dmg();
+        // 亡灵羁绊二档：羁绊生成的临时骷髅伤害 +50%；大招变体：临时骷髅增伤
+        if (u.tmp && (u.bondMul || (u.ultMul && u.ultMul > 1))) dm *= (u.bondMul || u.ultMul);
         if (this.has('sk_crit') && Math.random() < 0.2) dm *= 2;
         if (this.has('sk_stun') && Math.random() < 0.2 && !tgt.boss) tgt.stunT = Math.max(tgt.stunT || 0, 0.6);
-        damageEnemy(tgt, dm, dx / d * 30, dy / d * 30, '#ffe8c0', 'skeleton');
+        // 羁绊·掩护冲锋：震地震晕的敌人受骷髅兵伤害 ×2
+        if (G.comboSet.has('shieldcharge') && (tgt.quakeT || 0) > 0) dm *= 2;
+        // P2.4 B 形态：骸骨巨像攻击附带击退
+        const kb = this.isB() ? BALANCE.evoB.skeleton.knockback : 30;
+        damageEnemy(tgt, dm, dx / d * kb, dy / d * kb, '#ffe8c0', 'skeleton');
         G.effects.push({ type: 'slash', x: tgt.x, y: tgt.y, t: 0.12, ttl: 0.12, a: Math.atan2(dy, dx) });
         // 横扫劈砍
         if (this.has('sk_cleave') && Math.random() < 0.15) {
           G.effects.push({ type: 'quake', x: u.x, y: u.y, r: 22, t: 0.2, ttl: 0.2 });
           Grid.query(u.x, u.y, 22, e2 => { if (e2 !== tgt) damageEnemy(e2, dm * 0.6, 0, 0, '#ffe8c0', 'skeleton'); });
+        }
+        // 战吼横扫（天赋树新节点）：独立大范围横扫
+        if (this.has('sk_warcry') && Math.random() < BALANCE.talents.n.sk_warcryProb) {
+          const wr = BALANCE.talents.n.sk_warcryR;
+          G.effects.push({ type: 'quake', x: u.x, y: u.y, r: wr, t: 0.2, ttl: 0.2 });
+          Grid.query(u.x, u.y, wr, e2 => { if (e2 !== tgt) damageEnemy(e2, dm * 0.6, 0, 0, '#ffe8c0', 'skeleton'); });
         }
         // 亡者唤醒
         if (tgt.dead && this.has('sk_revive') && Math.random() < 0.25 && countTmpUnits(this.units) < 5) {
@@ -770,8 +1062,8 @@ class SkeletonSummon extends BaseSummon {
     });
   }
   draw() {
-    const img = this.evolved ? 'skelgeneral' : 'skeleton';
-    const sc = this.has('sk_giant') ? 1.18 : 1;
+    const img = this.isB() ? 'skelgiant' : (this.isA() ? 'skelgeneral' : 'skeleton');
+    const sc = (this.has('sk_giant') ? 1.18 : 1) * (this.isB() ? BALANCE.evoB.skeleton.sizeMul : 1);
     for (const u of this.units) {
       if (this.chargeT > 0) blob(u.x, u.y + 2, 9, 'rgba(255,60,60,0.25)');
       drawAlly(img, u.x, u.y, sc, u.face < 0, u.tmp ? 0.8 : 1);
@@ -782,9 +1074,9 @@ class SkeletonSummon extends BaseSummon {
 class FireSpriteSummon extends BaseSummon {
   constructor() { super('firesprite'); this.units = []; this.breathCd = 6; this.rainCd = 9; }
   count() { return (this.lvl >= 4 ? 2 : 1) + plv('horn'); }
-  dmg() { return (this.evolved ? 28 : [10, 14, 14, 20][this.lvl - 1]) * G.dmgMulV * this.cMul() * (this.has('fs_soul') ? 1.2 : 1); }
-  cd() { return (this.evolved ? 0.85 : [1.6, 1.4, 1.1, 1.0][this.lvl - 1]) / (G.atkMulV * this.cAtk()) * (this.has('fs_rapid') ? 0.85 : 1); }
-  pierce() { return this.evolved ? 2 : (this.lvl >= 3 ? 1 : 0); }
+  dmg() { return (this.isB() ? 28 : (this.isA() ? 28 : [10, 14, 14, 20][this.lvl - 1])) * G.dmgMulV * this.cMul() * (this.has('fs_soul') ? 1.2 : 1) * (this.isB() ? BALANCE.evoB.firesprite.burnMul : 1); }
+  cd() { return (this.isA() ? 0.85 : (this.isB() ? 0.85 : [1.6, 1.4, 1.1, 1.0][this.lvl - 1])) / (G.atkMulV * this.cAtk()) * (this.has('fs_rapid') ? 0.85 : 1); }
+  pierce() { return this.isB() ? 2 : (this.isA() ? 2 : (this.lvl >= 3 ? 1 : 0)); }
   update(dt) {
     const p = G.player, n = this.count();
     while (this.units.length < n) this.units.push({ a: Math.random() * Math.PI * 2, cd: rand(0.2, 0.8), x: p.x, y: p.y });
@@ -799,14 +1091,17 @@ class FireSpriteSummon extends BaseSummon {
         const tgt = nearestEnemy(u.x, u.y, 340);
         if (tgt) {
           u.cd = this.cd();
-          const burnDps = (this.has('fs_soul') ? 8 : 4) * G.dmgMulV;
+          const burnDps = (this.has('fs_soul') ? 8 : (this.has('fs_burn') ? 4 : (this.has('fs_ember') ? 3 : 0))) * G.dmgMulV;
           const fire = (t2, mul) => {
             const d = Math.hypot(t2.x - u.x, t2.y - u.y) || 1;
+            const eb = this.isB() ? BALANCE.evoB.firesprite : null;
             G.projectiles.push({
               x: u.x, y: u.y, vx: (t2.x - u.x) / d * 300, vy: (t2.y - u.y) / d * 300,
               dmg: this.dmg() * mul, pierce: this.pierce(), life: 1.3, hit: new Set(), src: 'firesprite',
-              boomR: this.evolved ? 36 : (this.has('fs_boom') ? 22 : 0),
-              burn: (this.has('fs_burn') || this.has('fs_soul')) ? burnDps : 0,
+              boomR: eb ? 0 : (this.isA() ? 36 : (this.has('fs_boom') ? 22 : (this.has('fs_concuss') ? BALANCE.talents.n.fs_concuss : 0))),
+              burn: burnDps,
+              burnDur: this.has('fs_ember') ? Math.round(2 * (1 + BALANCE.talents.n.fs_ember)) : 2,
+              evoBPool: eb,   // B 形态：命中留火海
             });
           };
           fire(tgt, 1);
@@ -815,6 +1110,13 @@ class FireSpriteSummon extends BaseSummon {
             const v2 = new Set([tgt]);
             const tgt2 = nearestEnemy(u.x, u.y, 340, v2) || tgt;
             fire(tgt2, 0.6);
+          }
+          // 连珠火球（天赋树新节点）：额外 1 颗
+          if (this.has('fs_salvo')) {
+            const v3 = new Set([tgt]);
+            if (this.has('fs_twin')) v3.add(nearestEnemy(u.x, u.y, 340, v3) || tgt);
+            const tgt3 = nearestEnemy(u.x, u.y, 340, v3) || tgt;
+            fire(tgt3, 0.5);
           }
           Sfx.shoot();
         } else u.cd = 0.3;
@@ -841,7 +1143,7 @@ class FireSpriteSummon extends BaseSummon {
         } else this.rainCd = 1;
       }
     }
-    if (this.evolved) {
+    if (this.isA()) {
       this.breathCd -= dt;
       if (this.breathCd <= 0) {
         const tgt = nearestEnemy(p.x, p.y, 340);
@@ -858,16 +1160,20 @@ class FireSpriteSummon extends BaseSummon {
     }
   }
   draw() {
-    const img = this.evolved ? 'flamedemon' : 'firesprite';
+    const img = this.isB() ? 'flameember' : (this.isA() ? 'flamedemon' : 'firesprite');
     for (const u of this.units) drawAlly(img, u.x, u.y + Math.sin(G.time * 5 + u.a) * 2, 1, false);
   }
 }
 
 class HawkSummon extends BaseSummon {
   constructor() { super('hawk'); this.a = 0; this.cdT = 1; this.stormCd = 5; this.novaCd = 8; this.x = 0; this.y = 0; this.face = 1; }
-  chains() { return (this.evolved ? 8 : [3, 4, 5, 6][this.lvl - 1]) + (this.has('hk_chain') ? 1 : 0); }
-  dmg() { return (this.evolved ? 30 : [12, 14, 18, 22][this.lvl - 1]) * G.dmgMulV * this.cMul(); }
-  cd() { return (this.evolved ? 2.0 : [3.4, 3.0, 2.6, 2.3][this.lvl - 1]) / (G.atkMulV * this.cAtk()); }
+  chains() {
+    let base = (this.isA() ? 8 : [3, 4, 5, 6][this.lvl - 1]) + (this.has('hk_chain') ? 1 : 0) + (this.has('hk_overload') ? BALANCE.talents.n.hk_overload : 0);
+    if (this.isB()) { const eb = BALANCE.evoB.hawk; base = Math.max(eb.chainFloor, Math.ceil(base * eb.chainMul)); }
+    return base;
+  }
+  dmg() { return (this.isB() ? 30 * BALANCE.evoB.hawk.dmgMul : (this.isA() ? 30 : [12, 14, 18, 22][this.lvl - 1])) * G.dmgMulV * this.cMul() * (this.has('hk_static') ? (1 + BALANCE.talents.n.hk_static) : 1); }
+  cd() { return (this.isA() ? 2.0 : (this.isB() ? 2.0 : [3.4, 3.0, 2.6, 2.3][this.lvl - 1])) / (G.atkMulV * this.cAtk() * (this.has('hk_surge') ? (1 + BALANCE.talents.n.hk_surge) : 1)) * stormAtkFactor(); }
   doChain(first, mult) {
     const visited = new Set();
     const pts = [{ x: this.x, y: this.y }];
@@ -876,7 +1182,9 @@ class HawkSummon extends BaseSummon {
       visited.add(cur);
       pts.push({ x: cur.x, y: cur.y });
       last = cur;
-      if (this.has('hk_mark')) cur.vulnT = Math.max(cur.vulnT || 0, 3);
+      if (this.has('hk_mark') || this.isB()) cur.vulnT = Math.max(cur.vulnT || 0, this.isB() ? BALANCE.evoB.hawk.markT : 3);
+      // 羁绊·雷刃共振：被闪电命中的敌人 2 秒内受飞剑伤害 +40%
+      if (G.comboSet.has('resoblade')) cur.shockT = Math.max(cur.shockT || 0, 2);
       let dm = this.dmg() * mult;
       if (this.has('hk_super') && (cur.frozen > 0 || cur.stunT > 0)) dm *= 1.5;   // 超导
       // 羁绊·雷火引爆：灼烧目标被闪电命中即爆炸
@@ -885,7 +1193,12 @@ class HawkSummon extends BaseSummon {
         Grid.query(cur.x, cur.y, 30, e2 => { if (e2 !== cur) damageEnemy(e2, 22 * G.dmgMulV, 0, 0, '#ff9040', 'hawk'); });
       }
       damageEnemy(cur, dm, 0, 0, '#9fdcff', 'hawk');
-      cur = nearestEnemy(cur.x, cur.y, 150, visited);
+      // 风雷羁绊二档：风雷系攻击 20% 概率追加一道小闪电
+      if (clanBondTier('storm') >= 2 && Math.random() < BALANCE.bonds.storm.boltChance) bondStormBolt(cur.x, cur.y);
+      // 羁绊·蜂雷天罗：被蜂针标记的敌人被闪电链优先索敌
+      cur = G.comboSet.has('beesthunder')
+        ? nearestEnemyMarked(cur.x, cur.y, 150, visited, 'huntT') || nearestEnemy(cur.x, cur.y, 150, visited)
+        : nearestEnemy(cur.x, cur.y, 150, visited);
     }
     // 天罚落雷：链尾轰一发范围落雷
     if (this.has('hk_judge') && last) {
@@ -929,7 +1242,7 @@ class HawkSummon extends BaseSummon {
         } else this.novaCd = 0.5;
       }
     }
-    if (this.evolved) {
+    if (this.isA()) {
       this.stormCd -= dt;
       if (this.stormCd <= 0) {
         this.stormCd = 5;
@@ -946,15 +1259,15 @@ class HawkSummon extends BaseSummon {
     }
   }
   draw() {
-    drawAlly(this.evolved ? 'stormlord' : 'hawk', this.x, this.y + Math.sin(G.time * 6) * 2, 1, this.face < 0);
+    drawAlly(this.isB() ? 'stormjudge' : (this.isA() ? 'stormlord' : 'hawk'), this.x, this.y + Math.sin(G.time * 6) * 2, 1, this.face < 0);
   }
 }
 
 class TurtleSummon extends BaseSummon {
   constructor() { super('turtle'); this.x = 0; this.y = 0; this.tick = 0; this.thorn = 0; this.freezeCd = 6; this.eroT = 0; this.novaCd = 10; this.init = false; }
-  radius() { return (this.evolved ? 150 : [80, 95, 110, 125][this.lvl - 1]) * (this.has('tt_wide') ? 1.2 : 1); }
-  slow() { return (this.evolved ? 0.5 : 0.35) + (this.has('tt_deep') ? 0.15 : 0); }
-  dmg() { return (this.evolved ? 24 : [10, 12, 16, 20][this.lvl - 1]) * G.dmgMulV * this.cMul(); }
+  radius() { return (this.isB() ? 150 * BALANCE.evoB.turtle.radiusMul : (this.isA() ? 150 : [80, 95, 110, 125][this.lvl - 1])) * (this.has('tt_wide') ? 1.2 : 1) * (this.has('tt_glacier') ? (1 + BALANCE.talents.n.tt_glacier) : 1); }
+  slow() { return (this.isB() ? 0.5 : (this.isA() ? 0.5 : 0.35)) + (this.has('tt_deep') ? 0.15 : 0); }
+  dmg() { return (this.isA() ? 24 : (this.isB() ? 24 : [10, 12, 16, 20][this.lvl - 1])) * G.dmgMulV * this.cMul(); }
   update(dt) {
     const p = G.player;
     if (!this.init) { this.x = p.x; this.y = p.y + 20; this.init = true; }
@@ -967,6 +1280,7 @@ class TurtleSummon extends BaseSummon {
       Grid.query(this.x, this.y, 26, e => {
         const dd = Math.hypot(e.x - this.x, e.y - this.y) || 1;
         damageEnemy(e, this.dmg(), (e.x - this.x) / dd * 90, (e.y - this.y) / dd * 90, '#bfe6ff', 'turtle');
+        applyFrostBondSlow(e);   // 冰霜羁绊一档：减速
       });
     }
     // 寒气侵蚀
@@ -974,7 +1288,8 @@ class TurtleSummon extends BaseSummon {
       this.eroT -= dt;
       if (this.eroT <= 0) {
         this.eroT = 0.5;
-        Grid.query(this.x, this.y, this.radius(), e => damageEnemy(e, 3 * G.dmgMulV * this.cMul(), 0, 0, '#bfe6ff', 'turtle'));
+        const erodeDmg = 3 * G.dmgMulV * this.cMul() * (this.has('tt_iceage') ? (1 + BALANCE.talents.n.tt_iceage) : 1);
+        Grid.query(this.x, this.y, this.radius(), e => damageEnemy(e, erodeDmg, 0, 0, '#bfe6ff', 'turtle'));
       }
     }
     // 极寒新星
@@ -990,7 +1305,7 @@ class TurtleSummon extends BaseSummon {
         } else this.novaCd = 0.5;
       }
     }
-    if (this.evolved) {
+    if (this.isA()) {
       this.thorn -= dt;
       if (this.thorn <= 0) {
         this.thorn = 0.5;
@@ -1003,6 +1318,14 @@ class TurtleSummon extends BaseSummon {
         G.effects.push({ type: 'freeze', x: this.x, y: this.y, t: 0.5, ttl: 0.5, r: this.radius() });
         Sfx.zap();
       }
+    } else if (this.isB()) {
+      // B 形态：冰刺反甲强化 + 范围内玩家减伤
+      this.thorn -= dt;
+      if (this.thorn <= 0) {
+        this.thorn = 0.5;
+        const tdmg = 4 * BALANCE.evoB.turtle.thornMul * G.dmgMulV * this.cMul();
+        Grid.query(this.x, this.y, this.radius(), e => damageEnemy(e, tdmg, 0, 0, '#bfe6ff', 'turtle'));
+      }
     }
   }
   draw() {
@@ -1011,15 +1334,18 @@ class TurtleSummon extends BaseSummon {
     ctx.strokeStyle = 'rgba(140,210,255,0.35)';
     ctx.lineWidth = 1;
     ctx.beginPath(); ctx.arc(this.x, this.y, r, 0, Math.PI * 2); ctx.stroke();
-    drawAlly(this.evolved ? 'glacier' : 'turtle', this.x, this.y, 1, false);
+    drawAlly(this.isB() ? 'iceguardian' : (this.isA() ? 'glacier' : 'turtle'), this.x, this.y, 1, false);
   }
 }
 
 class WolfSummon extends BaseSummon {
-  constructor() { super('wolf'); this.units = []; this.frenzyT = 0; }
-  count() { return [1, 2, 2, 3][this.lvl - 1] + plv('horn') + (this.evolved ? 2 : 0); }
-  dmg() { return (this.evolved ? 38 : [14, 16, 22, 26][this.lvl - 1]) * G.dmgMulV * this.cMul() * (this.has('wf_pack') ? 1 + 0.06 * this.units.length : 1); }
-  dashCd() { return (this.evolved ? 0.9 : [1.6, 1.4, 1.2, 1.1][this.lvl - 1]) / (G.atkMulV * this.cAtk()) * (this.frenzyT > 0 ? 0.7 : 1); }
+  constructor() { super('wolf'); this.units = []; this.frenzyT = 0; this.ultDmgT = 0; this.ultDmgMul = 1; }
+  count() {
+    if (this.isB()) return BALANCE.evoB.wolf.countFixed;
+    return [1, 2, 2, 3][this.lvl - 1] + plv('horn') + (this.isA() ? 2 : 0) + (this.has('wf_howl') ? BALANCE.talents.n.wf_howl : 0);
+  }
+  dmg() { return (this.isB() ? 38 * BALANCE.evoB.wolf.dmgMul : (this.isA() ? 38 : [14, 16, 22, 26][this.lvl - 1])) * G.dmgMulV * this.cMul() * (this.has('wf_pack') ? 1 + 0.06 * this.units.length : 1) * (this.has('wf_alpha') ? 1 + BALANCE.talents.n.wf_alpha * this.units.length : 1) * (this.ultDmgT > 0 ? this.ultDmgMul : 1); }
+  dashCd() { return (this.isB() ? 0.9 * BALANCE.evoB.wolf.dashCdMul : (this.isA() ? 0.9 : [1.6, 1.4, 1.2, 1.1][this.lvl - 1])) / (G.atkMulV * this.cAtk()) * (this.frenzyT > 0 ? 0.7 : 1) * (this.has('wf_swift') ? (1 - BALANCE.talents.n.wf_swift) : 1) * stormAtkFactor(); }
   startDash(u) {
     const tgt = nearestEnemy(G.player.x, G.player.y, 380);
     if (!tgt) return false;
@@ -1033,6 +1359,7 @@ class WolfSummon extends BaseSummon {
   update(dt) {
     const p = G.player, n = this.count();
     if (this.frenzyT > 0) this.frenzyT -= dt;
+    if (this.ultDmgT > 0) this.ultDmgT -= dt;
     while (this.units.length < n) {
       this.units.push({ x: p.x + rand(-24, 24), y: p.y + rand(-24, 24), state: 'idle', cd: rand(0.3, 1), vx: 0, vy: 0, t: 0, hit: null, face: 1, trailT: 0, chain: 0, gotKill: false });
     }
@@ -1057,8 +1384,12 @@ class WolfSummon extends BaseSummon {
           let dm = this.dmg();
           if (this.has('wf_hunt') && e.hp < e.maxhp * 0.3) dm *= 2;          // 猎杀本能
           if (G.comboSet.has('huntmark') && e.huntT > 0) dm *= 1.3;          // 羁绊·围猎本能
+          // 羁绊·燎原突袭：影狼突袭灼烧中的敌人伤害 ×1.5
+          if (G.comboSet.has('scorchedraid') && e.dotKind === 'burn' && e.dotT > 0) dm *= 1.5;
           if (this.has('wf_bleed')) applyDot(e, 5 * G.dmgMulV, 2, '#d8b0ff', 'wolf', 'bleed'); // 撕裂利爪
           damageEnemy(e, dm, u.vx * 0.12, u.vy * 0.12, '#d8b0ff', 'wolf');
+          // 风雷羁绊二档：风雷系攻击 20% 概率追加一道小闪电
+          if (clanBondTier('storm') >= 2 && Math.random() < BALANCE.bonds.storm.boltChance) bondStormBolt(e.x, e.y);
           if (e.dead) {
             u.gotKill = true;
             if (this.has('wf_rage')) {                                       // 嗜血狂怒
@@ -1067,7 +1398,7 @@ class WolfSummon extends BaseSummon {
             }
           }
         });
-        if (this.evolved) {
+        if (this.isA()) {
           u.trailT -= dt;
           if (u.trailT <= 0) { u.trailT = 0.05; G.trails.push({ x: u.x, y: u.y, t: 1.1, ttl: 1.1 }); }
         }
@@ -1091,19 +1422,20 @@ class WolfSummon extends BaseSummon {
     });
   }
   draw() {
-    const img = this.evolved ? 'wolfking' : 'wolf';
+    const img = this.isB() ? 'wolfhunter' : (this.isA() ? 'wolfking' : 'wolf');
+    const sc = this.isB() ? BALANCE.evoB.wolf.sizeMul : 1;
     for (const u of this.units) {
       if (u.state === 'dash') blob(u.x, u.y + 3, 8, 'rgba(150,80,255,0.25)');
       if (this.frenzyT > 0) blob(u.x, u.y + 2, 7, 'rgba(255,60,60,0.18)');
-      drawAlly(img, u.x, u.y, 1, u.face < 0);
+      drawAlly(img, u.x, u.y, sc, u.face < 0);
     }
   }
 }
 
 class ButterflySummon extends BaseSummon {
-  constructor() { super('butterfly'); this.a = 0; this.beamCd = 8; this.beamT = 0; this.beamA = 0; this.beamTick = 0; this.healAcc = 0; this.flashCd = 7; this.guardCd = 0; this.boltCd = 6; this.px = 0; this.py = 0; }
-  heal() { return (this.evolved ? 3.2 : [0.8, 1.1, 1.5, 2.0][this.lvl - 1]) * this.cMul() * (this.has('bf_heal') ? 1.4 : 1); }
-  aura() { return (this.evolved ? 1.3 : [1.08, 1.12, 1.16, 1.2][this.lvl - 1]) + (this.has('bf_inspire') ? 0.08 : 0); }
+  constructor() { super('butterfly'); this.a = 0; this.beamCd = 8; this.beamT = 0; this.beamA = 0; this.beamTick = 0; this.healAcc = 0; this.flashCd = 7; this.guardCd = 0; this.boltCd = 6; this.rayT = 0; this.px = 0; this.py = 0; }
+  heal() { return (this.isB() ? 3.2 * BALANCE.evoB.butterfly.healMul : (this.isA() ? 3.2 : [0.8, 1.1, 1.5, 2.0][this.lvl - 1])) * this.cMul() * (this.has('bf_heal') ? 1.4 : 1) * (this.has('bf_sanc') ? (1 + BALANCE.talents.n.bf_sanc) : 1); }
+  aura() { return (this.isA() ? 1.3 : (this.isB() ? 1.15 : [1.08, 1.12, 1.16, 1.2][this.lvl - 1])) + (this.has('bf_inspire') ? 0.08 : 0); }
   update(dt) {
     const p = G.player;
     this.a += dt * 2.4;
@@ -1122,9 +1454,10 @@ class ButterflySummon extends BaseSummon {
         // 圣光护盾：溢出治疗转护盾
         let toShield = 0;
         if (this.has('bf_shield')) {
+          const shieldCap = this.has('bf_aegis') ? BALANCE.talents.n.bf_aegis : 25;
           const over = h - toHp;
           if (over > 0) {
-            toShield = Math.min(25 - p.shield, over);
+            toShield = Math.min(shieldCap - p.shield, over);
             if (toShield > 0) p.shield += toShield;
           }
         }
@@ -1145,6 +1478,14 @@ class ButterflySummon extends BaseSummon {
           });
           Sfx.zap();
         } else this.flashCd = 0.5;
+      }
+    }
+    // 圣光光环（天赋树新节点）：周期性灼伤周围敌人
+    if (this.has('bf_ray')) {
+      this.rayT -= dt;
+      if (this.rayT <= 0) {
+        this.rayT = 0.6;
+        Grid.query(p.x, p.y, 80, e => damageEnemy(e, BALANCE.talents.n.bf_ray * G.dmgMulV * this.cMul(), 0, 0, '#fff6cf', 'butterfly'));
       }
     }
     // 圣光弹幕
@@ -1172,7 +1513,7 @@ class ButterflySummon extends BaseSummon {
         if (shot) Sfx.shoot();
       }
     }
-    if (this.evolved) {
+    if (this.isA()) {
       if (this.beamT > 0) {
         this.beamT -= dt;
         this.beamA += dt * 4.2;
@@ -1190,6 +1531,34 @@ class ButterflySummon extends BaseSummon {
         this.beamCd -= dt;
         if (this.beamCd <= 0) { this.beamCd = 8; this.beamT = 1.4; this.beamA = Math.random() * Math.PI * 2; Sfx.zap(); }
       }
+    } else if (this.isB()) {
+      // B 形态：圣光弹幕持续轰炸 + 眩晕光环
+      this.boltCd -= dt;
+      if (this.boltCd <= 0) {
+        this.updatePos();
+        const eb = BALANCE.evoB.butterfly;
+        const visited = new Set();
+        let shot = 0;
+        for (let i = 0; i < 3; i++) {
+          let tgt = nearestEnemy(this.px, this.py, eb.boltR, visited);
+          if (!tgt) tgt = nearestEnemy(this.px, this.py, eb.boltR);
+          if (!tgt) break;
+          visited.add(tgt);
+          const dd = Math.hypot(tgt.x - this.px, tgt.y - this.py) || 1;
+          G.projectiles.push({
+            x: this.px, y: this.py, vx: (tgt.x - this.px) / dd * 250, vy: (tgt.y - this.py) / dd * 250,
+            spd: 250, dmg: eb.boltDmg * G.dmgMulV * this.cMul(), pierce: 0, life: 2.2, hit: new Set(),
+            src: 'butterfly', kind: 'holy', home: tgt
+          });
+          shot++;
+        }
+        this.boltCd = shot ? eb.boltInterval : 0.5;
+        if (shot) Sfx.shoot();
+      }
+      // 眩晕光环
+      Grid.query(p.x, p.y, BALANCE.evoB.butterfly.stunR, e => {
+        if (!e.boss && Math.random() < dt * 0.5) e.stunT = Math.max(e.stunT || 0, 0.4);
+      });
     }
   }
   updatePos() {
@@ -1204,7 +1573,7 @@ class ButterflySummon extends BaseSummon {
   draw() {
     const p = G.player;
     this.updatePos();
-    if (this.evolved && this.beamT > 0) {
+    if (this.isA() && this.beamT > 0) {
       const ca = Math.cos(this.beamA), sa = Math.sin(this.beamA);
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
@@ -1215,17 +1584,26 @@ class ButterflySummon extends BaseSummon {
       ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + ca * 280, p.y + sa * 280); ctx.stroke();
       ctx.restore();
     }
-    drawAlly(this.evolved ? 'angel' : 'butterfly', this.px, this.py + Math.sin(G.time * 7) * 1.5, 1, false);
+    drawAlly(this.isB() ? 'lightjudge' : (this.isA() ? 'angel' : 'butterfly'), this.px, this.py + Math.sin(G.time * 7) * 1.5, 1, false);
   }
 }
 
 class OrbitBladeSummon extends BaseSummon {
   constructor() { super('orbitblade'); this.a = 0; this.pulseCd = 5; this.pulseT = 0; this.p2Cd = 7; this.p2T = 0; }
-  count() { return [2, 3, 3, 4][this.lvl - 1] + (this.evolved ? 2 : 0) + (this.has('ob_five') ? 1 : 0); }
-  dmg() { return (this.evolved ? 28 : [10, 12, 16, 20][this.lvl - 1]) * G.dmgMulV * this.cMul(); }
-  rotSpd() { return ((this.evolved ? 3.6 : this.lvl >= 4 ? 3.2 : 2.6)) * (0.6 + 0.4 * G.atkMulV * this.cAtk()) * (this.has('ob_spin') ? 1.25 : 1); }
+  count() {
+    let base = [2, 3, 3, 4][this.lvl - 1] + (this.isA() ? 2 : 0) + (this.has('ob_five') ? 1 : 0);
+    if (this.isB()) { const eb = BALANCE.evoB.orbitblade; base = Math.max(eb.countFloor, Math.ceil(base * eb.countMul)); }
+    return base;
+  }
+  dmg() { return (this.isB() ? 28 : (this.isA() ? 28 : [10, 12, 16, 20][this.lvl - 1])) * G.dmgMulV * this.cMul() * (this.has('ob_edge') ? (1 + BALANCE.talents.n.ob_edge) : 1); }
+  rotSpd() {
+    let s = ((this.isA() ? 3.6 : (this.isB() ? 3.6 : (this.lvl >= 4 ? 3.2 : 2.6)))) * (0.6 + 0.4 * G.atkMulV * this.cAtk()) * (this.has('ob_spin') ? 1.25 : 1) * (this.has('ob_swift') ? (1 + BALANCE.talents.n.ob_swift) : 1);
+    // 羁绊·磐石剑阵：魔像持续嘲讽，连携激活即魔像在场，转速 +50%
+    if (G.comboSet.has('rockblade')) s *= 1.5;
+    return s;
+  }
   radius() {
-    if (this.evolved && this.pulseT > 0) {
+    if (this.isA() && this.pulseT > 0) {
       return 46 + Math.sin((1 - this.pulseT / 1.6) * Math.PI) * 70;
     }
     if (this.p2T > 0) {
@@ -1240,9 +1618,13 @@ class OrbitBladeSummon extends BaseSummon {
       e.bladeCd = 0.38;
       const dd = Math.hypot(e.x - p.x, e.y - p.y) || 1;
       let dm = this.dmg();
+      // 暴风绞杀（天赋树新节点）：外扩期间伤害 +30%
+      if (this.has('ob_tempest') && (this.pulseT > 0 || this.p2T > 0)) dm *= (1 + BALANCE.talents.n.ob_tempest);
       if (this.has('ob_bleed') && Math.random() < 0.25) applyDot(e, 4 * G.dmgMulV, 2, '#d8b0ff', 'orbitblade', 'bleed');
       if (this.has('ob_five') && Math.random() < 0.15 && !e.boss) e.frozen = Math.max(e.frozen, 0.5);
       if (G.comboSet.has('shatterice') && e.frozen > 0) dm *= 2;   // 羁绊·碎冰共鸣
+      // 羁绊·雷刃共振：被闪电命中的敌人 2 秒内受飞剑伤害 +40%
+      if (G.comboSet.has('resoblade') && (e.shockT || 0) > 0) dm *= 1.4;
       // 剑气外放
       if (this.has('ob_wave') && Math.random() < 0.2) {
         G.projectiles.push({
@@ -1255,11 +1637,31 @@ class OrbitBladeSummon extends BaseSummon {
   }
   update(dt) {
     this.a += this.rotSpd() * dt;
-    if (this.evolved) {
+    if (this.isA()) {
       if (this.pulseT > 0) this.pulseT -= dt;
       else {
         this.pulseCd -= dt;
         if (this.pulseCd <= 0) { this.pulseCd = 5; this.pulseT = 1.6; Sfx.zap(); }
+      }
+    } else if (this.isB()) {
+      // B 形态：持续射出穿透剑气
+      if (this.pulseT > 0) this.pulseT -= dt;
+      else {
+        this.pulseCd -= dt;
+        if (this.pulseCd <= 0) {
+          const eb = BALANCE.evoB.orbitblade;
+          this.pulseCd = eb.waveInterval;
+          const p = G.player;
+          for (let i = 0; i < this.count(); i++) {
+            const ang = this.a + i / this.count() * Math.PI * 2 + Math.random() * 0.3;
+            G.projectiles.push({
+              x: p.x + Math.cos(ang) * this.radius(), y: p.y + Math.sin(ang) * this.radius(),
+              vx: Math.cos(ang) * 280, vy: Math.sin(ang) * 280,
+              dmg: this.dmg() * eb.waveDmgMul, pierce: 3, life: 0.8, hit: new Set(), src: 'orbitblade', kind: 'wave'
+            });
+          }
+          Sfx.zap();
+        }
       }
     } else if (this.has('ob_storm')) {
       // 剑刃风暴
@@ -1282,28 +1684,30 @@ class OrbitBladeSummon extends BaseSummon {
       }
     }
   }
-  drawBlade(img, oimg, bx, by, ang) {
+  drawBlade(img, oimg, bx, by, ang, sc) {
+    sc = sc || 1;
     ctx.save();
     ctx.translate(bx, by);
     ctx.rotate(ang + Math.PI / 2);
     ctx.globalAlpha = 0.85;
-    ctx.drawImage(oimg, -oimg.width / 2, -oimg.height / 2);
+    ctx.drawImage(oimg, -oimg.width / 2 * sc, -oimg.height / 2 * sc, oimg.width * sc, oimg.height * sc);
     ctx.globalAlpha = 1;
-    ctx.drawImage(img, -img.width / 2, -img.height / 2);
+    ctx.drawImage(img, -img.width / 2 * sc, -img.height / 2 * sc, img.width * sc, img.height * sc);
     ctx.restore();
   }
   draw() {
     const p = G.player, n = this.count(), r = this.radius();
-    const key = this.evolved ? 'orbitblade2' : 'orbitblade';
+    const key = this.isB() ? 'bladeaura' : (this.isA() ? 'orbitblade2' : 'orbitblade');
     const img = Sprites[key], oimg = SpritesO[key];
+    const bsc = this.isB() ? BALANCE.evoB.orbitblade.sizeMul : 1;
     for (let i = 0; i < n; i++) {
       const ang = this.a + i / n * Math.PI * 2;
-      this.drawBlade(img, oimg, p.x + Math.cos(ang) * r, p.y + Math.sin(ang) * r, ang);
+      this.drawBlade(img, oimg, p.x + Math.cos(ang) * r, p.y + Math.sin(ang) * r, ang, bsc);
     }
     if (this.has('ob_dual')) {
       for (let i = 0; i < 2; i++) {
         const ang = -this.a * 0.8 + i * Math.PI;
-        this.drawBlade(img, oimg, p.x + Math.cos(ang) * 78, p.y + Math.sin(ang) * 78, ang);
+        this.drawBlade(img, oimg, p.x + Math.cos(ang) * 78, p.y + Math.sin(ang) * 78, ang, bsc);
       }
     }
   }
@@ -1311,33 +1715,38 @@ class OrbitBladeSummon extends BaseSummon {
 
 class GolemSummon extends BaseSummon {
   constructor() { super('golem'); this.x = 0; this.y = 0; this.cd = 2; this.init = false; this.squash = 0; this.afterT = 0; }
-  dmg() { return (this.evolved ? 45 : [15, 18, 24, 30][this.lvl - 1]) * G.dmgMulV * this.cMul(); }
-  slamCd() { return (this.evolved ? 2.6 : [4, 3.6, 3.2, 2.8][this.lvl - 1]) / (G.atkMulV * this.cAtk()); }
-  slamR() { return (this.evolved ? 110 : [60, 65, 70, 75][this.lvl - 1]) * (this.has('gl_shield') ? 1.25 : 1); }
-  tauntR() { return (this.evolved ? 160 : [90, 100, 110, 120][this.lvl - 1]) * (this.has('gl_taunt') ? 1.3 : 1); }
+  dmg() { return (this.isB() ? 45 : (this.isA() ? 45 : [15, 18, 24, 30][this.lvl - 1])) * G.dmgMulV * this.cMul(); }
+  slamCd() { return (this.isA() ? 2.6 : (this.isB() ? 2.6 : [4, 3.6, 3.2, 2.8][this.lvl - 1])) / (G.atkMulV * this.cAtk()); }
+  slamR() { return (this.isA() ? 110 : (this.isB() ? 110 : [60, 65, 70, 75][this.lvl - 1])) * (this.has('gl_shield') ? 1.25 : 1); }
+  tauntR() { return (this.isB() ? 160 * BALANCE.evoB.golem.tauntMul : (this.isA() ? 160 : [90, 100, 110, 120][this.lvl - 1])) * (this.has('gl_taunt') ? 1.3 : 1) * (this.has('gl_provoke') ? (1 + BALANCE.talents.n.gl_provoke) : 1); }
   doSlam(mul) {
-    const R = this.slamR(), stun = this.evolved ? 1.0 : 0.5;
+    const R = this.slamR(), stun = this.isA() ? 1.0 : (this.isB() ? 1.0 : 0.5);
+    const slamMul = mul * (this.has('gl_slam') ? (1 + BALANCE.talents.n.gl_slam) : 1);
     G.effects.push({ type: 'quake', x: this.x, y: this.y, r: R, t: 0.4, ttl: 0.4 });
     Grid.query(this.x, this.y, R, e => {
       const dd = Math.hypot(e.x - this.x, e.y - this.y) || 1;
       e.stunT = Math.max(e.stunT || 0, stun);
+      // 羁绊·掩护冲锋：震地震晕的敌人受骷髅兵伤害 ×2
+      if (G.comboSet.has('shieldcharge')) e.quakeT = Math.max(e.quakeT || 0, 2);
       if (G.comboSet.has('frostquake') && !e.boss) e.frozen = Math.max(e.frozen, 1.2);   // 羁绊·震土封冰
-      damageEnemy(e, this.dmg() * mul, (e.x - this.x) / dd * 120, (e.y - this.y) / dd * 120, '#d8d8e8', 'golem');
+      damageEnemy(e, this.dmg() * slamMul, (e.x - this.x) / dd * 120, (e.y - this.y) / dd * 120, '#d8d8e8', 'golem');
+      applyFrostBondSlow(e);   // 冰霜羁绊一档：减速
     });
     // 飞石四溅
     if (this.has('gl_rock')) {
-      for (let i = 0; i < 3; i++) {
+      const rockN = 3 + (this.has('gl_crater') ? BALANCE.talents.n.gl_crater : 0);
+      for (let i = 0; i < rockN; i++) {
         const a = Math.random() * Math.PI * 2;
         G.projectiles.push({
           x: this.x, y: this.y - 6, vx: Math.cos(a) * 220, vy: Math.sin(a) * 220,
-          dmg: this.dmg() * 0.5, pierce: 0, life: 0.5, hit: new Set(), src: 'golem', kind: 'rock'
+          dmg: this.dmg() * 0.5 * (this.has('gl_crater') ? 1.2 : 1), pierce: 0, life: 0.5, hit: new Set(), src: 'golem', kind: 'rock'
         });
       }
     }
     // 地裂：留下减速灼伤裂地带
     if (this.has('gl_fissure')) spawnPool(this.x, this.y, R * 0.7, this.dmg() * 0.25, 3, 'golem', { noDot: true, hue: 'orange', slow: 0.3 });
     Sfx.slam();
-    if (this.evolved) G.shake = Math.max(G.shake, 0.12);
+    if (this.isA()) G.shake = Math.max(G.shake, 0.12);
   }
   update(dt) {
     const p = G.player;
@@ -1348,13 +1757,22 @@ class GolemSummon extends BaseSummon {
     let tx, ty;
     if (tgt && dp < 240) { tx = tgt.x; ty = tgt.y; } else { tx = p.x - 26; ty = p.y - 10; }
     const dx = tx - this.x, dy = ty - this.y, d = Math.hypot(dx, dy) || 1;
-    const spd = dp > 220 ? 200 : 65;
+    const spdMul = this.isB() ? BALANCE.evoB.golem.spdMul : 1;
+    const spd = (dp > 220 ? 200 : 65) * spdMul;
     if (d > 10) { this.x += dx / d * spd * dt; this.y += dy / d * spd * dt; }
     G.golemPos = { x: this.x, y: this.y };
     // 嘲讽
     Grid.query(this.x, this.y, this.tauntR(), e => {
       if (!e.boss && !e.mini && !e.elite) e.tauntT = 0.6;
     });
+    // P2.4 B 形态：磐岩堡垒持续为玩家充能护盾
+    if (this.isB()) {
+      this.shieldCd = (this.shieldCd || 0) - dt;
+      if (this.shieldCd <= 0) {
+        this.shieldCd = BALANCE.evoB.golem.shieldInterval;
+        p.shield = Math.min(40, p.shield + BALANCE.evoB.golem.shieldAmt);
+      }
+    }
     // 余震：延迟二段震击
     if (this.afterT > 0) {
       this.afterT -= dt;
@@ -1376,17 +1794,17 @@ class GolemSummon extends BaseSummon {
     }
   }
   draw() {
-    const sc = this.squash > 0 ? 1.12 : 1;
-    drawAlly(this.evolved ? 'golem2' : 'golem', this.x, this.y, sc, false);
+    const sc = (this.squash > 0 ? 1.12 : 1) * (this.isB() ? BALANCE.evoB.golem.sizeMul : 1);
+    drawAlly(this.isB() ? 'rockfortress' : (this.isA() ? 'golem2' : 'golem'), this.x, this.y, sc, false);
   }
 }
 
 // ---------- 新召唤物：毒蛙 ----------
 class FrogSummon extends BaseSummon {
   constructor() { super('frog'); this.x = 0; this.y = 0; this.init = false; this.cdT = 1; this.hopT = 0; this.mistCd = 8; this.leapCd = 8; this.face = 1; }
-  dmg() { return (this.evolved ? 16 : [7, 9, 11, 14][this.lvl - 1]) * G.dmgMulV * this.cMul() * (this.has('fg_potent') ? 1.3 : 1); }
-  cd() { return (this.evolved ? 1.4 : [2.2, 2.0, 1.7, 1.6][this.lvl - 1]) / (G.atkMulV * this.cAtk()); }
-  poolR() { return this.evolved ? 44 : [24, 27, 29, 33][this.lvl - 1]; }
+  dmg() { return (this.isB() ? 16 * BALANCE.evoB.frog.dmgMul : (this.isA() ? 16 : [7, 9, 11, 14][this.lvl - 1])) * G.dmgMulV * this.cMul() * (this.has('fg_potent') ? 1.3 : 1); }
+  cd() { return (this.isA() ? 1.4 : (this.isB() ? 1.4 : [2.2, 2.0, 1.7, 1.6][this.lvl - 1])) / (G.atkMulV * this.cAtk()); }
+  poolR() { return (this.evolved ? 44 : [24, 27, 29, 33][this.lvl - 1]) * (this.has('fg_spread') ? (1 + BALANCE.talents.n.fg_spread) : 1); }
   poolSlow() { return this.has('fg_sticky') ? 0.35 : 0; }
   update(dt) {
     const p = G.player;
@@ -1399,7 +1817,7 @@ class FrogSummon extends BaseSummon {
     } else this.hopT += dt * 2;
     this.cdT -= dt;
     if (this.cdT <= 0) {
-      const shots = this.has('fg_twin') ? 2 : 1;  // 双毒腺
+      const shots = (this.has('fg_twin') ? 2 : 1) + (this.has('fg_swarm') ? BALANCE.talents.n.fg_swarm : 0);  // 双毒腺 / 毒弹群射
       const visited = new Set();
       let fired = 0;
       for (let i = 0; i < shots; i++) {
@@ -1433,7 +1851,7 @@ class FrogSummon extends BaseSummon {
         } else this.leapCd = 0.5;
       }
     }
-    if (this.evolved) {
+    if (this.isA()) {
       this.mistCd -= dt;
       if (this.mistCd <= 0) {
         this.mistCd = 8;
@@ -1441,21 +1859,30 @@ class FrogSummon extends BaseSummon {
         banner('瘟疫毒雾！', 1);
         Sfx.zap();
       }
+    } else if (this.isB()) {
+      // B 形态：中毒的残血敌人直接毒发身亡
+      Grid.query(p.x, p.y, 400, e => {
+        if (e.dead || e.boss || e.mini || e.elite) return;
+        if (e.dotKind === 'poison' && e.dotT > 0 && e.hp <= e.maxhp * BALANCE.evoB.frog.executeThresh) {
+          damageEnemy(e, e.hp + 1, 0, 0, '#9be84a', 'frog');
+          G.effects.push({ type: 'poof', x: e.x, y: e.y, t: 0.25, ttl: 0.25, r: 8 });
+        }
+      });
     }
   }
   draw() {
     const hop = Math.abs(Math.sin(this.hopT)) * 4;
-    drawAlly(this.evolved ? 'toadking' : 'frog', this.x, this.y - hop, 1, this.face < 0);
+    drawAlly(this.isB() ? 'toadvenom' : (this.isA() ? 'toadking' : 'frog'), this.x, this.y - hop, 1, this.face < 0);
   }
 }
 
 // ---------- 新召唤物：镰灵 ----------
 class ReaperSummon extends BaseSummon {
-  constructor() { super('reaper'); this.x = 0; this.y = 0; this.init = false; this.cdT = 1; this.face = 1; this.swing = 0; this.doomCd = 12; this.soulCnt = 0; }
-  dmg() { return (this.evolved ? 34 : [13, 16, 21, 26][this.lvl - 1]) * G.dmgMulV * this.cMul(); }
-  cd() { return (this.evolved ? 1.1 : [1.8, 1.6, 1.45, 1.3][this.lvl - 1]) / (G.atkMulV * this.cAtk()); }
-  range() { return (this.evolved ? 40 : [26, 28, 32, 34][this.lvl - 1]) + (this.has('rp_whisper') ? 8 : 0); }
-  threshold() { return (this.evolved ? 0.15 : [0.07, 0.08, 0.09, 0.11][this.lvl - 1]) + (this.has('rp_whisper') ? 0.04 : 0); }
+  constructor() { super('reaper'); this.x = 0; this.y = 0; this.init = false; this.cdT = 1; this.face = 1; this.swing = 0; this.doomCd = 12; this.soulCnt = 0; this.curseT = 0; }
+  dmg() { return (this.isB() ? 34 : (this.isA() ? 34 : [13, 16, 21, 26][this.lvl - 1])) * G.dmgMulV * this.cMul() * (this.curseT > 0 ? BALANCE.talents.n.rp_curseMul : 1); }
+  cd() { return (this.isA() ? 1.1 : (this.isB() ? 1.1 : [1.8, 1.6, 1.45, 1.3][this.lvl - 1])) / (G.atkMulV * this.cAtk()); }
+  range() { return (this.isA() ? 40 : (this.isB() ? 40 : [26, 28, 32, 34][this.lvl - 1])) + (this.has('rp_whisper') ? 8 : 0); }
+  threshold() { return (this.isB() ? 0.15 * BALANCE.evoB.reaper.threshMul : (this.isA() ? 0.15 : [0.07, 0.08, 0.09, 0.11][this.lvl - 1])) + (this.has('rp_whisper') ? 0.04 : 0); }
   execute(e) {
     if (e.dead || e.gone || e.boss || e.mini || e.elite) return false;
     G.dmgStats.reaper = (G.dmgStats.reaper || 0) + Math.max(0, e.hp);
@@ -1465,7 +1892,7 @@ class ReaperSummon extends BaseSummon {
     killEnemy(e);
     G.killStats.reaper = (G.killStats.reaper || 0) + 1;
     this.gainCXP(10 + e.xp * 2);
-    const heal = (this.has('rp_siphon') ? 2 : 0) + (this.evolved ? 2 : 0);  // 灵魂虹吸 / 进化回血
+    const heal = (this.has('rp_siphon') ? 2 : 0) + (this.isA() ? 2 : 0);  // 灵魂虹吸 / A 形态进化回血
     if (heal > 0) G.player.hp = Math.min(G.player.maxhp, G.player.hp + heal);
     // 羁绊·亡灵军团：处决有几率化为临时骷髅
     if (G.comboSet.has('deadlegion') && Math.random() < 0.2) {
@@ -1474,6 +1901,13 @@ class ReaperSummon extends BaseSummon {
         sk.units.push({ x: ex, y: ey, cd: 0, face: 1, tmp: 8 });
         G.effects.push({ type: 'poof', x: ex, y: ey, t: 0.25, ttl: 0.25, r: 8 });
       }
+    }
+    // 羁绊·超度：镰灵处决时圣光蝶立即治疗全队
+    if (G.comboSet.has('salvation')) {
+      const healAmt = 8 * healMul();
+      G.player.hp = Math.min(G.player.maxhp, G.player.hp + healAmt);
+      pushText(G.player.x, G.player.y - 14, '+' + Math.round(healAmt), 0.6, 0.6, '#7dff9a', 6);
+      G.effects.push({ type: 'holy', x: G.player.x, y: G.player.y, t: 0.4, ttl: 0.4 });
     }
     // 灵魂风暴：每处决 5 个爆发镰刃风暴
     if (this.has('rp_storm')) {
@@ -1489,11 +1923,14 @@ class ReaperSummon extends BaseSummon {
         Sfx.zap();
       }
     }
+    // 灵魂诅咒（天赋树新节点）：处决后自身伤害 +20% 持续 6 秒
+    if (this.has('rp_curse')) this.curseT = BALANCE.talents.n.rp_curse;
     return true;
   }
   update(dt) {
     const p = G.player;
     if (!this.init) { this.x = p.x - 18; this.y = p.y + 8; this.init = true; }
+    if (this.curseT > 0) this.curseT -= dt;
     const tgt = nearestEnemy(this.x, this.y, 340);
     let tx, ty;
     if (tgt) { tx = tgt.x; ty = tgt.y; } else { tx = p.x - 22; ty = p.y + 6; }
@@ -1513,8 +1950,19 @@ class ReaperSummon extends BaseSummon {
           Grid.query(this.x, this.y, R, e => {
             if (!e.boss && !e.mini && !e.elite && e.hp <= e.maxhp * th) { this.execute(e); return; }
             const dd = Math.hypot(e.x - this.x, e.y - this.y) || 1;
-            if (this.has('rp_mark')) e.vulnT = Math.max(e.vulnT || 0, 3);   // 死神印记
-            damageEnemy(e, this.dmg() * mul, (e.x - this.x) / dd * 40, (e.y - this.y) / dd * 40, '#d8c8ff', 'reaper');
+            if (this.has('rp_mark') || this.has('rp_hex') || this.isB()) e.vulnT = Math.max(e.vulnT || 0, 3);   // 死神印记 / 印记加深 / B 形态印记
+            let sweepDm = this.dmg() * mul;
+            if (this.has('rp_reap')) sweepDm *= (1 + BALANCE.talents.n.rp_reap);   // 收割利刃
+            if (this.has('rp_hex') && (e.vulnT || 0) > 0) sweepDm *= (1 + BALANCE.talents.n.rp_hex); // 印记加深
+            damageEnemy(e, sweepDm, (e.x - this.x) / dd * 40, (e.y - this.y) / dd * 40, '#d8c8ff', 'reaper');
+            // P2.4 B 形态：印记引爆 — 已有印记的敌人被横扫时爆炸
+            if (this.isB() && (e.vulnT || 0) > 0 && !e._markBoom) {
+              e._markBoom = true;
+              const eb = BALANCE.evoB.reaper;
+              G.effects.push({ type: 'boom', x: e.x, y: e.y, t: 0.25, ttl: 0.25, r: eb.markExplosionR });
+              Grid.query(e.x, e.y, eb.markExplosionR, e2 => { if (e2 !== e) damageEnemy(e2, eb.markExplosionDmg * G.dmgMulV, 0, 0, '#d8b0ff', 'reaper'); });
+              e._markBoomT = 0.5;
+            }
             if (!e.dead && !e.boss && !e.mini && !e.elite && e.hp <= e.maxhp * th) this.execute(e);
           });
         };
@@ -1541,19 +1989,25 @@ class ReaperSummon extends BaseSummon {
     }
   }
   draw() {
-    drawAlly(this.evolved ? 'reaper2' : 'reaper', this.x, this.y + Math.sin(G.time * 3) * 2, 1, this.face < 0);
+    drawAlly(this.isB() ? 'reapermark' : (this.isA() ? 'reaper2' : 'reaper'), this.x, this.y + Math.sin(G.time * 3) * 2, 1, this.face < 0);
   }
 }
 
 // ---------- 新召唤物：蜂后 ----------
 class QueenBeeSummon extends BaseSummon {
   constructor() { super('queenbee'); this.a = Math.random() * 6; this.cdT = 1; this.burstCd = 10; this.x = 0; this.y = 0; this.ga = 0; }
-  beeCount() { return (this.evolved ? 4 : [2, 3, 3, 3][this.lvl - 1]) + (this.has('qb_extra') ? 1 : 0); }
-  dmg() { return (this.evolved ? 15 : [6, 8, 11, 12][this.lvl - 1]) * G.dmgMulV * this.cMul(); }
-  cd() { return (this.evolved ? 1.2 : [2.4, 2.3, 2.2, 1.8][this.lvl - 1]) / (G.atkMulV * this.cAtk()); }
+  beeCount() {
+    let base = (this.isA() ? 4 : (this.isB() ? 4 : [2, 3, 3, 3][this.lvl - 1])) + (this.has('qb_extra') ? 1 : 0);
+    if (this.isB()) { const eb = BALANCE.evoB.queenbee; base = Math.max(eb.beeFloor, Math.ceil(base * eb.beeMul)); }
+    return base;
+  }
+  dmg() { return (this.isB() ? 15 : (this.isA() ? 15 : [6, 8, 11, 12][this.lvl - 1])) * G.dmgMulV * this.cMul(); }
+  cd() { return (this.isA() ? 1.2 : (this.isB() ? 1.2 : [2.4, 2.3, 2.2, 1.8][this.lvl - 1])) / (G.atkMulV * this.cAtk()); }
   fire(n) {
     const visited = new Set();
     let shot = 0;
+    const beeSpd = 230 * (this.has('qb_hive') ? (1 + BALANCE.talents.n.qb_hive) : 1) * (this.isB() ? BALANCE.evoB.queenbee.spdMul : 1);
+    const ebPierce = this.isB() ? BALANCE.evoB.queenbee.pierce : (this.has('qb_pierce') ? 1 : 0);
     for (let i = 0; i < n; i++) {
       let tgt = nearestEnemy(this.x, this.y, 340, visited);
       if (!tgt) tgt = nearestEnemy(this.x, this.y, 340);
@@ -1561,10 +2015,13 @@ class QueenBeeSummon extends BaseSummon {
       visited.add(tgt);
       const dd = Math.hypot(tgt.x - this.x, tgt.y - this.y) || 1;
       G.projectiles.push({
-        x: this.x, y: this.y, vx: (tgt.x - this.x) / dd * 230, vy: (tgt.y - this.y) / dd * 230,
-        spd: 230, dmg: this.dmg(), pierce: this.has('qb_pierce') ? 1 : 0, life: 2.6, hit: new Set(),
+        x: this.x, y: this.y, vx: (tgt.x - this.x) / dd * beeSpd, vy: (tgt.y - this.y) / dd * beeSpd,
+        spd: beeSpd, dmg: this.dmg(), pierce: ebPierce, life: 2.6, hit: new Set(),
         src: 'queenbee', kind: 'bee',
-        home: tgt, stun: this.has('qb_stun'), poison: this.evolved || this.has('qb_venom')
+        home: tgt, stun: this.has('qb_stun') || this.isB(), poison: this.isA() || this.isB() || this.has('qb_venom'),
+        stunAlways: this.isB() ? 0.8 : 0,
+        poisonMul: this.has('qb_toxin') ? (1 + BALANCE.talents.n.qb_toxin) : 1,
+        poisonDur: this.has('qb_toxicswarm') ? Math.round(2 * (1 + BALANCE.talents.n.qb_toxicswarm)) : 2,
       });
       shot++;
     }
@@ -1622,7 +2079,7 @@ class QueenBeeSummon extends BaseSummon {
         ctx.restore();
       }
     }
-    drawAlly(this.evolved ? 'hivelord' : 'queenbee', this.x, this.y + Math.sin(G.time * 8) * 1.5, 1, false);
+    drawAlly(this.isB() ? 'beeassassin' : (this.isA() ? 'hivelord' : 'queenbee'), this.x, this.y + Math.sin(G.time * 8) * 1.5, 1, false);
   }
 }
 
@@ -1664,81 +2121,112 @@ function castUlt() {
 
 function summonUlt(s) {
   const p = G.player;
+  // P2.3 大招染色：按主修分支附加轻量变体（talentTree 关闭时无变体）
+  const U = FEATURES.talentTree ? BALANCE.talents.ult[s.key] : null;
+  const db = U ? dominantBranch(s) : null;
+  const uv = U && db ? U[db] : null;   // 当前分支变体参数
   switch (s.key) {
     case 'skeleton': {
-      // 白骨天军：召起 8 名临时骸骨武士并触发全军冲锋
-      for (let i = 0; i < 8; i++) {
-        const a = i / 8 * Math.PI * 2;
+      // 白骨天军：召起临时骸骨武士并触发全军冲锋
+      const cnt = uv && uv.count ? uv.count : 8;
+      for (let i = 0; i < cnt; i++) {
+        const a = i / cnt * Math.PI * 2;
         const x = p.x + Math.cos(a) * 32, y = p.y + Math.sin(a) * 32;
-        s.units.push({ x, y, cd: 0, face: 1, tmp: 12 });
+        s.units.push({ x, y, cd: 0, face: 1, tmp: 12, ultMul: uv && uv.tmpMul ? uv.tmpMul : 1 });
         G.effects.push({ type: 'poof', x, y, t: 0.25, ttl: 0.25, r: 8 });
       }
-      s.chargeT = 4;
+      s.chargeT = uv && uv.chargeT ? uv.chargeT : 4;
       break;
     }
     case 'firesprite': {
-      // 焚天火雨：流星轰炸至多 14 个目标
+      // 焚天火雨：流星轰炸多个目标
       const targets = [];
       Grid.query(p.x, p.y, 400, e => targets.push(e));
       shuffle(targets);
-      for (const t of targets.slice(0, 14)) {
-        G.effects.push({ type: 'boom', x: t.x, y: t.y, t: 0.35, ttl: 0.35, r: 36 });
-        Grid.query(t.x, t.y, 36, e => {
+      const cnt = uv && uv.count ? uv.count : 14;
+      const br = uv && uv.boomR ? uv.boomR : 36;
+      const dotDur = uv && uv.dotDur ? uv.dotDur : 3;
+      for (const t of targets.slice(0, cnt)) {
+        G.effects.push({ type: 'boom', x: t.x, y: t.y, t: 0.35, ttl: 0.35, r: br });
+        Grid.query(t.x, t.y, br, e => {
           damageEnemy(e, 40 * G.dmgMulV * s.cMul(), 0, 0, '#ff9040', 'firesprite');
-          applyDot(e, 8 * G.dmgMulV, 3, '#ff9040', 'firesprite', 'burn');
+          applyDot(e, 8 * G.dmgMulV, dotDur, '#ff9040', 'firesprite', 'burn');
         });
+      }
+      // 灼烧流变体：落点留火海
+      if (uv && uv.poolDps) {
+        for (const t of targets.slice(0, cnt)) spawnPool(t.x, t.y, 30, uv.poolDps * G.dmgMulV, 4, 'firesprite', { hue: 'orange' });
       }
       break;
     }
     case 'hawk': {
-      // 雷神之怒：12 道落雷麻痹 + 3 条强化闪电链
+      // 雷神之怒：落雷麻痹 + 强化闪电链
       const targets = [];
       Grid.query(p.x, p.y, 400, e => targets.push(e));
       shuffle(targets);
+      const boltDmg = uv && uv.dmg ? uv.dmg : 30;
+      const stunDur = uv && uv.stun ? uv.stun : 1.2;
       for (const t of targets.slice(0, 12)) {
         G.effects.push({ type: 'bolt', x: t.x, y: t.y, t: 0.3, ttl: 0.3 });
         Grid.query(t.x, t.y, 50, e => {
-          if (!e.boss) e.stunT = Math.max(e.stunT || 0, 1.2);
-          damageEnemy(e, 30 * G.dmgMulV * s.cMul(), 0, 0, '#9fdcff', 'hawk');
+          if (!e.boss) e.stunT = Math.max(e.stunT || 0, stunDur);
+          damageEnemy(e, boltDmg * G.dmgMulV * s.cMul(), 0, 0, '#9fdcff', 'hawk');
         });
       }
-      for (let i = 0; i < 3; i++) {
+      const chainN = uv && uv.chains ? uv.chains : 3;
+      for (let i = 0; i < chainN; i++) {
         const first = nearestEnemy(p.x + rand(-80, 80), p.y + rand(-80, 80), 360);
         if (first) s.doChain(first, 1.5);
       }
       break;
     }
     case 'turtle': {
-      // 绝对零度：全屏冻结 3 秒 + 冰蚀伤害
+      // 绝对零度：全屏冻结 + 冰蚀伤害
+      const freezeDur = uv && uv.freeze ? uv.freeze : 3;
+      const ultDmg = uv && uv.dmg ? uv.dmg : 25;
       Grid.query(p.x, p.y, 420, e => {
-        if (!e.boss) e.frozen = Math.max(e.frozen, 3);
-        damageEnemy(e, 25 * G.dmgMulV * s.cMul(), 0, 0, '#bfe6ff', 'turtle');
+        if (!e.boss) e.frozen = Math.max(e.frozen, freezeDur);
+        damageEnemy(e, ultDmg * G.dmgMulV * s.cMul(), 0, 0, '#bfe6ff', 'turtle');
       });
+      // 守护流变体：冻结时你获得护盾
+      if (uv && uv.shield) p.shield = Math.max(p.shield, uv.shield);
       G.effects.push({ type: 'freeze', x: p.x, y: p.y, t: 0.7, ttl: 0.7, r: 420 });
       break;
     }
     case 'wolf': {
-      // 狼魂狂猎：狂怒 8 秒并全员立刻突袭
-      s.frenzyT = 8;
+      // 狼魂狂猎：狂怒并全员立刻突袭
+      s.frenzyT = uv && uv.frenzy ? uv.frenzy : 8;
+      // 群狼流变体：突袭伤害提升
+      if (uv && uv.dmgMul) { s.ultDmgMul = uv.dmgMul; s.ultDmgT = uv.dur || 8; }
       for (const u of s.units) { u.chain = 0; s.startDash(u); }
+      // 撕裂流变体：突袭附带流血
+      if (uv && uv.bleedDps) Grid.query(p.x, p.y, 200, e => applyDot(e, uv.bleedDps * G.dmgMulV, uv.bleedDur || 3, '#d8b0ff', 'wolf', 'bleed'));
       break;
     }
     case 'butterfly': {
-      // 神圣庇护：满血 + 巨盾 + 3 秒无敌 + 震慑近敌
+      // 神圣庇护：满血 + 巨盾 + 无敌 + 震慑近敌
       p.hp = p.maxhp;
-      p.shield = Math.max(p.shield, 60);
-      p.iframes = Math.max(p.iframes, 3);
-      Grid.query(p.x, p.y, 160, e => { if (!e.boss) e.stunT = Math.max(e.stunT || 0, 1.5); });
+      p.shield = Math.max(p.shield, uv && uv.shield ? uv.shield : 60);
+      p.iframes = Math.max(p.iframes, uv && uv.iframes ? uv.iframes : 3);
+      const sr = uv && uv.stunR ? uv.stunR : 160;
+      Grid.query(p.x, p.y, sr, e => {
+        if (!e.boss) e.stunT = Math.max(e.stunT || 0, 1.5);
+        // 圣光流变体：震慑附带伤害
+        if (uv && uv.dmg) damageEnemy(e, uv.dmg * G.dmgMulV * s.cMul(), 0, 0, '#fff6cf', 'butterfly');
+      });
       break;
     }
     case 'orbitblade': {
-      // 万剑归宗：剑阵外扩 + 16 道全向剑气
-      if (s.evolved) s.pulseT = 1.6; else s.p2T = 1.2;
-      for (let i = 0; i < 16; i++) {
-        const a = i / 16 * Math.PI * 2;
+      // 万剑归宗：剑阵外扩 + 全向剑气
+      const pulse = uv && uv.pulse ? uv.pulse : (s.isA() ? 1.6 : 1.2);
+      if (s.isA()) s.pulseT = pulse; else s.p2T = pulse;
+      const bladeN = uv && uv.blades ? uv.blades : 16;
+      for (let i = 0; i < bladeN; i++) {
+        const a = i / bladeN * Math.PI * 2;
         G.projectiles.push({
           x: p.x, y: p.y, vx: Math.cos(a) * 300, vy: Math.sin(a) * 300,
-          dmg: s.dmg() * 1.5, pierce: 3, life: 1.2, hit: new Set(), src: 'orbitblade', kind: 'wave'
+          dmg: s.dmg() * 1.5, pierce: 3, life: 1.2, hit: new Set(), src: 'orbitblade', kind: 'wave',
+          bleed: db === 'blade'   // 仅剑气流变体：剑气附带流血
         });
       }
       break;
@@ -1746,40 +2234,63 @@ function summonUlt(s) {
     case 'golem': {
       // 天崩地裂：全屏震地眩晕 + 自动余震
       s.squash = 0.3;
-      G.effects.push({ type: 'quake', x: s.x, y: s.y, r: 300, t: 0.5, ttl: 0.5 });
-      Grid.query(s.x, s.y, 300, e => {
-        e.stunT = Math.max(e.stunT || 0, 2);
+      const R = 300;
+      const stun = uv && uv.stun ? uv.stun : 2;
+      const dmgMul = uv && uv.dmgMul ? uv.dmgMul : 1;
+      G.effects.push({ type: 'quake', x: s.x, y: s.y, r: R, t: 0.5, ttl: 0.5 });
+      Grid.query(s.x, s.y, R, e => {
+        e.stunT = Math.max(e.stunT || 0, stun);
         const dd = Math.hypot(e.x - s.x, e.y - s.y) || 1;
-        damageEnemy(e, 60 * G.dmgMulV * s.cMul(), (e.x - s.x) / dd * 150, (e.y - s.y) / dd * 150, '#d8d8e8', 'golem');
+        damageEnemy(e, 60 * G.dmgMulV * s.cMul() * dmgMul, (e.x - s.x) / dd * 150, (e.y - s.y) / dd * 150, '#d8d8e8', 'golem');
       });
+      // 岩爆流变体：震地迸出飞石
+      if (uv && uv.rocks) {
+        for (let i = 0; i < uv.rocks; i++) {
+          const a = Math.random() * Math.PI * 2;
+          G.projectiles.push({
+            x: s.x, y: s.y, vx: Math.cos(a) * 220, vy: Math.sin(a) * 220,
+            dmg: s.dmg() * 0.6, pierce: 0, life: 0.6, hit: new Set(), src: 'golem', kind: 'rock'
+          });
+        }
+      }
       s.afterT = 0.5;
       break;
     }
     case 'frog': {
-      // 毒海漫灌：身边铺满 8 片大毒池并让周围敌人中毒
-      spawnPool(p.x, p.y, 60, s.dmg() * 0.8, 6, 'frog', { slow: 0.3 });
-      for (let i = 0; i < 7; i++) {
-        const a = i / 7 * Math.PI * 2;
-        spawnPool(p.x + Math.cos(a) * 85, p.y + Math.sin(a) * 85, 55, s.dmg() * 0.8, 6, 'frog', { slow: 0.3 });
+      // 毒海漫灌：身边铺满大毒池并让周围敌人中毒
+      const poolDmg = s.dmg() * 0.8 * (uv && uv.dmgMul ? uv.dmgMul : 1);
+      const poolN = uv && uv.pools ? uv.pools : 7;
+      const dotDur = uv && uv.dotDur ? uv.dotDur : 3;
+      spawnPool(p.x, p.y, 60, poolDmg, 6, 'frog', { slow: 0.3 });
+      for (let i = 0; i < poolN; i++) {
+        const a = i / poolN * Math.PI * 2;
+        spawnPool(p.x + Math.cos(a) * 85, p.y + Math.sin(a) * 85, 55, poolDmg, 6, 'frog', { slow: 0.3 });
       }
-      Grid.query(p.x, p.y, 300, e => applyDot(e, 8 * G.dmgMulV, 3, '#9be84a', 'frog', 'poison'));
+      Grid.query(p.x, p.y, 300, e => applyDot(e, 8 * G.dmgMulV, dotDur, '#9be84a', 'frog', 'poison'));
       break;
     }
     case 'reaper': {
-      // 死神降临：收割全屏 35% 血以下的普通敌人（至多 15 个）+ 大横扫
+      // 死神降临：收割残血敌人 + 大横扫
+      const thresh = uv && uv.thresh ? uv.thresh : 0.35;
       let cnt = 0;
       Grid.query(p.x, p.y, 420, e => {
         if (cnt >= 15) return;
-        if (!e.boss && !e.mini && !e.elite && e.hp <= e.maxhp * 0.35) { if (s.execute(e)) cnt++; }
+        if (!e.boss && !e.mini && !e.elite && e.hp <= e.maxhp * thresh) { if (s.execute(e)) cnt++; }
       });
       G.effects.push({ type: 'enova', x: s.x, y: s.y, t: 0.5, ttl: 0.5, r: 120, col: '216,176,255' });
-      Grid.query(s.x, s.y, 120, e => damageEnemy(e, s.dmg() * 2, 0, 0, '#d8b0ff', 'reaper'));
+      const sweepDmg = s.dmg() * (uv && uv.dmgMul ? uv.dmgMul * 2 : 2);
+      Grid.query(s.x, s.y, 120, e => {
+        damageEnemy(e, sweepDmg, 0, 0, '#d8b0ff', 'reaper');
+        // 印记流变体：横扫附加印记
+        if (uv && uv.vulnT) e.vulnT = Math.max(e.vulnT || 0, uv.vulnT);
+      });
       break;
     }
     case 'queenbee': {
-      // 蜂群末日：24 只剧毒麻痹蜂兵
+      // 蜂群末日：剧毒麻痹蜂兵
+      const beeN = uv && uv.count ? uv.count : 24;
       const visited = new Set();
-      for (let i = 0; i < 24; i++) {
+      for (let i = 0; i < beeN; i++) {
         let tgt = nearestEnemy(s.x, s.y, 380, visited);
         if (!tgt) { visited.clear(); tgt = nearestEnemy(s.x, s.y, 380); }
         if (!tgt) break;
@@ -1788,7 +2299,10 @@ function summonUlt(s) {
         G.projectiles.push({
           x: s.x, y: s.y, vx: Math.cos(a) * 230, vy: Math.sin(a) * 230,
           spd: 230, dmg: s.dmg() * 1.2, pierce: 1, life: 3, hit: new Set(),
-          src: 'queenbee', kind: 'bee', home: tgt, stun: true, poison: true
+          src: 'queenbee', kind: 'bee', home: tgt,
+          stun: true, poison: true,
+          stunAlways: !!(uv && uv.stunAlways), stunAlwaysDur: 1.0,
+          poisonMul: uv && uv.poisonMul ? uv.poisonMul : 1,
         });
       }
       break;
@@ -1847,6 +2361,9 @@ function startRun(starterKey, stageKey = 'graveyard', endless = false, spellKey 
   G.spawnAcc = 0; G.eliteTimer = ELITE_INTERVAL; G.bossSpawned = false; G.bossRef = null;
   G.eventIdx = 0; G.mileIdx = 0; G.dmgStats = {}; G.killStats = {};
   G.skillQueue = []; G.comboSet = new Set(); G.charmSeen = false; G.masteryUps = [];
+  G.pendingEvos = [];
+  // P2.2 系别阶梯羁绊
+  G.clanCounts = {}; G.clanTier = {}; G.clanNewT = {}; G.tempSkels = []; G.holyShieldT = 0;
   G.reviveReady = false; G.shake = 0; G.golemPos = null; G.golemVuln = false;
   G.rerolls = REROLLS_BASE; G.skips = SKIPS_BASE; G.banishes = BANISH_BASE; G.banned = new Set();
   G.hitstop = 0; G.cine = 0;
@@ -2449,7 +2966,7 @@ function buildOptions() {
   for (const s of G.summons) {
     if (s.lvl < SUMMON_MAX_LV) {
       pool.push({ kind: 'sup', key: s.key, w: 10 });
-    } else if (!s.evolved && plv(SUMMON_DEFS[s.key].pair) > 0) {
+    } else if (!s.evolved && plv(SUMMON_DEFS[s.key].pair) > 0 && !G.pendingEvos.some(pe => pe.key === s.key)) {
       pool.push({ kind: 'evolve', key: s.key, w: 16 });
     }
   }
@@ -2518,12 +3035,18 @@ function applyChoice(opt) {
     }
     case 'evolve': {
       const s = getSummon(opt.key);
-      s.evolved = true;
-      if (opt.key === 'butterfly') G.reviveReady = true;
-      Save.unlockCodex(opt.key);
-      banner('进化！' + SUMMON_DEFS[opt.key].evoName + ' 降临！');
-      Sfx.evolve();
-      G.effects.push({ type: 'holy', x: G.player.x, y: G.player.y, t: 0.8, ttl: 0.8 });
+      if (FEATURES.branchEvo) {
+        // P2.4：分支进化开启时不立即进化，排队等待进化二选一弹窗
+        G.pendingEvos.push({ key: opt.key });
+      } else {
+        s.evolved = true;
+        s.evoForm = 'a';
+        if (opt.key === 'butterfly') G.reviveReady = true;
+        Save.unlockCodex(opt.key);
+        banner('进化！' + SUMMON_DEFS[opt.key].evoName + ' 降临！');
+        Sfx.evolve();
+        G.effects.push({ type: 'holy', x: G.player.x, y: G.player.y, t: 0.8, ttl: 0.8 });
+      }
       break;
     }
     case 'pnew':
@@ -2571,7 +3094,7 @@ function applyChoice(opt) {
 function openChest() {
   const opts = [];
   for (const s of G.summons) {
-    if (s.lvl >= SUMMON_MAX_LV && !s.evolved && plv(SUMMON_DEFS[s.key].pair) > 0) {
+    if (s.lvl >= SUMMON_MAX_LV && !s.evolved && plv(SUMMON_DEFS[s.key].pair) > 0 && !G.pendingEvos.some(pe => pe.key === s.key)) {
       opts.push({ kind: 'evolve', key: s.key });
       break;
     }
@@ -2813,6 +3336,22 @@ function update(dt) {
   for (const s of G.summons) s.gainCXP(2 * dt);
   // 羁绊连携检测
   refreshCombos();
+  // 系别阶梯羁绊检测
+  refreshClanBonds();
+  // 亡灵羁绊临时骷髅（无 skeleton 随从时的弱化单位）
+  updateTempSkels(dt);
+  // 圣光羁绊二档：召唤师周期获得护盾
+  if (clanBondTier('holy') >= 2) {
+    G.holyShieldT -= dt;
+    if (G.holyShieldT <= 0) {
+      G.holyShieldT = BALANCE.bonds.holy.shieldInterval;
+      p.shield = Math.min(25, p.shield + BALANCE.bonds.holy.shieldAmt);
+      pushText(p.x, p.y - 14, '圣光护盾', 0.7, 0.7, '#ffe680', 6);
+      G.effects.push({ type: 'holy', x: p.x, y: p.y, t: 0.4, ttl: 0.4 });
+    }
+  }
+  // 系别新激活高亮计时衰减
+  for (const c in G.clanNewT) { G.clanNewT[c] -= dt; if (G.clanNewT[c] <= 0) delete G.clanNewT[c]; }
 
   // 投射物
   for (const pr of G.projectiles) {
@@ -2842,13 +3381,20 @@ function update(dt) {
       const col = pr.kind === 'bee' ? '#ffd23f' : pr.kind === 'glob' ? '#9be84a' : pr.kind === 'rock' ? '#d8d8e8'
         : pr.kind === 'holy' ? '#fff6cf' : pr.kind === 'wave' ? '#bfe6ff' : '#ffc060';
       damageEnemy(e, pr.dmg, pr.vx * 0.05, pr.vy * 0.05, col, pr.src || 'firesprite');
-      if (pr.burn) applyDot(e, pr.burn, 2, '#ff9040', pr.src, 'burn');
-      if (pr.poison) applyDot(e, 5 * G.dmgMulV, 2, '#9be84a', pr.src, 'poison');
-      if (pr.stun && Math.random() < 0.15 && !e.boss) e.stunT = Math.max(e.stunT || 0, 0.5);
+      if (pr.burn) applyDot(e, pr.burn, pr.burnDur || 2, '#ff9040', pr.src, 'burn');
+      if (pr.poison) applyDot(e, (pr.poisonMul || 1) * 5 * G.dmgMulV, pr.poisonDur || 2, '#9be84a', pr.src, 'poison');
+      if (pr.bleed) applyDot(e, 5 * G.dmgMulV, 2, '#d8b0ff', pr.src, 'bleed');
+      if (pr.stunAlways) { if (!e.boss) e.stunT = Math.max(e.stunT || 0, pr.stunAlwaysDur || 1.0); }
+      else if (pr.stun && Math.random() < 0.15 && !e.boss) e.stunT = Math.max(e.stunT || 0, 0.5);
       if (pr.kind === 'bee') e.huntT = 4;   // 蜂针标记（羁绊·围猎本能）
       if (pr.boomR) {
         G.effects.push({ type: 'boom', x: pr.x, y: pr.y, t: 0.25, ttl: 0.25, r: pr.boomR });
         Grid.query(pr.x, pr.y, pr.boomR, e2 => { if (e2 !== e) damageEnemy(e2, pr.dmg * 0.6, 0, 0, '#ffc060', pr.src); });
+      }
+      // P2.4 B 形态：焚天火灵命中留火海
+      if (pr.evoBPool && !pr._pooled) {
+        pr._pooled = true;
+        spawnPool(pr.x, pr.y, pr.evoBPool.poolR, pr.evoBPool.poolDps * G.dmgMulV, pr.evoBPool.poolDur, 'firesprite', { hue: 'orange' });
       }
       pr.pierce--;
       if (pr.pierce < 0) pr.life = 0;
@@ -2856,7 +3402,8 @@ function update(dt) {
     // 毒弹落地成毒池
     if (pr.life <= 0 && pr.glob && !pr.rocked) {
       const fs = getSummon('frog');
-      spawnPool(pr.x, pr.y, pr.glob, pr.dmg * 0.6, 3.2, pr.src, { slow: fs ? fs.poolSlow() : 0 });
+      const poolDur = fs && fs.has('fg_acid') ? 3.2 * (1 + BALANCE.talents.n.fg_acid) : 3.2;
+      spawnPool(pr.x, pr.y, pr.glob, pr.dmg * 0.6, poolDur, pr.src, { slow: fs ? fs.poolSlow() : 0 });
     }
   }
   compactLife(G.projectiles);
@@ -2990,7 +3537,10 @@ function update(dt) {
       e.dotTick -= dt;
       if (e.dotTick <= 0) {
         e.dotTick = 0.4;
-        damageEnemy(e, e.dotDps * 0.4, 0, 0, e.dotColor, e.dotSrc);
+        let dotDmg = e.dotDps * 0.4;
+        // 羁绊·烈焰毒沼：毒池中被点燃的敌人灼烧伤害 ×1.5
+        if (e.dotKind === 'burn' && G.comboSet.has('lavabog') && enemyInGreenPool(e)) dotDmg *= 1.5;
+        damageEnemy(e, dotDmg, 0, 0, e.dotColor, e.dotSrc);
       }
       if (e.dotT <= 0) e.dotKind = null;
       if (e.dead || e.gone) continue;
@@ -2999,6 +3549,13 @@ function update(dt) {
     for (const z of G.slowZones) {
       if (dist2(e.x, e.y, z.x, z.y) < z.r * z.r) slowMul = Math.min(slowMul, 1 - z.slow);
     }
+    // 冰霜羁绊一档减速（bondSlowT）
+    if ((e.bondSlowT || 0) > 0) { e.bondSlowT -= dt; slowMul = Math.min(slowMul, 1 - BALANCE.bonds.frost.slowAmt); }
+    // 羁绊临时标记计时衰减
+    if ((e.shockT || 0) > 0) e.shockT -= dt;
+    if ((e.quakeT || 0) > 0) e.quakeT -= dt;
+    // 镰灵 B 形态印记引爆冷却（帧时驱动，尊重暂停/hitstop）
+    if ((e._markBoomT || 0) > 0) { e._markBoomT -= dt; if (e._markBoomT <= 0) e._markBoom = false; }
     if (e.frozen > 0) { e.frozen -= dt; slowMul = 0; }
     if (e.stunT > 0) { e.stunT -= dt; slowMul = 0; }
     // Boss 技能组 ticking（在移动之前，以便冲锋覆盖正常移动）
@@ -3279,6 +3836,12 @@ function update(dt) {
   if (G.skillQueue.length && G.state === 'playing') {
     G.state = 'skillpick';
     UI.showSkillPick(G.skillQueue.shift());
+  }
+
+  // P2.4：进化二选一触发（排在升级和技能选择之后，避免互相吞弹窗）
+  if (G.pendingEvos.length && G.state === 'playing') {
+    G.state = 'evopick';
+    UI.showEvoPick(G.pendingEvos.shift());
   }
 
   // 胜利 / 无尽模式
@@ -3784,6 +4347,8 @@ function renderFrame(alpha = 1) {
     else if (s.key === 'turtle' || s.key === 'golem' || s.key === 'frog' || s.key === 'reaper') friendMark(s.x, s.y, 7);
     s.draw();
   }
+  // 亡灵羁绊临时骷髅（无 skeleton 随从时的弱化单位）
+  drawTempSkels();
   // 召唤物头顶战斗等级
   for (const s of G.summons) drawSummonLevel(s);
 

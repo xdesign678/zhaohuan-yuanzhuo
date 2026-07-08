@@ -8,7 +8,7 @@ const UI = (() => {
     wolf: '#b08aff', butterfly: '#ffd6ee', orbitblade: '#bfe6ff', golem: '#a0a0b0', bomb: '#ffd866',
     frog: '#7ec850', reaper: '#b9a8e8', queenbee: '#ffd23f', spell: '#c8a0ff',
   };
-  const SRC_NAMES = { bomb: '炸弹', spell: '召唤师法术' };
+  const SRC_NAMES = { bomb: '炸弹', spell: '召唤师法术', storm_bond: '风雷羁绊', infernal_bond: '炎狱羁绊' };
 
   function el(tag, cls, html) {
     const e = document.createElement(tag);
@@ -17,7 +17,7 @@ const UI = (() => {
     return e;
   }
 
-  function makeCard({ icon, title, tag, desc, gold, rarity, onClick }) {
+  function makeCard({ icon, title, tag, desc, gold, rarity, clan, bondHint, onClick }) {
     const r = (!gold && rarity && rarity.id !== 'common') ? rarity : null;
     const c = el('button', 'card' + (gold ? ' gold' : (r ? ' rarity-' + r.id : '')));
     const img = document.createElement('img');
@@ -26,12 +26,22 @@ const UI = (() => {
     const body = el('div');
     let titleHtml = `<span class="cname">${title}</span><span class="ctag">${tag}</span>`;
     if (r) titleHtml += `<span class="crarity" style="color:${r.color}">「${r.name}」</span>`;
+    if (clan && CLAN_DEFS[clan]) titleHtml += clanBadgeHTML(clan);
     body.appendChild(el('div', null, titleHtml));
-    body.appendChild(el('div', 'cdesc', desc));
+    let descHtml = desc;
+    if (bondHint) descHtml += `<br><span class="bondhint">🔗 ${bondHint}</span>`;
+    body.appendChild(el('div', 'cdesc', descHtml));
     c.appendChild(img);
     c.appendChild(body);
     if (onClick) c.addEventListener('click', () => { Sfx.click(); onClick(); });
     return c;
+  }
+
+  // 系别小徽标 HTML（颜色圆点 + 系别名）
+  function clanBadgeHTML(clan) {
+    const def = CLAN_DEFS[clan];
+    if (!def) return '';
+    return `<span class="clanbadge" style="border-color:${def.color};color:${def.color}"><i style="background:${def.color}"></i>${def.name}</span>`;
   }
 
   function optionInfo(opt) {
@@ -40,13 +50,15 @@ const UI = (() => {
     const rm = opt.rmul || 1;
     let info;
     switch (opt.kind) {
-      case 'snew': info = { icon: d.icon, title: d.name, tag: '新随从', desc: d.desc }; break;
+      case 'snew': info = { icon: d.icon, title: d.name, tag: '新随从', desc: d.desc, clan: d.clan, bondHint: bondHintForSummon(opt.key) }; break;
       case 'sup': {
         const s = getSummon(opt.key);
-        info = { icon: d.icon, title: `${d.name} Lv${s.lvl + 1}`, tag: '升级', desc: d.upDesc[s.lvl] };
+        info = { icon: d.icon, title: `${d.name} Lv${s.lvl + 1}`, tag: '升级', desc: d.upDesc[s.lvl], clan: d.clan };
         break;
       }
-      case 'evolve': info = { icon: d.evoIcon, title: d.evoName, tag: '进 化', desc: d.evoDesc, gold: true }; break;
+      case 'evolve': info = FEATURES.branchEvo
+        ? { icon: d.evoIcon, title: d.name + ' 进化', tag: '进 化', desc: '满级 + 被动达成！选择 A/B 形态进化', gold: true, clan: d.clan }
+        : { icon: d.evoIcon, title: d.evoName, tag: '进 化', desc: d.evoDesc, gold: true, clan: d.clan }; break;
       case 'pnew': {
         // 该被动若能解锁某个满级随从的进化，特别标注
         let extra = '';
@@ -136,25 +148,102 @@ const UI = (() => {
   }
 
   // ---------- 召唤物技能二选一 ----------
+  // 天赋树三选一卡片：分支徽标 + 技能名 + 描述 + 分支已点层数（●●○）+ 专精提示
+  function makeTalentCard(item, opt, s, d) {
+    const bd = talentBranchDef(item.key, opt.branch);
+    const color = bd ? bd.color : '#8d7fff';
+    const picked = s ? branchPickCount(s, opt.branch) : 0;
+    const dots = '●'.repeat(picked) + '○'.repeat(3 - picked);
+    const remaining = 3 - picked;
+    let masteryHint = '';
+    if (remaining === 1) masteryHint = '选此分支即触发专精！';
+    else if (remaining > 0) masteryHint = '再选 ' + remaining + ' 层该分支可触发专精';
+    else masteryHint = '该分支已满（专精已达成）';
+    const c = el('button', 'card talentcard');
+    c.style.borderColor = color;
+    c.style.boxShadow = '0 0 10px ' + color + '55';
+    const img = document.createElement('img');
+    img.src = spriteURL(s && s.evolved ? d.evoIcon : d.icon, 44);
+    img.alt = '';
+    const body = el('div');
+    let titleHtml = '<span class="tbranch" style="color:' + color + '">' + (bd ? bd.name : '') + '</span>'
+      + '<span class="cname">' + opt.name + '</span>';
+    body.appendChild(el('div', null, titleHtml));
+    body.appendChild(el('div', 'cdesc', opt.desc));
+    body.appendChild(el('div', 'tdots', '<span class="tdots-dots" style="color:' + color + '">' + dots + '</span> <span class="tdots-hint">' + masteryHint + '</span>'));
+    c.appendChild(img);
+    c.appendChild(body);
+    c.addEventListener('click', () => { Sfx.click(); applySkillChoice(item, opt); });
+    return c;
+  }
+
   function showSkillPick(item) {
     const d = SUMMON_DEFS[item.key];
     const s = getSummon(item.key);
-    const opts = COMBAT_SKILLS[item.key][item.tier];
-    $('sptitle').textContent = d.name + ' 战斗技能觉醒！';
-    $('spsub').textContent = '战斗等级达到 Lv' + item.tier + '，二选一习得专属技能';
     const wrap = $('spcards');
     wrap.innerHTML = '';
-    for (const opt of opts) {
-      wrap.appendChild(makeCard({
-        icon: s && s.evolved ? d.evoIcon : d.icon,
-        title: opt.name, tag: '战斗技能', desc: opt.desc, gold: item.tier >= 7,
-        onClick() { applySkillChoice(item, opt); }
-      }));
+    if (FEATURES.talentTree) {
+      // P2.3 天赋树三选一
+      const opts = talentOptions(item.key, item.tier);
+      $('sptitle').textContent = d.name + ' 天赋觉醒！';
+      $('spsub').textContent = '战斗等级达到 Lv' + item.tier + '，三选一习得专属天赋';
+      for (const opt of opts) {
+        wrap.appendChild(makeTalentCard(item, opt, s, d));
+      }
+    } else {
+      // 旧二选一
+      const opts = COMBAT_SKILLS[item.key][item.tier];
+      $('sptitle').textContent = d.name + ' 战斗技能觉醒！';
+      $('spsub').textContent = '战斗等级达到 Lv' + item.tier + '，二选一习得专属技能';
+      for (const opt of opts) {
+        wrap.appendChild(makeCard({
+          icon: s && s.evolved ? d.evoIcon : d.icon,
+          title: opt.name, tag: '战斗技能', desc: opt.desc, gold: item.tier >= 7,
+          onClick() { applySkillChoice(item, opt); }
+        }));
+      }
     }
     $('skillpick').classList.remove('hidden');
   }
   function hideSkillPick() {
     $('skillpick').classList.add('hidden');
+  }
+
+  // ---------- P2.4 进化二选一 ----------
+  function showEvoPick(item) {
+    const d = SUMMON_DEFS[item.key];
+    const s = getSummon(item.key);
+    const wrap = $('evocards');
+    wrap.innerHTML = '';
+    $('evotitle').textContent = '★ 进 化 仪 式 ★';
+    $('evosub').textContent = d.name + ' 已满足进化条件，选择永久形态（本局生效）';
+    // 主修分支 → 推荐形态
+    const dom = dominantBranch(s);
+    const recA = d.evoBranches && d.evoBranches.a && d.evoBranches.a.indexOf(dom) >= 0;
+    const recB = d.evoBranches && d.evoBranches.b && d.evoBranches.b.indexOf(dom) >= 0;
+    // A 形态卡
+    wrap.appendChild(makeEvoCard(item, 'a', d.evoIcon, d.evoName, d.evoDesc, recA));
+    // B 形态卡
+    wrap.appendChild(makeEvoCard(item, 'b', d.evoBIcon, d.evoBName, d.evoBDesc, recB));
+    $('evopick').classList.remove('hidden');
+  }
+  function hideEvoPick() {
+    $('evopick').classList.add('hidden');
+  }
+  function makeEvoCard(item, form, icon, name, desc, recommend) {
+    const c = el('button', 'card evocard' + (form === 'a' ? ' formA' : ' formB'));
+    const img = document.createElement('img');
+    img.src = spriteURL(icon, 64);
+    img.alt = '';
+    const body = el('div');
+    let titleHtml = `<span class="evoname">${name}</span><span class="evotag">${form === 'a' ? '形态 A' : '形态 B'}</span>`;
+    if (recommend) titleHtml += '<span class="evorec">推荐</span>';
+    body.appendChild(el('div', null, titleHtml));
+    body.appendChild(el('div', 'cdesc', desc));
+    c.appendChild(img);
+    c.appendChild(body);
+    c.addEventListener('click', () => { Sfx.click(); applyEvoChoice(item, form); });
+    return c;
   }
 
   // ---------- 宝箱 ----------
@@ -176,11 +265,20 @@ const UI = (() => {
     bar.innerHTML = '';
     for (const s of G.summons) {
       const d = SUMMON_DEFS[s.key];
+      const clanDef = CLAN_DEFS[d.clan];
       const ic = el('div', 'sicon' + (s.evolved ? ' evolved' : ''));
+      if (clanDef) {
+        // 进化金色边框优先于系别色（系别信息由角标圆点承载）
+        if (!s.evolved) ic.style.borderColor = clanDef.color;
+        ic.title = d.name + ' · ' + clanDef.name + (ROLE_DEFS[d.role] ? ' / ' + ROLE_DEFS[d.role].name : '');
+        const dot = el('span', 'sclandot');
+        dot.style.background = clanDef.color;
+        ic.appendChild(dot);
+      }
       const img = document.createElement('img');
-      img.src = spriteURL(s.evolved ? d.evoIcon : d.icon, 24);
+      img.src = spriteURL(s.isB() ? d.evoBIcon : (s.evolved ? d.evoIcon : d.icon), 24);
       ic.appendChild(img);
-      ic.appendChild(el('span', 'slv', s.evolved ? '★' : 'L' + s.lvl));
+      ic.appendChild(el('span', 'slv', s.evolved ? (s.evoForm === 'b' ? 'B★' : '★') : 'L' + s.lvl));
       ic.appendChild(el('span', 'cxlv' + (s.clvl >= CLVL_MAX ? ' max' : ''), s.clvl));
       bar.appendChild(ic);
     }
@@ -265,11 +363,84 @@ const UI = (() => {
     }
   }
 
+  // ---------- 羁绊面板（P2.2）：系别阶梯 + 连携技 ----------
+  let lastBondsKey = '';
+  function ensureBondsPanel() {
+    let bar = $('bondspanel');
+    if (!bar) {
+      bar = el('div');
+      bar.id = 'bondspanel';
+      bar.className = 'hidden';
+      $('hud').appendChild(bar);
+    }
+    return bar;
+  }
+  function updateBondsPanel() {
+    const bar = ensureBondsPanel();
+    // 系别阶梯（FEATURES.bonds2=false 时不显示阶梯，仅连携技）
+    const tierPart = (FEATURES.bonds2 ? Object.entries(G.clanTier || {}) : [])
+      .filter(([c, t]) => t > 0).map(([c, t]) => c + ':' + t).join(',');
+    const comboPart = COMBO_DEFS.filter(c => G.comboSet.has(c.id)).map(c => c.id).join(',');
+    const key = tierPart + '|' + comboPart;
+    if (key === lastBondsKey) {
+      // 仅刷新新激活高亮闪烁态
+      refreshBondsHighlight(bar);
+      return;
+    }
+    lastBondsKey = key;
+    bar.innerHTML = '';
+    const hasTier = FEATURES.bonds2 && tierPart.length > 0;
+    const hasCombo = comboPart.length > 0;
+    if (!hasTier && !hasCombo) { bar.classList.add('hidden'); return; }
+    bar.classList.remove('hidden');
+    // 系别阶梯条目
+    if (hasTier) {
+      for (const c of CLAN_ORDER) {
+        const t = (G.clanTier || {})[c] || 0;
+        if (t <= 0) continue;
+        const def = CLAN_DEFS[c], bdef = CLAN_BOND_DEFS[c];
+        const label = t === 2 ? bdef.tier2.name : bdef.tier1.name;
+        const ic = el('div', 'bondic clanbond');
+        ic.style.borderColor = def.color;
+        ic.title = label + ' · ' + (t === 2 ? bdef.tier2.desc : bdef.tier1.desc);
+        ic.dataset.clan = c;
+        ic.appendChild(el('span', 'bondicon', def.icon));
+        const txt = el('span', 'bondlbl', label);
+        txt.style.color = def.color;
+        ic.appendChild(txt);
+        ic.appendChild(el('span', 'bondtier', '×' + (t + 1)));
+        bar.appendChild(ic);
+      }
+    }
+    // 连携技条目
+    if (hasCombo) {
+      for (const c of COMBO_DEFS) {
+        if (!G.comboSet.has(c.id)) continue;
+        const ic = el('div', 'bondic combobond');
+        ic.title = c.name + ' · ' + c.desc;
+        ic.dataset.combo = c.id;
+        ic.appendChild(el('span', 'bondicon', '🔗'));
+        ic.appendChild(el('span', 'bondlbl', c.name));
+        bar.appendChild(ic);
+      }
+    }
+    refreshBondsHighlight(bar);
+  }
+  function refreshBondsHighlight(bar) {
+    const items = bar.querySelectorAll('.clanbond');
+    for (const it of items) {
+      const c = it.dataset.clan;
+      const fresh = G.clanNewT && G.clanNewT[c] > 0;
+      it.classList.toggle('fresh', !!fresh);
+    }
+  }
+
   function updateHUD() {
     if (G.state === 'menu') return;
     updateSpellBtn();
     updatePactBar();
     updateMutationBar();
+    updateBondsPanel();
     const hasUlt = G.summons.some(s => s.clvl >= CLVL_MAX);
     const key = `${G.time | 0}|${G.kills}|${G.xp | 0}|${G.level}|${G.goldRun}|${G.ultCharge}|${hasUlt ? 1 : 0}|${(G.pacts||[]).join(',')}`;
     if (key === lastHud) return;
@@ -303,7 +474,7 @@ const UI = (() => {
     const sums = G.summons.map(s => {
       const d = SUMMON_DEFS[s.key];
       const c = '·战' + s.clvl;
-      if (s.evolved) return d.evoName + ' ★' + c;
+      if (s.evolved) return (s.evoForm === 'b' ? d.evoBName : d.evoName) + ' ★' + c;
       let t = d.name + ' Lv' + s.lvl + c;
       if (s.lvl >= SUMMON_MAX_LV) t += `（需【${PASSIVE_DEFS[d.pair].name}】进化）`;
       return t;
@@ -439,6 +610,7 @@ const UI = (() => {
         img.src = spriteURL(d.icon, 34);
         c.appendChild(img);
         c.appendChild(el('span', 'scname', d.name));
+        if (CLAN_DEFS[d.clan]) c.appendChild(el('span', 'scclan', clanBadgeHTML(d.clan)));
       } else {
         c.appendChild(el('div', 'gateq', '???'));
         const def = Unlocks.defByReward('summon', key);
@@ -547,18 +719,25 @@ const UI = (() => {
     wrap.innerHTML = '';
     for (const key in SUMMON_DEFS) {
       const d = SUMMON_DEFS[key];
-      const has = Save.hasCodex(key);
+      const hasBase = Save.hasCodex(key);
+      const hasB = Save.hasCodex(key + '_evoB');
       const row = el('div', 'codexrow');
       row.appendChild(el('div', 'codexcell',
         `<img src="${spriteURL(d.icon, 36)}"><div class="cxname">${d.name}</div>`));
       row.appendChild(el('div', 'codexarrow', '➜'));
-      const evo = el('div', 'codexcell' + (has ? ' unlocked' : ' locked'));
-      evo.innerHTML = has
+      // P2.4：图鉴分 A/B 两形态条目
+      const evoA = el('div', 'codexcell' + (hasBase ? ' unlocked' : ' locked'));
+      evoA.innerHTML = hasBase
         ? `<img src="${spriteURL(d.evoIcon, 36)}"><div class="cxname gold">${d.evoName}</div>`
         : `<div class="cxq">?</div><div class="cxname">？？？</div>`;
-      row.appendChild(evo);
-      const tip = el('div', 'codextip', has
-        ? d.evoDesc
+      row.appendChild(evoA);
+      const evoB = el('div', 'codexcell' + (hasB ? ' unlocked' : ' locked'));
+      evoB.innerHTML = hasB
+        ? `<img src="${spriteURL(d.evoBIcon, 36)}"><div class="cxname evoB">${d.evoBName}</div>`
+        : `<div class="cxq">?</div><div class="cxname">？？？</div>`;
+      row.appendChild(evoB);
+      const tip = el('div', 'codextip', hasBase || hasB
+        ? (hasBase ? d.evoDesc + ' ' : '') + (hasB ? d.evoBDesc : '')
         : `${d.name} 满级 + 持有【${PASSIVE_DEFS[d.pair].name}】时可进化`);
       const box = el('div', 'codexbox');
       box.appendChild(row);
@@ -803,6 +982,7 @@ const UI = (() => {
     // 开始菜单：初始随从（已解锁可选，未解锁灰显）
     refreshMenu();
     ensureMutationBar();
+    ensureBondsPanel();
 
     $('endlessbtn').addEventListener('click', () => {
       Sfx.click();
@@ -844,5 +1024,5 @@ const UI = (() => {
     });
   }
 
-  return { init, showLevelUp, showChest, showMerchant, updateSummonBar, updateHUD, updateMutationBar, showOver, pauseGame, togglePause, optionInfo, showSkillPick, hideSkillPick, refreshQuests, renderOverUnlocks };
+  return { init, showLevelUp, showChest, showMerchant, updateSummonBar, updateHUD, updateMutationBar, updateBondsPanel, showOver, pauseGame, togglePause, optionInfo, showSkillPick, hideSkillPick, showEvoPick, hideEvoPick, refreshCodex, refreshQuests, renderOverUnlocks };
 })();

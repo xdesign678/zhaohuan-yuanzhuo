@@ -433,3 +433,78 @@ h2 { font-size:24px; font-weight:900; color:#fff; margin-bottom:14px; }
   background:#221c3a; color:#554d7d; font-size:20px; font-weight:900; line-height:34px; text-align:center;
 }
 .gatehint { font-size:9px; color:#8d7fff; line-height:1.4; margin-top:2px; text-align:center; padding:0 2px; }
+
+/* ---------- 双维标签：系别徽标 ---------- */
+.clanbadge {
+  display:inline-flex; align-items:center; gap:3px; font-size:10px; font-weight:700;
+  border:1px solid; border-radius:4px; padding:1px 5px; margin-left:6px; vertical-align:2px;
+  background:rgba(0,0,0,.25);
+}
+.clanbadge i { display:inline-block; width:7px; height:7px; border-radius:50%; }
+.scard .scclan { display:flex; justify-content:center; width:100%; }
+.scard .scclan .clanbadge { margin-left:0; }
+/* 随从条系别小圆点 */
+.sicon .sclandot {
+  position:absolute; bottom:-1px; left:1px; width:7px; height:7px; border-radius:50%;
+  border:1px solid rgba(0,0,0,.5); box-shadow:0 0 4px currentColor;
+}
+/* 升级卡羁绊提示角标 */
+.bondhint { color:#ffd866; font-weight:700; font-size:11px; text-shadow:0 0 6px rgba(255,216,102,.4); }
+
+/* ---------- P2.3 天赋树三选一卡片 ---------- */
+.card.talentcard { flex-direction:row; }
+.card.talentcard .tbranch {
+  font-size:11px; font-weight:800; border:1px solid; border-radius:4px;
+  padding:1px 6px; margin-right:8px; vertical-align:2px; background:rgba(0,0,0,.25);
+  text-shadow:0 0 6px currentColor;
+}
+.tdots { margin-top:5px; font-size:11px; }
+.tdots-dots { font-size:13px; letter-spacing:2px; font-weight:700; text-shadow:0 0 4px currentColor; }
+.tdots-hint { color:#aaa0cf; font-size:10px; margin-left:4px; }
+
+/* ---------- 羁绊面板（P2.2）---------- */
+#bondspanel {
+  position:absolute; top:calc(env(safe-area-inset-top, 0px) + 148px); left:8px;
+  display:flex; flex-direction:column; gap:4px; flex-wrap:wrap; pointer-events:none; z-index:5;
+  max-height:40vh; overflow:hidden;
+}
+.bondic {
+  display:flex; align-items:center; gap:3px;
+  background:rgba(22,18,38,.85); border:1px solid #554d7d; border-radius:6px;
+  padding:2px 6px 2px 4px; box-shadow:0 0 6px rgba(80,70,120,.3);
+}
+.bondic .bondicon { font-size:12px; line-height:1; }
+.bondic .bondlbl { font-size:10px; font-weight:800; color:#cfc6ee; text-shadow:0 1px 1px #000; }
+.bondic .bondtier { font-size:9px; font-weight:800; color:#ffd866; text-shadow:0 1px 1px #000; margin-left:2px; }
+.bondic.clanbond.fresh {
+  animation:bondfresh 0.6s ease-in-out 3;
+}
+@keyframes bondfresh {
+  0%, 100% { box-shadow:0 0 6px rgba(255,216,102,.3); }
+  50% { box-shadow:0 0 14px rgba(255,216,102,.9); background:rgba(58,47,20,.9); }
+}
+
+/* ---------- P2.4 进化二选一 ---------- */
+.evotitle { color:#ffd866; text-shadow:0 0 18px rgba(255,216,102,.7), 0 0 30px rgba(255,216,102,.3); letter-spacing:6px; font-size:26px; font-weight:900; animation:evoGlow 2s ease-in-out infinite; }
+@keyframes evoGlow {
+  0%, 100% { text-shadow:0 0 18px rgba(255,216,102,.7), 0 0 30px rgba(255,216,102,.3); }
+  50% { text-shadow:0 0 24px rgba(255,216,102,.9), 0 0 40px rgba(255,216,102,.5); }
+}
+.card.evocard { flex-direction:row; align-items:center; min-height:90px; }
+.card.evocard img { width:64px; height:64px; }
+.card.evocard .evoname { font-size:18px; font-weight:900; }
+.card.evocard .evotag { font-size:10px; color:#0d0b14; border-radius:4px; padding:1px 6px; margin-left:8px; vertical-align:2px; font-weight:700; }
+.card.evocard.formA { border-color:#ffd866; background:linear-gradient(180deg,#3a2f14,#1f1908); box-shadow:0 0 14px rgba(255,216,102,.35); }
+.card.evocard.formA .evotag { background:#ffd866; }
+.card.evocard.formA .evoname { color:#ffd866; }
+.card.evocard.formB { border-color:#b06eff; background:linear-gradient(180deg,#2a1a4a,#160c2a); box-shadow:0 0 14px rgba(176,110,255,.4); }
+.card.evocard.formB .evotag { background:#b06eff; }
+.card.evocard.formB .evoname { color:#d8b0ff; }
+.evorec { font-size:9px; font-weight:800; color:#0d0b14; background:#7dff9a; border-radius:4px; padding:1px 5px; margin-left:6px; vertical-align:2px; text-shadow:none; animation:recPulse 1.5s ease-in-out infinite; }
+@keyframes recPulse {
+  0%, 100% { box-shadow:0 0 4px rgba(125,255,154,.4); }
+  50% { box-shadow:0 0 10px rgba(125,255,154,.8); }
+}
+
+/* 图鉴 B 形态名称配色 */
+.codexcell .cxname.evoB { color:#d8b0ff; font-weight:700; }
