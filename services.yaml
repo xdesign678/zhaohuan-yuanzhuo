@@ -1,0 +1,38 @@
+# services.yaml — canonical command registry for this project.
+#
+# GoalSwarm workers and testers read this file BEFORE re-discovering commands.
+# Keep it short, accurate, and current. Project-specific keys (migrate, seed,
+# format, etc.) are encouraged.
+#
+# Conventions:
+# - Each key holds a single shell command string.
+# - Prefer the same command developers run locally.
+# - Use `null` (or omit the key) when the project genuinely lacks that capability.
+# - For commands that need a port or env override, document it inline so the
+#   worker doesn't have to guess.
+
+# === Required keys ===
+
+dev: "python3 -m http.server 5177 --directory /root/zhaohuan"
+lint: null
+typecheck: null
+test: "for f in js/*.js; do node --check \"$f\" || exit 1; done"
+
+# === Recommended keys ===
+
+e2e: null
+build: null
+smoke: "python3 -m http.server 5177 --directory /root/zhaohuan >/tmp/zhaohuan-smoke.log 2>&1 & pid=$!; sleep 1; curl -fsS http://127.0.0.1:5177/ >/dev/null; status=$?; kill $pid 2>/dev/null || true; wait $pid 2>/dev/null || true; exit $status"
+
+# === Optional project keys ===
+# Add freely. Examples:
+# migrate: "npx drizzle-kit migrate"
+# seed: "tsx scripts/seed.ts"
+# format: "npm run format"
+# storybook: "npm run storybook -- -p 6006"
+
+# === Notes ===
+notes:
+  - Workers must consult this file before re-discovering commands.
+  - If a command requires a specific port or env var, document it inline above.
+  - Update this file when commands change; subsequent runs reuse it.

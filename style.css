@@ -1,0 +1,368 @@
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body {
+  position:fixed; inset:0; overflow:hidden;
+  background:#0d0b14; color:#e8e2d0;
+  font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  touch-action:none; overscroll-behavior:none;
+  -webkit-user-select:none; user-select:none;
+}
+#game { position:fixed; inset:0; display:block; image-rendering:pixelated; image-rendering:crisp-edges; }
+
+.hidden { display:none !important; }
+
+/* ---------- HUD ---------- */
+#hud { position:fixed; inset:0; pointer-events:none; z-index:5; }
+#xpwrap {
+  position:absolute; top:env(safe-area-inset-top, 0px); left:0; right:0; height:18px;
+  background:rgba(10,8,18,.85); border-bottom:2px solid #2a2440;
+}
+#xpfill { height:100%; width:0%; background:linear-gradient(90deg,#3aa0ff,#6ee7ff); transition:width .15s; }
+#lvltext {
+  position:absolute; top:0; right:6px; line-height:18px; font-size:12px; font-weight:700;
+  color:#fff; text-shadow:0 1px 2px #000;
+}
+#topbar {
+  position:absolute; top:calc(env(safe-area-inset-top, 0px) + 22px);
+  left:8px; right:8px; display:flex; align-items:flex-start; justify-content:space-between;
+}
+#timer { font-size:22px; font-weight:800; color:#fff; text-shadow:0 2px 3px #000; letter-spacing:1px; }
+#rightcol { min-width:64px; text-align:right; }
+#kills { font-size:14px; font-weight:700; color:#ffd866; text-shadow:0 1px 2px #000; }
+#goldhud { font-size:13px; font-weight:700; color:#ffe94a; text-shadow:0 1px 2px #000; margin-top:2px; }
+#summonbar { display:flex; gap:4px; flex-wrap:wrap; max-width:40%; }
+.sicon {
+  width:30px; height:30px; background:rgba(20,16,34,.8); border:1px solid #3c3560; border-radius:5px;
+  position:relative; display:flex; align-items:center; justify-content:center;
+}
+.sicon img { width:24px; height:24px; image-rendering:pixelated; }
+.sicon .slv {
+  position:absolute; bottom:-1px; right:0px; font-size:9px; font-weight:800; color:#ffd866;
+  text-shadow:0 1px 1px #000; line-height:1;
+}
+.sicon .cxlv {
+  position:absolute; top:-1px; left:1px; font-size:9px; font-weight:800; color:#7dff9a;
+  text-shadow:0 1px 1px #000; line-height:1;
+}
+.sicon .cxlv.max { color:#ffd866; text-shadow:0 0 4px rgba(255,216,102,.8); }
+.sicon.evolved { border-color:#ffd866; box-shadow:0 0 6px rgba(255,216,102,.5); }
+#hudbtns {
+  position:absolute; top:calc(env(safe-area-inset-top, 0px) + 56px); right:8px;
+  display:flex; flex-direction:column; gap:8px; pointer-events:auto;
+}
+.iconbtn {
+  width:40px; height:40px; border-radius:8px; border:1px solid #4a4170;
+  background:rgba(22,18,38,.8); color:#cfc6ff; font-size:15px; font-weight:700;
+}
+.iconbtn:active { background:#3a3160; }
+
+/* ---------- 大招按钮 ---------- */
+#ultbtn {
+  position:absolute; right:16px; bottom:calc(env(safe-area-inset-bottom, 0px) + 26px);
+  width:66px; height:66px; border-radius:50%; pointer-events:auto;
+  border:3px solid #554d7d; background:rgba(28,23,48,.85); color:#8d83b8;
+  font-size:15px; font-weight:900; font-family:inherit; z-index:6;
+}
+#ultbtn.ready {
+  border-color:#ffd866; color:#ffd866; font-size:24px;
+  background:radial-gradient(circle, #3a2f14, #1f1908);
+  box-shadow:0 0 20px rgba(255,216,102,.75);
+  animation:ultpulse 0.9s ease-in-out infinite;
+}
+#ultbtn:active { transform:scale(.92); }
+@keyframes ultpulse {
+  0%, 100% { transform:scale(1); box-shadow:0 0 14px rgba(255,216,102,.5); }
+  50% { transform:scale(1.1); box-shadow:0 0 26px rgba(255,216,102,.95); }
+}
+
+/* ---------- 横幅 ---------- */
+#banner {
+  position:fixed; top:30%; left:0; right:0; text-align:center; z-index:8; pointer-events:none;
+  font-size:26px; font-weight:900; color:#ffd866; text-shadow:0 0 12px #b8860b,0 2px 4px #000;
+  animation:bannerpop 2.4s ease forwards;
+}
+@keyframes bannerpop {
+  0% { transform:scale(.3); opacity:0; }
+  12% { transform:scale(1.15); opacity:1; }
+  20% { transform:scale(1); }
+  80% { opacity:1; }
+  100% { opacity:0; }
+}
+
+/* ---------- 覆盖层 ---------- */
+.overlay {
+  position:fixed; inset:0; z-index:10; display:flex; align-items:center; justify-content:center;
+  background:rgba(6,4,12,.82); backdrop-filter:blur(2px);
+  padding:calc(env(safe-area-inset-top,0px) + 10px) 10px calc(env(safe-area-inset-bottom,0px) + 10px);
+}
+.panel { width:100%; max-width:420px; max-height:100%; overflow-y:auto; text-align:center; padding:10px 4px; }
+.title {
+  font-size:34px; font-weight:900; letter-spacing:6px; color:#ffd866;
+  text-shadow:0 0 16px rgba(255,180,40,.45), 0 3px 0 #6b4400;
+}
+.subtitle { font-size:11px; letter-spacing:4px; color:#8d83b8; margin:6px 0 14px; }
+.hint { font-size:13px; color:#b9b0d8; line-height:1.7; margin-bottom:10px; }
+.hint.small { font-size:11px; color:#776e9e; margin-top:12px; }
+.choose { font-size:15px; font-weight:700; color:#fff; margin:10px 0 10px; }
+h2 { font-size:24px; font-weight:900; color:#fff; margin-bottom:14px; }
+.lvuptitle { color:#6ee7ff; text-shadow:0 0 14px rgba(60,170,255,.6); letter-spacing:8px; }
+.sptitle { color:#ffd866; text-shadow:0 0 14px rgba(255,216,102,.55); letter-spacing:2px; }
+
+/* ---------- 卡片 ---------- */
+.cards { display:flex; flex-direction:column; gap:10px; }
+.card {
+  display:flex; align-items:center; gap:12px; text-align:left;
+  background:linear-gradient(180deg,#221c3a,#171228); border:2px solid #4a4170; border-radius:12px;
+  padding:12px 14px; min-height:72px; cursor:pointer; width:100%;
+  color:#e8e2d0; font:inherit;
+}
+.card:active { transform:scale(.97); border-color:#8d7fff; }
+.card img { width:44px; height:44px; image-rendering:pixelated; flex-shrink:0; }
+.card .cname { font-size:16px; font-weight:800; color:#fff; }
+.card .ctag { font-size:10px; color:#0d0b14; background:#8d7fff; border-radius:4px; padding:1px 5px; margin-left:6px; vertical-align:2px; font-weight:700; }
+.card .cdesc { font-size:12px; color:#aaa0cf; margin-top:4px; line-height:1.5; }
+.card.gold { border-color:#ffd866; background:linear-gradient(180deg,#3a2f14,#1f1908); box-shadow:0 0 14px rgba(255,216,102,.35); }
+.card.gold .ctag { background:#ffd866; }
+.card.gold .cname { color:#ffd866; }
+/* ---------- 升级稀有度 ---------- */
+.card.rarity-rare { border-color:#6ea8ff; background:linear-gradient(180deg,#162648,#0c1428); box-shadow:0 0 14px rgba(110,168,255,.4); }
+.card.rarity-rare .ctag { background:#6ea8ff; }
+.card.rarity-rare .cname { color:#cfe6ff; }
+.card.rarity-epic { border-color:#b08aff; background:linear-gradient(180deg,#2a1a4a,#160c2a); box-shadow:0 0 16px rgba(176,138,255,.5); }
+.card.rarity-epic .ctag { background:#b08aff; }
+.card.rarity-epic .cname { color:#e0cfff; }
+.card.rarity-legendary { border-color:#ffb347; background:linear-gradient(180deg,#3a2a0e,#1f1608); box-shadow:0 0 18px rgba(255,179,71,.55); }
+.card.rarity-legendary .ctag { background:#ffb347; }
+.card.rarity-legendary .cname { color:#ffd9a0; }
+.crarity { font-size:10px; font-weight:800; margin-left:6px; vertical-align:2px; text-shadow:0 0 6px currentColor; }
+
+/* ---------- 按钮 ---------- */
+.bigbtn {
+  display:block; width:100%; margin-top:12px; padding:14px; font-size:17px; font-weight:800;
+  border-radius:12px; border:2px solid #6ee7ff; background:#16304a; color:#bfeeff; font-family:inherit;
+}
+.bigbtn:active { transform:scale(.97); }
+.bigbtn.dim { border-color:#554d7d; background:#1c1730; color:#9a90c2; font-size:14px; padding:10px; }
+
+/* ---------- 结算 ---------- */
+#overstats, #pausestats { margin:8px 0 6px; }
+.statrow {
+  display:flex; justify-content:space-between; padding:7px 14px; font-size:14px;
+  background:rgba(255,255,255,.05); border-radius:8px; margin-bottom:6px;
+}
+.statrow b { color:#ffd866; }
+#overtitle.win { color:#ffd866; text-shadow:0 0 16px rgba(255,200,60,.6); }
+
+/* ---------- 伤害统计 ---------- */
+.dmgtitle { font-size:13px; font-weight:700; color:#8d83b8; margin:12px 0 6px; }
+.dmgrow { display:flex; align-items:center; gap:8px; margin-bottom:5px; }
+.dmgname { width:64px; font-size:12px; text-align:right; color:#cfc6ee; flex-shrink:0; }
+.dmgbar { flex:1; height:10px; background:rgba(255,255,255,.06); border-radius:5px; overflow:hidden; }
+.dmgbar i { display:block; height:100%; border-radius:5px; }
+.dmgval { width:48px; font-size:11px; text-align:left; color:#ffd866; flex-shrink:0; }
+
+/* ---------- 主菜单附加 ---------- */
+#menutop {
+  display:flex; justify-content:space-between; align-items:center;
+  margin:0 0 10px; padding:8px 12px;
+  background:rgba(255,255,255,.05); border-radius:10px;
+}
+#menugold { font-size:15px; font-weight:800; color:#ffe94a; }
+#bestline { font-size:11px; color:#8d83b8; }
+/* ---------- 关卡选择 ---------- */
+#stagerow { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:10px; }
+.stagecard {
+  display:flex; flex-direction:column; align-items:center; gap:4px;
+  background:linear-gradient(180deg,#221c3a,#171228); border:2px solid #4a4170; border-radius:12px;
+  padding:10px 4px 8px; cursor:pointer; color:#e8e2d0; font:inherit;
+}
+.stagecard img { width:34px; height:34px; image-rendering:pixelated; }
+.stagecard .stname { font-size:13px; font-weight:800; color:#fff; }
+.stagecard .stsub { font-size:10px; color:#8d83b8; }
+.stagecard .stbest { font-size:9px; color:#7dff9a; }
+.stagecard.sel { border-color:#ffd866; box-shadow:0 0 12px rgba(255,216,102,.35); background:linear-gradient(180deg,#3a2f14,#1f1908); }
+.stagecard.sel .stname { color:#ffd866; }
+.stagecard.locked { opacity:.45; filter:grayscale(.8); }
+.stagecard.locked .stname { color:#9a93b8; }
+.stagecard:active { transform:scale(.96); }
+.endlessbtn {
+  display:block; width:100%; margin:0 0 6px; padding:9px; font-size:13px; font-weight:800; font-family:inherit;
+  border-radius:10px; border:2px solid #554d7d; background:#1c1730; color:#cfc6ee;
+}
+.endlessbtn.on { border-color:#ff5fa0; color:#ff9ad5; background:#2e1224; box-shadow:0 0 12px rgba(255,95,160,.3); }
+.endlessbtn:active { transform:scale(.97); }
+
+#menubtns { display:flex; gap:10px; margin-top:12px; }
+.menubtn {
+  flex:1; padding:12px; font-size:15px; font-weight:700; font-family:inherit;
+  border-radius:12px; border:2px solid #554d7d; background:#1c1730; color:#cfc6ee;
+}
+.menubtn:active { transform:scale(.97); border-color:#8d7fff; }
+
+/* ---------- 宝箱 ---------- */
+.chesttitle { color:#ffd866; text-shadow:0 0 14px rgba(255,200,60,.55); letter-spacing:6px; }
+#chestgoldtxt { font-size:17px; font-weight:800; color:#ffe94a; margin:12px 0 2px; }
+.card.reveal { animation:cardin .45s ease backwards; }
+.card.reveal:nth-child(2) { animation-delay:.18s; }
+.card.reveal:nth-child(3) { animation-delay:.36s; }
+@keyframes cardin {
+  from { transform:translateY(16px) scale(.85); opacity:0; }
+  to { transform:none; opacity:1; }
+}
+
+/* ---------- 商店 ---------- */
+#shopgold { font-size:17px; font-weight:800; color:#ffe94a; margin-bottom:4px; }
+.shoprow {
+  display:flex; align-items:center; gap:10px; text-align:left;
+  background:rgba(255,255,255,.05); border-radius:10px; padding:9px 10px; margin-bottom:8px;
+}
+.shoprow > img { width:30px; height:30px; image-rendering:pixelated; flex-shrink:0; }
+.shopbody { flex:1; min-width:0; }
+.shopname { font-size:14px; font-weight:800; color:#fff; }
+.shopdesc { font-size:11px; color:#aaa0cf; margin-top:2px; }
+.pips i {
+  display:inline-block; width:8px; height:8px; border-radius:2px;
+  background:#3a3358; margin-left:3px; vertical-align:1px;
+}
+.pips i.on { background:#ffd866; }
+.buybtn {
+  padding:8px 10px; min-width:64px; font-size:13px; font-weight:800; font-family:inherit;
+  border-radius:8px; border:2px solid #ffd866; background:#3a2f14; color:#ffe94a; flex-shrink:0;
+}
+.buybtn:disabled { border-color:#444; background:#1c1928; color:#666; }
+.buybtn:active:not(:disabled) { transform:scale(.95); }
+
+/* ---------- 成就 ---------- */
+.achrow {
+  display:flex; align-items:center; gap:10px; text-align:left;
+  background:rgba(255,255,255,.05); border-radius:10px; padding:9px 10px; margin-bottom:8px;
+}
+.achrow.locked { opacity:.5; }
+.achrow.unlocked { background:rgba(255,216,102,.12); border:1px solid rgba(255,216,102,.4); }
+.achicon { font-size:22px; width:30px; text-align:center; flex-shrink:0; }
+.achbody { flex:1; min-width:0; }
+.achname { font-size:14px; font-weight:800; color:#fff; }
+.achrow.unlocked .achname { color:#ffe94a; }
+.achdesc { font-size:11px; color:#aaa0cf; margin-top:2px; }
+.achreward { font-size:13px; font-weight:800; color:#ffd866; flex-shrink:0; }
+
+/* ---------- 图鉴 ---------- */
+.codexbox { background:rgba(255,255,255,.05); border-radius:10px; padding:8px 10px; margin-bottom:8px; }
+.codexrow { display:flex; align-items:center; justify-content:space-around; }
+.codexcell { text-align:center; width:40%; }
+.codexcell img { width:36px; height:36px; image-rendering:pixelated; }
+.codexcell .cxname { font-size:11px; color:#cfc6ee; margin-top:2px; }
+.codexcell .cxname.gold { color:#ffd866; font-weight:700; }
+.codexcell.locked { opacity:.55; }
+.cxq {
+  width:36px; height:36px; margin:0 auto; border-radius:8px;
+  background:#221c3a; color:#554d7d; font-size:22px; font-weight:900; line-height:36px;
+}
+.codexarrow { color:#554d7d; font-size:14px; }
+.codextip { font-size:10px; color:#776e9e; text-align:center; margin-top:5px; line-height:1.5; }
+.codextip.mastery { color:#9a91c4; }
+.mtitle { font-weight:800; padding:0 4px; border-radius:4px; }
+.mtitle.t1 { color:#7dff9a; }
+.mtitle.t2 { color:#6ee7ff; }
+.mtitle.t3 { color:#ffd866; text-shadow:0 0 6px rgba(255,216,102,.6); }
+
+/* ---------- 初始随从网格 ---------- */
+.startergrid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+.scard {
+  position:relative; display:flex; flex-direction:column; align-items:center; gap:4px;
+  background:linear-gradient(180deg,#221c3a,#171228); border:2px solid #4a4170; border-radius:10px;
+  padding:9px 4px 7px; cursor:pointer; color:#e8e2d0; font:inherit;
+}
+.scard img { width:34px; height:34px; image-rendering:pixelated; }
+.scard .scname { font-size:11px; font-weight:700; color:#fff; }
+.scard:active { transform:scale(.96); border-color:#8d7fff; }
+.scard.locked { opacity:.5; filter:grayscale(.7); border-color:#3a3358; }
+.scard.locked .scname { color:#9a93b8; }
+.scard .sclock { position:absolute; top:3px; right:5px; font-size:11px; }
+
+/* ---------- 升级面板操作栏（洗牌/跳过/封禁）---------- */
+.lvactions { display:flex; gap:8px; margin-top:12px; }
+.lvact {
+  flex:1; padding:10px 4px; font-size:13px; font-weight:800; font-family:inherit;
+  border-radius:10px; border:2px solid #554d7d; background:#1c1730; color:#cfc6ee;
+}
+.lvact:active { transform:scale(.96); }
+.lvact.disabled { opacity:.4; pointer-events:none; }
+.lvact.on { border-color:#ff5fa0; color:#ff9ad5; background:#2e1224; box-shadow:0 0 10px rgba(255,95,160,.35); }
+.lvtip { font-size:11px; color:#ff9ad5; margin-top:10px; line-height:1.5; }
+.card.banishable { border-color:#ff5fa0; box-shadow:0 0 10px rgba(255,95,160,.3); }
+
+/* ---------- 召唤师法术选择 ---------- */
+#spellrow { display:flex; gap:8px; margin-bottom:10px; }
+.spellcard {
+  flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; text-align:center;
+  background:linear-gradient(180deg,#221c3a,#171228); border:2px solid #4a4170; border-radius:10px;
+  padding:9px 5px; cursor:pointer; color:#e8e2d0; font:inherit;
+}
+.spellcard img { width:28px; height:28px; image-rendering:pixelated; }
+.spellcard .spname { font-size:12px; font-weight:800; color:#fff; }
+.spellcard .spdesc { font-size:9.5px; color:#9a91c4; line-height:1.4; }
+.spellcard.sel { border-color:#9fdcff; box-shadow:0 0 12px rgba(110,200,255,.35); background:linear-gradient(180deg,#1a2a3a,#0f1822); }
+.spellcard.sel .spname { color:#9fdcff; }
+.spellcard:active { transform:scale(.96); }
+
+/* ---------- 主动技按钮（HUD 左下）---------- */
+#spellbtn {
+  position:absolute; left:16px; bottom:calc(env(safe-area-inset-bottom, 0px) + 30px);
+  width:58px; height:58px; border-radius:50%; pointer-events:auto; z-index:6; padding:0;
+  border:3px solid #554d7d; background:rgba(28,23,48,.85);
+  display:flex; align-items:center; justify-content:center;
+}
+#spellbtn img { width:30px; height:30px; image-rendering:pixelated; }
+#spellbtn .cd {
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  font-size:20px; font-weight:900; color:#fff; text-shadow:0 1px 3px #000;
+  background:rgba(8,6,16,.55); border-radius:50%;
+}
+#spellbtn .cd:empty { display:none; }
+#spellbtn.ready { border-color:#9fdcff; box-shadow:0 0 14px rgba(110,200,255,.55); }
+#spellbtn:active { transform:scale(.92); }
+
+/* ---------- 神秘商人 ---------- */
+.merttitle { color:#ffd866; text-shadow:0 0 14px rgba(255,200,60,.55); letter-spacing:4px; }
+#mertgold { font-size:17px; font-weight:800; color:#ffe94a; margin-bottom:4px; }
+.mertcard .mprice { background:#ffd866; color:#1a1208; }
+.mertcard.cannotafford { opacity:.5; }
+.mertcard.sold { opacity:.4; border-style:dashed; }
+.mertcard.sold .cname { text-decoration:line-through; }
+.pacthead { font-size:16px; font-weight:900; color:#ff5fa0; text-shadow:0 0 10px rgba(255,95,160,.5); margin:16px 0 10px; letter-spacing:2px; }
+.pactcard {
+  border-color:#ff5fa0; background:linear-gradient(180deg,#2e1224,#160a14);
+  box-shadow:0 0 14px rgba(255,95,160,.35);
+}
+.pactcard .pacttag { background:#ff5fa0; color:#1a0810; }
+.pactcard .pactname { color:#ff9ad5; }
+.pactdetail { font-size:11px; margin-top:6px; line-height:1.6; }
+.pactboon { color:#7dff9a; font-weight:700; }
+.pactcost { color:#ff7070; font-weight:700; }
+.pactdone { font-size:12px; color:#776e9e; text-align:center; padding:10px; background:rgba(255,255,255,.04); border-radius:8px; }
+
+/* ---------- 恶魔契约 HUD ---------- */
+#pactbar {
+  position:absolute; top:calc(env(safe-area-inset-top, 0px) + 92px); left:8px;
+  display:flex; gap:6px; flex-wrap:wrap; pointer-events:none; z-index:5;
+}
+.pactic {
+  display:flex; align-items:center; gap:3px;
+  background:rgba(46,18,36,.85); border:1px solid #ff5fa0; border-radius:6px;
+  padding:2px 5px 2px 3px; box-shadow:0 0 6px rgba(255,95,160,.3);
+}
+.pactic img { width:18px; height:18px; image-rendering:pixelated; }
+.pactic .pactlbl { font-size:10px; font-weight:800; color:#ff9ad5; text-shadow:0 1px 1px #000; }
+
+/* ---------- 无尽变异因子 HUD ---------- */
+#mutationbar {
+  position:absolute; top:calc(env(safe-area-inset-top, 0px) + 120px); left:8px;
+  display:flex; gap:6px; flex-wrap:wrap; pointer-events:none; z-index:5;
+}
+.mutic {
+  display:flex; align-items:center; gap:3px;
+  background:rgba(34,16,40,.85); border:1px solid #b08aff; border-radius:6px;
+  padding:2px 5px 2px 3px; box-shadow:0 0 6px rgba(176,138,255,.3);
+}
+.mutic .muticon { font-size:13px; line-height:1; }
+.mutic .mutlbl { font-size:10px; font-weight:800; color:#d8c8ff; text-shadow:0 1px 1px #000; }

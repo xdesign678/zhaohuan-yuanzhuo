@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>召唤幸存者 5 大玩法升级 — 蜂群运行报告</title>
+<style>
+  :root {
+    --bg: #f8f9fa;
+    --card: #ffffff;
+    --text: #1f2937;
+    --text-secondary: #5b6470;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --success: #16a34a;
+    --success-bg: #dcfce7;
+    --warning: #d97706;
+    --warning-bg: #fef3c7;
+    --danger: #dc2626;
+    --danger-bg: #fee2e2;
+    --border: #e5e7eb;
+    --shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -2px rgba(0,0,0,0.05);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.75;
+  }
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px 20px;
+  }
+  header {
+    text-align: center;
+    padding: 48px 24px 32px;
+    background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+    color: white;
+    border-radius: 16px;
+    margin-bottom: 32px;
+    box-shadow: var(--shadow);
+  }
+  header h1 { margin: 0 0 12px; font-size: 1.9rem; }
+  header .subtitle { opacity: 0.92; font-size: 1.05rem; }
+  .tag {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-top: 12px;
+  }
+  .tag.success { background: rgba(255,255,255,0.2); color: #fff; }
+  section {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 28px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow);
+  }
+  h2 {
+    margin-top: 0;
+    font-size: 1.5rem;
+    color: #111827;
+    border-bottom: 2px solid var(--accent-light);
+    padding-bottom: 10px;
+    margin-bottom: 18px;
+  }
+  h3 {
+    font-size: 1.2rem;
+    color: #1f2937;
+    margin-top: 24px;
+    margin-bottom: 12px;
+  }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 16px; padding-left: 22px; }
+  li { margin-bottom: 8px; }
+  .meaning {
+    background: #eff6ff;
+    border-left: 4px solid var(--accent);
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+    color: #1e3a8a;
+  }
+  .meaning strong { color: #1d4ed8; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 0.95rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: #f3f4f6; font-weight: 600; }
+  tr:nth-child(even) { background: #fafafa; }
+  .status {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .status.pass { background: var(--success-bg); color: var(--success); }
+  .status.fail { background: var(--danger-bg); color: var(--danger); }
+  .severity {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+  .severity.p1 { background: #fecaca; color: #991b1b; }
+  .severity.p2 { background: var(--warning-bg); color: var(--warning); }
+  .severity.p3 { background: #e5e7eb; color: #374151; }
+  code {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    background: #f3f4f6;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.9em;
+  }
+  .code-block {
+    background: #1f2937;
+    color: #e5e7eb;
+    padding: 16px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin: 14px 0;
+  }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .summary-card {
+    background: var(--accent-light);
+    border-radius: 10px;
+    padding: 18px;
+    text-align: center;
+  }
+  .summary-card .number { font-size: 2rem; font-weight: 700; color: var(--accent); }
+  .summary-card .label { color: var(--text-secondary); font-size: 0.9rem; margin-top: 4px; }
+  footer {
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    padding: 24px;
+  }
+  @media (max-width: 640px) {
+    header h1 { font-size: 1.5rem; }
+    section { padding: 20px; }
+    table { font-size: 0.85rem; }
+    th, td { padding: 8px; }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>召唤幸存者 5 大玩法升级</h1>
+      <div class="subtitle">蜂群运行最终报告 · 2026-07-07</div>
+      <span class="tag success">9 / 9 验收断言全部通过</span>
+    </header>
+
+    <section>
+      <h2>一句话结论</h2>
+      <p>本次蜂群为《召唤幸存者》成功实现了 5 大可玩性升级：Boss 技能组 + 精英词缀、6 大关主题地形、升级稀有度四档、神秘商人与 3 种恶魔契约、无尽模式 8 种变异因子。9 条验收断言最终全部通过，代码语法检查（<code>node --check</code>）与首页冒烟（<code>smoke</code>）均退出码 0。审查阶段发现 7 处问题（2 个 P1、3 个 P2、2 个 P3），其中 F1–F5 与 F7 已修复，F6 因属于无害风格问题明确未修；无 P0 风险，未触发 Opus 升级。</p>
+    </section>
+
+    <section>
+      <h2>这次任务为什么重要</h2>
+      <p>对玩家来说，这 5 项升级让原本偏“割草”的幸存者玩法多了策略选择和变数：Boss 不再是换皮大怪，精英怪会自带特殊能力，关卡地形会改变走位，升级三选一有了“抽卡”快感，商人提供高风险高收益的契约，无尽模式则有持续叠加的压迫感。这些改动直接决定玩家能不能在同一款游戏里玩出更多花样、更长的游戏时长。</p>
+      <div class="meaning"><strong>对你的意义：</strong>同样的游戏时间，现在能遇到更多不同的局面和选择，不容易腻。</div>
+      <p>对开发者来说，所有新系统都用数据驱动（配置集中在 <code>js/data.js</code>），后续想加新词缀、新地形、新变异因子，只需改表格而不用重写逻辑，维护成本更低；同时修复了地形伤害绕过大天使复活等回归 bug，避免玩家因为“新机制”而触发“旧保护失效”的糟糕体验。</p>
+      <div class="meaning"><strong>对你的意义：</strong>以后想加新内容或修 bug，改动更集中，不容易改一处崩三处。</div>
+    </section>
+
+    <section>
+      <h2>蜂群是怎么分工的</h2>
+      <ul>
+        <li><strong>Commander：</strong>主 Factory Droid 线程，负责把“5 大玩法升级”拆成可并行的任务、分配文件 ownership、串行合并并做最终验收。</li>
+        <li><strong>Explorer（T1-map，minimax-m3 / high）：</strong>先快速摸清 <code>js/</code> 目录结构，标出每个文件该由哪位 worker 负责，避免多人同时改同一个文件互相覆盖。</li>
+        <li><strong>Worker（W1–W5，glm-5.2 / max）：</strong>5 位主力实现工人按串行顺序依次落地 5 大玩法（地形 → 稀有度 → 商人/契约 → Boss/词缀 → 无尽变异），每位只改自己被分配的文件。</li>
+        <li><strong>UI Worker：</strong>本轮主要视觉和 UI 改动由 W3/W4/W5 工人顺带完成，未单独启动；CSS 和覆盖层已就位。</li>
+        <li><strong>Reviewer（T3，deepseek-v4-pro / max）：</strong>全量代码审查，找出 F1–F7 风险并给出修复建议；因无 P0 安全/数据丢失风险，未升级到 Opus。</li>
+        <li><strong>Tester（T4，glm-5.2 / max）：</strong>跑 <code>services.yaml::test</code> 语法检查、<code>services.yaml::smoke</code> 首页可访问性，并用 Node VM 校验 22 项数据形态不变量。</li>
+        <li><strong>Fixer（W6，glm-5.2 / max）：</strong>专门修复 T3 审查发现的 F1–F5、F7 问题，并补齐 6 关主题地形。</li>
+        <li><strong>Reporter（当前角色，kimi-k2.7-code / high）：</strong>把蜂群运行证据写成面向中文非技术读者的 HTML 报告，并发布到 <code>docs/</code>。</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>验收清单（Validation Contract 结果）</h2>
+      <p>最终 9 条断言全部通过：功能断言 7/7 通过，工程断言 2/2 通过。</p>
+      <div class="summary-grid">
+        <div class="summary-card"><div class="number">9</div><div class="label">断言通过</div></div>
+        <div class="summary-card"><div class="number">0</div><div class="label">P0 严重风险</div></div>
+        <div class="summary-card"><div class="number">2</div><div class="label">P1 已修复</div></div>
+        <div class="summary-card"><div class="number">0</div><div class="label">未解决阻塞</div></div>
+      </div>
+      <table>
+        <thead>
+          <tr><th>id</th><th>标题</th><th>状态</th><th>证据</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>VAL-001</td><td>Boss 技能组</td><td><span class="status pass">pass</span></td><td><code>js/data.js:655</code> 定义 <code>BOSS_SKILLS</code>（弹幕/冲锋/召唤/轰炸/狂暴 5 种）+ <code>BOSS_SKILL_SETS</code>（6 个 Boss 各有 ≥2 主动技能）；<code>js/game.js:1840</code> <code>bossSkillUpdate</code> 实现冷却→预警→释放；渲染层画预警环/预警线/轰炸圈。</td></tr>
+          <tr><td>VAL-002</td><td>精英词缀</td><td><span class="status pass">pass</span></td><td><code>js/data.js:680</code> 定义 6 种词缀（迅捷/护盾/爆炸/吸血/分裂/磁力）；<code>js/game.js:1786-1800</code> 随机分配 1-2 个；渲染层彩色描边+名称文字；6 种行为全部实现。</td></tr>
+          <tr><td>VAL-003</td><td>关卡地形机制</td><td><span class="status pass">pass</span></td><td>6 关主题全部实现：墓园墓碑、<code>lava</code> 岩浆、<code>ice</code> 冰面滑行、<code>swamp</code> 泥沼减速、沙漠流沙牵引、虚空裂隙脉冲+预警；<code>TERRAIN_TYPES</code>/<code>STAGE_TERRAIN</code> 数据驱动；<code>generateTerrain</code>/<code>terrainHazardPass</code>/<code>renderTerrain</code> 完整。修复前曾被 reviewer 判 fail，W6 补齐后通过。</td></tr>
+          <tr><td>VAL-004</td><td>升级稀有度</td><td><span class="status pass">pass</span></td><td><code>js/data.js:598</code> 定义 4 档（普通/稀有/史诗/传说，倍率 1.0/1.4/1.8/2.5，权重 70/22/7/1）；<code>js/game.js:2249</code> <code>rollRarity</code> 带运气成长；<code>applyChoice</code> 在生效处应用倍率；UI 边框颜色+“稀有”标签。</td></tr>
+          <tr><td>VAL-005</td><td>神秘商人</td><td><span class="status pass">pass</span></td><td><code>js/data.js:612</code> 定义刷新规则；<code>js/game.js:1954</code> <code>spawnMerchant</code> 定时出现；<code>js/game.js:1993</code> <code>buyMerchantGood</code> 扣金币并生效；<code>js/ui.js:561</code> 渲染商店覆盖层。</td></tr>
+          <tr><td>VAL-006</td><td>恶魔契约</td><td><span class="status pass">pass</span></td><td><code>js/data.js:621</code> 定义 3 种契约（力量/贪婪/狂热）；<code>js/game.js:2070</code> <code>applyPact</code> 立即生效代价；增益/代价在伤害/攻速/拾取/金币/受击/生命等公式中实际生效；<code>#pactbar</code> HUD 显示。</td></tr>
+          <tr><td>VAL-007</td><td>无尽变异因子</td><td><span class="status pass">pass</span></td><td><code>js/data.js:701</code> 定义 8 种变异因子；<code>MUTATION_INTERVAL=120</code> 秒；<code>js/game.js:2109</code> <code>addMutation</code> 不重复随机叠加；效果在刷怪/敌人/金币/治疗/地形等公式中生效；<code>#mutationbar</code> HUD 显示。</td></tr>
+          <tr><td>VAL-008</td><td>JS 语法检查</td><td><span class="status pass">pass</span></td><td><code>services.yaml::test</code>：<code>for f in js/*.js; do node --check "$f" || exit 1; done</code> → exit 0。见 <code>evidence/T4-test.log</code> / <code>evidence/W6-test.log</code>。</td></tr>
+          <tr><td>VAL-009</td><td>Smoke</td><td><span class="status pass">pass</span></td><td><code>services.yaml::smoke</code>：启动 <code>python3 -m http.server 5177</code> 并用 <code>curl</code> 访问首页 → <code>http_code=200</code>，<code>PIPELINE_EXIT=0</code>。见 <code>evidence/T4-smoke.log</code>。</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>发现了什么 或 修了什么</h2>
+      <p>Reviewer T3（deepseek-v4-pro / max）在代码审查中提出 7 条发现，按严重度分布：P0=0、P1=2、P2=3、P3=2。其中 F1–F5 与 F7 由 W6-fixes 修复，F6 明确未修。</p>
+
+      <h3>P1（较高风险，已修复）</h3>
+      <p><strong>F1：地形伤害绕过大天使复活</strong>（<code>js/game.js:2500</code>，原 <code>terrainHazardPass</code>）</p>
+      <p>问题：玩家死于岩浆/地形伤害时，代码直接调用 <code>endRun(false)</code>，没有检查“大天使的祝福”复活标记 <code>G.reviveReady</code>。如果玩家已经进化出大天使，站在岩浆上死会直接 game over，而不是先复活。</p>
+      <p>修复：把地形对玩家的伤害分支改为统一调用 <code>damagePlayer(dmg, null)</code>，这样护盾、契约代价、冰龟守护、蝶灵守护、大天使复活都会按统一路径生效。岩浆伤害的橙色飘字保留。</p>
+      <div class="meaning"><strong>对你的意义：</strong>进化出复活技能的玩家不会再被新地形机制“暗算”而死，保护机制一致有效。</div>
+
+      <p><strong>F2：6 关地形主题缺失 3 关</strong>（<code>js/data.js:581</code> <code>STAGE_TERRAIN</code>）</p>
+      <p>问题：最初 live 实现只有岩石/岩浆/泥沼/传送门 4 种地形，冰封王座、黄沙战场、虚空深渊、墓园这几关的主题机制被错误替换或缺失。</p>
+      <p>修复：在 <code>TERRAIN_TYPES</code> 中新增 <code>ice</code>（冰面滑行）、<code>quicksand</code>（流沙牵引+减速）、<code>voidrift</code>（虚空裂隙周期脉冲+预警）、<code>tombstone</code>（墓碑固体障碍），并重新配置 <code>STAGE_TERRAIN</code> 让 6 关各有主题：墓园墓碑、岩浆、冰面、泥沼、流沙、虚空裂隙。</p>
+      <div class="meaning"><strong>对你的意义：</strong>每一关的视觉和走位体验都不一样，不再只是“换背景颜色”。</div>
+
+      <h3>P2（中等风险，已修复）</h3>
+      <p><strong>F3：传送门落点无碰撞检测</strong>（<code>js/game.js:2513</code>）</p>
+      <p>问题：被传送门传送时，实体坐标直接设为目的地，不检查目标传送门是否卡在岩石/墓碑里，会导致一帧穿模闪烁。</p>
+      <p>修复：传送后立即执行 <code>pushOutTerrain(e, isPlayer ? 8 : e.r)</code>，把落点附近的固体地形推开。</p>
+      <div class="meaning"><strong>对你的意义：</strong>传送门用起来更稳，不会“卡进石头里”。</div>
+
+      <p><strong>F4：<code>spawnExtraLava</code> 全失败时静默</strong>（<code>js/game.js:2142</code>）</p>
+      <p>问题：无尽变异因子“熔岩之地”尝试生成额外岩浆，如果地形拥挤全部失败，游戏不会告诉玩家，变异等于“空生效”。</p>
+      <p>修复：记录成功生成的岩浆数量；如果 0 片生成，则弹出 banner 提示“地形过于拥挤，熔岩未能涌出”。</p>
+      <div class="meaning"><strong>对你的意义：</strong>玩家能明确知道“这次熔岩之地没生效”是因为地图太满，而不是游戏 bug。</div>
+
+      <p><strong>F5：Boss 三速叠加可达 2.18 倍</strong>（<code>js/game.js:2980</code>）</p>
+      <p>问题：Boss 的 phase2（×1.3）、enrage（×1.4）、phase3（×1.2）三个速度乘子用 <code>*=</code> 叠加，残血时速度可达基础速度 2.18 倍；沙暴领主最快能到 ~118，配合冲锋技能几乎瞬秒玩家。</p>
+      <p>修复：改为基于 <code>e.baseSpd</code> 的绝对乘法，并加 1.5 倍硬上限，最终速度恒 ≤ 1.5 倍基础速度。同时保持“越残血越快”的单调感。</p>
+      <div class="meaning"><strong>对你的意义：</strong>Boss 战后期很难，但不会再出现“看不清就死”的瞬移级速度；具体 1.5 倍上限是否合适，还需玩家反馈微调。</div>
+
+      <h3>P3（低风险，1 条未修）</h3>
+      <p><strong>F6：精英护盾状态对所有精英无差别初始化</strong>（<code>js/game.js:1747</code>）</p>
+      <p>问题：所有精英敌人（无论有没有护盾词缀）都初始化 <code>e.shieldT=5; e.shieldHp=0</code>。实际上没有护盾词缀的精英 <code>shieldHp=0</code> 不会触发护盾行为，只是多占几个内存字段。</p>
+      <p>处理：明确未修。Reviewer 和 W6 都判定这是无害的防御性写法，改动的收益很小，反而可能引入分支遗漏的 bug。</p>
+      <div class="meaning"><strong>对你的意义：</strong>对玩家体验零影响，可忽略。</div>
+
+      <p><strong>F7：地形对敌人伤害不追踪来源</strong>（<code>js/game.js:2502</code>）</p>
+      <p>问题：地形击杀敌人时调用 <code>damageEnemy(..., null)</code>，结算面板统计不到“岩浆/虚空”这个伤害来源。</p>
+      <p>修复：把 <code>src</code> 改为 <code>'terrain'</code>，结算面板能显示来源（当前显示为英文 <code>terrain</code>，未本地化但不影响功能）。</p>
+      <div class="meaning"><strong>对你的意义：</strong>被岩浆烧死的敌人现在会计入结算，虽然标签暂时是英文，至少不会消失。</div>
+    </section>
+
+    <section>
+      <h2>影响到哪些页面、功能或文件</h2>
+      <p>以下只列重要路径，并一句话说明“做什么用的”。应用源码本身未被 reporter 修改，这些改动由 W1–W6 工人完成。</p>
+      <table>
+        <thead>
+          <tr><th>路径</th><th>作用</th><th>本轮影响</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>js/data.js</code></td><td>游戏所有数据表：Boss 技能、词缀、地形、稀有度、商人、契约、变异因子的配置都在这里</td><td>新增 <code>BOSS_SKILLS</code>、<code>BOSS_SKILL_SETS</code>、<code>ELITE_AFFIXES</code>、<code>TERRAIN_TYPES</code>、<code>STAGE_TERRAIN</code>、<code>RARITY_DEFS</code>、<code>PACT_DEFS</code>、<code>MUTATION_DEFS</code> 等数据表；是本次“数据驱动”的核心</td></tr>
+          <tr><td><code>js/game.js</code></td><td>游戏主循环：生成敌人、碰撞、伤害、移动、状态、升级、商人、变异等核心逻辑</td><td>新增/修改 <code>bossSkillUpdate</code>、<code>spawnEnemy</code>（精英词缀）、<code>generateTerrain</code>/<code>terrainHazardPass</code>/<code>pushOutTerrain</code>、<code>rollRarity</code>/<code>buildOptions</code>/<code>applyChoice</code>、<code>spawnMerchant</code>/<code>buyMerchantGood</code>/<code>applyPact</code>、<code>addMutation</code>/<code>spawnExtraLava</code> 等；修复 F1–F5/F7</td></tr>
+          <tr><td><code>js/ui.js</code></td><td>所有 UI 覆盖层和 HUD：升级三选一、商店、契约条、变异条、结算面板</td><td>新增 <code>makeCard</code> 稀有度样式、<code>showMerchant</code> 商店覆盖层、<code>updatePactBar</code>、<code>ensureMutationBar</code>/<code>updateMutationBar</code></td></tr>
+          <tr><td><code>js/sprites.js</code></td><td>程序化绘制像素风精灵（玩家、敌人、Boss、商人、墓碑等）</td><td>新增 <code>merchant</code> 商人精灵、<code>tombstone</code> 墓碑精灵</td></tr>
+          <tr><td><code>js/save.js</code></td><td>本地存档：金币、最佳波次、解锁内容等</td><td>新增 <code>mutationBest</code> 记录每关最佳变异因子数</td></tr>
+          <tr><td><code>index.html</code></td><td>游戏页面骨架和 HUD DOM</td><td>新增 <code>#pactbar</code> 契约图标条、<code>#merchantov</code> 商人覆盖层</td></tr>
+          <tr><td><code>style.css</code></td><td>页面样式和覆盖层布局</td><td>新增 <code>.card.rarity-*</code>、<code>.crarity</code>、商人覆盖层、契约条、变异因子条等样式</td></tr>
+          <tr><td><code>services.yaml</code></td><td>本项目的标准命令注册表</td><td>定义 <code>test</code>（node --check）与 <code>smoke</code>（http.server + curl），所有验证命令都引用它</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>怎么证明已经检查或修好</h2>
+
+      <h3>1. JS 语法检查（<code>services.yaml::test</code>）</h3>
+      <div class="code-block">for f in js/*.js; do node --check "$f" || exit 1; done</div>
+      <p>结果：exit 0，全部 8 个 JS 文件通过。最早由 W1–W5 各自跑通，最终由 T4 与 W6 再次验证。</p>
+      <p>证据：<code>evidence/T4-test.log</code>（EXIT=0）、<code>evidence/W6-test.log</code>（列出 8 个文件全部 OK）</p>
+      <div class="meaning"><strong>对你的意义：</strong>这相当于“代码没有明显的拼写错误和语法病句”，游戏能正常加载，不会因为 JS 写错直接白屏。</div>
+
+      <h3>2. 首页冒烟（<code>services.yaml::smoke</code>）</h3>
+      <div class="code-block">python3 -m http.server 5177 --directory /root/zhaohuan >/tmp/zhaohuan-smoke.log 2>&1 & pid=$!; sleep 1; curl -fsS http://127.0.0.1:5177/ >/dev/null; status=$?; kill $pid ...; exit $status</div>
+      <p>结果：curl 退出码 0，HTTP 200，页面返回 <code>&lt;!DOCTYPE html&gt;</code>。</p>
+      <p>证据：<code>evidence/T4-smoke.log</code>（<code>curl_exit=0 http_code=200</code>、<code>PIPELINE_EXIT=0</code>）</p>
+      <div class="meaning"><strong>对你的意义：</strong>证明首页能被浏览器正常打开，PWA 入口文件可用。</div>
+
+      <h3>3. VM 数据形态校验（T4 自建）</h3>
+      <p>Tester 用 Node VM 加载 <code>js/data.js</code> 并断言 22 项不变量：6 个 Boss 各有 ≥2 技能、词缀池 6 种、地形 4 种+6 关配置、稀有度 4 档、契约 3 种、变异因子 8 种等。结果 22/22 通过。</p>
+      <p>证据：<code>evidence/T4-data-checks.log</code></p>
+      <div class="meaning"><strong>对你的意义：</strong>像“考前背答案”一样，确认每个配置表里的条目数量、字段类型都正确，避免“写着 8 种变异实际只有 6 种”的低级错误。</div>
+
+      <h3>4. 审查修复验证（W6 静态校验）</h3>
+      <p>W6-fixes 跑完修复后，用自建脚本静态验证：</p>
+      <ul>
+        <li>地形类型新增 ice/quicksand/voidrift/tombstone</li>
+        <li>6 关 <code>STAGE_TERRAIN</code> 配置正确</li>
+        <li>F1 玩家分支不再直接 <code>endRun(false)</code>，改为调用 <code>damagePlayer</code></li>
+        <li>F3 传送后插入 <code>pushOutTerrain</code></li>
+        <li>F4 <code>spawnExtraLava</code> 失败时调用 <code>banner</code></li>
+        <li>F5 Boss 速度使用 <code>baseSpd * Math.min(spdMul, 1.5)</code></li>
+        <li>F7 地形 <code>damageEnemy</code> 使用 <code>'terrain'</code> 作 src</li>
+        <li>F6 未改动（保持原样）</li>
+      </ul>
+      <p>结果 10/10 通过，<code>services.yaml::test</code> 与 <code>::smoke</code> 再次 exit 0。</p>
+      <p>证据：<code>evidence/W6-test.log</code>、<code>evidence/W6-smoke.log</code></p>
+      <div class="meaning"><strong>对你的意义：</strong>Reviewer 提出的问题确实被改到了正确位置，没有“嘴上说修、实际没改”的情况。</div>
+    </section>
+
+    <section>
+      <h2>风险和注意事项</h2>
+      <ol>
+        <li><strong>无浏览器端到端测试：</strong>项目没有 headless/E2E 测试（<code>services.yaml::e2e</code> 为 <code>null</code>）。验证止步于代码静态检查、数据形态校验、首页可访问。Boss 预警、冰面滑行手感、商人 UI 布局、变异因子 HUD 位置等，需要在真实浏览器里打开才能确认视觉和手感。本次未跑浏览器内的实际游玩验证。
+          <div class="meaning"><strong>对你的意义：</strong>代码层面全绿，但“好不好看、好不好按”还没有实测。上线前建议人工打一局。</div>
+        </li>
+        <li><strong>Boss 速度上限 1.5 倍待玩家反馈：</strong>F5 把 Boss 速度硬上限设为 1.5 倍基础速度，这是基于“不再瞬移”的折中值。不同玩家对难度的体感不同，可能有人觉得 1.5 倍仍然太快，或有人觉得不够刺激。后续需要根据玩家反馈微调。
+          <div class="meaning"><strong>对你的意义：</strong>这个数值不是“算出来的最优解”，而是“安全上限”，后期可能需要调整。</div>
+        </li>
+        <li><strong>地形击杀统计标签未本地化：</strong>F7 修复后，结算面板会把地形击杀显示为英文 <code>terrain</code>（因为 <code>SRC_NAMES</code> 没有注册该 key）。功能正确，但中文玩家可能看到一行英文。
+          <div class="meaning"><strong>对你的意义：</strong>不影响分数和金币，只是结算界面有一行英文看起来不够地道，属于可后续打磨的细节。</div>
+        </li>
+        <li><strong>F6 未修：</strong>精英护盾字段对所有精英无差别初始化，属于 harmless 的内存/风格问题，未改动。对玩家体验零影响。</li>
+        <li><strong>无版本控制：</strong>本目录不是 git 仓库，所有改动直接落在文件上。没有 commit history，回滚需要手动备份。
+          <div class="meaning"><strong>对你的意义：</strong>建议后续用 zip 或手动 git init 做备份，避免误操作覆盖。</div>
+        </li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>下一步建议</h2>
+      <ol>
+        <li><strong>浏览器内人工跑一局：</strong>打开 <code>http://127.0.0.1:5177/</code> 或部署后的地址，实际游玩确认：6 关地形主题是否可见（墓园墓碑、冰面滑行、流沙牵引、虚空裂隙脉冲）；大天使复活是否能挡住岩浆/虚空伤害（F1 修复验证）；Boss 残血速度是否可接受（F5 1.5 倍上限）；商人覆盖层、契约条、变异因子条是否遮挡 HUD。</li>
+        <li><strong>补一次 UI/视觉截图：</strong>用支持读图的模型抓几张关键截图，确认稀有度卡片边框、商店覆盖层、紫色变异条、粉色契约条在 canvas 上可读。</li>
+        <li><strong>本地化结算面板：</strong>在 <code>ui.js</code> 的 <code>SRC_NAMES</code> 或 <code>dmgBarsHTML</code> 里把 <code>'terrain'</code> 显示为中文“地形”，把 F7 的最后一个小尾巴收尾。</li>
+        <li><strong>数值平衡微调：</strong>根据玩家反馈，可能调整：稀有度权重（传说 1% 是否太低）、商人商品定价（12–38 金）、契约代价比例、Boss 速度上限 1.5 倍、无尽变异因子 120 秒间隔。</li>
+        <li><strong>建立 git 仓库：</strong>当前项目不是 git 仓库，建议初始化 git 并做第一次 commit，方便后续回滚和协作。</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>附录：Agent Reports 与 Evidence 清单</h2>
+      <h3>子代理报告</h3>
+      <ul>
+        <li><code>agents/T1-map.md</code>：代码结构摸底与 ownership 拆分</li>
+        <li><code>agents/W1-boss.md</code>：Boss 技能组 + 精英词缀实现</li>
+        <li><code>agents/W2-terrain.md</code>：地形机制实现（含并发冲突记录与补齐方案附录）</li>
+        <li><code>agents/W3-rarity.md</code>：升级稀有度实现</li>
+        <li><code>agents/W4-merchant.md</code>：神秘商人 + 恶魔契约实现</li>
+        <li><code>agents/W5-endless.md</code>：无尽模式变异因子实现</li>
+        <li><code>agents/W6-fixes.md</code>：审查问题修复报告</li>
+        <li><code>agents/T3-review.md</code>：全量审查报告（含 F1–F7）</li>
+        <li><code>agents/T4-validate.md</code>：Tester 验证报告（VAL-001..VAL-009）</li>
+      </ul>
+      <h3>关键证据日志</h3>
+      <ul>
+        <li><code>evidence/T4-test.log</code>：最终 <code>services.yaml::test</code> 结果，exit 0</li>
+        <li><code>evidence/T4-smoke.log</code>：最终 <code>services.yaml::smoke</code> 结果，HTTP 200</li>
+        <li><code>evidence/T4-data-checks.log</code>：22/22 数据形态不变量通过</li>
+        <li><code>evidence/W6-test.log</code>：修复后 <code>services.yaml::test</code> 结果，8 个 JS 全部 OK</li>
+        <li><code>evidence/W6-smoke.log</code>：修复后 <code>services.yaml::smoke</code> 结果，首页 200</li>
+      </ul>
+    </section>
+
+    <footer>
+      本报告由 GoalSwarm reporter 生成 · 运行目录：<code>.swarm/runs/20260706T172507Z-为召唤幸存者实现5大可玩性升级boss技能组精英词缀关卡地形机制升级稀有度神秘商人与恶魔契约无尽</code>
+    </footer>
+  </div>
+</body>
+</html>

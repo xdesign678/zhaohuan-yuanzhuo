@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0d0b14">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>召唤幸存者</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud" class="hidden">
+  <div id="xpwrap"><div id="xpfill"></div><div id="lvltext">Lv 1</div></div>
+  <div id="topbar">
+    <div id="summonbar"></div>
+    <div id="timer">00:00</div>
+    <div id="rightcol">
+      <div id="kills">☠ 0</div>
+      <div id="goldhud">◆ 0</div>
+    </div>
+  </div>
+  <div id="hudbtns">
+    <button id="mutebtn" class="iconbtn">♪</button>
+    <button id="pausebtn" class="iconbtn">▐▐</button>
+  </div>
+  <div id="pactbar" class="hidden"></div>
+  <button id="ultbtn" class="hidden">爆</button>
+  <button id="spellbtn"></button>
+</div>
+
+<div id="banner" class="hidden"></div>
+
+<div id="menu" class="overlay">
+  <div class="panel">
+    <h1 class="title">召唤幸存者</h1>
+    <p class="subtitle">SUMMONER SURVIVORS</p>
+    <div id="menutop"><span id="menugold"></span><span id="bestline"></span></div>
+    <p class="hint">你是一名召唤师，本体不会攻击。<br>召唤随从、升级、进化，活过 15 分钟！</p>
+    <p class="choose">选择关卡</p>
+    <div id="stagerow"></div>
+    <button id="endlessbtn" class="endlessbtn hidden">∞ 无尽模式：关</button>
+    <p class="choose">选择初始召唤物</p>
+    <div id="menucards" class="cards"></div>
+    <p class="choose">选择召唤师法术</p>
+    <div id="spellrow"></div>
+    <div id="menubtns">
+      <button id="shopbtn" class="menubtn">⚒ 强化商店</button>
+      <button id="codexbtn" class="menubtn">📖 随从图鉴</button>
+      <button id="achbtn" class="menubtn">🏅 成就</button>
+    </div>
+    <p class="hint small">手机：按住屏幕拖动摇杆移动 · 电脑：WASD / 方向键 · P 或 Esc 暂停</p>
+  </div>
+</div>
+
+<div id="levelup" class="overlay hidden">
+  <div class="panel">
+    <h2 class="lvuptitle">升 级 !</h2>
+    <div id="lvupcards" class="cards"></div>
+  </div>
+</div>
+
+<div id="skillpick" class="overlay hidden">
+  <div class="panel">
+    <h2 class="sptitle" id="sptitle">战斗技能觉醒！</h2>
+    <p class="hint small" id="spsub"></p>
+    <div id="spcards" class="cards"></div>
+  </div>
+</div>
+
+<div id="chestov" class="overlay hidden">
+  <div class="panel">
+    <h2 class="chesttitle">✦ 宝 箱 ✦</h2>
+    <div id="chestcards" class="cards"></div>
+    <div id="chestgoldtxt"></div>
+    <button id="chestok" class="bigbtn">收 下</button>
+  </div>
+</div>
+
+<div id="merchantov" class="overlay hidden">
+  <div class="panel">
+    <h2 class="merttitle">神秘商人</h2>
+    <div id="mertgold"></div>
+    <p class="hint small" style="margin:4px 0 10px">用本局金币购买商品，效果立即生效</p>
+    <div id="mertgoods" class="cards"></div>
+    <h3 class="pacthead">☠ 恶魔契约</h3>
+    <div id="mertpacts" class="cards"></div>
+    <button id="mertclose" class="bigbtn dim">离开（继续战斗）</button>
+  </div>
+</div>
+
+<div id="shopov" class="overlay hidden">
+  <div class="panel">
+    <h2>强化商店</h2>
+    <div id="shopgold"></div>
+    <p class="hint small" style="margin:4px 0 10px">用战斗中获得的金币购买永久强化，对之后每一局都生效</p>
+    <div id="shoprows"></div>
+    <button id="shopclose" class="bigbtn dim">返 回</button>
+  </div>
+</div>
+
+<div id="codexov" class="overlay hidden">
+  <div class="panel">
+    <h2>随从图鉴</h2>
+    <p class="hint small" style="margin:4px 0 10px">在战斗中完成进化即可点亮收藏</p>
+    <div id="codexrows"></div>
+    <button id="codexclose" class="bigbtn dim">返 回</button>
+  </div>
+</div>
+
+<div id="achov" class="overlay hidden">
+  <div class="panel">
+    <h2>成就</h2>
+    <div id="achprog" class="hint small" style="margin:4px 0 10px"></div>
+    <div id="achrows"></div>
+    <button id="achclose" class="bigbtn dim">返 回</button>
+  </div>
+</div>
+
+<div id="pausemenu" class="overlay hidden">
+  <div class="panel">
+    <h2>暂停</h2>
+    <div id="pausestats"></div>
+    <button id="resumebtn" class="bigbtn">继续战斗</button>
+    <button id="quitbtn" class="bigbtn dim">放弃本局</button>
+  </div>
+</div>
+
+<div id="gameover" class="overlay hidden">
+  <div class="panel">
+    <h2 id="overtitle">你倒下了</h2>
+    <div id="overstats"></div>
+    <button id="restartbtn" class="bigbtn">返回基地</button>
+  </div>
+</div>
+
+<script src="js/sprites.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/data.js"></script>
+<script src="js/save.js"></script>
+<script src="js/input.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
