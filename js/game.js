@@ -751,6 +751,8 @@ function endRun(win) {
     evolvedCount: G.summons.filter(s => s.evolved).length,
     // P4 新增字段
     curse: astats.curse, hyper: astats.hyper,
+    curseWin: win ? (astats.curse || 0) : 0,
+    hyperWin: (win && astats.hyper) ? 1 : 0,
   });
   Save.flush();
   if (win) Sfx.win(); else Sfx.lose();

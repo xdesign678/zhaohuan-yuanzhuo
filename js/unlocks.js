@@ -52,6 +52,8 @@ const Unlocks = (() => {
     { id: 'u_swamp',  name: '毒沼禁地', desc: '通关冰封王座',     icon: 'slime_p',  cond: { type: 'survive', stage: 'ice', win: true },       reward: { type: 'stage', key: 'swamp' },  requires: ['u_ice'] },
     { id: 'u_desert', name: '黄沙战场', desc: '通关毒沼禁地',     icon: 'brute_d',  cond: { type: 'survive', stage: 'swamp', win: true },     reward: { type: 'stage', key: 'desert' }, requires: ['u_swamp'] },
     { id: 'u_void',   name: '虚空深渊', desc: '通关黄沙战场',     icon: 'boss_v',   cond: { type: 'survive', stage: 'desert', win: true },     reward: { type: 'stage', key: 'void' },   requires: ['u_desert'] },
+    // ---- P4.3 深渊档（30 分钟超大关卡）----
+    { id: 'u_abyss', name: '无底深渊', desc: '通关虚空深渊', icon: 'boss_v', cond: { type: 'survive', stage: 'void', win: true }, reward: { type: 'stage', key: 'abyss' }, requires: ['u_void'] },
     // ---- 无尽模式 ----
     { id: 'u_endless', name: '无尽模式', desc: '通关任意关卡一次', icon: 'boss',     cond: { type: 'survive', win: true }, reward: { type: 'endless' } },
     // ---- 金币 / 里程碑奖励节点（丰富解锁节奏）----
@@ -131,6 +133,11 @@ const Unlocks = (() => {
   QUEST_DEFS.push({ id: 'q_hidden_8',  board: 'hidden', hidden: true, name: '淘金',   desc: '累计击杀 50 只财宝哥布林', icon: 'goblin',   cond: { type: 'total', counter: 'totalGoblins', count: 50 }, gold: 500 });
   QUEST_DEFS.push({ id: 'q_hidden_9',  board: 'hidden', hidden: true, name: '全境',   desc: '通关全部 6 个关卡',       icon: 'boss_v',    cond: { type: 'total', counter: 'stageClears', count: 6 }, gold: 800 });
   QUEST_DEFS.push({ id: 'q_hidden_10', board: 'hidden', hidden: true, name: '不朽',   desc: '无尽模式存活 30 分钟',    icon: 'boss',      cond: { type: 'survive', endless: true, seconds: 1800 }, gold: 1000 });
+  // ---- P4.0/P4.2 诅咒与 Hyper 专属任务 ----
+  QUEST_DEFS.push({ id: 'q_hidden_curse1', board: 'hidden', hidden: true, name: '逆咒者',   desc: '以诅咒 1 级或更高通关任意关卡', icon: 'icon_charm', cond: { type: 'runEvent', event: 'curseWin', count: 1 }, gold: 300 });
+  QUEST_DEFS.push({ id: 'q_hidden_curse3', board: 'hidden', hidden: true, name: '噬咒者',   desc: '以诅咒 3 级或更高通关任意关卡', icon: 'icon_charm', cond: { type: 'runEvent', event: 'curseWin', count: 3 }, gold: 600 });
+  QUEST_DEFS.push({ id: 'q_hidden_curse5', board: 'hidden', hidden: true, name: '万咒之主', desc: '以诅咒 5 级通关任意关卡',       icon: 'icon_charm', cond: { type: 'runEvent', event: 'curseWin', count: 5 }, gold: 1200 });
+  QUEST_DEFS.push({ id: 'q_hidden_hyper',  board: 'hidden', hidden: true, name: '极速征服', desc: '通关任意 Hyper 关卡',           icon: 'icon_boots', cond: { type: 'runEvent', event: 'hyperWin', count: 1 }, gold: 500 });
 
   // ===================== 条件求值 =====================
   // 局内 stats 字段：win, stageKey, endless, time, kills, level, summonArr[], combos,
