@@ -5810,6 +5810,7 @@ function update(dt) {
     for (const s of G.summons) {
       if (!SUMMON_DEFS[s.key] || SUMMON_DEFS[s.key].union) continue;
       Save.addBondXp(s.key, BALANCE.p3.bond.killBonus);
+      s._bond = Save.pet(s.key).bond;
     }
   }
   // P3.5 亲密度积累：玩家濒死时随从在场存活 10 秒 +5
@@ -5819,6 +5820,7 @@ function update(dt) {
       for (const s of G.summons) {
         if (!SUMMON_DEFS[s.key] || SUMMON_DEFS[s.key].union) continue;
         Save.addBondXp(s.key, BALANCE.p3.bond.saveBonus);
+        s._bond = Save.pet(s.key).bond;
         G._bondSaveSet.add(s.key);
       }
     }

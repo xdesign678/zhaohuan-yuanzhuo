@@ -771,7 +771,7 @@ const UI = (() => {
       btn.id = 'overexport';
       btn.addEventListener('click', () => {
         const records = Save.endlessRecords();
-        const data = btoa(unescape(encodeURIComponent(JSON.stringify(records))));
+        const data = btoa(new TextEncoder().encode(JSON.stringify(records)).reduce((t, b) => t + String.fromCharCode(b), ''));
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(data).then(() => banner('成绩串已复制到剪贴板', 1)).catch(() => fallbackCopy(data));
         } else { fallbackCopy(data); }

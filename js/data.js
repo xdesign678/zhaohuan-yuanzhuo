@@ -2353,7 +2353,6 @@ BALANCE.p3.souls = {
   splashR: 36,            // sm_splash 溅射半径
   cdHealChance: 0.08,     // sm_cdheal 触发概率
   cdHealAmt: 0.5,         // sm_cdheal 冷却减少秒数
-  evoBonus: 1,            // sm_evobonus 被动等级减免（下限1）
   freezeChance: 0.10,     // sm_freeze 触发概率
   freezeDur: 1.0,         // sm_freeze 冰冻持续秒数
   ultChargeBonus: 0.10,   // sm_ultcharge 大招充能加成
