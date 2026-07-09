@@ -657,6 +657,34 @@ const BALANCE = {
       corrodeReduction: 0.50,   // 腐蚀效果削减护甲 50%
     },
   },
+  // —— P5 长线元系统（金蛋 / 突破 / 无尽深化）——
+  p5: {
+    // P5.1 金蛋：每轴每颗 +微量，无上限；数值集中于此
+    egg: {
+      dropChance: 0.25,          // 无尽周期 Boss 击杀掉金蛋概率
+      merchantPrice: 300,        // 商人天价出售 1 颗
+      axes: {
+        hp:     { per: 3,    name: '生命',   desc: '生命上限 +3',         icon: 'heart' },
+        spd:    { per: 0.02, name: '移速',   desc: '移动速度 +2%',        icon: 'icon_boots' },
+        cdr:    { per: 0.01, name: '冷却',   desc: '法术冷却 -1%',        icon: 'icon_drum' },
+        pickup: { per: 0.04, name: '拾取',   desc: '拾取范围 +4%',        icon: 'icon_magnet' },
+        armor:  { per: 0.01, name: '护甲',   desc: '伤害减免 +1%',        icon: 'icon_amulet' },
+        crit:   { per: 0.01, name: '暴击',   desc: '暴击率 +1%',          icon: 'icon_banner' },
+      },
+    },
+    // P5.2 Limit Break（随从突破）
+    lb: {
+      unlockKills: 1000,         // 累计 1000 击杀解锁
+      decay: 0.95,               // 第 N 层效果 ×0.95^N（防膨胀）
+      milestoneInterval: 5,      // 每 5 层 1 次机制强化
+      breakWeight: 12,           // 突破卡在升级池中的权重（满级随从出突破卡的偏向由此实现）
+    },
+    // P5.3 无尽模式深化
+    mutation: {
+      pickThreshold: 5,          // 累计 5 个因子后，第 6 个起三选一
+      recordTopN: 20,            // 排行榜保留条数
+    },
+  },
   // —— P3.2/P3.3 个体资质 + 晋升 + 觉醒 ——
   p3: {
     // 资质 → 成长曲线乘子：apt(dim) = aptBase + 资质值 / aptDiv
@@ -2187,9 +2215,47 @@ const MUTATION_DEFS = [
   { id: 'lavaland',     name: '熔岩之地',   icon: '🔥', color: '#ff7030', desc: '额外岩浆地形涌出' },
   { id: 'affix_party',  name: '词缀狂欢',   icon: '✦', color: '#b08aff', desc: '精英词缀数 +1' },
   { id: 'greed_curse',  name: '贪婪诅咒',   icon: '◆', color: '#ffd866', desc: '金币 +50%，敌人伤害 +15%' },
+  // —— P5.3 新增 6 种变异因子（8 → 14）——
+  { id: 'inflation',    name: '金币贬值',   icon: '📉', color: '#c8a060', desc: '金币价值 -50%' },
+  { id: 'half_pickup',  name: '拾取萎缩',   icon: '⊖', color: '#8a9fff', desc: '拾取范围减半' },
+  { id: 'spell_lock',   name: '法术封印',   icon: '🔒', color: '#b08aff', desc: '法术冷却翻倍' },
+  { id: 'boss_rush',    name: 'Boss急袭',   icon: '👾', color: '#ff5fa0', desc: '无尽 Boss 周期缩短一半' },
+  { id: 'armor_up',     name: '护甲狂潮',   icon: '🛡', color: '#6ea8ff', desc: '敌人护甲更早出现且增长更快' },
+  { id: 'flux',         name: '攻速波动',   icon: '🌊', color: '#6ee7ff', desc: '随从攻速周期性波动 ±25%' },
 ];
 const MUTATION_INTERVAL = 120;   // 无尽模式每 120 秒叠加一个变异因子
 const MUTATION_FIRST = 60;       // 进入无尽后首个变异因子延迟（秒）
+
+// ===================== P5.1 金蛋（召唤师本体无限长线）=====================
+// 金蛋掉落后随机 +1 一项召唤师微量属性（6 轴），无上限；数值集中在 BALANCE.p5.egg
+const EGG_AXES = [
+  { key: 'hp',     name: '生命', icon: 'heart',         desc: '生命上限 +3' },
+  { key: 'spd',    name: '移速', icon: 'icon_boots',    desc: '移动速度 +2%' },
+  { key: 'cdr',    name: '冷却', icon: 'icon_drum',     desc: '法术冷却 -1%' },
+  { key: 'pickup', name: '拾取', icon: 'icon_magnet',   desc: '拾取范围 +4%' },
+  { key: 'armor',  name: '护甲', icon: 'icon_amulet',   desc: '伤害减免 +1%' },
+  { key: 'crit',   name: '暴击', icon: 'icon_banner',   desc: '暴击率 +1%' },
+];
+
+// ===================== P5.2 Limit Break（随从突破）=====================
+// 满级（lvl>=SUMMON_MAX_LV）随从的三选一可继续出"突破升级"。
+// 每只随从复用其定位（role）的通用突破池；每 5 层 1 次机制强化。
+// 第 N 层效果 ×0.95^N 防膨胀（参数在 BALANCE.p5.lb.decay）。
+const LIMIT_BREAK_DEFS = {
+  vanguard: { name: '前锋突破', stats: { dmg: 0.08, hp: 0.06 },                desc: '+伤害 +生命' },
+  ranger:   { name: '射手突破', stats: { dmg: 0.10, atk: 0.04 },               desc: '+伤害 +攻速' },
+  caster:   { name: '术法突破', stats: { dmg: 0.10, range: 0.08 },             desc: '+伤害 +范围' },
+  support:  { name: '辅助突破', stats: { atk: 0.08, range: 0.08, dmg: 0.04 },  desc: '+攻速 +范围 +伤害' },
+  control:  { name: '控场突破', stats: { dmg: 0.08, range: 0.08 },             desc: '+伤害 +范围' },
+};
+// 每 5 层 1 次小机制强化（通用：伤害/攻速/范围，对所有随从生效）
+const LIMIT_BREAK_MILESTONES = [
+  { dmg: 0.05 },        // 第 5 层：+5% 伤害
+  { range: 0.10 },      // 第 10 层：+10% 范围
+  { atk: 0.05 },        // 第 15 层：+5% 攻速
+  { dmg: 0.05 },        // 第 20 层：+5% 伤害
+  { range: 0.10 },      // 第 25 层：+10% 范围
+];
 
 // ===================== P3.4 魂印系统（打书的去赌博版）=====================
 // 局内 Boss 100% 掉 1 枚随机魂印，精英 5% 掉；局外镶嵌进随从 2 个魂印槽。

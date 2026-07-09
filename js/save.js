@@ -241,5 +241,40 @@ const Save = (() => {
         store();
       }
     },
+    // ---- P5.1 金蛋（召唤师本体无限长线，懒初始化）----
+    // data.goldenEggs = { count:0, stats:{axis:count,...} }
+    // statKey 可选；未指定则随机抽一个轴（轴列表由 data.js EGG_AXES 提供）
+    addEgg(statKey) {
+      if (!data.goldenEggs) data.goldenEggs = { count: 0, stats: {} };
+      let axis = statKey;
+      if (!axis) {
+        const axes = (typeof EGG_AXES !== 'undefined') ? EGG_AXES.map(a => a.key) : ['hp','spd','cdr','pickup','armor','crit'];
+        axis = axes[Math.floor(Math.random() * axes.length)];
+      }
+      data.goldenEggs.count = (data.goldenEggs.count || 0) + 1;
+      data.goldenEggs.stats[axis] = (data.goldenEggs.stats[axis] || 0) + 1;
+      store();
+      return axis;
+    },
+    eggCount() {
+      return (data.goldenEggs && data.goldenEggs.count) || 0;
+    },
+    eggStat(axis) {
+      return (data.goldenEggs && data.goldenEggs.stats && data.goldenEggs.stats[axis]) || 0;
+    },
+    // ---- P5.3 无尽排行榜（本地，懒初始化）----
+    // data.endlessRecords = [{stage,time,kills,mutations,date},...]（按 time 降序，保留 top 20）
+    addEndlessRecord(r) {
+      if (!data.endlessRecords) data.endlessRecords = [];
+      data.endlessRecords.push(r);
+      data.endlessRecords.sort((a, b) => b.time - a.time);
+      const topN = (BALANCE && BALANCE.p5 && BALANCE.p5.mutation && BALANCE.p5.mutation.recordTopN) || 20;
+      if (data.endlessRecords.length > topN) data.endlessRecords.length = topN;
+      store();
+    },
+    endlessRecords() {
+      if (!data.endlessRecords) data.endlessRecords = [];
+      return data.endlessRecords;
+    },
   };
 })();

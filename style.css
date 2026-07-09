@@ -657,3 +657,25 @@ h2 { font-size:24px; font-weight:900; color:#fff; margin-bottom:14px; }
 /* P3.5 bond≥2 待机小动画（立绘轻微跳动） */
 .bond-idle-anim { animation:bondIdle 2.5s ease-in-out infinite; }
 @keyframes bondIdle { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-3px); } }
+
+/* ===================== P5.1 金蛋 / P5.2 突破 / P5.3 变异三选一 ===================== */
+/* P5.2 突破层数角标 */
+.sicon .slb-badge {
+  position:absolute; top:-2px; right:-2px; font-size:8px; font-weight:800; color:#ff6a8a;
+  background:rgba(60,20,40,.85); border-radius:4px; padding:0 3px; line-height:1.2;
+  text-shadow:0 0 4px rgba(255,100,140,.6); border:1px solid rgba(255,100,140,.5);
+}
+/* P5.1 档案馆金蛋分布 */
+.archegg-section { margin-bottom:6px; }
+.archegg-row { display:flex; flex-wrap:wrap; gap:4px; }
+.archegg-chip {
+  font-size:10px; font-weight:700; color:#776e9e; background:rgba(30,24,50,.6);
+  border:1px solid #3c3560; border-radius:4px; padding:2px 6px;
+}
+.archegg-chip.has { color:#ffd866; border-color:rgba(255,216,102,.4); background:rgba(50,40,20,.6); }
+/* P5.3 变异因子三选一卡片 */
+.card.mutpickcard { flex-direction:row; align-items:center; min-height:70px; }
+.mutpick-icon { font-size:28px; width:44px; text-align:center; flex-shrink:0; text-shadow:0 0 8px currentColor; }
+/* P5.3 无尽成绩导出按钮 */
+.endless-export-btn { background:linear-gradient(180deg,#2a1a4a,#160c2a); border-color:#b08aff; color:#d8b0ff; margin:8px 0; }
+.endless-export-btn:active { transform:scale(.97); }

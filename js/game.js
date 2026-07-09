@@ -71,6 +71,12 @@ const G = {
   awBondClans: new Set(),
   // P3.4 魂印全局状态
   _ultFrac: 0, _soulShieldT: 0, _bondKillMile: 0, _bondSaveT: 0, _bondSaveSet: null,
+  // P5.1 金蛋：召唤师本体属性缓存（startRun 时从 Save 读取，拾取金蛋时更新）
+  _eggMul: null,
+  // P5.2 突破石解锁缓存（startRun 时判定，避免热路径查 localStorage）
+  _hasLimitBreak: false,
+  // P5.3 flux 攻速波动变异因子：sin 波乘子（每帧重算，默认 1）
+  _fluxWave: 1,
 };
 
 // 定帧：短暂冻结时间，强化打击感（主循环按此缩放 dt）
@@ -96,6 +102,27 @@ function evoPairOk(s) {
   if (s._soulMarkSet && s._soulMarkSet.has('sm_evobonus')) return pairLvl >= 0; // 持有催化之印，无需被动
   return pairLvl > 0;
 }
+// ---- P5.1 金蛋：召唤师本体属性乘子缓存 ----
+// 从 Save.eggStat(axis) 计算各轴乘子，缓存在 G._eggMul，避免热路径查 localStorage。
+// 拾取金蛋后调用 recomputeEggMul() 刷新。
+function recomputeEggMul() {
+  const EA = BALANCE.p5.egg.axes;
+  const m = { hp: 0, spd: 1, cdr: 1, pickup: 1, armor: 0, crit: 0 };
+  for (const axis in EA) {
+    const cnt = Save.eggStat(axis);
+    if (cnt <= 0) continue;
+    const per = EA[axis].per;
+    if (axis === 'hp') m.hp += per * cnt;           // 生命 +3/颗（加法）
+    else if (axis === 'spd') m.spd *= Math.pow(1 + per, cnt);  // 移速 +2%/颗（乘法）
+    else if (axis === 'cdr') m.cdr *= Math.pow(1 - per, cnt);  // 冷却 -1%/颗（乘法）
+    else if (axis === 'pickup') m.pickup *= Math.pow(1 + per, cnt); // 拾取 +4%/颗
+    else if (axis === 'armor') m.armor = Math.min(0.50, per * cnt); // 护甲 +1%/颗，上限 50%
+    else if (axis === 'crit') m.crit += per * cnt;  // 暴击 +1%/颗（加法）
+  }
+  G._eggMul = m;
+}
+// P5.2 突破石解锁判定（缓存于 G._hasLimitBreak，startRun 时设置）
+function hasLimitBreak() { return G._hasLimitBreak; }
 // 背水一战：生命低于 30% 时全队伤害 ×2
 function arcanaLastStandMul() {
   if (!hasArcana('last_stand') || !G.player) return 1;
@@ -117,7 +144,7 @@ function castSpell() {
   const p = G.player;
   G.spellCharges--;
   if (G.spellCharges <= 0) {
-    G.spellCd = G.spellMax * G.cdrV;   // P3.1b 冷却缩减被动
+    G.spellCd = G.spellMax * G.cdrV * (hasMutation('spell_lock') ? 2 : 1);   // P3.1b 冷却缩减被动 + P5.3 法术封印翻倍
   }
   G.spellCasts++;
   if (G.spell === 'rally') {
@@ -258,7 +285,7 @@ function curseGoldMul() { return 1 + (G.curseLevel || 0) * BALANCE.p4.curse.gold
 function curseXpMul() { return 1 + (G.curseLevel || 0) * BALANCE.p4.curse.xpMulPerLvl; }
 function hyperGoldMul() { return G.hyper ? BALANCE.p4.hyper.goldMul : 1; }
 function hyperXpMul() { return G.hyper ? BALANCE.p4.hyper.xpMul : 1; }
-function goldMul() { return (1 + 0.1 * Save.shopLvl('gold')) * (hasPact('pact_greed') ? 2 : 1) * (hasMutation('greed_curse') ? 1.5 : 1) * G.goldMulV * curseGoldMul() * hyperGoldMul() * (anySoulMark('sm_gold') ? (1 + BALANCE.p3.souls.goldBonus * countSoulMark('sm_gold')) : 1); }
+function goldMul() { return (1 + 0.1 * Save.shopLvl('gold')) * (hasPact('pact_greed') ? 2 : 1) * (hasMutation('greed_curse') ? 1.5 : 1) * (hasMutation('inflation') ? 0.5 : 1) * G.goldMulV * curseGoldMul() * hyperGoldMul() * (anySoulMark('sm_gold') ? (1 + BALANCE.p3.souls.goldBonus * countSoulMark('sm_gold')) : 1); }
 function xpMul() { return (1 + 0.05 * Save.shopLvl('xp')) * curseXpMul() * hyperXpMul(); }
 function perfTextLimit(base) { return G.perf && G.perf.reduceText ? Math.max(8, base >> 1) : base; }
 
@@ -706,6 +733,10 @@ function killEnemy(e) {
       const smId = SOUL_MARK_IDS[Math.floor(Math.random() * SOUL_MARK_IDS.length)];
       dropItem(e.x - 10, e.y, 'soulmark', smId);
     }
+    // P5.1 金蛋：无尽模式周期 Boss（endlessOn）击杀 25% 掉 1 金蛋道具
+    if (G.endlessOn && Math.random() < BALANCE.p5.egg.dropChance) {
+      dropItem(e.x + 15, e.y - 10, 'goldeneggs');
+    }
     banner((e.name || nameOf(e.type)) + ' 被击败！');
     G.bossRef = null;
     return;
@@ -774,6 +805,16 @@ function endRun(win) {
     Save.setStageClear(G.stageKey);
     Save.setEndlessBest(G.stageKey, G.time);
     Save.setMutationBest(G.stageKey, (G.mutations || []).length);
+    // P5.3 无尽排行榜：保存本局成绩（按 time 降序，保留 top 20）
+    const _endDate = Date.now();
+    Save.addEndlessRecord({
+      stage: G.stageKey,
+      time: G.time,
+      kills: G.kills,
+      mutations: (G.mutations || []).length,
+      date: _endDate,
+    });
+    G._endlessRecordDate = _endDate;
   }
   // P4.0 诅咒解锁进阶：以诅咒 c 通关任意关卡 → 解锁 c+1 级
   // curseUnlocked 记录最高已解锁级（0=只有无诅咒，1=解锁了1级，…5=全解锁）
@@ -1027,6 +1068,7 @@ class BaseSummon {
     this.cxp = 0; this.clvl = 1;
     this.sx = {};                       // 已选技能 {3:'id',5:'id',7:'id'}
     this.branchPicks = {};              // 天赋树分支选择 {3:'branchId',5:'branchId',7:'branchId'}
+    this.lbLvl = 0;                     // P5.2 突破层数（局内字段，单局有效，不持久化）
     this.mtier = masteryTier(key);      // 跨局熟练度加成
     // P3.3 觉醒词条缓存（O(1) 查询，避免热路径反复查 localStorage/数组）
     this._awakenSet = new Set();
@@ -1065,10 +1107,33 @@ class BaseSummon {
   domainMul() {
     let m = this.apt('domain') * (this._awakenSet.has('aw_area') ? (1 + BALANCE.p3.awaken.areaBonus) : 1);
     if (this._soulMarkSet && this._soulMarkSet.has('sm_aura')) m *= (1 + BALANCE.p3.souls.auraBonus);
+    // P5.2 突破：范围乘子（每层递减防膨胀 + 里程碑加成）
+    m *= this.lbStatMul('range');
     return m;
   }
-  // P3.2 体质乘子：资质 vit（影响有 HP 的随从单位）
-  vitMul() { return this.apt('vit'); }
+  // P3.2 体质乘子：资质 vit（影响有 HP 的随从单位）× P5.2 突破 hp 加成
+  vitMul() { return this.apt('vit') * this.lbStatMul('hp'); }
+  // P5.2 突破乘子：第 N 层效果 ×0.95^N（防膨胀），每 5 层里程碑加成
+  // stat: 'dmg' | 'atk' | 'range' | 'hp' —— 返回 1+bonus 的乘子
+  lbStatMul(stat) {
+    if (!this.lbLvl) return 1;
+    const role = SUMMON_DEFS[this.key] ? SUMMON_DEFS[this.key].role : 'vanguard';
+    const def = LIMIT_BREAK_DEFS[role];
+    if (!def || !def.stats[stat]) return 1;
+    const decay = BALANCE.p5.lb.decay;
+    let total = 0;
+    for (let n = 1; n <= this.lbLvl; n++) {
+      total += def.stats[stat] * Math.pow(decay, n);
+    }
+    // 里程碑加成（每 5 层 1 次，通用 stat）
+    const ms = LIMIT_BREAK_MILESTONES;
+    const interval = BALANCE.p5.lb.milestoneInterval;
+    for (let i = 0; i < ms.length; i++) {
+      const layer = (i + 1) * interval;
+      if (this.lbLvl >= layer && ms[i][stat]) total += ms[i][stat];
+    }
+    return 1 + total;
+  }
   cMul() {
     let m = (1 + 0.06 * (this.clvl - 1)) * (this.clvl >= CLVL_MAX ? 1.15 : 1) * (1 + 0.02 * this.mtier) * (this.rDmg || 1) * (1 + (G.sacBonusDmg || 0));
     // P3.2 资质影响成长曲线：dmg 成长乘 apt('atk')
@@ -1087,6 +1152,8 @@ class BaseSummon {
     if (this._guardT > 0) m *= (1 + BALANCE.p3.awaken.guardDmgBonus);
     // P3.5 亲密度 5 级：+2% 全属性
     if (this._bond >= 5) m *= (1 + BALANCE.p3.bond.maxStatBonus);
+    // P5.2 突破：伤害乘子（每层递减防膨胀 + 里程碑加成）
+    m *= this.lbStatMul('dmg');
     return m;
   }
   cAtk() {
@@ -1106,6 +1173,10 @@ class BaseSummon {
     if (this._awakenSet.has('aw_rage') && G.player && G.player.hp < G.player.maxhp * BALANCE.p3.awaken.rageHpThresh) a *= (1 + BALANCE.p3.awaken.rageAtkBonus);
     // P3.5 亲密度 5 级：+2% 全属性（含攻速）
     if (this._bond >= 5) a *= (1 + BALANCE.p3.bond.maxStatBonus);
+    // P5.2 突破：攻速乘子（每层递减防膨胀 + 里程碑加成）
+    a *= this.lbStatMul('atk');
+    // P5.3 flux 攻速波动变异因子：全队攻速周期性 ±25%
+    if (G._fluxWave && G._fluxWave !== 1) a *= G._fluxWave;
     return a;
   }
   sk(n) { return this.clvl >= n; }
@@ -4475,6 +4546,21 @@ function startRun(starterKey, stageKey = 'graveyard', endless = false, spellKey 
   G._bondKillMile = 0; G._bondSaveT = 0; G._bondSaveSet = new Set();
   // P3.4 sm_reroll 灵活之印：开局免费 +1 重选
   if (anySoulMark('sm_reroll')) G.rerolls += BALANCE.p3.souls.rerollBonus * countSoulMark('sm_reroll');
+  // P5.1 金蛋：缓存召唤师本体属性乘子（从 Save 读取，避免热路径查 localStorage）
+  recomputeEggMul();
+  // P5.1 金蛋生命加成叠加到玩家初始生命
+  if (G._eggMul && G._eggMul.hp > 0) {
+    G.player.maxhp += G._eggMul.hp;
+    G.player.hp = G.player.maxhp;
+  }
+  // P5.2 突破石解锁判定（累计 1000 击杀解锁，首次解锁时 banner 提示一次）
+  G._hasLimitBreak = Save.counter('totalKills') >= BALANCE.p5.lb.unlockKills;
+  if (G._hasLimitBreak && !Save.counter('limitBreakUnlocked')) {
+    Save.bump('limitBreakUnlocked', 1);
+    setTimeout(() => banner('★ 突破石已解锁！满级随从可继续突破升级', 0), 800);
+  }
+  // P5.3 无尽排行榜：清空上局记录标记
+  G._endlessRecordDate = 0;
   Save.unlockStarter(starterKey);
   UI.updateSummonBar();
   Music.start();
@@ -4553,10 +4639,13 @@ function spawnEnemy(type, opts = {}) {
     armor: 0,
   };
   // P4.5 护甲：非 Boss/mini 的敌人，10 分钟后随时间获得护甲
+  // P5.3 armor_up 变异因子：护甲更早出现（提前到 5 分钟）且增长更快（×2）
   if (!e.boss && !e.mini) {
     const armorCfg = BALANCE.p4.armor;
-    if (G.time > armorCfg.startTime) {
-      e.armor = Math.min(armorCfg.cap, (G.time - armorCfg.startTime) / 60 * armorCfg.perMin);
+    const armorStart = hasMutation('armor_up') ? armorCfg.startTime * 0.5 : armorCfg.startTime;
+    const armorRate = hasMutation('armor_up') ? armorCfg.perMin * 2 : armorCfg.perMin;
+    if (G.time > armorStart) {
+      e.armor = Math.min(armorCfg.cap, (G.time - armorStart) / 60 * armorRate);
     }
   }
   // Boss 技能组初始化
@@ -4705,6 +4794,14 @@ function spawnReaper() {
 
 // P4.1 死神覆盖层：选择离开（结算胜利）
 function chooseDeathLeave() {
+  // P5.1 金蛋：深渊档撤离时额外掉 1 颗（深渊是 30 分钟长线高难档）
+  if (G.stageKey === 'abyss') {
+    const axis = Save.addEgg();
+    recomputeEggMul();
+    if (axis === 'hp' && G._eggMul) { G.player.maxhp += BALANCE.p5.egg.axes.hp.per; G.player.hp += BALANCE.p5.egg.axes.hp.per; }
+    const aDef = (typeof EGG_AXES !== 'undefined') ? EGG_AXES.find(a => a.key === axis) : null;
+    banner('🥚 深渊撤离奖励！召唤师 ' + (aDef ? aDef.name : axis) + ' 永久 +1', 0);
+  }
   G.state = 'playing';
   endRun(true);
 }
@@ -4896,6 +4993,8 @@ function rollMerchantGoods() {
     { id: 'shield', name: '护盾卷轴', icon: 'bomb', desc: '获得 45 点护盾', price: 20, kind: 'mshield' },
     { id: 'gold', name: '战利品袋', icon: 'coin', desc: '立即获得 60 金币', price: 12, kind: 'mgold' },
     { id: 'upgrade', name: '神秘卷轴', icon: 'gem', desc: '随机强化（稀有度以上）', price: 38, kind: 'mupgrade' },
+    // P5.1 金蛋：天价 300 金出售 1 颗，随机 +1 召唤师属性
+    { id: 'goldenegg', name: '🥚 金蛋', icon: 'icon_amulet', desc: '召唤师随机属性永久 +1（无上限）', price: BALANCE.p5.egg.merchantPrice, kind: 'mgoldenegg' },
   ];
   shuffle(pool);
   const n = Math.random() < 0.5 ? 4 : 3;
@@ -4956,6 +5055,17 @@ function buyMerchantGood(idx) {
     case 'mupgrade':
       applyMerchantUpgrade();
       break;
+    case 'mgoldenegg': {
+      // P5.1 金蛋购买：随机 +1 召唤师属性，永久生效
+      const axis = Save.addEgg();
+      recomputeEggMul();
+      if (axis === 'hp' && G._eggMul) { p.maxhp += BALANCE.p5.egg.axes.hp.per; p.hp += BALANCE.p5.egg.axes.hp.per; }
+      const aDef = (typeof EGG_AXES !== 'undefined') ? EGG_AXES.find(a => a.key === axis) : null;
+      banner('🥚 金蛋！召唤师 ' + (aDef ? aDef.name : axis) + ' 永久提升！', 0);
+      Sfx.evolve();
+      G.effects.push({ type: 'holy', x: p.x, y: p.y, t: 0.8, ttl: 0.8 });
+      break;
+    }
   }
   banner('购入：' + g.name, 1);
   UI.showMerchant();
@@ -5040,6 +5150,36 @@ function addMutation() {
   // 熔岩之地：立即在玩家外围额外生成岩浆地形（复用 W2 地形系统）
   if (def.id === 'lavaland') spawnExtraLava();
   UI.updateMutationBar();
+}
+
+// P5.3 因子三选一：玩家主动挑一个变异因子（借鉴 20MTD Darkness）
+function showMutationPick() {
+  if (!MUTATION_DEFS || !MUTATION_DEFS.length) return;
+  const avail = MUTATION_DEFS.filter(m => !hasMutation(m.id));
+  if (!avail.length) return;
+  shuffle(avail);
+  const opts = avail.slice(0, 3);
+  G.state = 'mutationpick';
+  UI.showMutationPick(opts);
+}
+
+// P5.3 玩家选定的变异因子应用
+function pickMutation(id) {
+  const def = MUTATION_DEFS.find(m => m.id === id);
+  if (!def || hasMutation(id)) {
+    // 已拥有或无效 → 回退随机
+    addMutation();
+  } else {
+    G.mutations.push(def.id);
+    banner('⚠ 变异因子：' + def.name + '！' + def.desc);
+    Sfx.evolve();
+    G.shake = Math.max(G.shake, 0.2);
+    G.effects.push({ type: 'enova', x: G.player.x, y: G.player.y, t: 0.6, ttl: 0.6, r: 80, col: '255,100,160' });
+    if (def.id === 'lavaland') spawnExtraLava();
+    UI.updateMutationBar();
+  }
+  UI.hideMutationPick();
+  if (G.state === 'mutationpick') G.state = 'playing';
 }
 
 // 额外生成几片岩浆地形（避开起点与已有元素）
@@ -5180,7 +5320,8 @@ function updateSpawns(dt) {
     if (!G.bossRef) {
       G.endlessBossT -= dt;
       if (G.endlessBossT <= 0) {
-        G.endlessBossT = ENDLESS_BOSS_INTERVAL;
+        // P5.3 boss_rush 变异因子：Boss 周期缩短一半
+        G.endlessBossT = ENDLESS_BOSS_INTERVAL * (hasMutation('boss_rush') ? 0.5 : 1);
         spawnBoss();
       }
     }
@@ -5256,12 +5397,21 @@ function buildOptions() {
       pool.push({ kind: 'tradeoff', key: 'solo', w: 5, rarity: RARITY_DEFS.legendary });
     }
   }
+  // P5.2 Limit Break：突破石解锁后，满级随从可继续出"突破升级"卡
+  // 已进化或无法进化（无配对被动）的满级随从才出突破卡，避免与进化卡冲突
+  if (hasLimitBreak()) {
+    for (const s of G.summons) {
+      if (s.lvl >= SUMMON_MAX_LV && (s.evolved || !evoPairOk(s))) {
+        pool.push({ kind: 'lbreak', key: s.key, w: BALANCE.p5.lb.breakWeight });
+      }
+    }
+  }
   // 过滤本局已封禁的选项（全被封禁则回退到完整池，避免无选项）
   const banned = G.banned || new Set();
   let avail = pool.filter(o => !banned.has(optSig(o)));
   if (!avail.length) avail = pool;
-  // P2.10 全满级判定：当 pool 里没有升级/新项/取舍类选项时，变为纯供给
-  const hasProgression = pool.some(o => ['sup', 'pup', 'evolve', 'snew', 'pnew', 'tradeoff'].indexOf(o.kind) >= 0);
+  // P2.10 全满级判定：当 pool 里没有升级/新项/取舍类/突破选项时，变为纯供给
+  const hasProgression = pool.some(o => ['sup', 'pup', 'evolve', 'snew', 'pnew', 'tradeoff', 'lbreak'].indexOf(o.kind) >= 0);
   const picks = [];
   if (!hasProgression) {
     // 全满级：纯供给选项，金币数额提升
@@ -5417,6 +5567,20 @@ function applyChoice(opt) {
     case 'tradeoff':
       applyTradeoff(opt.key);
       break;
+    case 'lbreak': {
+      // P5.2 Limit Break：满级随从突破 +1 层（局内有效，不持久化）
+      const s = getSummon(opt.key);
+      if (s) {
+        s.lbLvl = (s.lbLvl || 0) + 1;
+        const role = SUMMON_DEFS[opt.key].role;
+        const lbDef = LIMIT_BREAK_DEFS[role] || LIMIT_BREAK_DEFS.vanguard;
+        const isMilestone = (s.lbLvl % BALANCE.p5.lb.milestoneInterval) === 0;
+        banner(SUMMON_DEFS[opt.key].name + ' 突破 +' + s.lbLvl + '！' + lbDef.desc + (isMilestone ? ' ★里程碑强化' : ''), 1);
+        Sfx.evolve();
+        G.effects.push({ type: 'holy', x: G.player.x, y: G.player.y, t: 0.6, ttl: 0.6 });
+      }
+      break;
+    }
   }
   UI.updateSummonBar();
 }
@@ -5669,7 +5833,8 @@ function update(dt) {
 
   // 玩家移动
   const v = Input.vec();
-  const spd = 115 * (1 + 0.08 * plv('boots') + 0.08 * (G.rnBonus && G.rnBonus.boots || 0)) * (1 + 0.03 * Save.shopLvl('spd')) * (1 + (G.windSpeedBonus || 0)) * terrainSlowAt(p.x, p.y);
+  const eggSpd = (G._eggMul && G._eggMul.spd) || 1;   // P5.1 金蛋移速加成
+  const spd = 115 * (1 + 0.08 * plv('boots') + 0.08 * (G.rnBonus && G.rnBonus.boots || 0)) * (1 + 0.03 * Save.shopLvl('spd')) * (1 + (G.windSpeedBonus || 0)) * eggSpd * terrainSlowAt(p.x, p.y);
   p.moving = (v.x !== 0 || v.y !== 0);
   // 冰面滑行：踩在冰面上保留惯性、低摩擦滑动；其余地形正常移动
   let onIce = false;
@@ -5728,6 +5893,18 @@ function update(dt) {
   G.armorV = Math.min(PB.armor.drMax, PB.armor.drPerLvl * plv('armor'));
   G.goldMulV = 1 + PB.greed.goldPerLvl * plv('greed');
   G.revivaCharges = Math.max(0, plv('reviva') - G.revivaUsed);
+  // P5.1 金蛋：召唤师本体属性叠加进全局乘子（与被动并列，数值在 BALANCE.p5.egg）
+  if (G._eggMul) {
+    G.critChance += G._eggMul.crit;             // 暴击率加法叠加
+    G.cdrV *= G._eggMul.cdr;                     // 冷却缩减乘法叠加
+    G.armorV = Math.min(0.50, G.armorV + G._eggMul.armor); // 护甲加法叠加（上限 50%）
+  }
+  // P5.3 变异因子 flux 攻速波动：sin 波 ±25%
+  if (hasMutation('flux')) {
+    G._fluxWave = 1 + Math.sin(G.time * 0.6) * 0.25;
+  } else {
+    G._fluxWave = 1;
+  }
   // P2.10 运气轴：由被动等级 + 奥义卡 + 商店累积
   G.luck = (G.level || 1) + Object.keys(G.passives).reduce((a, k) => a + plv(k), 0) + G.arcana.length * 2;
   // P3.2 luck 资质折算：在场随从 luck 资质均值折算 +0~5
@@ -6171,7 +6348,10 @@ function update(dt) {
   }
 
   // 宝石
-  const magnetR = 55 * (1 + 0.3 * plv('magnet') + 0.3 * (G.rnBonus && G.rnBonus.magnet || 0)) * (1 + 0.15 * Save.shopLvl('magnet')) * (hasPact('pact_greed') ? 2 : 1);
+  // P5.1 金蛋拾取范围加成 × pickup 乘子；P5.3 half_pickup 变异因子 ×0.5
+  const eggPickup = (G._eggMul && G._eggMul.pickup) || 1;
+  const mutPickup = hasMutation('half_pickup') ? 0.5 : 1;
+  const magnetR = 55 * (1 + 0.3 * plv('magnet') + 0.3 * (G.rnBonus && G.rnBonus.magnet || 0)) * (1 + 0.15 * Save.shopLvl('magnet')) * (hasPact('pact_greed') ? 2 : 1) * eggPickup * mutPickup;
   for (const g of G.gems) {
     const dx = p.x - g.x, dy = p.y - g.y, d = Math.hypot(dx, dy) || 1;
     if (d < magnetR || g.pull) {
@@ -6193,7 +6373,7 @@ function update(dt) {
       it.pull = true;
       it.x += dx / d * 340 * dt; it.y += dy / d * 340 * dt;
     }
-    const pickR = it.type === 'chest' ? 20 : (it.type === 'shrine' || it.type === 'cursedshrine' || it.type === 'union_token' || it.type === 'soulmark') ? 18 : 16;
+    const pickR = it.type === 'chest' ? 20 : (it.type === 'shrine' || it.type === 'cursedshrine' || it.type === 'union_token' || it.type === 'soulmark' || it.type === 'goldeneggs') ? 18 : 16;
     if (d < pickR) {
       it.got = true;
       if (it.type === 'coin') {
@@ -6243,6 +6423,17 @@ function update(dt) {
         banner('获得魂印【' + (def ? def.name : smId) + '】', 1);
         Sfx.chest();
         G.effects.push({ type: 'holy', x: p.x, y: p.y, t: 0.5, ttl: 0.5 });
+      } else if (it.type === 'goldeneggs') {
+        // P5.1 金蛋拾取：随机 +1 一项召唤师微量属性，直接生效
+        const axis = Save.addEgg();
+        recomputeEggMul();
+        // 生命轴立即加到当前上限与当前血量
+        if (axis === 'hp' && G._eggMul) { p.maxhp += BALANCE.p5.egg.axes.hp.per; p.hp += BALANCE.p5.egg.axes.hp.per; }
+        const aDef = (typeof EGG_AXES !== 'undefined') ? EGG_AXES.find(a => a.key === axis) : null;
+        banner('🥚 金蛋！召唤师 ' + (aDef ? aDef.name : axis) + ' 永久提升！', 0);
+        Sfx.evolve();
+        G.effects.push({ type: 'holy', x: p.x, y: p.y, t: 0.8, ttl: 0.8 });
+        pushText(p.x, p.y - 16, '金蛋 +' + (aDef ? aDef.name : axis), 1.0, 1.0, '#ffd866', 8);
       }
     }
   }
@@ -6404,7 +6595,12 @@ function update(dt) {
     G.mutationTimer -= dt;
     if (G.mutationTimer <= 0 && G.mutations.length < MUTATION_DEFS.length) {
       G.mutationTimer = MUTATION_INTERVAL;
-      addMutation();
+      // P5.3 因子三选一：累计 5 个因子后，第 6 个起弹三选一让玩家主动选
+      if (G.mutations.length >= BALANCE.p5.mutation.pickThreshold) {
+        showMutationPick();
+      } else {
+        addMutation();
+      }
     }
   }
 }
@@ -6818,7 +7014,25 @@ function renderFrame(alpha = 1) {
       ctx.strokeStyle = 'rgba(176,138,255,0.5)'; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.arc(it.x, it.y, 8 + Math.sin(G.time * 4) * 1.5, 0, Math.PI * 2); ctx.stroke();
     }
-    if (it.type !== 'union_token' && it.type !== 'soulmark') drawSprite(it.type, it.x, it.y + (isShrine ? 0 : bobY), 1);
+    else if (it.type === 'goldeneggs') {
+      // P5.1 金蛋：金色发光蛋形
+      blob(it.x, it.y, 16 + Math.sin(G.time * 5) * 3, 'rgba(255,216,102,0.25)');
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      blob(it.x, it.y, 8, 'rgba(255,200,80,0.5)');
+      ctx.restore();
+      // 蛋形主体
+      ctx.fillStyle = '#ffd866';
+      ctx.beginPath();
+      ctx.ellipse(it.x, it.y + bobY, 7, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fff4c0'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.ellipse(it.x, it.y + bobY, 7, 9, 0, 0, Math.PI * 2); ctx.stroke();
+      // 高光
+      ctx.fillStyle = 'rgba(255,255,220,0.7)';
+      ctx.beginPath(); ctx.ellipse(it.x - 2, it.y + bobY - 3, 2, 3, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    if (it.type !== 'union_token' && it.type !== 'soulmark' && it.type !== 'goldeneggs') drawSprite(it.type, it.x, it.y + (isShrine ? 0 : bobY), 1);
     // 魂印用 icon_banner 精灵渲染（紫色描边已由 blob 处理）
     if (it.type === 'soulmark') drawSprite('icon_banner', it.x, it.y + bobY, 1);
   }

@@ -88,6 +88,22 @@ const UI = (() => {
       if (opt.rarity) info.rarity = opt.rarity;
       return info;
     }
+    // P5.2 Limit Break：满级随从突破升级
+    case 'lbreak': {
+      const s = getSummon(opt.key);
+      const role = d.role;
+      const lbDef = (typeof LIMIT_BREAK_DEFS !== 'undefined' && LIMIT_BREAK_DEFS[role]) || { name: '突破', desc: '+数值' };
+      const nextLb = (s.lbLvl || 0) + 1;
+      const isMilestone = (nextLb % BALANCE.p5.lb.milestoneInterval) === 0;
+      info = {
+        icon: d.evolved ? d.evoIcon : d.icon,
+        title: `${d.name} 突破 +${nextLb}`,
+        tag: '突 破',
+        desc: lbDef.desc + (isMilestone ? ' ★ 里程碑机制强化' : '（每层递减防膨胀）'),
+        gold: true,
+      };
+      return info;
+    }
       default: info = { icon: 'gem', title: '经验结晶', tag: '补给', desc: `立即获得 ${Math.round(15 * rm)} 点经验` };
     }
     if (opt.rarity) info.rarity = opt.rarity;
@@ -347,6 +363,10 @@ const UI = (() => {
       ic.appendChild(img);
       ic.appendChild(el('span', 'slv', s.evolved ? (s.evoForm === 'b' ? 'B★' : '★') : 'L' + s.lvl));
       ic.appendChild(el('span', 'cxlv' + (s.clvl >= CLVL_MAX ? ' max' : ''), s.clvl));
+      // P5.2 突破层数角标：满级随从突破后显示 +N 角标
+      if (s.lbLvl > 0) {
+        ic.appendChild(el('span', 'slb-badge', '+' + s.lbLvl));
+      }
       // P2.6：满级随从长按/右键弹出献祭面板
       if (FEATURES.sacrifice && s.clvl >= CLVL_MAX) {
         let pressTimer = null;
@@ -510,6 +530,33 @@ const UI = (() => {
     }
   }
 
+  // ---------- P5.3 因子三选一（玩家挑毒药，复用 levelup 卡片样式）----------
+  function showMutationPick(opts) {
+    const ov = $('mutationpick');
+    if (!ov) return;
+    const wrap = $('mutpickcards');
+    wrap.innerHTML = '';
+    for (const def of opts) {
+      const card = el('button', 'card mutpickcard');
+      card.style.borderColor = def.color;
+      const iconEl = el('div', 'mutpick-icon', def.icon);
+      iconEl.style.color = def.color;
+      card.appendChild(iconEl);
+      const body = el('div');
+      body.appendChild(el('div', null, `<span class="cname" style="color:${def.color}">${def.name}</span><span class="ctag" style="background:${def.color}">变异</span>`));
+      body.appendChild(el('div', 'cdesc', def.desc));
+      card.appendChild(body);
+      card.addEventListener('click', () => { Sfx.click(); pickMutation(def.id); });
+      wrap.appendChild(card);
+    }
+    $('mutpicksub').textContent = `已叠加 ${G.mutations.length} 个因子，选择下一个毒药（第 ${G.mutations.length + 1} 个）`;
+    ov.classList.remove('hidden');
+  }
+  function hideMutationPick() {
+    const ov = $('mutationpick');
+    if (ov) ov.classList.add('hidden');
+  }
+
   // ---------- 羁绊面板（P2.2）：系别阶梯 + 连携技 ----------
   let lastBondsKey = '';
   function ensureBondsPanel() {
@@ -658,6 +705,14 @@ const UI = (() => {
     if (G.endless && G.mutations && G.mutations.length) {
       extra += `<div class="statrow"><span>变异因子</span><b style="font-size:12px;color:#ff5fa0">${G.mutations.length} 重</b></div>`;
     }
+    // P5.3 无尽排行榜：显示本局排名
+    if (G.endless && G.time >= stageDuration()) {
+      const records = Save.endlessRecords();
+      const rank = records.findIndex(r => r.date === G._endlessRecordDate) + 1;
+      if (rank > 0) {
+        extra += `<div class="statrow"><span>本局排名</span><b style="color:#ffd866">第 ${rank} 名 / ${records.length}</b></div>`;
+      }
+    }
     // P4.0/P4.2 结算显示诅咒与 Hyper
     if (G.curseLevel > 0) {
       extra += `<div class="statrow"><span>诅咒等级</span><b style="color:#ff5fa0">☠ ${G.curseLevel}</b></div>`;
@@ -708,8 +763,32 @@ const UI = (() => {
     }
     $('overstats').innerHTML = statsHTML() + dmgBarsHTML();
     renderOverUnlocks();
+    // P5.3 无尽模式：添加导出成绩按钮
+    const exportBtn = $('overexport');
+    if (exportBtn) exportBtn.remove();
+    if (G.endless && G.time >= stageDuration()) {
+      const btn = el('button', 'bigbtn endless-export-btn', '📋 导出无尽成绩串');
+      btn.id = 'overexport';
+      btn.addEventListener('click', () => {
+        const records = Save.endlessRecords();
+        const data = btoa(unescape(encodeURIComponent(JSON.stringify(records))));
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(data).then(() => banner('成绩串已复制到剪贴板', 1)).catch(() => fallbackCopy(data));
+        } else { fallbackCopy(data); }
+      });
+      const panel = $('gameover').querySelector('.panel');
+      panel.insertBefore(btn, $('restartbtn'));
+    }
     $('gameover').classList.remove('hidden');
     $('hud').classList.add('hidden');
+  }
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); banner('成绩串已复制到剪贴板', 1); }
+    catch (e) { banner('复制失败，请手动复制', 1); }
+    document.body.removeChild(ta);
   }
 
   // ---------- 菜单 / 商店 / 图鉴 ----------
@@ -1679,6 +1758,26 @@ const UI = (() => {
     header.appendChild(titleBox);
     wrap.appendChild(header);
 
+    // P5.1 金蛋累计：在档案馆顶部显示召唤师累计金蛋数与各轴分布
+    if (!isUnion) {
+      const eggCount = Save.eggCount();
+      if (eggCount > 0) {
+        const eggBox = el('div', 'archsection archegg-section');
+        eggBox.appendChild(el('div', 'archsection-title', '🥚 金蛋 (' + eggCount + ')'));
+        const eggRow = el('div', 'archegg-row');
+        const axes = (typeof EGG_AXES !== 'undefined') ? EGG_AXES : [];
+        for (const ax of axes) {
+          const cnt = Save.eggStat(ax.key);
+          const chip = el('span', 'archegg-chip' + (cnt > 0 ? ' has' : ''));
+          chip.textContent = ax.name + ' ' + cnt;
+          chip.title = ax.desc + '（累计 ' + cnt + ' 颗）';
+          eggRow.appendChild(chip);
+        }
+        eggBox.appendChild(eggRow);
+        wrap.appendChild(eggBox);
+      }
+    }
+
     // —— a. 五维资质雷达图 ——
     if (!isUnion && APTITUDE_DEFS[key]) {
       const radarBox = el('div', 'archsection');
@@ -1895,5 +1994,5 @@ const UI = (() => {
     }
   }
 
-  return { init, showLevelUp, showChest, showMerchant, updateSummonBar, updateHUD, updateMutationBar, updateBondsPanel, showOver, pauseGame, togglePause, optionInfo, showSkillPick, hideSkillPick, showEvoPick, hideEvoPick, showUnionPick, hideUnionPick, refreshCodex, refreshQuests, renderOverUnlocks, updateStanceBtn, showSacrifice, hideSacrifice, showSoloPick, hideSoloPick, showArcanaPick, hideArcanaPick, updateArcanaBar, showDeathPrompt, showAwakenPick, hideAwakenPick, showArchive, hideArchive, showSoulMarkPick, hideSoulMarkPick };
+  return { init, showLevelUp, showChest, showMerchant, updateSummonBar, updateHUD, updateMutationBar, updateBondsPanel, showOver, pauseGame, togglePause, optionInfo, showSkillPick, hideSkillPick, showEvoPick, hideEvoPick, showUnionPick, hideUnionPick, refreshCodex, refreshQuests, renderOverUnlocks, updateStanceBtn, showSacrifice, hideSacrifice, showSoloPick, hideSoloPick, showArcanaPick, hideArcanaPick, updateArcanaBar, showDeathPrompt, showAwakenPick, hideAwakenPick, showArchive, hideArchive, showSoulMarkPick, hideSoulMarkPick, showMutationPick, hideMutationPick };
 })();
