@@ -99,6 +99,7 @@ const Save = (() => {
       if (!data.codex.includes(key)) { data.codex.push(key); store(); }
     },
     hasStarter(key) { return (data.starters || []).includes(key); },
+    get starters() { return data.starters || ['skeleton', 'firesprite', 'wolf']; },
     unlockStarter(key) {
       if (!data.starters) data.starters = ['skeleton', 'firesprite', 'wolf'];
       if (!data.starters.includes(key)) { data.starters.push(key); store(); }
@@ -275,6 +276,55 @@ const Save = (() => {
     endlessRecords() {
       if (!data.endlessRecords) data.endlessRecords = [];
       return data.endlessRecords;
+    },
+    // ---- P5.5 每日挑战（懒初始化）----
+    // data.daily = { lastDate:'', completed:[], streak:0, lastStreakDate:'' }
+    dailyData() {
+      if (!data.daily) data.daily = { lastDate: '', completed: [], streak: 0, lastStreakDate: '' };
+      if (!data.daily.completed) data.daily.completed = [];
+      return data.daily;
+    },
+    // 今日是否已完成
+    dailyDone(dateStr) {
+      const d = this.dailyData();
+      return d.completed.indexOf(dateStr) >= 0;
+    },
+    // 当前连续天数
+    dailyStreak() {
+      return (this.dailyData().streak) || 0;
+    },
+    // 完成每日挑战：标记日期完成，处理连续天数逻辑，发放金币
+    // 返回 { base, streakBonus, newStreak, streakCompleted } 供 UI 显示
+    completeDaily(dateStr, baseGold) {
+      const d = this.dailyData();
+      if (d.completed.indexOf(dateStr) >= 0) {
+        // 今天已完成，不重复发奖
+        return { base: 0, streakBonus: 0, newStreak: d.streak || 0, streakCompleted: false, alreadyDone: true };
+      }
+      d.completed.push(dateStr);
+      // 连续天数逻辑：以挑战日期 dateStr 推算前一天（跨午夜也正确），若 lastStreakDate 是 dateStr 的前一天则 streak++，否则重置为 1
+      let prevDay = '';
+      try { const d0 = new Date(dateStr + 'T00:00:00'); d0.setDate(d0.getDate() - 1); prevDay = d0.getFullYear() + '-' + String(d0.getMonth()+1).padStart(2,'0') + '-' + String(d0.getDate()).padStart(2,'0'); } catch(e) {}
+      if (d.lastStreakDate === prevDay) {
+        d.streak = (d.streak || 0) + 1;
+      } else {
+        d.streak = 1;
+      }
+      d.lastStreakDate = dateStr;
+      d.lastDate = dateStr;
+      // 发奖：基础金币 + 连续7天达成时额外金币
+      const reward = baseGold || (typeof DAILY_REWARD_BASE !== 'undefined' ? DAILY_REWARD_BASE : 100);
+      let streakBonus = 0;
+      let streakCompleted = false;
+      const target = (typeof DAILY_STREAK_TARGET !== 'undefined') ? DAILY_STREAK_TARGET : 7;
+      const streakReward = (typeof DAILY_REWARD_STREAK !== 'undefined') ? DAILY_REWARD_STREAK : 500;
+      if (d.streak > 0 && d.streak % target === 0) {
+        streakBonus = streakReward;
+        streakCompleted = true;
+      }
+      this.addGold(reward + streakBonus);
+      store();
+      return { base: reward, streakBonus, newStreak: d.streak, streakCompleted, alreadyDone: false };
     },
   };
 })();

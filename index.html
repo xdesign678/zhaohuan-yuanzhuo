@@ -60,6 +60,8 @@
       <button id="codexbtn" class="menubtn">📖 随从图鉴</button>
       <button id="questbtn" class="menubtn">📋 任务</button>
       <button id="achbtn" class="menubtn">🏅 成就</button>
+      <button id="adventurebtn" class="menubtn hidden">⚔ 冒险模式</button>
+      <button id="dailybtn" class="menubtn hidden">📅 每日挑战</button>
     </div>
     <p class="hint small">手机：按住屏幕拖动摇杆移动 · 电脑：WASD / 方向键 · P 或 Esc 暂停</p>
   </div>
@@ -222,6 +224,23 @@
     <div id="questtabs"></div>
     <div id="questrows"></div>
     <button id="questclose" class="bigbtn dim">返 回</button>
+  </div>
+</div>
+
+<div id="adventureov" class="overlay hidden">
+  <div class="panel">
+    <h2>⚔ 冒险模式</h2>
+    <p class="hint small" style="margin:4px 0 10px">脚本化战役：固定初始阵容 + 固定关卡序列 + 专属规则 + 一次性大奖励</p>
+    <div id="adventurerows" class="cards"></div>
+    <button id="adventureclose" class="bigbtn dim">返 回</button>
+  </div>
+</div>
+
+<div id="dailyov" class="overlay hidden">
+  <div class="panel">
+    <h2>📅 每日挑战</h2>
+    <div id="dailycontent"></div>
+    <button id="dailyclose" class="bigbtn dim">返 回</button>
   </div>
 </div>
 

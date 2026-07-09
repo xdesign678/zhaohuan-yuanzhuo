@@ -679,3 +679,12 @@ h2 { font-size:24px; font-weight:900; color:#fff; margin-bottom:14px; }
 /* P5.3 无尽成绩导出按钮 */
 .endless-export-btn { background:linear-gradient(180deg,#2a1a4a,#160c2a); border-color:#b08aff; color:#d8b0ff; margin:8px 0; }
 .endless-export-btn:active { transform:scale(.97); }
+/* P5.4 冒险模式 */
+.adventurecard { flex-direction:column; text-align:center; min-height:auto; }
+.adventurecard.gated { min-height:120px; justify-content:center; }
+.adventure-next-btn { background:linear-gradient(180deg,#1a3a2a,#0c1a14); border-color:#7ec850; color:#9fffc0; margin:8px 0; font-weight:800; }
+.adventure-next-btn:active { transform:scale(.97); }
+/* P5.5 每日挑战 */
+.daily-info { background:rgba(255,255,255,.04); border-radius:10px; padding:10px 12px; margin:8px 0; text-align:left; }
+.daily-info .statrow { display:flex; justify-content:space-between; padding:3px 0; }
+.daily-note { color:#ffd866; font-weight:700; margin-top:6px; }

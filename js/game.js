@@ -77,6 +77,17 @@ const G = {
   _hasLimitBreak: false,
   // P5.3 flux 攻速波动变异因子：sin 波乘子（每帧重算，默认 1）
   _fluxWave: 1,
+  // P5.4 冒险模式
+  adventure: null,          // 当前冒险定义（null = 非冒险）
+  adventureStageIdx: 0,     // 当前冒险关卡序号
+  adventureStarters: [],    // 冒险起始随从 key 数组
+  // P5.5 每日挑战
+  dailyChallenge: false,    // 当前局是否为每日挑战
+  dailyChallengeData: null, // 每日挑战组合 { starter, stage, curse, mutations, hyper, date }
+  // P5.6 彩蛋
+  rainbowFx: false,         // 作弊码彩虹描边效果
+  deathSearchKills: 0,      // 继续搜刮模式下的击杀计数
+  _endlessLegendShown: false,  // 无尽20分钟传奇 banner 是否已触发
 };
 
 // 定帧：短暂冻结时间，强化打击感（主循环按此缩放 dt）
@@ -645,6 +656,8 @@ let soulSplashDepth = 0;
 function killEnemy(e) {
   e.dead = true;
   G.kills++;
+  // P5.6 彩蛋5：继续搜刮模式下击杀计数
+  if (G.winLocked) G.deathSearchKills++;
   // P3.4 sm_ultcharge 蓄能之印：大招充能速度 +10%（每持有该魂印的随从叠加）
   if (G.ultCharge < ULT_KILLS) {
     const ultBonus = countSoulMark('sm_ultcharge') * BALANCE.p3.souls.ultChargeBonus;
@@ -905,6 +918,47 @@ function endRun(win) {
     hyperWin: (win && astats.hyper) ? 1 : 0,
   });
   Save.flush();
+  // P5.6 彩蛋3：图鉴集齐彩蛋——24只全部 codex 解锁时发1000金（防重复）
+  if (!Save.counter('codexMasterClaimed')) {
+    let allCodex = true;
+    for (const key in SUMMON_DEFS) {
+      const d = SUMMON_DEFS[key];
+      if (d.union) continue;   // Union 超随从不计入24只
+      if (!Save.hasCodex(key)) { allCodex = false; break; }
+    }
+    if (allCodex) {
+      Save.bump('codexMasterClaimed', 1);
+      Save.addGold(1000);
+      Save.flush();
+      G.achUnlocked.push({ id: 'codexMaster', name: '全图鉴达成！召唤师大师', icon: '📖', gold: 1000, desc: '集齐全部 24 只随从图鉴' });
+      setTimeout(() => banner('★ 全图鉴达成！召唤师大师 ★  奖励 1000 金', 0), 500);
+    }
+  }
+  // P5.6 彩蛋5：死神反向彩蛋——继续搜刮模式下击杀100个敌人后死亡
+  if (!win && G.winLocked && G.deathSearchKills >= 100 && !Save.counter('reaperSlayerClaimed')) {
+    Save.bump('reaperSlayerClaimed', 1);
+    Save.addGold(300);
+    Save.flush();
+    setTimeout(() => banner('☠ 死神也畏惧你 ☠  击杀 ' + G.deathSearchKills + ' 敌  奖励 300 金', 0), 800);
+  }
+  // P5.5 每日挑战完成结算（仅通关发奖，防秒败刷金）
+  if (win && G.dailyChallenge && G.dailyChallengeData) {
+    const dateStr = G.dailyChallengeData.date;
+    if (!Save.dailyDone(dateStr)) {
+      const result = Save.completeDaily(dateStr, DAILY_REWARD_BASE);
+      G._dailyResult = result;
+    }
+  }
+  // P5.4 冒险模式结算
+  if (G.adventure) {
+    if (win && G.adventureStageIdx < G.adventure.stages.length - 1) {
+      // 还有下一关：标记待进入下一关（UI.showOver 会显示"进入下一关"按钮）
+      G._adventurePendingNext = true;
+    } else if (win) {
+      // 通关最后一关：发奖励
+      completeAdventure(G.adventure);
+    }
+  }
   if (win) Sfx.win(); else Sfx.lose();
   UI.showOver(win);
 }
@@ -4561,9 +4615,96 @@ function startRun(starterKey, stageKey = 'graveyard', endless = false, spellKey 
   }
   // P5.3 无尽排行榜：清空上局记录标记
   G._endlessRecordDate = 0;
+  // P5.4/P5.5/P5.6 彩蛋变量清理
+  G.rainbowFx = false;
+  G.deathSearchKills = 0;
+  G._endlessLegendShown = false;
+  // P5.5 每日挑战：预设变异因子（进入无尽后自动叠加）
+  if (G.dailyChallenge && G.dailyChallengeData && G.dailyChallengeData.mutations) {
+    G._dailyMuts = G.dailyChallengeData.mutations.slice();
+  } else {
+    G._dailyMuts = null;
+  }
   Save.unlockStarter(starterKey);
   UI.updateSummonBar();
   Music.start();
+}
+
+// ===================== P5.4 冒险模式 =====================
+// 启动冒险：设置冒险预设变量，按第一关开始
+function startAdventure(advId) {
+  const adv = ADVENTURE_DEFS.find(a => a.id === advId);
+  if (!adv) return;
+  const starters = adventureStarters(adv);
+  if (!starters.length) return;
+  G.adventure = adv;
+  G.adventureStageIdx = 0;
+  G.adventureStarters = starters;
+  // 冒险规则预设：诅咒/Hyper 通过 preset 通道传入
+  G.presetCurse = (adv.rules && adv.rules.curse) || 0;
+  G.presetHyper = (adv.rules && adv.rules.hyper) || false;
+  G.dailyChallenge = false;
+  G.dailyChallengeData = null;
+  // 用第一个起始随从开局，其余在开局后立即加入
+  startRun(starters[0], adv.stages[0], false, DEFAULT_SPELL);
+  // 补充其余起始随从（冒险固定阵容）
+  for (let i = 1; i < starters.length && usedSlots() < G.maxSlots; i++) {
+    G.summons.push(new SUMMON_CLASSES[starters[i]]());
+    Save.unlockStarter(starters[i]);
+  }
+  UI.updateSummonBar();
+  banner('⚔ 冒险：' + adv.name + '  第 1/' + adv.stages.length + ' 关', 1);
+}
+
+// 冒险进入下一关：保留当前随从阵容，切换关卡
+function startAdventureNextStage() {
+  if (!G.adventure) return;
+  G.adventureStageIdx++;
+  const adv = G.adventure;
+  if (G.adventureStageIdx >= adv.stages.length) return;   // 已通关最后一关
+  const stageKey = adv.stages[G.adventureStageIdx];
+  // 保留当前随从 key 列表（已进化的保留 key，进化状态不保留——重新开局）
+  const currentKeys = G.summons.map(s => s.key).filter(k => SUMMON_DEFS[k] && !SUMMON_DEFS[k].union);
+  const starters = currentKeys.length > 0 ? currentKeys.slice(0, G.maxSlots) : G.adventureStarters;
+  // 预设变量保持
+  G.presetCurse = (adv.rules && adv.rules.curse) || 0;
+  G.presetHyper = (adv.rules && adv.rules.hyper) || false;
+  startRun(starters[0], stageKey, false, DEFAULT_SPELL);
+  for (let i = 1; i < starters.length && usedSlots() < G.maxSlots; i++) {
+    G.summons.push(new SUMMON_CLASSES[starters[i]]());
+  }
+  UI.updateSummonBar();
+  banner('⚔ 冒险：' + adv.name + '  第 ' + (G.adventureStageIdx + 1) + '/' + adv.stages.length + ' 关', 1);
+}
+
+// 冒险完成发奖励
+function completeAdventure(adv) {
+  const r = adv.reward;
+  if (r.gold) Save.addGold(r.gold);
+  if (r.egg) {
+    for (let i = 0; i < r.egg; i++) Save.addEgg();
+  }
+  if (r.unlockCodex) {
+    for (const key of r.unlockCodex) Save.unlockCodex(key);
+  }
+  recomputeEggMul();
+  banner('★ 冒险通关！' + adv.name + '  奖励：' + (r.gold || 0) + ' 金' + (r.egg ? ' + ' + r.egg + ' 金蛋' : ''), 0);
+}
+
+// P5.5 每日挑战启动
+function startDailyChallenge() {
+  const dateStr = todayDateStr();
+  const combo = buildDailyChallenge(dateStr);
+  G.dailyChallenge = true;
+  G.dailyChallengeData = combo;
+  G.adventure = null;
+  G.adventureStageIdx = 0;
+  // 预设变量
+  G.presetCurse = combo.curse || 0;
+  G.presetHyper = combo.hyper || false;
+  startRun(combo.starter, combo.stage, false, DEFAULT_SPELL);
+  // 变异因子在无尽模式开启后自动叠加（通过 G._dailyMuts）
+  banner('📅 每日挑战！' + STAGE_DEFS[combo.stage].name + ' · 诅咒' + combo.curse + ' · ' + (combo.hyper ? 'Hyper' : '普通'), 1);
 }
 
 // ===================== 刷怪 =====================
@@ -5378,6 +5519,12 @@ function buildOptions() {
   if (usedSlots() < G.maxSlots) {
     for (const key in SUMMON_DEFS) {
       if (!Unlocks.contentAvailable('summon', key)) continue;   // P1：未解锁随从不出现在升级池
+      // P5.4 冒险模式 onlyClans/forbiddenClans 过滤
+      if (G.adventure && G.adventure.rules) {
+        const d = SUMMON_DEFS[key];
+        if (G.adventure.rules.onlyClans && G.adventure.rules.onlyClans.indexOf(d.clan) < 0) continue;
+        if (G.adventure.rules.forbiddenClans && G.adventure.rules.forbiddenClans.indexOf(d.clan) >= 0) continue;
+      }
       if (!getSummon(key)) pool.push({ kind: 'snew', key, w: 8 }); // P2.10：新项保持原 w
     }
   }
@@ -6545,7 +6692,17 @@ function update(dt) {
       G.endlessEventT = ENDLESS_EVENT_INTERVAL;
       G.endlessBossT = G.bossRef ? ENDLESS_BOSS_INTERVAL : 30;
       G.mutationTimer = MUTATION_FIRST;
-      banner('∞ 无尽模式：活得越久，怪越凶！');
+      // P5.5 每日挑战：无尽开启时立即叠加预设变异因子
+      if (G._dailyMuts && G._dailyMuts.length) {
+        for (const mid of G._dailyMuts) {
+          if (G.mutations.indexOf(mid) < 0) G.mutations.push(mid);
+        }
+        G._dailyMuts = null;
+        UI.updateMutationBar();
+        banner('📅 每日挑战变异因子已叠加：' + G.mutations.map(m => MUTATION_DEFS.find(d => d.id === m).name).join(' · '), 1);
+      } else {
+        banner('∞ 无尽模式：活得越久，怪越凶！');
+      }
     }
   }
   // P4.1 死神机制：选择继续搜刮后，定时生成死神
@@ -6604,6 +6761,16 @@ function update(dt) {
         addMutation();
       }
     }
+  }
+  // P5.6 彩蛋6：无尽模式存活20分钟（1200s）→ 传奇行者 + 金光特效
+  if (G.endlessOn && G.time >= 1200 && !G._endlessLegendShown && G.state === 'playing') {
+    G._endlessLegendShown = true;
+    banner('★ 传奇行者 ★ 无尽存活 20 分钟！', 0);
+    G.effects.push({ type: 'flash', t: 1.0, ttl: 1.0 });
+    for (let i = 0; i < 20; i++) {
+      G.effects.push({ type: 'spark', x: p.x + rand(-200, 200), y: p.y + rand(-200, 200), col: '255,215,0', r: 8, t: 0.6, ttl: 0.6 });
+    }
+    Sfx.evolve();
   }
 }
 
@@ -6715,6 +6882,17 @@ function drawAlly(name, x, y, scale = 1, flip = false, alpha = 1) {
   }
   if (outline) drawSpriteCache(outline, x, y, false, alpha * 0.8);
   drawSpriteCache(img, x, y, false, alpha);
+  // P5.6 彩蛋2：彩虹描边效果（作弊码激活后一局生效）
+  if (G.rainbowFx) {
+    const hue = (G.time * 120 + (x + y) * 0.5) % 360;
+    ctx.strokeStyle = 'hsl(' + hue + ',90%,60%)';
+    ctx.lineWidth = 1.5;
+    ctx.globalAlpha = 0.7;
+    ctx.beginPath();
+    ctx.arc(x | 0, y | 0, (img.h * 0.5) | 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
 }
 function blob(x, y, r, color) {
   ctx.fillStyle = color;

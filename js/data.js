@@ -2376,3 +2376,144 @@ BALANCE.p3.bond = {
   saveTime: BOND_SAVE_TIME,
   maxStatBonus: BOND_MAX_STAT_BONUS,
 };
+
+// ===================== P5.4 冒险模式（Adventures，3 条脚本化战役）=====================
+// 每条 = { id, name, desc, icon, stages:[stageKey序列], fixedStarters:[随从key数组],
+//          rules:{ curse?, hyper?, forbiddenClans?:[], onlyClans?:[] },
+//          reward:{ gold, egg?, unlockCodex?:[] } }
+// 冒险解锁条件：通关对应系别的最后一关（用 Save.stageCleared 判断，不新建 unlock def）
+const ADVENTURE_DEFS = [
+  {
+    id: 'adv_undead',
+    name: '纯亡灵之路',
+    desc: '只许亡灵系随从，穿越墓园→虚空→深渊三关考验',
+    icon: 'skeleton',
+    clan: 'undead',
+    stages: ['graveyard', 'void', 'abyss'],
+    fixedStarters: ['skeleton', 'reaper'],
+    rules: { onlyClans: ['undead'] },
+    reward: { gold: 500, egg: 2 },
+  },
+  {
+    id: 'adv_infernal',
+    name: '炎狱远征',
+    desc: '只许炎狱系随从，穿越熔岩→黄沙→深渊三关考验',
+    icon: 'firesprite',
+    clan: 'infernal',
+    stages: ['lava', 'desert', 'abyss'],
+    fixedStarters: ['firesprite', 'flameguard'],
+    rules: { onlyClans: ['infernal'] },
+    reward: { gold: 500, egg: 2 },
+  },
+  {
+    id: 'adv_holy',
+    name: '圣光守护',
+    desc: '只许圣光系随从，穿越冰封→毒沼→虚空三关考验',
+    icon: 'butterfly',
+    clan: 'holy',
+    stages: ['ice', 'swamp', 'void'],
+    fixedStarters: ['butterfly', 'templar'],
+    rules: { onlyClans: ['holy'] },
+    reward: { gold: 500, egg: 2 },
+  },
+];
+
+// 冒险解锁条件：通关该冒险最后一关所需的关卡（stages 最后一个）
+// 每条冒险的 unlockStage = stages[0]（通关第一关即可解锁该冒险，降低门槛）
+function adventureUnlocked(adv) {
+  return Save.stageCleared(adv.stages[0]);
+}
+
+// 冒险起始随从：优先用 fixedStarters（需已解锁），否则从初始3只里挑符合系别的
+function adventureStarters(adv) {
+  const result = [];
+  for (const key of adv.fixedStarters) {
+    if (Save.hasStarter(key) && Unlocks.contentAvailable('summon', key)) {
+      result.push(key);
+    }
+  }
+  if (result.length === 0) {
+    // 回退：从初始3只里挑符合 onlyClans 的
+    const clans = adv.rules.onlyClans || [];
+    for (const key of STARTER_KEYS) {
+      const d = SUMMON_DEFS[key];
+      if (d && clans.indexOf(d.clan) >= 0) result.push(key);
+    }
+    // 若初始3只没有符合系别的，直接用初始3只第一只
+    if (result.length === 0) result.push(STARTER_KEYS[0]);
+  }
+  return result;
+}
+
+// ===================== P5.5 每日挑战（日期种子同题）=====================
+// dailySeed(dateStr)：日期字符串 → 32位整数种子（FNV-1a 变体，确定性）
+function dailySeed(dateStr) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < dateStr.length; i++) {
+    h ^= dateStr.charCodeAt(i);
+    h = (h * 0x01000193) >>> 0;
+  }
+  return h >>> 0;
+}
+
+// 今日日期字符串（YYYY-MM-DD，本地时区）
+function todayDateStr() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return y + '-' + m + '-' + day;
+}
+
+// 昨日日期字符串
+function yesterdayDateStr() {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return y + '-' + m + '-' + day;
+}
+
+// buildDailyChallenge(dateStr)：用种子确定性生成 { starter, stage, curse, mutations:[2], hyper }
+// 禁止 Math.random，全程用 xorshift32 种子随机
+function buildDailyChallenge(dateStr) {
+  let state = dailySeed(dateStr);
+  if (state === 0) state = 1;   // xorshift 种子不能为 0
+  function srand() {
+    state ^= state << 13; state >>>= 0;
+    state ^= state >> 17;
+    state ^= state << 5; state >>>= 0;
+    return state / 0x100000000;
+  }
+  // 起始随从：从已解锁随从里挑（优先非隐藏）
+  const starters = (Save.starters || STARTER_KEYS).filter(k => {
+    const d = SUMMON_DEFS[k];
+    return d && !d.union && !d.hidden && Unlocks.contentAvailable('summon', k);
+  });
+  const pool = starters.length > 0 ? starters : STARTER_KEYS;
+  const starter = pool[Math.floor(srand() * pool.length)];
+  // 关卡：从已解锁关卡里挑
+  const stages = STAGE_ORDER.filter(k => Unlocks.contentAvailable('stage', k));
+  const stagePool = stages.length > 0 ? stages : ['graveyard'];
+  const stage = stagePool[Math.floor(srand() * stagePool.length)];
+  // 诅咒等级（0-3，不超过已解锁的最高级）
+  const maxCurse = Math.min(3, Save.counter('curseUnlocked'));
+  const curse = Math.floor(srand() * (maxCurse + 1));
+  // 2 个变异因子
+  const mutPool = MUTATION_DEFS.map(m => m.id);
+  const mutations = [];
+  for (let i = 0; i < 2 && mutPool.length > 0; i++) {
+    const idx = Math.floor(srand() * mutPool.length);
+    mutations.push(mutPool[idx]);
+    mutPool.splice(idx, 1);
+  }
+  // Hyper 开关
+  const hyper = srand() > 0.5;
+  return { starter, stage, curse, mutations, hyper, date: dateStr };
+}
+
+// 每日挑战奖励：完成得 100 金，连续7天额外 500 金
+const DAILY_REWARD_BASE = 100;
+const DAILY_REWARD_STREAK = 500;
+const DAILY_STREAK_TARGET = 7;

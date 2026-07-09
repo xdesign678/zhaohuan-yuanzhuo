@@ -751,6 +751,12 @@ const UI = (() => {
   function showOver(win) {
     const t = $('overtitle');
     const stName = STAGE_DEFS[G.stageKey].name;
+    // P5.5 每日挑战标注
+    let dailyNote = '';
+    if (G.dailyChallenge && G._dailyResult) {
+      const r = G._dailyResult;
+      dailyNote = r.alreadyDone ? '\n📅 每日挑战（今日已完成）' : '\n📅 每日挑战完成！+' + r.base + ' 金' + (r.streakBonus ? ' + 连续' + r.newStreak + '天奖励 ' + r.streakBonus + ' 金' : '');
+    }
     if (G.endless && G.time >= GAME_DURATION) {
       t.textContent = `∞ ${stName} · 无尽存活 ${fmtTime(G.time)}`;
       t.className = 'win';
@@ -761,7 +767,7 @@ const UI = (() => {
       t.textContent = '你倒下了…';
       t.className = '';
     }
-    $('overstats').innerHTML = statsHTML() + dmgBarsHTML();
+    $('overstats').innerHTML = statsHTML() + dmgBarsHTML() + (dailyNote ? '<div class="statrow daily-note">' + dailyNote.replace(/\n/g, '<br>') + '</div>' : '');
     renderOverUnlocks();
     // P5.3 无尽模式：添加导出成绩按钮
     const exportBtn = $('overexport');
@@ -779,6 +785,28 @@ const UI = (() => {
       const panel = $('gameover').querySelector('.panel');
       panel.insertBefore(btn, $('restartbtn'));
     }
+    // P5.4 冒险模式：通关且有下一关时显示"进入下一关"按钮
+    const advBtn = $('overadvnext');
+    if (advBtn) advBtn.remove();
+    if (G._adventurePendingNext && G.adventure) {
+      const btn = el('button', 'bigbtn adventure-next-btn', '⚔ 进入下一关 →');
+      btn.id = 'overadvnext';
+      btn.addEventListener('click', () => {
+        Sfx.click();
+        G._adventurePendingNext = false;
+        $('gameover').classList.add('hidden');
+        startAdventureNextStage();
+      });
+      const panel = $('gameover').querySelector('.panel');
+      panel.insertBefore(btn, $('restartbtn'));
+      // 修改返回按钮文字
+      $('restartbtn').textContent = '放弃冒险';
+    } else {
+      $('restartbtn').textContent = '返回基地';
+    }
+    // 清理冒险/每日标记（返回菜单时）
+    G._adventurePendingNext = false;
+    G._dailyResult = null;
     $('gameover').classList.remove('hidden');
     $('hud').classList.add('hidden');
   }
@@ -931,6 +959,12 @@ const UI = (() => {
         // P4.0/P4.2：通过 G 预设变量传递诅咒等级和 Hyper 模式
         G.presetCurse = selCurse;
         G.presetHyper = hyperOn;
+        // P5.4/P5.5：普通开局清理冒险/每日挑战状态
+        G.adventure = null;
+        G.adventureStageIdx = 0;
+        G.adventureStarters = [];
+        G.dailyChallenge = false;
+        G.dailyChallengeData = null;
         // P3.5 亲密度 1 级：选随从时 banner 显示专属台词
         if (typeof BOND_QUOTES !== 'undefined' && BOND_QUOTES[key] && (Save.pet(key).bond || 0) >= 1) {
           banner('「' + BOND_QUOTES[key] + '」', 2);
@@ -979,6 +1013,8 @@ const UI = (() => {
     refreshStages();
     refreshStarters();
     refreshSpells();
+    refreshAdventureBtn();
+    refreshDailyBtn();
     // 任务按钮角标：已完成 / 总数
     const qb = $('questbtn');
     if (qb) {
@@ -986,6 +1022,127 @@ const UI = (() => {
       for (const q of Unlocks.QUEST_DEFS) { total++; if (Save.hasQuest(q.id)) done++; }
       qb.textContent = `📋 任务 ${done}/${total}`;
     }
+  }
+
+  // ---------- P5.4 冒险模式 ----------
+  function refreshAdventureBtn() {
+    const btn = $('adventurebtn');
+    if (!btn) return;
+    // 至少通关1关才显示冒险入口
+    const anyCleared = STAGE_ORDER.some(k => Save.stageCleared(k));
+    if (!anyCleared) { btn.classList.add('hidden'); return; }
+    btn.classList.remove('hidden');
+    // 统计已解锁冒险数
+    let unlocked = 0;
+    for (const adv of ADVENTURE_DEFS) if (adventureUnlocked(adv)) unlocked++;
+    btn.textContent = '⚔ 冒险模式' + (unlocked > 0 ? ' (' + unlocked + '/' + ADVENTURE_DEFS.length + ')' : '');
+  }
+
+  function refreshAdventures() {
+    const wrap = $('adventurerows');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    for (const adv of ADVENTURE_DEFS) {
+      const unlocked = adventureUnlocked(adv);
+      const c = el('button', 'card adventurecard' + (unlocked ? '' : ' gated'));
+      if (unlocked) {
+        const img = document.createElement('img');
+        img.src = spriteURL(adv.icon, 48);
+        img.alt = '';
+        c.appendChild(img);
+        const body = el('div');
+        body.appendChild(el('div', null, `<span class="cname">${adv.name}</span>`));
+        body.appendChild(el('div', 'cdesc', adv.desc));
+        // 关卡序列
+        const stageNames = adv.stages.map(k => STAGE_DEFS[k] ? STAGE_DEFS[k].name : k).join(' → ');
+        body.appendChild(el('div', 'cdesc', '路线：' + stageNames));
+        // 奖励
+        const r = adv.reward;
+        body.appendChild(el('div', 'cdesc', '奖励：' + r.gold + ' 金' + (r.egg ? ' + ' + r.egg + ' 金蛋' : '')));
+        c.appendChild(body);
+        c.addEventListener('click', () => {
+          Sfx.unlock();
+          $('adventureov').classList.add('hidden');
+          $('menu').classList.add('hidden');
+          $('hud').classList.remove('hidden');
+          lastHud = '';
+          startAdventure(adv.id);
+        });
+      } else {
+        c.appendChild(el('div', 'gateq', '???'));
+        c.appendChild(el('span', 'scname', '？？？'));
+        const firstStage = STAGE_DEFS[adv.stages[0]];
+        c.appendChild(el('div', 'gatehint', '通关「' + firstStage.name + '」后解锁'));
+      }
+      wrap.appendChild(c);
+    }
+  }
+
+  // ---------- P5.5 每日挑战 ----------
+  function refreshDailyBtn() {
+    const btn = $('dailybtn');
+    if (!btn) return;
+    // 通关任意关卡后才显示
+    const anyCleared = STAGE_ORDER.some(k => Save.stageCleared(k));
+    if (!anyCleared) { btn.classList.add('hidden'); return; }
+    btn.classList.remove('hidden');
+    const dateStr = todayDateStr();
+    const done = Save.dailyDone(dateStr);
+    const streak = Save.dailyStreak();
+    btn.textContent = '📅 每日挑战' + (done ? ' ✓' : '') + (streak > 0 ? ' · 连续' + streak + '天' : '');
+  }
+
+  function refreshDaily() {
+    const wrap = $('dailycontent');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    const dateStr = todayDateStr();
+    const combo = buildDailyChallenge(dateStr);
+    const done = Save.dailyDone(dateStr);
+    const streak = Save.dailyStreak();
+    // 标题
+    wrap.appendChild(el('p', 'hint small', '📅 ' + dateStr + ' · 全球同题挑战'));
+    // 今日组合
+    const sDef = SUMMON_DEFS[combo.starter];
+    const stDef = STAGE_DEFS[combo.stage];
+    const mutNames = combo.mutations.map(m => {
+      const d = MUTATION_DEFS.find(x => x.id === m);
+      return d ? d.icon + ' ' + d.name : m;
+    }).join(' · ');
+    const info = el('div', 'daily-info');
+    info.appendChild(el('div', 'statrow', '<span>起始随从</span><b>' + (sDef ? sDef.name : combo.starter) + '</b>'));
+    info.appendChild(el('div', 'statrow', '<span>关卡</span><b>' + (stDef ? stDef.name : combo.stage) + '</b>'));
+    info.appendChild(el('div', 'statrow', '<span>诅咒等级</span><b>' + combo.curse + '</b>'));
+    info.appendChild(el('div', 'statrow', '<span>变异因子</span><b>' + mutNames + '</b>'));
+    info.appendChild(el('div', 'statrow', '<span>Hyper</span><b>' + (combo.hyper ? '⚡ 开' : '关') + '</b>'));
+    wrap.appendChild(info);
+    // 连续天数
+    wrap.appendChild(el('p', 'hint small', '🔥 连续 ' + streak + ' 天' + (streak > 0 ? '（再连续 ' + (DAILY_STREAK_TARGET - (streak % DAILY_STREAK_TARGET)) + ' 天可得 ' + DAILY_REWARD_STREAK + ' 金）' : '')));
+    // 奖励说明
+    wrap.appendChild(el('p', 'hint small', '完成奖励：' + DAILY_REWARD_BASE + ' 金 · 连续' + DAILY_STREAK_TARGET + '天额外 ' + DAILY_REWARD_STREAK + ' 金'));
+    // 开始按钮
+    const btn = el('button', 'bigbtn', done ? '📅 今日已完成（再玩不重复发奖）' : '📅 开始每日挑战');
+    if (!done) {
+      btn.addEventListener('click', () => {
+        Sfx.unlock();
+        $('dailyov').classList.add('hidden');
+        $('menu').classList.add('hidden');
+        $('hud').classList.remove('hidden');
+        lastHud = '';
+        startDailyChallenge();
+      });
+    } else {
+      btn.classList.add('dim');
+      btn.addEventListener('click', () => {
+        Sfx.unlock();
+        $('dailyov').classList.add('hidden');
+        $('menu').classList.add('hidden');
+        $('hud').classList.remove('hidden');
+        lastHud = '';
+        startDailyChallenge();
+      });
+    }
+    wrap.appendChild(btn);
   }
 
   function refreshShop() {
@@ -1326,6 +1483,14 @@ const UI = (() => {
     G.state = 'menu';
     banishMode = false;
     G.unlockResult = null;
+    // P5.4/P5.5：清理冒险/每日挑战状态
+    G.adventure = null;
+    G.adventureStageIdx = 0;
+    G.adventureStarters = [];
+    G.dailyChallenge = false;
+    G.dailyChallengeData = null;
+    G._adventurePendingNext = false;
+    G._dailyResult = null;
     Music.stop();
     $('gameover').classList.add('hidden');
     $('pausemenu').classList.add('hidden');
@@ -1335,6 +1500,10 @@ const UI = (() => {
     $('merchantov').classList.add('hidden');
     const dov = $('deathov');
     if (dov) dov.classList.add('hidden');
+    const advov = $('adventureov');
+    if (advov) advov.classList.add('hidden');
+    const dlyov = $('dailyov');
+    if (dlyov) dlyov.classList.add('hidden');
     $('hud').classList.add('hidden');
     $('menu').classList.remove('hidden');
     refreshMenu();
@@ -1390,6 +1559,18 @@ const UI = (() => {
     $('achclose').addEventListener('click', () => { Sfx.click(); $('achov').classList.add('hidden'); });
     $('questbtn').addEventListener('click', () => { Sfx.click(); refreshQuests(); $('questov').classList.remove('hidden'); });
     $('questclose').addEventListener('click', () => { Sfx.click(); $('questov').classList.add('hidden'); refreshMenu(); });
+
+    // P5.4 冒险模式
+    const advBtn = $('adventurebtn');
+    if (advBtn) advBtn.addEventListener('click', () => { Sfx.click(); refreshAdventures(); $('adventureov').classList.remove('hidden'); });
+    const advClose = $('adventureclose');
+    if (advClose) advClose.addEventListener('click', () => { Sfx.click(); $('adventureov').classList.add('hidden'); });
+
+    // P5.5 每日挑战
+    const dlyBtn = $('dailybtn');
+    if (dlyBtn) dlyBtn.addEventListener('click', () => { Sfx.click(); refreshDaily(); $('dailyov').classList.remove('hidden'); });
+    const dlyClose = $('dailyclose');
+    if (dlyClose) dlyClose.addEventListener('click', () => { Sfx.click(); $('dailyov').classList.add('hidden'); });
 
     $('chestok').addEventListener('click', () => {
       Sfx.click();
@@ -1735,6 +1916,9 @@ const UI = (() => {
     if (bond >= 4) {
       portrait.classList.add('pettable');
       portrait.title = '点击抚摸 ❤';
+      // P5.6 彩蛋4：连续点击5次触发隐藏台词
+      let petClickCnt = 0;
+      let petClickTimer = null;
       portrait.addEventListener('click', () => {
         Sfx.heal();
         // 爱心粒子
@@ -1745,6 +1929,16 @@ const UI = (() => {
           heart.style.animationDelay = (i * 0.1) + 's';
           portrait.appendChild(heart);
           setTimeout(() => heart.remove(), 1500);
+        }
+        // 连续点击5次 → 隐藏台词 banner
+        petClickCnt++;
+        clearTimeout(petClickTimer);
+        petClickTimer = setTimeout(() => { petClickCnt = 0; }, 2000);
+        if (petClickCnt >= 5) {
+          petClickCnt = 0;
+          const quote = (typeof BOND_QUOTES !== 'undefined' && BOND_QUOTES[key]) ? BOND_QUOTES[key] : ('「' + d.name + '：……谢谢你」');
+          banner('💫 ' + quote, 2);
+          Sfx.evolve();
         }
       });
     }

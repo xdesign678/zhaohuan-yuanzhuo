@@ -5,6 +5,9 @@ const Input = {
   RADIUS: 56,
   // P2.7：点击集火检测——记录按下时间/位置，抬起时判定是否为轻触
   tap: { sx: 0, sy: 0, st: 0, maxMove: 15, maxTime: 150 },
+  // P5.6 彩蛋2：Konami 码序列检测
+  _konamiSeq: ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','KeyB','KeyA'],
+  _konamiIdx: 0,
 
   init(canvas) {
     this._canvas = canvas;
@@ -14,6 +17,22 @@ const Input = {
       if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) UI.togglePause();
       // P2.7：Tab 键切换随从 AI 三档指令
       if (e.code === 'Tab' && !e.repeat) { e.preventDefault(); if (typeof cycleStance === 'function') cycleStance(); }
+      // P5.6 彩蛋2：Konami 码 ↑↑↓↓←→←→BA → 彩虹描边
+      if (!e.repeat) {
+        if (e.code === this._konamiSeq[this._konamiIdx]) {
+          this._konamiIdx++;
+          if (this._konamiIdx >= this._konamiSeq.length) {
+            this._konamiIdx = 0;
+            if (typeof G !== 'undefined' && G.state === 'playing') {
+              G.rainbowFx = true;
+              if (typeof banner === 'function') banner('🌈 作弊码激活！彩虹模式 🌈', 0);
+              if (typeof Sfx !== 'undefined') Sfx.evolve();
+            }
+          }
+        } else {
+          this._konamiIdx = (e.code === this._konamiSeq[0]) ? 1 : 0;
+        }
+      }
     });
     window.addEventListener('keyup', e => { this.keys[e.code] = false; });
 
