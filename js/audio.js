@@ -1,8 +1,16 @@
 // 轻量 WebAudio 合成音效，无需任何音频文件
+// P6.4：分层混音（打击/拾取/UI/音乐），每层独立限声防爆音，关键时刻音乐 duck
 const Sfx = (() => {
   let ac = null;
   let muted = localStorage.getItem('ss_muted') === '1';
   const last = {};
+  // 分层 gain 节点与每层当前发声数（BALANCE 在 data.js 加载后才可用，全部惰性读取）
+  const layers = {};   // { hit, pickup, ui, music } -> GainNode
+  const voices = { hit: 0, pickup: 0, ui: 0, music: 0 };
+
+  function audioCfg() {
+    return (typeof BALANCE !== 'undefined' && BALANCE.p6 && BALANCE.p6.audio) ? BALANCE.p6.audio : null;
+  }
 
   function ensure() {
     if (!ac) {
@@ -14,10 +22,28 @@ const Sfx = (() => {
     return ac;
   }
 
-  function tone(freq, dur, type = 'square', vol = 0.12, slide = 0) {
+  function layerNode(name) {
+    const ctx = ensure();
+    if (!ctx) return null;
+    if (!layers[name]) {
+      const g = ctx.createGain();
+      const cfg = audioCfg();
+      g.gain.value = cfg && cfg.layerVol[name] !== undefined ? cfg.layerVol[name] : 1;
+      g.connect(ctx.destination);
+      layers[name] = g;
+    }
+    return layers[name];
+  }
+
+  function tone(freq, dur, type = 'square', vol = 0.12, slide = 0, layer = 'ui') {
     if (muted) return;
     const ctx = ensure();
     if (!ctx) return;
+    // 每层限声：超出上限直接丢弃，防止同帧大量音效叠加爆音
+    const cfg = audioCfg();
+    const cap = cfg && cfg.maxVoices[layer];
+    if (cap && voices[layer] >= cap) return;
+    voices[layer]++;
     const o = ctx.createOscillator();
     const g = ctx.createGain();
     o.type = type;
@@ -25,7 +51,9 @@ const Sfx = (() => {
     if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, freq + slide), ctx.currentTime + dur);
     g.gain.setValueAtTime(vol, ctx.currentTime);
     g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
-    o.connect(g); g.connect(ctx.destination);
+    const dest = layerNode(layer) || ctx.destination;
+    o.connect(g); g.connect(dest);
+    o.onended = () => { voices[layer] = Math.max(0, voices[layer] - 1); };
     o.start(); o.stop(ctx.currentTime + dur);
   }
 
@@ -36,8 +64,27 @@ const Sfx = (() => {
     fn();
   }
 
+  // P6.4：关键时刻音乐 duck（压低音乐层，随后平滑恢复）
+  function duck() {
+    const ctx = ensure();
+    if (!ctx) return;
+    const cfg = audioCfg();
+    const D = cfg ? cfg.duck : { amount: 0.30, attack: 0.04, hold: 0.35, release: 0.60 };
+    const ml = layerNode('music');
+    if (!ml) return;
+    const base = (cfg && cfg.layerVol.music !== undefined) ? cfg.layerVol.music : 1;
+    const t = ctx.currentTime;
+    ml.gain.cancelScheduledValues(t);
+    ml.gain.setValueAtTime(ml.gain.value, t);
+    ml.gain.linearRampToValueAtTime(base * D.amount, t + D.attack);
+    ml.gain.setValueAtTime(base * D.amount, t + D.attack + D.hold);
+    ml.gain.linearRampToValueAtTime(base, t + D.attack + D.hold + D.release);
+  }
+
   return {
     _ctx: ensure,
+    _layer: layerNode,
+    duck,
     unlock() { ensure(); },
     get muted() { return muted; },
     toggleMute() {
@@ -45,18 +92,19 @@ const Sfx = (() => {
       localStorage.setItem('ss_muted', muted ? '1' : '0');
       return muted;
     },
-    click() { tone(660, 0.06, 'square', 0.08); },
-    pickup() { throttled('pk', 60, () => tone(880, 0.07, 'sine', 0.09, 300)); },
-    hit() { throttled('ht', 50, () => tone(160, 0.06, 'square', 0.07, -60)); },
-    shoot() { throttled('sh', 80, () => tone(420, 0.07, 'triangle', 0.07, -180)); },
-    arrow() { throttled('ar', 70, () => tone(540, 0.11, 'sawtooth', 0.06, -300)); },
-    arrowhit() { throttled('ah', 50, () => tone(210, 0.07, 'square', 0.07, -100)); },
-    fuse() { throttled('fz', 90, () => { tone(300, 0.18, 'square', 0.06, 260); setTimeout(() => tone(520, 0.1, 'square', 0.05, 200), 120); }); },
-    splat() { throttled('sp', 60, () => { tone(190, 0.12, 'sawtooth', 0.08, -80); tone(90, 0.1, 'sine', 0.06, -30); }); },
-    zap() { throttled('zp', 120, () => tone(1200, 0.12, 'sawtooth', 0.06, -900)); },
-    hurt() { throttled('hr', 200, () => tone(110, 0.18, 'sawtooth', 0.14, -50)); },
-    heal() { throttled('he', 400, () => tone(520, 0.15, 'sine', 0.08, 200)); },
+    click() { tone(660, 0.06, 'square', 0.08, 0, 'ui'); },
+    pickup() { throttled('pk', 60, () => tone(880, 0.07, 'sine', 0.09, 300, 'pickup')); },
+    hit() { throttled('ht', 50, () => tone(160, 0.06, 'square', 0.07, -60, 'hit')); },
+    shoot() { throttled('sh', 80, () => tone(420, 0.07, 'triangle', 0.07, -180, 'hit')); },
+    arrow() { throttled('ar', 70, () => tone(540, 0.11, 'sawtooth', 0.06, -300, 'hit')); },
+    arrowhit() { throttled('ah', 50, () => tone(210, 0.07, 'square', 0.07, -100, 'hit')); },
+    fuse() { throttled('fz', 90, () => { tone(300, 0.18, 'square', 0.06, 260, 'hit'); setTimeout(() => tone(520, 0.1, 'square', 0.05, 200, 'hit'), 120); }); },
+    splat() { throttled('sp', 60, () => { tone(190, 0.12, 'sawtooth', 0.08, -80, 'hit'); tone(90, 0.1, 'sine', 0.06, -30, 'hit'); }); },
+    zap() { throttled('zp', 120, () => tone(1200, 0.12, 'sawtooth', 0.06, -900, 'hit')); },
+    hurt() { throttled('hr', 200, () => tone(110, 0.18, 'sawtooth', 0.14, -50, 'hit')); },
+    heal() { throttled('he', 400, () => tone(520, 0.15, 'sine', 0.08, 200, 'pickup')); },
     levelup() {
+      duck();
       tone(523, 0.09, 'square', 0.1);
       setTimeout(() => tone(659, 0.09, 'square', 0.1), 90);
       setTimeout(() => tone(784, 0.14, 'square', 0.1), 180);
@@ -68,30 +116,36 @@ const Sfx = (() => {
       });
     },
     evolve() {
+      duck();
       tone(392, 0.12, 'square', 0.12);
       setTimeout(() => tone(523, 0.12, 'square', 0.12), 110);
       setTimeout(() => tone(659, 0.12, 'square', 0.12), 220);
       setTimeout(() => tone(1047, 0.3, 'square', 0.12), 330);
     },
     win() {
+      duck();
       [523, 659, 784, 1047, 1319].forEach((f, i) => setTimeout(() => tone(f, 0.2, 'square', 0.12), i * 140));
     },
     lose() {
+      duck();
       [330, 277, 220, 165].forEach((f, i) => setTimeout(() => tone(f, 0.25, 'sawtooth', 0.1), i * 180));
     },
-    coin() { throttled('cn', 70, () => tone(1320, 0.08, 'sine', 0.09, 500)); },
-    slam() { throttled('sl', 200, () => tone(70, 0.22, 'sawtooth', 0.16, -30)); },
-    boom() { tone(60, 0.45, 'sawtooth', 0.2, -40); tone(220, 0.3, 'square', 0.1, -180); },
+    coin() { throttled('cn', 70, () => tone(1320, 0.08, 'sine', 0.09, 500, 'pickup')); },
+    slam() { throttled('sl', 200, () => tone(70, 0.22, 'sawtooth', 0.16, -30, 'hit')); },
+    boom() { duck(); tone(60, 0.45, 'sawtooth', 0.2, -40, 'hit'); tone(220, 0.3, 'square', 0.1, -180, 'hit'); },
     chest() {
+      duck();
       [659, 784, 988, 1319].forEach((f, i) => setTimeout(() => tone(f, 0.12, 'square', 0.1), i * 90));
     },
   };
 })();
 
 // ===================== 背景音乐（芯片音合成循环） =====================
+// P6.4：每关主题变奏（移调/BPM/波形，按 BALANCE.p6.audio.variations 配置）
 const Music = (() => {
   let timer = null, nextT = 0, step = 0;
-  const SPB = 60 / 132 / 2; // 132 BPM 八分音符
+  let spb = 60 / 132 / 2; // 八分音符时长，start 时按关卡 BPM 重算
+  let transpose = 0, leadType = 'triangle', bassType = 'square';
   // A 小调：低音线 + 旋律（midi 音高，0 = 休止）
   const bass = [45, 45, 41, 41, 43, 43, 40, 40];
   const lead = [
@@ -99,6 +153,16 @@ const Music = (() => {
     69, 0, 72, 76, 0, 79, 76, 74, 0, 72, 71, 72, 74, 0, 0, 0,
   ];
   const freq = m => 440 * Math.pow(2, (m - 69) / 12);
+
+  function applyVariation() {
+    const cfg = (typeof BALANCE !== 'undefined' && BALANCE.p6 && BALANCE.p6.audio) ? BALANCE.p6.audio : null;
+    const key = (typeof G !== 'undefined' && G.stageKey) ? G.stageKey : 'graveyard';
+    const v = cfg && cfg.variations && (cfg.variations[key] || cfg.variations.graveyard);
+    transpose = v ? v.transpose : 0;
+    leadType = v ? v.lead : 'triangle';
+    bassType = v ? v.bass : 'square';
+    spb = 60 / (v ? v.bpm : 132) / 2;
+  }
 
   function note(ctx, t, f, type, vol, dur) {
     const o = ctx.createOscillator();
@@ -108,7 +172,8 @@ const Music = (() => {
     g.gain.setValueAtTime(0.0001, t);
     g.gain.linearRampToValueAtTime(vol, t + 0.01);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(ctx.destination);
+    const dest = (Sfx._layer && Sfx._layer('music')) || ctx.destination;
+    o.connect(g); g.connect(dest);
     o.start(t); o.stop(t + dur + 0.02);
   }
 
@@ -117,11 +182,11 @@ const Music = (() => {
     if (!ctx) return;
     while (nextT < ctx.currentTime + 0.18) {
       if (!Sfx.muted) {
-        if (step % 2 === 0) note(ctx, nextT, freq(bass[(step / 2) % bass.length]), 'square', 0.035, SPB * 1.8);
+        if (step % 2 === 0) note(ctx, nextT, freq(bass[(step / 2) % bass.length] + transpose), bassType, 0.035, spb * 1.8);
         const m = lead[step % lead.length];
-        if (m) note(ctx, nextT, freq(m), 'triangle', 0.05, SPB * 0.95);
+        if (m) note(ctx, nextT, freq(m + transpose), leadType, 0.05, spb * 0.95);
       }
-      nextT += SPB;
+      nextT += spb;
       step++;
     }
   }
@@ -131,6 +196,7 @@ const Music = (() => {
       if (timer) return;
       const ctx = Sfx._ctx();
       if (!ctx) return;
+      applyVariation();
       step = 0;
       nextT = ctx.currentTime + 0.1;
       timer = setInterval(sched, 60);

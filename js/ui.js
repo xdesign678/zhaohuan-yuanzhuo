@@ -782,6 +782,8 @@ const UI = (() => {
     updateBondsPanel();
     updateStanceBtn();
     const hasUlt = G.summons.some(s => s.clvl >= CLVL_MAX);
+    // P6.6：引导提示放在 HUD 去重之前，步骤完成后立即刷新
+    updateGuideOverlay();
     const key = `${G.time | 0}|${G.kills}|${G.xp | 0}|${G.level}|${G.goldRun}|${G.ultCharge}|${hasUlt ? 1 : 0}|${(G.pacts||[]).join(',')}|${G.curse||0}|${G.hyper?1:0}`;
     if (key === lastHud) return;
     lastHud = key;
@@ -819,8 +821,6 @@ const UI = (() => {
         ub.textContent = pct + '%';
       }
     }
-    // P6.6：新手引导半透明提示框
-    updateGuideOverlay();
   }
 
   // P6.6：新手引导半透明提示框渲染

@@ -4764,11 +4764,11 @@ function guideCurrentStep() {
 function computeDeathTip() {
   if (!G.player) return '';
   const p = G.player;
-  // HP 不足（死时满血率低且无护甲被动）
-  const hpPct = p.maxhp > 0 ? p.maxhp / 100 : 1;
+  // HP 不足（血量上限低且无护甲/复活保底）
+  const lowMaxHp = p.maxhp < 110;
   const hasArmor = plv('armor') > 0;
   const hasRevive = G.revivaCharges > 0;
-  if (hpPct < 1.1 && !hasArmor && !hasRevive) {
+  if (lowMaxHp && !hasArmor && !hasRevive) {
     return '试试护甲/复活护符，提升生存能力';
   }
   // DPS 不足（击杀数低且时间较长）

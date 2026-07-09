@@ -2577,6 +2577,22 @@ BALANCE.p6 = {
   sfx: {
     hitThrottle: 0.050, // 同种打击音效 50ms 内只响一次
   },
+  // P6.4 音效系统升级：分层/限声/duck/每关 BGM 变奏
+  audio: {
+    layerVol: { hit: 1.0, pickup: 0.9, ui: 1.0, music: 1.0 },
+    maxVoices: { hit: 6, pickup: 4, ui: 5 }, // 每层同时发声上限，防爆音
+    duck: { amount: 0.30, attack: 0.04, hold: 0.35, release: 0.60 }, // 关键时刻音乐压低
+    // 每关 BGM 程序化变奏：移调半音 / BPM / 旋律与低音波形
+    variations: {
+      graveyard: { transpose: 0,  bpm: 132, lead: 'triangle', bass: 'square' },
+      lava:      { transpose: -3, bpm: 142, lead: 'sawtooth', bass: 'square' },
+      ice:       { transpose: 4,  bpm: 118, lead: 'sine',     bass: 'triangle' },
+      swamp:     { transpose: -5, bpm: 124, lead: 'triangle', bass: 'sawtooth' },
+      desert:    { transpose: 2,  bpm: 138, lead: 'square',   bass: 'square' },
+      void:      { transpose: -7, bpm: 128, lead: 'sawtooth', bass: 'triangle' },
+      abyss:     { transpose: -9, bpm: 148, lead: 'sawtooth', bass: 'sawtooth' },
+    },
+  },
   // P6.5 可读性
   readability: {
     dmgJitterY:  3,     // 伤害飘字 y 偏移随机 ±3px
