@@ -88,10 +88,29 @@ const G = {
   rainbowFx: false,         // 作弊码彩虹描边效果
   deathSearchKills: 0,      // 继续搜刮模式下的击杀计数
   _endlessLegendShown: false,  // 无尽20分钟传奇 banner 是否已触发
+  // P6.4 音效节流状态（G 内存，不查 localStorage）
+  _sfxThrottle: {},
+  // P6.3 进化/合体仪式状态
+  _evoCeremony: null,   // { t, summon, type:'evo'|'union' }
+  // P6.6 新手引导状态
+  _guide: null,         // { steps:[{id,text,done}], active:boolean }
+  // P6.6 死亡建议
+  _deathTip: '',
 };
 
 // 定帧：短暂冻结时间，强化打击感（主循环按此缩放 dt）
 function hitStop(s) { if (s > G.hitstop) G.hitstop = s; }
+
+// P6.4：节流播放音效（同 key 在 throttleMs 内只响一次，状态走 G 内存）
+function sfxThrottled(key, fn, throttleMs) {
+  if (!BALANCE.p6) { if (fn) fn(); else Sfx.hit(); return; }
+  const ms = throttleMs || (BALANCE.p6.sfx.hitThrottle * 1000);
+  const _now = performance.now();
+  if (!G._sfxThrottle[key] || _now - G._sfxThrottle[key] >= ms) {
+    G._sfxThrottle[key] = _now;
+    if (fn) fn(); else Sfx.hit();
+  }
+}
 
 // ---------- P2.9 奥义卡辅助 ----------
 function hasArcana(id) { return FEATURES.arcana && G.arcana && G.arcana.indexOf(id) >= 0; }
@@ -158,6 +177,8 @@ function castSpell() {
     G.spellCd = G.spellMax * G.cdrV * (hasMutation('spell_lock') ? 2 : 1);   // P3.1b 冷却缩减被动 + P5.3 法术封印翻倍
   }
   G.spellCasts++;
+  // P6.6：新手引导——完成"法术"步骤
+  if (G._guide) guideCompleteStep('spell');
   if (G.spell === 'rally') {
     for (const s of G.summons) {
       if (s.units) {
@@ -298,13 +319,30 @@ function hyperGoldMul() { return G.hyper ? BALANCE.p4.hyper.goldMul : 1; }
 function hyperXpMul() { return G.hyper ? BALANCE.p4.hyper.xpMul : 1; }
 function goldMul() { return (1 + 0.1 * Save.shopLvl('gold')) * (hasPact('pact_greed') ? 2 : 1) * (hasMutation('greed_curse') ? 1.5 : 1) * (hasMutation('inflation') ? 0.5 : 1) * G.goldMulV * curseGoldMul() * hyperGoldMul() * (anySoulMark('sm_gold') ? (1 + BALANCE.p3.souls.goldBonus * countSoulMark('sm_gold')) : 1); }
 function xpMul() { return (1 + 0.05 * Save.shopLvl('xp')) * curseXpMul() * hyperXpMul(); }
-function perfTextLimit(base) { return G.perf && G.perf.reduceText ? Math.max(8, base >> 1) : base; }
+function perfTextLimit(base) {
+  // P6.5：按敌人数量分级降飘字（叠加 PerfScaler 的帧时降级）
+  const ec = G.enemies.length;
+  const RD = BALANCE.p6 ? BALANCE.p6.readability : null;
+  if (G.perf && G.perf.reduceText) return Math.max(8, base >> 1);
+  if (RD && ec > RD.enemyDeepThresh) return Math.max(6, base >> 2);
+  if (RD && ec > RD.enemyTextThresh) return Math.max(10, base >> 1);
+  return base;
+}
 
 const TextPool = [];
 function pushText(x, y, txt, t, ttl, color, size) {
   if (G.texts.length >= perfTextLimit(50)) return null;
   const o = TextPool.pop() || {};
-  o.x = x; o.y = y; o.txt = txt; o.t = t; o.ttl = ttl; o.color = color; o.size = size;
+  // P6.5：伤害数字 ±5% 视觉随机（实际伤害确定，仅飘字偏移/大小微抖）
+  const RD = BALANCE.p6 ? BALANCE.p6.readability : null;
+  if (RD && (typeof txt === 'number' || (typeof txt === 'string' && /^\-?\d+$/.test(txt)))) {
+    o.x = x + (RD ? rand(-RD.dmgJitterY, RD.dmgJitterY) : 0);
+    o.y = y + (RD ? rand(-RD.dmgJitterY, RD.dmgJitterY) : 0);
+    o.size = size + (RD ? rand(-RD.dmgJitterSz, RD.dmgJitterSz) : 0);
+  } else {
+    o.x = x; o.y = y; o.size = size;
+  }
+  o.txt = txt; o.t = t; o.ttl = ttl; o.color = color;
   G.texts.push(o);
   return o;
 }
@@ -541,7 +579,7 @@ function damageEnemy(e, dmg, kx = 0, ky = 0, color = '#fff', src = null) {
     if (dmg <= 0.5) {
       e.jit = 0.1;
       pushText(e.x + rand(-4, 4), e.y - e.r - 4, '盾', 0.5, 0.5, '#7de4ff', 5.5);
-      Sfx.hit();
+      sfxThrottled('hit_shield');
       return;
     }
   }
@@ -553,8 +591,14 @@ function damageEnemy(e, dmg, kx = 0, ky = 0, color = '#fff', src = null) {
     const km = (e.elite && e.affixes && e.affixes.indexOf('magnet') >= 0) ? 0.3 : 1;
     e.kbx += kx * km; e.kby += ky * km;
   }
-  pushText(e.x + rand(-4, 4), e.y - e.r - 4, Math.round(dmg), 0.6, 0.6, isCrit ? '#ffd866' : color, isCrit ? 8 : (dmg >= 25 ? 7 : 5.5));
-  Sfx.hit();
+  pushText(e.x + rand(-4, 4), e.y - e.r - 4, isCrit ? Math.round(dmg) + '!' : Math.round(dmg), 0.6, 0.6, isCrit ? '#ffd866' : color, isCrit ? 8 : (dmg >= 25 ? 7 : 5.5));
+  // P6.1：暴击反馈堆叠（hitstop 30ms + shake 0.08）
+  if (isCrit && BALANCE.p6) {
+    hitStop(BALANCE.p6.hitstop.crit);
+    G.shake = Math.max(G.shake, BALANCE.p6.shake.crit);
+  }
+  // P6.4：打击音效节流（同种 50ms 内只响一次，状态走 G 内存）
+  sfxThrottled('hit');
   // P2.9 吸血光环奥义卡：随从本体伤害的 5% 转化为召唤师生命（排除羁绊/法术/宝箱等非随从来源）
   if (hasArcana('vampiric') && src && SUMMON_DEFS[src] && G.player && G.player.hp < G.player.maxhp) {
     const heal = dmg * 0.05;
@@ -735,7 +779,10 @@ function killEnemy(e) {
     }
   }
   if (e.boss) {
-    hitStop(0.12);
+    // P6.1：Boss 击杀反馈堆叠（120ms hitstop + shake 0.4 + flash）
+    hitStop(BALANCE.p6 ? BALANCE.p6.hitstop.boss : 0.12);
+    G.shake = Math.max(G.shake, BALANCE.p6 ? BALANCE.p6.shake.boss : 0.4);
+    if (BALANCE.p6 && BALANCE.p6.flash.boss > 0) G.effects.push({ type: 'flash', t: BALANCE.p6.flash.boss, ttl: BALANCE.p6.flash.boss });
     for (let i = 0; i < 10; i++) G.gems.push({ x: e.x + rand(-30, 30), y: e.y + rand(-30, 30), v: 20 });
     // P4.4 进化宝箱：Boss 击杀必掉 1 chest + 30% union_token
     dropItem(e.x, e.y, 'chest');
@@ -755,13 +802,17 @@ function killEnemy(e) {
     return;
   }
   if (e.mini) {
-    hitStop(0.06);
+    // P6.1：mini-boss 击杀反馈（60ms hitstop + shake 0.2）
+    hitStop(BALANCE.p6 ? BALANCE.p6.hitstop.elite : 0.06);
+    G.shake = Math.max(G.shake, BALANCE.p6 ? BALANCE.p6.shake.elite : 0.2);
     for (let i = 0; i < 5; i++) G.gems.push({ x: e.x + rand(-20, 20), y: e.y + rand(-20, 20), v: 8 });
     dropItem(e.x, e.y, 'chest');
     return;
   }
   if (e.elite) {
-    hitStop(0.04);
+    // P6.1：精英击杀反馈堆叠（60ms hitstop + shake 0.2）
+    hitStop(BALANCE.p6 ? BALANCE.p6.hitstop.elite : 0.04);
+    G.shake = Math.max(G.shake, BALANCE.p6 ? BALANCE.p6.shake.elite : 0.2);
     G.elitesKilled = (G.elitesKilled || 0) + 1;
     G.gems.push({ x: e.x, y: e.y, v: 35 });
     dropItem(e.x + 10, e.y, 'chest');
@@ -812,6 +863,8 @@ function killEnemy(e) {
 function endRun(win) {
   G.state = win ? 'win' : 'over';
   Music.stop();
+  // P6.6：死亡建议（totalRuns 由 Unlocks.onRunEnd 统一计数，此处不重复 bump）
+  G._deathTip = win ? '' : computeDeathTip();
   Save.setBest(G.time, G.kills);
   if (win) Save.setStageClear(G.stageKey);
   if (G.endless && G.time >= stageDuration()) {
@@ -1319,9 +1372,55 @@ function applyEvoChoice(item, form) {
     Save.unlockCodex(item.key);
     banner('进化！' + d.evoName + ' 降临！');
   }
-  Sfx.evolve();
-  G.effects.push({ type: 'holy', x: G.player.x, y: G.player.y, t: 0.8, ttl: 0.8 });
+  // P6.3：进化仪式——全屏静默 → 闪光 → 新形态入场动画
+  triggerEvoCeremony(s, 'evo');
   resumeAfterEvoPick();
+}
+
+// P6.3：进化/合体仪式效果（静默→闪光→放大入场→光环扩散）
+function triggerEvoCeremony(summon, type) {
+  const P6 = BALANCE.p6;
+  if (!P6) {
+    // 回退：原有效果
+    Sfx.evolve();
+    G.effects.push({ type: 'holy', x: G.player.x, y: G.player.y, t: 0.8, ttl: 0.8 });
+    return;
+  }
+  const EC = P6.evo;
+  const anchor = summon.anchor ? summon.anchor() : { x: summon.x || G.player.x, y: summon.y || G.player.y };
+  // 仪式状态（update 中推进）
+  G._evoCeremony = { t: EC.silenceT, total: EC.silenceT, summon, type, anchor, phase: 'silence' };
+  // 全屏静默
+  G.cine = Math.max(G.cine, EC.silenceT + 0.1);
+  hitStop(type === 'union' ? P6.hitstop.union : P6.hitstop.evo);
+  // 仪式开始时先响一次音效
+  Sfx.evolve();
+}
+
+// P6.3：仪式更新（在 update 中调用）
+function updateEvoCeremony(dt) {
+  const cer = G._evoCeremony;
+  if (!cer) return;
+  const EC = BALANCE.p6.evo;
+  cer.t -= dt;
+  if (cer.phase === 'silence' && cer.t <= 0) {
+    // 静默结束 → 闪光 + 入场动画
+    cer.phase = 'entrance';
+    cer.t = EC.bounceT;
+    const P6 = BALANCE.p6;
+    // 闪光
+    G.effects.push({ type: 'flash', t: EC.flashT, ttl: EC.flashT });
+    G.shake = Math.max(G.shake, cer.type === 'union' ? P6.shake.union : P6.shake.evo);
+    // 闪光时再响一次音效
+    Sfx.evolve();
+    // 光环扩散
+    G.effects.push({ type: 'holy', x: cer.anchor.x, y: cer.anchor.y, t: EC.haloT, ttl: EC.haloT });
+    // 随从放大标记（在 render 时读取，做回弹动画）
+    if (cer.summon && G.summons.includes(cer.summon)) cer.summon._evoScaleT = EC.bounceT;
+  } else if (cer.phase === 'entrance' && cer.t <= 0) {
+    // 入场动画结束
+    G._evoCeremony = null;
+  }
 }
 
 // 进化选择完成后恢复游戏状态 / 继续消费队列
@@ -1371,11 +1470,9 @@ function applyUnionChoice(recipe) {
   // 图鉴解锁
   Save.unlockCodex(recipe.result);
   banner('合体！【' + recipe.name + '】降临！' + recipe.desc, 1);
-  Sfx.evolve();
-  G.effects.push({ type: 'holy', x: G.player.x, y: G.player.y, t: 1.0, ttl: 1.0 });
-  G.effects.push({ type: 'flash', t: 0.4, ttl: 0.4 });
-  G.shake = Math.max(G.shake, 0.3);
-  hitStop(0.1);
+  // P6.3：合体复用进化仪式（静默→闪光→入场动画）
+  const unionSummon = getSummon(recipe.result);
+  if (unionSummon) triggerEvoCeremony(unionSummon, 'union');
   refreshCombos();
   refreshClanBonds();
   resumeAfterUnionPick();
@@ -3986,12 +4083,15 @@ function castUlt() {
   G.ults = (G.ults || 0) + 1;
   G.ultCasts = G.ultCasts || {};
   for (const s of casters) G.ultCasts[s.key] = (G.ultCasts[s.key] || 0) + 1;
-  G.effects.push({ type: 'flash', t: 0.35, ttl: 0.35 });
-  G.shake = Math.max(G.shake, 0.35);
-  hitStop(0.1);
+  // P6.1：大招反馈堆叠（80ms hitstop + shake 0.35 + flash 0.35）
+  const P6 = BALANCE.p6;
+  const fT = P6 ? P6.flash.ult : 0.35;
+  G.effects.push({ type: 'flash', t: fT, ttl: fT });
+  G.shake = Math.max(G.shake, P6 ? P6.shake.ult : 0.35);
+  hitStop(P6 ? P6.hitstop.ult : 0.08);
   G.cine = 1.0;
   banner('★ 终 极 爆 发 ★');
-  Sfx.evolve();
+  Sfx.boom();
   for (const s of casters) {
     summonUlt(s);
     const a = s.anchor();
@@ -4552,6 +4652,7 @@ function startRun(starterKey, stageKey = 'graveyard', endless = false, spellKey 
   G.reviveReady = false; G.shake = 0; G.golemPos = null; G.golemVuln = false;
   G.rerolls = REROLLS_BASE; G.skips = SKIPS_BASE; G.banishes = BANISH_BASE; G.banned = new Set();
   G.hitstop = 0; G.cine = 0;
+  G._evoCeremony = null; G._sfxThrottle = {}; G._deathTip = '';
   G.goblinTimer = 42; G.shrineTimer = 26; G.curse = 0;
   G.merchant = null; G.merchantTimer = MERCHANT_FIRST; G.pacts = []; G.lastWaveIdx = 0;
   G.tameSpirit = null; G.tameSpawned = false;
@@ -4628,6 +4729,62 @@ function startRun(starterKey, stageKey = 'graveyard', endless = false, spellKey 
   Save.unlockStarter(starterKey);
   UI.updateSummonBar();
   Music.start();
+  // P6.6 新手引导：首局（totalRuns<=0）初始化 3 步引导
+  guideInit();
+}
+
+// ===================== P6.6 新手引导 =====================
+// 首局内嵌 3 步引导：移动 / 升级三选一 / 法术
+// 完成一步消失一步；非首局不显示
+function guideInit() {
+  if (!BALANCE.p6 || !BALANCE.p6.guide) { G._guide = null; return; }
+  // 仅首局显示（Save.counter('totalRuns') <= 0）
+  if ((Save.counter('totalRuns') || 0) > 0) { G._guide = null; return; }
+  G._guide = {
+    steps: BALANCE.p6.guide.steps.map(s => ({ id: s.id, text: s.text, done: false })),
+    active: true,
+  };
+}
+function guideCompleteStep(id) {
+  if (!G._guide || !G._guide.active) return;
+  for (const s of G._guide.steps) {
+    if (s.id === id && !s.done) { s.done = true; break; }
+  }
+  // 全部完成则关闭
+  if (G._guide.steps.every(s => s.done)) G._guide.active = false;
+}
+// 获取当前未完成的引导步骤（用于 UI 显示）
+function guideCurrentStep() {
+  if (!G._guide || !G._guide.active) return null;
+  return G._guide.steps.find(s => !s.done) || null;
+}
+
+// ===================== P6.6 死亡建议 =====================
+// endRun 失败时根据死因给一句建议
+function computeDeathTip() {
+  if (!G.player) return '';
+  const p = G.player;
+  // HP 不足（死时满血率低且无护甲被动）
+  const hpPct = p.maxhp > 0 ? p.maxhp / 100 : 1;
+  const hasArmor = plv('armor') > 0;
+  const hasRevive = G.revivaCharges > 0;
+  if (hpPct < 1.1 && !hasArmor && !hasRevive) {
+    return '试试护甲/复活护符，提升生存能力';
+  }
+  // DPS 不足（击杀数低且时间较长）
+  const kpm = G.time > 60 ? G.kills / (G.time / 60) : 0;
+  if (kpm < 30 && G.time > 120) {
+    return '试试进化随从，提升输出能力';
+  }
+  // 时间不够（死在 5 分钟内）
+  if (G.time < 300) {
+    return '多开宝箱拿被动，前期快速成长';
+  }
+  // 通用建议
+  if (!G.summons.some(s => s.evolved)) {
+    return '试试让随从进化，大幅提升战力';
+  }
+  return '调整阵容搭配，利用羁绊连携协同';
 }
 
 // ===================== P5.4 冒险模式 =====================
@@ -4868,6 +5025,8 @@ function spawnBoss() {
   if (G.bossRef.allSkills.indexOf('enrage') >= 0) G.bossRef.skills.push('enrage');
   G.bossRef.phaseInvuln = 0;
   banner('⚠ ' + b.name + ' 现身 ⚠');
+  // P6.4：Boss 出现专属音效（用 slam 低频巨响，区别于其他事件）
+  Sfx.slam();
 }
 
 // P4.4 Boss 转阶段：切换技能组 + 全屏闪光 + 召唤一圈小怪 + 短暂无敌
@@ -5885,6 +6044,8 @@ function update(dt) {
   const p = G.player;
   G.time += dt;
   if (G.cine > 0) G.cine -= dt;
+  // P6.3：进化/合体仪式更新
+  if (G._evoCeremony) updateEvoCeremony(dt);
   if (G.spellCd > 0) {
     G.spellCd -= dt;
     if (G.spellCd <= 0) { G.spellCd = 0; G.spellMaxCharges = hasArcana('overcharge') ? 2 : 1; G.spellCharges = G.spellMaxCharges; }  // P2.9 过载：冷却结束恢复充能
@@ -5911,6 +6072,8 @@ function update(dt) {
   for (const s of G.summons) {
     if (s._detonateT > 0) { s._detonateT -= dt; if (s._detonateT <= 0) s._detonateMul = 0; }
     if (s._iframes > 0) s._iframes -= dt;
+    // P6.3：进化仪式入场动画计时器衰减
+    if (s._evoScaleT > 0) { s._evoScaleT -= dt; if (s._evoScaleT < 0) s._evoScaleT = 0; }
   }
   // 地形：泥沼/流沙减速带注入 slowZones（供敌人 AI 的 slowMul 读取）+ 传送门冷却递减 + 虚空裂隙周期脉冲
   if (G.terrains.length) {
@@ -5985,6 +6148,8 @@ function update(dt) {
   const eggSpd = (G._eggMul && G._eggMul.spd) || 1;   // P5.1 金蛋移速加成
   const spd = 115 * (1 + 0.08 * plv('boots') + 0.08 * (G.rnBonus && G.rnBonus.boots || 0)) * (1 + 0.03 * Save.shopLvl('spd')) * (1 + (G.windSpeedBonus || 0)) * eggSpd * terrainSlowAt(p.x, p.y);
   p.moving = (v.x !== 0 || v.y !== 0);
+  // P6.6：新手引导——完成"移动"步骤
+  if (p.moving && G._guide) guideCompleteStep('move');
   // 冰面滑行：踩在冰面上保留惯性、低摩擦滑动；其余地形正常移动
   let onIce = false;
   if (G.terrains.length) {
@@ -6630,10 +6795,18 @@ function update(dt) {
   }
 
   // 特效 & 文字
-  if (G.perf && G.perf.reduceParticles) {
+  // P6.5：后期粒子密度按敌人数量分级降级（叠加 PerfScaler 帧时降级）
+  const RD = BALANCE.p6 ? BALANCE.p6.readability : null;
+  const _ec = G.enemies.length;
+  if (G.perf && G.perf.reduceParticles || (RD && _ec > RD.enemyPartThresh)) {
     if (G.effects.length > 80) G.effects.length = 80;
     if (G.flames.length > 80) G.flames.length = 80;
     if (G.trails.length > 80) G.trails.length = 80;
+  }
+  // P6.5：>400 敌人深度降级
+  if (RD && _ec > RD.enemyDeepThresh) {
+    if (G.effects.length > 40) G.effects.length = 40;
+    if (G.flames.length > 40) G.flames.length = 40;
   }
   for (const fx of G.effects) {
     fx.t -= dt;
@@ -6653,7 +6826,15 @@ function update(dt) {
   // 升级触发
   if (G.pendingLv > 0 && G.state === 'playing') {
     G.state = 'levelup';
+    // P6.1：升级反馈（20ms hitstop + 轻闪）
+    const P6 = BALANCE.p6;
+    if (P6) {
+      hitStop(P6.hitstop.levelup);
+      if (P6.flash.levelup > 0) G.effects.push({ type: 'flash', t: P6.flash.levelup, ttl: P6.flash.levelup });
+    }
     Sfx.levelup();
+    // P6.6：新手引导——完成"升级三选一"步骤
+    if (G._guide) guideCompleteStep('levelup');
     UI.showLevelUp(buildOptions());
   }
 
@@ -7408,6 +7589,12 @@ function renderFrame(alpha = 1) {
   // 召唤物（脚下绿圈标记区分敌我）
   for (const s of G.summons) {
     G._curSoloMul = s._soloSizeMul || 1; // P2.8 独宠体型放大
+    // P6.3：进化仪式入场动画（放大 1.5x → 回弹 1.0x），t 由 update 推进
+    if (s._evoScaleT > 0 && BALANCE.p6 && BALANCE.p6.evo) {
+      const EC = BALANCE.p6.evo;
+      const k = Math.max(0, s._evoScaleT / EC.bounceT);
+      G._curSoloMul *= 1 + (EC.scaleMul - 1) * k;
+    }
     if (s.units) for (const u of s.units) friendMark(u.x, u.y, 5 * G._curSoloMul);
     else if (s.x !== undefined && s.y !== undefined) friendMark(s.x, s.y, 7 * G._curSoloMul);
     s.draw();

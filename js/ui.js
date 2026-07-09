@@ -330,8 +330,130 @@ const UI = (() => {
   }
 
   // ---------- 宝箱 ----------
+  // P6.2：宝箱 reel-spin 开箱动画
+  // 卡片先快速滚动切换内容，逐渐减速到停在最终结果
+  // 多连爆：触发时依次播放 1/3/5 次翻牌，每次金币喷泉粒子
   function showChest({ infos, gold }) {
     const wrap = $('chestcards');
+    wrap.innerHTML = '';
+    $('chestgoldtxt').innerHTML = '';
+    $('chestov').classList.remove('hidden');
+    $('chestok').classList.add('hidden');  // 滚动期间隐藏确认按钮
+
+    const P6R = BALANCE.p6 ? BALANCE.p6.reel : null;
+    if (!P6R) {
+      // 回退：直接展示
+      _showChestFinal(infos, gold, wrap);
+      return;
+    }
+
+    // 判定多连爆
+    let comboCount = 1;
+    if (Math.random() < P6R.comboChance) {
+      comboCount = P6R.comboCounts[Math.floor(Math.random() * P6R.comboCounts.length)];
+    }
+
+    // 准备假内容池（用于滚动时快速切换）
+    const fakePool = _reelFakePool(infos.length);
+
+    // 依次播放 comboCount 次翻牌
+    let comboIdx = 0;
+    function playCombo() {
+      if (comboIdx >= comboCount) {
+        // 全部连爆完成，显示最终结果
+        _showChestFinal(infos, gold, wrap);
+        // 金币喷泉
+        _coinFountain(wrap, P6R.coinFountainN * comboCount);
+        return;
+      }
+      comboIdx++;
+      _reelSpinCard(wrap, infos, fakePool, P6R, function() {
+        // 每次翻牌完成时喷金币
+        _coinFountain(wrap, P6R.coinFountainN);
+        Sfx.coin();
+        // 短暂延迟后开始下一次（如果有）
+        setTimeout(playCombo, comboIdx < comboCount ? 200 : 0);
+      });
+    }
+    playCombo();
+  }
+
+  // 生成滚动假内容池
+  function _reelFakePool(n) {
+    const pool = [];
+    const icons = ['coin', 'gem', 'icon_horn', 'icon_banner', 'icon_boots', 'icon_magnet', 'icon_amulet', 'icon_charm', 'icon_drum', 'bomb', 'chicken'];
+    const names = ['???', '强化', '升级', '进化', '新随从', '新被动', '补给', '宝物', '神秘', '惊喜'];
+    for (let i = 0; i < n; i++) {
+      pool.push({
+        icon: icons[Math.floor(Math.random() * icons.length)],
+        title: names[Math.floor(Math.random() * names.length)],
+        tag: '?',
+        desc: '滚动中...',
+      });
+    }
+    return pool;
+  }
+
+  // 单次 reel-spin：卡片快速滚动 → 减速 → 停在最终结果
+  function _reelSpinCard(wrap, finalInfos, fakePool, P6R, done) {
+    wrap.innerHTML = '';
+    const cards = [];
+    for (let i = 0; i < finalInfos.length; i++) {
+      const c = el('div', 'card reel-spin-card');
+      c.appendChild(el('div', 'reel-icon', '?'));
+      c.appendChild(el('div', null, `<span class="cname">???</span>`));
+      c.appendChild(el('div', 'cdesc', '滚动中...'));
+      wrap.appendChild(c);
+      cards.push(c);
+    }
+    const startMs = P6R.spinStart * 1000;
+    const endMs = P6R.spinEnd * 1000;
+    const totalMs = P6R.duration * 1000;
+    const startTime = performance.now();
+    let lastSwitch = 0;
+    let interval = startMs;
+
+    function tick() {
+      if (!wrap.isConnected) return;
+      const elapsed = performance.now() - startTime;
+      if (elapsed >= totalMs) {
+        // 停在最终结果
+        wrap.innerHTML = '';
+        for (const info of finalInfos) {
+          const c = makeCard({ ...info, onClick: null });
+          c.classList.add('reveal');
+          wrap.appendChild(c);
+        }
+        Sfx.chest();
+        done();
+        return;
+      }
+      // easing：interval 从 startMs 线性增到 endMs
+      const k = elapsed / totalMs;
+      interval = startMs + (endMs - startMs) * k;
+      if (elapsed - lastSwitch >= interval) {
+        lastSwitch = elapsed;
+        for (let i = 0; i < cards.length; i++) {
+          const fake = fakePool[i % fakePool.length];
+          const c = cards[i];
+          c.innerHTML = '';
+          const img = document.createElement('img');
+          img.src = spriteURL(fake.icon, 44);
+          img.alt = '';
+          c.appendChild(img);
+          const body = el('div');
+          body.appendChild(el('div', null, `<span class="cname">${fake.title}</span><span class="ctag">${fake.tag}</span>`));
+          body.appendChild(el('div', 'cdesc', fake.desc));
+          c.appendChild(body);
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  // 显示最终宝箱结果
+  function _showChestFinal(infos, gold, wrap) {
     wrap.innerHTML = '';
     for (const info of infos) {
       const c = makeCard({ ...info, onClick: null });
@@ -339,7 +461,28 @@ const UI = (() => {
       wrap.appendChild(c);
     }
     $('chestgoldtxt').innerHTML = `<img src="${spriteURL('coin', 18)}" style="vertical-align:-3px"> 金币 +${gold}`;
-    $('chestov').classList.remove('hidden');
+    $('chestok').classList.remove('hidden');
+  }
+
+  // P6.2：金币喷泉粒子（DOM 元素动画，从卡片区域向上喷射后下落）
+  function _coinFountain(wrap, n) {
+    const rect = wrap.getBoundingClientRect();
+    for (let i = 0; i < n; i++) {
+      const coin = el('img', 'coin-fountain-particle');
+      coin.src = spriteURL('coin', 16);
+      coin.alt = '';
+      const startX = rect.left + rect.width / 2 + rand(-rect.width / 3, rect.width / 3);
+      const startY = rect.top + rect.height / 2;
+      coin.style.left = startX + 'px';
+      coin.style.top = startY + 'px';
+      const vx = rand(-60, 60);
+      const vy = rand(-120, -60);
+      coin.style.setProperty('--vx', vx + 'px');
+      coin.style.setProperty('--vy', vy + 'px');
+      document.body.appendChild(coin);
+      // 动画结束后移除
+      setTimeout(() => { if (coin.parentNode) coin.parentNode.removeChild(coin); }, 900);
+    }
   }
 
   // ---------- HUD ----------
@@ -354,8 +497,10 @@ const UI = (() => {
         // 进化金色边框优先于系别色（系别信息由角标圆点承载）
         if (!s.evolved) ic.style.borderColor = clanDef.color;
         ic.title = d.name + ' · ' + clanDef.name + (ROLE_DEFS[d.role] ? ' / ' + ROLE_DEFS[d.role].name : '');
+        // P6.5：色弱友好——系别角标加文字首字母（不仅靠颜色）
         const dot = el('span', 'sclandot');
         dot.style.background = clanDef.color;
+        dot.textContent = clanDef.name.charAt(0);
         ic.appendChild(dot);
       }
       const img = document.createElement('img');
@@ -674,6 +819,31 @@ const UI = (() => {
         ub.textContent = pct + '%';
       }
     }
+    // P6.6：新手引导半透明提示框
+    updateGuideOverlay();
+  }
+
+  // P6.6：新手引导半透明提示框渲染
+  function updateGuideOverlay() {
+    const ov = $('guideov');
+    if (!ov) return;
+    if (G.state !== 'playing') { ov.classList.add('hidden'); return; }
+    const step = (typeof guideCurrentStep === 'function') ? guideCurrentStep() : null;
+    if (!step) { ov.classList.add('hidden'); return; }
+    ov.classList.remove('hidden');
+    ov.className = 'guide-overlay';
+    ov.innerHTML = '';
+    const box = el('div', 'guide-box');
+    box.appendChild(el('div', 'guide-step', '💡 ' + step.text));
+    // 进度指示
+    if (G._guide) {
+      const dots = el('div', 'guide-dots');
+      for (const s of G._guide.steps) {
+        dots.appendChild(el('span', 'guide-dot' + (s.done ? ' done' : '')));
+      }
+      box.appendChild(dots);
+    }
+    ov.appendChild(box);
   }
 
   // ---------- 结算 ----------
@@ -768,6 +938,16 @@ const UI = (() => {
       t.className = '';
     }
     $('overstats').innerHTML = statsHTML() + dmgBarsHTML() + (dailyNote ? '<div class="statrow daily-note">' + dailyNote.replace(/\n/g, '<br>') + '</div>' : '');
+    // P6.6：死亡建议提示（失败时显示）
+    const tipEl = $('overtip');
+    if (tipEl) tipEl.remove();
+    if (!win && G._deathTip) {
+      const tip = el('div', 'death-tip');
+      tip.id = 'overtip';
+      tip.textContent = '💡 下局建议：' + G._deathTip;
+      const panel = $('gameover').querySelector('.panel');
+      panel.insertBefore(tip, $('overunlocks'));
+    }
     renderOverUnlocks();
     // P5.3 无尽模式：添加导出成绩按钮
     const exportBtn = $('overexport');
@@ -1290,6 +1470,46 @@ const UI = (() => {
     }
   }
 
+  // P6.7：生涯统计页签
+  function refreshStats() {
+    const wrap = $('statsrows');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    const totalKills = Save.counter('totalKills') || 0;
+    const totalRuns = Save.counter('totalRuns') || 0;
+    const totalGoblins = Save.totalGoblins || 0;
+    // 金蛋总数
+    let totalEggs = 0;
+    if (typeof Save.eggCount === 'function') totalEggs = Save.eggCount();
+    // 最高诅咒
+    const maxCurse = Save.counter('curseUnlocked') || 0;
+    // 全图鉴进度
+    let codexTotal = 0, codexGot = 0;
+    for (const key in SUMMON_DEFS) {
+      const d = SUMMON_DEFS[key];
+      if (d.union) continue;
+      codexTotal++;
+      if (Save.hasCodex(key)) codexGot++;
+    }
+    const stats = [
+      { label: '总局数', value: totalRuns, icon: '🎮' },
+      { label: '总击杀', value: totalKills, icon: '☠' },
+      { label: '总金币', value: Save.gold || 0, icon: '◆' },
+      { label: '财宝哥布林', value: totalGoblins, icon: '◆' },
+      { label: '金蛋累计', value: totalEggs, icon: '🥚' },
+      { label: '最高诅咒', value: maxCurse + ' 级', icon: '💀' },
+      { label: '图鉴进度', value: codexGot + ' / ' + codexTotal, icon: '📖' },
+      { label: '成就', value: ACHIEVEMENT_DEFS.filter(a => Save.hasAch(a.id)).length + ' / ' + ACHIEVEMENT_DEFS.length, icon: '🏅' },
+    ];
+    for (const s of stats) {
+      const row = el('div', 'stat-row');
+      row.appendChild(el('span', 'stat-icon', s.icon));
+      row.appendChild(el('span', 'stat-label', s.label));
+      row.appendChild(el('span', 'stat-value', String(s.value)));
+      wrap.appendChild(row);
+    }
+  }
+
   function refreshAch() {
     const wrap = $('achrows');
     wrap.innerHTML = '';
@@ -1572,6 +1792,12 @@ const UI = (() => {
     const dlyClose = $('dailyclose');
     if (dlyClose) dlyClose.addEventListener('click', () => { Sfx.click(); $('dailyov').classList.add('hidden'); });
 
+    // P6.7 统计页签
+    const statsBtn = $('statsbtn');
+    if (statsBtn) statsBtn.addEventListener('click', () => { Sfx.click(); refreshStats(); $('statsov').classList.remove('hidden'); });
+    const statsClose = $('statsclose');
+    if (statsClose) statsClose.addEventListener('click', () => { Sfx.click(); $('statsov').classList.add('hidden'); });
+
     $('chestok').addEventListener('click', () => {
       Sfx.click();
       $('chestov').classList.add('hidden');
@@ -1618,6 +1844,64 @@ const UI = (() => {
     wrap.innerHTML = '';
     $('arcanatitle').textContent = '✦ 奥 义 卡 ✦';
     $('arcanasub').textContent = '选择一张奥义卡，改写本局规则！（单局最多 ' + ARCANUM_MAX_PER_RUN + ' 张）';
+    $('arcanaov').classList.remove('hidden');
+
+    const P6R = BALANCE.p6 ? BALANCE.p6.reel : null;
+    if (!P6R) {
+      _showArcanaFinal(optIds, wrap);
+      return;
+    }
+    // P6.2：奥义卡箱 reel-spin（快速滚动 → 减速 → 停在可选结果）
+    const allIds = Object.keys(ARCANUM_DEFS);
+    const startMs = P6R.spinStart * 1000;
+    const endMs = P6R.spinEnd * 1000;
+    const totalMs = P6R.duration * 1000 * 0.6;  // 奥义卡滚动稍短
+    const startTime = performance.now();
+    let lastSwitch = 0;
+    let interval = startMs;
+
+    // 初始占位卡
+    for (let i = 0; i < optIds.length; i++) {
+      const c = el('div', 'card reel-spin-card');
+      c.appendChild(el('div', null, `<span class="cname">???</span><span class="ctag">?</span>`));
+      c.appendChild(el('div', 'cdesc', '滚动中...'));
+      wrap.appendChild(c);
+    }
+
+    function tick() {
+      if (!wrap.isConnected) return;
+      const elapsed = performance.now() - startTime;
+      if (elapsed >= totalMs) {
+        _showArcanaFinal(optIds, wrap);
+        Sfx.chest();
+        return;
+      }
+      const k = elapsed / totalMs;
+      interval = startMs + (endMs - startMs) * k;
+      if (elapsed - lastSwitch >= interval) {
+        lastSwitch = elapsed;
+        const cards = wrap.children;
+        for (let i = 0; i < cards.length; i++) {
+          const fakeId = allIds[Math.floor(Math.random() * allIds.length)];
+          const fakeDef = ARCANUM_DEFS[fakeId];
+          const c = cards[i];
+          c.innerHTML = '';
+          const img = document.createElement('img');
+          img.src = spriteURL(fakeDef.icon, 48);
+          img.alt = '';
+          c.appendChild(img);
+          const body = el('div');
+          body.appendChild(el('div', null, `<span class="cname">${fakeDef.name}</span><span class="ctag">奥义</span>`));
+          body.appendChild(el('div', 'cdesc', fakeDef.desc));
+          c.appendChild(body);
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+  function _showArcanaFinal(optIds, wrap) {
+    wrap.innerHTML = '';
     for (const id of optIds) {
       const def = ARCANUM_DEFS[id];
       const c = el('button', 'card arcanacard');
@@ -1632,7 +1916,6 @@ const UI = (() => {
       c.addEventListener('click', () => { Sfx.click(); applyArcana(id); });
       wrap.appendChild(c);
     }
-    $('arcanaov').classList.remove('hidden');
   }
   function hideArcanaPick() {
     $('arcanaov').classList.add('hidden');

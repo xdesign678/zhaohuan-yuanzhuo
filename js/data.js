@@ -2517,3 +2517,80 @@ function buildDailyChallenge(dateStr) {
 const DAILY_REWARD_BASE = 100;
 const DAILY_REWARD_STREAK = 500;
 const DAILY_STREAK_TARGET = 7;
+
+// ===================== P6 手感与"赌场感"参数 =====================
+// 六类时刻的 hitstop / shake / flash 分档数值集中于此。
+// game.js 的反馈调用点一律从 BALANCE.p6 读取，禁止散落魔法数字。
+BALANCE.p6 = {
+  // hitstop（秒）：击中冻结时长，按事件分量分档
+  hitstop: {
+    crit:   0.030,   // 暴击：30ms
+    elite:  0.060,   // 精英击杀：60ms
+    boss:   0.120,   // Boss 击杀：120ms
+    ult:    0.080,   // 大招：80ms
+    levelup:0.020,   // 升级：20ms
+    chest:  0.040,   // 开箱：40ms
+    evo:    0.500,   // 进化仪式静默：500ms
+    union:  0.500,   // 合体仪式静默：500ms
+  },
+  // screen shake（trauma 值，0-1）：越大抖动越强
+  shake: {
+    crit:   0.08,
+    elite:  0.20,
+    boss:   0.40,
+    ult:    0.35,
+    levelup:0.05,
+    chest:  0.10,
+    evo:    0.25,
+    union:  0.30,
+  },
+  // 全屏闪光（秒持续）
+  flash: {
+    crit:   0,
+    elite:  0,
+    boss:   0.40,
+    ult:    0.35,
+    levelup:0.15,
+    chest:  0.20,
+    evo:    0.50,
+    union:  0.50,
+  },
+  // P6.2 开箱 reel-spin
+  reel: {
+    spinStart: 0.050,   // 初始切换间隔（秒），快速滚动
+    spinEnd:   0.220,   // 最终切换间隔（秒），减速到停
+    duration:  0.750,   // 总滚动时长（秒）
+    comboChance: 0.12,  // 触发多连爆概率
+    comboCounts: [1, 3, 5], // 连爆次数池
+    coinFountainN: 8,   // 金币喷泉粒子数
+  },
+  // P6.3 进化仪式
+  evo: {
+    silenceT:   0.50,   // 全屏静默时长
+    flashT:     0.25,   // 闪光持续
+    scaleMul:   1.50,   // 新形态放大倍率
+    bounceT:    0.60,   // 回弹动画时长
+    haloT:      0.80,   // 光环扩散时长
+    haloMaxR:   80,     // 光环最大半径
+  },
+  // P6.4 音效节流
+  sfx: {
+    hitThrottle: 0.050, // 同种打击音效 50ms 内只响一次
+  },
+  // P6.5 可读性
+  readability: {
+    dmgJitterY:  3,     // 伤害飘字 y 偏移随机 ±3px
+    dmgJitterSz: 0.5,   // 伤害飘字大小随机 ±0.5
+    enemyTextThresh: 200, // >200 敌人减飘字
+    enemyPartThresh: 300, // >300 敌人减粒子
+    enemyDeepThresh: 400, // >400 敌人再降
+  },
+  // P6.6 新手引导
+  guide: {
+    steps: [
+      { id: 'move',   text: '拖动屏幕或按 WASD 移动你的召唤师', done: false },
+      { id: 'levelup',text: '升级时从三张卡牌中选一张强化随从', done: false },
+      { id: 'spell',  text: '点击右下法术按钮释放召唤师法术',   done: false },
+    ],
+  },
+};

@@ -62,6 +62,7 @@
       <button id="achbtn" class="menubtn">🏅 成就</button>
       <button id="adventurebtn" class="menubtn hidden">⚔ 冒险模式</button>
       <button id="dailybtn" class="menubtn hidden">📅 每日挑战</button>
+      <button id="statsbtn" class="menubtn">📊 统计</button>
     </div>
     <p class="hint small">手机：按住屏幕拖动摇杆移动 · 电脑：WASD / 方向键 · P 或 Esc 暂停</p>
   </div>
@@ -253,11 +254,21 @@
   </div>
 </div>
 
+<div id="statsov" class="overlay hidden">
+  <div class="panel">
+    <h2>📊 生涯统计</h2>
+    <div id="statsrows"></div>
+    <button id="statsclose" class="bigbtn dim">返 回</button>
+  </div>
+</div>
+
+<div id="guideov" class="hidden"></div>
+
 <div id="gameover" class="overlay hidden">
   <div class="panel">
     <h2 id="overtitle">你倒下了</h2>
-    <div id="overstats"></div>
     <div id="overunlocks"></div>
+    <div id="overstats"></div>
     <button id="restartbtn" class="bigbtn">返回基地</button>
   </div>
 </div>

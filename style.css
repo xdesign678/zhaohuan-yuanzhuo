@@ -688,3 +688,62 @@ h2 { font-size:24px; font-weight:900; color:#fff; margin-bottom:14px; }
 .daily-info { background:rgba(255,255,255,.04); border-radius:10px; padding:10px 12px; margin:8px 0; text-align:left; }
 .daily-info .statrow { display:flex; justify-content:space-between; padding:3px 0; }
 .daily-note { color:#ffd866; font-weight:700; margin-top:6px; }
+
+/* ===================== P6 手感与"赌场感"打磨 ===================== */
+
+/* P6.2 reel-spin 卡片 */
+.reel-spin-card { opacity:.7; filter:blur(.5px); }
+.reel-spin-card .cname { font-size:14px; }
+
+/* P6.2 金币喷泉粒子 */
+.coin-fountain-particle {
+  position:fixed; z-index:20; width:16px; height:16px; image-rendering:pixelated;
+  pointer-events:none;
+  animation:coin-fountain .9s ease-out forwards;
+}
+@keyframes coin-fountain {
+  0% { transform:translate(0,0) scale(1); opacity:1; }
+  40% { transform:translate(var(--vx,0), var(--vy,-80px)) scale(1.2); opacity:1; }
+  100% { transform:translate(calc(var(--vx,0) * 1.5), 60px) scale(.6); opacity:0; }
+}
+
+/* P6.5 色弱友好：系别角标文字 */
+.sclandot { font-size:7px; font-weight:800; color:#fff; text-shadow:0 0 2px rgba(0,0,0,.8);
+  display:flex; align-items:center; justify-content:center; line-height:1; }
+
+/* P6.6 新手引导半透明提示框 */
+.guide-overlay {
+  position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom,0px) + 80px);
+  transform:translateX(-50%); z-index:8; pointer-events:none;
+  max-width:320px; width:90%;
+}
+.guide-box {
+  background:rgba(20,16,40,.88); border:2px solid #6ea8ff; border-radius:12px;
+  padding:10px 14px; text-align:center;
+  box-shadow:0 0 16px rgba(110,168,255,.35);
+  animation:guide-pulse 2s ease-in-out infinite;
+}
+@keyframes guide-pulse {
+  0%,100% { box-shadow:0 0 12px rgba(110,168,255,.3); }
+  50% { box-shadow:0 0 20px rgba(110,168,255,.5); }
+}
+.guide-step { font-size:13px; color:#cfe6ff; font-weight:600; line-height:1.5; }
+.guide-dots { display:flex; gap:6px; justify-content:center; margin-top:8px; }
+.guide-dot { width:8px; height:8px; border-radius:50%; background:#3a3358; }
+.guide-dot.done { background:#6ea8ff; }
+
+/* P6.6 死亡建议 */
+.death-tip {
+  background:rgba(110,168,255,.12); border:1px solid rgba(110,168,255,.4);
+  border-radius:10px; padding:8px 12px; margin:8px 0;
+  font-size:13px; color:#cfe6ff; font-weight:600; text-align:center;
+}
+
+/* P6.7 统计页签 */
+.stat-row {
+  display:flex; align-items:center; gap:10px; text-align:left;
+  background:rgba(255,255,255,.05); border-radius:10px; padding:10px 12px; margin-bottom:8px;
+}
+.stat-icon { font-size:20px; flex-shrink:0; }
+.stat-label { font-size:14px; color:#cfc6ee; flex:1; }
+.stat-value { font-size:16px; font-weight:800; color:#ffd866; flex-shrink:0; }
