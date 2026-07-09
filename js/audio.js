@@ -22,6 +22,19 @@ const Sfx = (() => {
     return ac;
   }
 
+  // P6.4：全局主增益，静音时立即拉 0，让已排程的尾音即刻消失
+  let master = null;
+  function masterNode() {
+    const ctx = ensure();
+    if (!ctx) return null;
+    if (!master) {
+      master = ctx.createGain();
+      master.gain.value = muted ? 0 : 1;
+      master.connect(ctx.destination);
+    }
+    return master;
+  }
+
   function layerNode(name) {
     const ctx = ensure();
     if (!ctx) return null;
@@ -29,7 +42,7 @@ const Sfx = (() => {
       const g = ctx.createGain();
       const cfg = audioCfg();
       g.gain.value = cfg && cfg.layerVol[name] !== undefined ? cfg.layerVol[name] : 1;
-      g.connect(ctx.destination);
+      g.connect(masterNode() || ctx.destination);
       layers[name] = g;
     }
     return layers[name];
@@ -74,8 +87,13 @@ const Sfx = (() => {
     if (!ml) return;
     const base = (cfg && cfg.layerVol.music !== undefined) ? cfg.layerVol.music : 1;
     const t = ctx.currentTime;
-    ml.gain.cancelScheduledValues(t);
-    ml.gain.setValueAtTime(ml.gain.value, t);
+    // cancelAndHoldAtTime 保持当前包络值续接，避免连发 duck 时音量跳变
+    if (ml.gain.cancelAndHoldAtTime) {
+      ml.gain.cancelAndHoldAtTime(t);
+    } else {
+      ml.gain.cancelScheduledValues(t);
+      ml.gain.setValueAtTime(ml.gain.value, t);
+    }
     ml.gain.linearRampToValueAtTime(base * D.amount, t + D.attack);
     ml.gain.setValueAtTime(base * D.amount, t + D.attack + D.hold);
     ml.gain.linearRampToValueAtTime(base, t + D.attack + D.hold + D.release);
@@ -90,6 +108,12 @@ const Sfx = (() => {
     toggleMute() {
       muted = !muted;
       localStorage.setItem('ss_muted', muted ? '1' : '0');
+      const m = masterNode();
+      if (m) {
+        const t = ac.currentTime;
+        m.gain.cancelScheduledValues(t);
+        m.gain.setValueAtTime(muted ? 0 : 1, t);
+      }
       return muted;
     },
     click() { tone(660, 0.06, 'square', 0.08, 0, 'ui'); },
