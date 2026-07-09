@@ -45,6 +45,11 @@ html, body {
 }
 .sicon .cxlv.max { color:#ffd866; text-shadow:0 0 4px rgba(255,216,102,.8); }
 .sicon.evolved { border-color:#ffd866; box-shadow:0 0 6px rgba(255,216,102,.5); }
+.sicon.sacready { cursor:pointer; box-shadow:0 0 8px rgba(255,100,100,.4); }
+.sicon.sacready::after {
+  content:''; position:absolute; top:-2px; right:-2px; width:8px; height:8px;
+  border-radius:50%; background:#ff6060; box-shadow:0 0 4px rgba(255,80,80,.8);
+}
 #hudbtns {
   position:absolute; top:calc(env(safe-area-inset-top, 0px) + 56px); right:8px;
   display:flex; flex-direction:column; gap:8px; pointer-events:auto;
@@ -54,6 +59,9 @@ html, body {
   background:rgba(22,18,38,.8); color:#cfc6ff; font-size:15px; font-weight:700;
 }
 .iconbtn:active { background:#3a3160; }
+/* P2.7 随从指令按钮档位配色 */
+#stancebtn[data-stance="aggressive"] { border-color:#ff6a4a; color:#ff8a6a; }
+#stancebtn[data-stance="guard"] { border-color:#6ee7ff; color:#6ee7ff; }
 
 /* ---------- 大招按钮 ---------- */
 #ultbtn {
@@ -190,6 +198,33 @@ h2 { font-size:24px; font-weight:900; color:#fff; margin-bottom:14px; }
 }
 .endlessbtn.on { border-color:#ff5fa0; color:#ff9ad5; background:#2e1224; box-shadow:0 0 12px rgba(255,95,160,.3); }
 .endlessbtn:active { transform:scale(.97); }
+
+/* P4.2 Hyper 档按钮 */
+.hyperbtn {
+  display:block; width:100%; margin:0 0 6px; padding:9px; font-size:13px; font-weight:800; font-family:inherit;
+  border-radius:10px; border:2px solid #554d7d; background:#1c1730; color:#cfc6ee;
+}
+.hyperbtn.on { border-color:#ffd866; color:#ffe899; background:#2e2410; box-shadow:0 0 12px rgba(255,216,102,.3); }
+.hyperbtn:active { transform:scale(.97); }
+
+/* P4.0 诅咒选择条 */
+.cursebar { display:flex; align-items:center; gap:4px; margin:0 0 10px; flex-wrap:wrap; }
+.curselabel { font-size:12px; font-weight:700; color:#ff5fa0; margin-right:4px; white-space:nowrap; }
+.cursebtn {
+  min-width:30px; padding:5px 6px; font-size:12px; font-weight:800; font-family:inherit;
+  border-radius:8px; border:2px solid #554d7d; background:#1c1730; color:#cfc6ee;
+}
+.cursebtn.sel { border-color:#ff5fa0; color:#ff9ad5; background:#2e1224; box-shadow:0 0 8px rgba(255,95,160,.3); }
+.cursebtn.locked { opacity:.4; filter:grayscale(.8); border-style:dashed; }
+.cursebtn:active { transform:scale(.92); }
+
+/* P4.0/P4.2 HUD 标记 */
+.hudmark { font-size:11px; font-weight:800; margin-top:2px; white-space:nowrap; }
+#cursemark { color:#ff5fa0; }
+#hypermark { color:#ffd866; }
+
+/* P4.1 死神覆盖层 */
+.deathbtns { display:flex; flex-direction:column; gap:10px; margin-top:8px; }
 
 #menubtns { display:flex; gap:10px; margin-top:12px; }
 .menubtn {
@@ -367,6 +402,27 @@ h2 { font-size:24px; font-weight:900; color:#fff; margin-bottom:14px; }
 .mutic .muticon { font-size:13px; line-height:1; }
 .mutic .mutlbl { font-size:10px; font-weight:800; color:#d8c8ff; text-shadow:0 1px 1px #000; }
 
+/* ---------- P2.9 奥义卡 HUD ---------- */
+#arcanabar {
+  position:absolute; top:calc(env(safe-area-inset-top, 0px) + 148px); left:8px;
+  display:flex; gap:4px; flex-wrap:wrap; pointer-events:none; z-index:5;
+}
+.arcanahud {
+  display:flex; align-items:center;
+  background:rgba(20,12,30,.88); border:1px solid #ffd866; border-radius:5px;
+  padding:2px; box-shadow:0 0 6px rgba(255,216,102,.3);
+}
+.arcanahud img { width:22px; height:22px; image-rendering:pixelated; }
+
+/* ---------- P2.9 奥义卡选择 ---------- */
+.arcanacard {
+  border:2px solid #ffd866 !important;
+  box-shadow:0 0 12px rgba(255,216,102,.25) !important;
+  background:linear-gradient(135deg, rgba(40,30,16,.9), rgba(20,15,30,.9)) !important;
+}
+.arcanacard .cname { color:#ffd866; }
+.arcanacard .ctag { color:#b8860b; background:rgba(255,216,102,.12); }
+
 /* ---------- 任务板 ---------- */
 #questtabs { display:flex; gap:6px; margin-bottom:10px; }
 .questtab {
@@ -508,3 +564,25 @@ h2 { font-size:24px; font-weight:900; color:#fff; margin-bottom:14px; }
 
 /* 图鉴 B 形态名称配色 */
 .codexcell .cxname.evoB { color:#d8b0ff; font-weight:700; }
+
+/* ---------- P2.6 献祭面板 ---------- */
+.card.saccard { flex-direction:column; text-align:center; min-height:80px; }
+.sacicon { font-size:28px; margin-bottom:4px; }
+.cardtitle { font-size:15px; font-weight:800; color:#fff; }
+.carddesc { font-size:11px; color:#aaa0cf; margin-top:4px; line-height:1.5; }
+
+/* ---------- P2.8 独宠选择 ---------- */
+.card.solocard { flex-direction:column; text-align:center; min-height:90px; }
+.card.solocard img { width:48px; height:48px; }
+
+/* ---------- P2.5 Union 合体 ---------- */
+.card.unioncard { flex-direction:column; text-align:center; min-height:120px; border-color:#ffd866; background:linear-gradient(180deg,#3a2f14,#1f1908); box-shadow:0 0 16px rgba(255,216,102,.4); }
+.unionrow { display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:8px; }
+.unionrow img { image-rendering:pixelated; }
+.unionplus { font-size:20px; font-weight:900; color:#ffd866; }
+.unionbtns { display:flex; gap:12px; justify-content:center; margin-top:10px; }
+
+/* 图鉴 Union 配方区 */
+.codexunionheader { font-size:16px; font-weight:900; color:#ffd866; text-align:center; margin:16px 0 8px; padding:8px 0; border-top:1px solid rgba(255,216,102,.2); border-bottom:1px solid rgba(255,216,102,.2); }
+.codexbox.unionrecipe { border:1px solid rgba(255,216,102,.15); }
+.codexbox.unionrecipe.unlocked { border-color:rgba(255,216,102,.4); box-shadow:0 0 8px rgba(255,216,102,.15); }

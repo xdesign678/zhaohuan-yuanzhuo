@@ -2,7 +2,7 @@
 // bonds2=false 时系别阶梯羁绊完全不生效（连携技 14 条保留，因为是原有机制的扩容）
 // talentTree=false 时走旧 COMBAT_SKILLS 二选一逻辑（保留旧数据与旧代码路径，运行时按开关分流）
 // branchEvo=false 时恢复旧自动进化（直接进化成 A 形态，不弹选择）
-const FEATURES = { bonds2: true, talentTree: true, branchEvo: true };
+const FEATURES = { bonds2: true, talentTree: true, branchEvo: true, sacrifice: true, arcana: true, union: true };
 
 // ===================== 召唤物定义 =====================
 // 等级 1-4，满级且持有对应被动(pair)后可进化
@@ -107,6 +107,168 @@ const SUMMON_DEFS = {
     evoBName: '蜂王刺客', evoBIcon: 'beeassassin', evoBDesc: '穿透追踪流！蜂兵减半但可穿透3敌且速度翻倍，命中附加麻痹',
     evoBranches: { a: ['stun', 'venom'], b: ['pierce'] },
   },
+  // —— P3.1 第一批新随从（7 只）——
+  flameguard: {
+    name: '烈焰守卫', icon: 'flameguard', evoIcon: 'lavawall', pair: 'armor',
+    clan: 'infernal', role: 'vanguard',
+    desc: '手持焰盾的炎狱卫士，在身前升起火焰墙灼烧穿过的敌人',
+    evoName: '熔岩壁垒', evoDesc: '墙更长更厚，嘲讽敌人撞向火墙，为玩家充能护盾',
+    upDesc: ['', '火墙更长', '火墙灼烧伤害提升', '火墙持续更久'],
+    evoBName: '烈焰刑官', evoBIcon: 'flamejudge', evoBDesc: '移动火域流！墙化为跟随的火焰领域，持续灼烧周围敌人',
+    evoBranches: { a: ['wall', 'burn'], b: ['fortress'] },
+  },
+  pyromancer: {
+    name: '焚天术士', icon: 'pyromancer', evoIcon: 'pyromaster', pair: 'crit',
+    clan: 'infernal', role: 'caster',
+    desc: '给敌人挂延迟引爆标记，2 秒后爆炸并波及周围',
+    evoName: '爆炎宗师', evoDesc: '爆炸范围翻倍，同时标记更多敌人',
+    upDesc: ['', '标记更多敌人', '爆炸伤害提升', '引爆更快'],
+    evoBName: '烬烬灾主', evoBIcon: 'ashlord', evoBDesc: '连锁爆炸流！被引爆击杀的敌人向周围扩散新标记',
+    evoBranches: { a: ['mark', 'boom'], b: ['chain'] },
+  },
+  stormseer: {
+    name: '雷纹先知', icon: 'stormseer', evoIcon: 'stormweaver', pair: 'cdr',
+    clan: 'storm', role: 'caster',
+    desc: '在多个敌人间连接激光（最多4个），持续电击',
+    evoName: '雷网织者', evoDesc: '连接数+2，激光更粗，附带麻痹',
+    upDesc: ['', '连接数+1', '激光伤害提升', '连接范围更广'],
+    evoBName: '天劫预言', evoBIcon: 'doomprophecy', evoBDesc: '天罚收割流！连接数减半但每束激光伤害翻倍并眩晕敌人',
+    evoBranches: { a: ['web', 'surge'], b: ['judge'] },
+  },
+  frostarcher: {
+    name: '霜羽射手', icon: 'frostarcher', evoIcon: 'polarhunter', pair: 'area',
+    clan: 'frost', role: 'ranger',
+    desc: '发射穿透直线冰锥，命中减速敌人',
+    evoName: '极地游侠', evoDesc: '冰锥穿透更多，发射速度提升，附带冻结',
+    upDesc: ['', '冰锥穿透+1', '冰锥伤害提升', '射速提升'],
+    evoBName: '凛冬神射', evoBIcon: 'wintergod', evoBDesc: '单体神射流！只射1发巨型冰锥，穿透无限且冻结敌人',
+    evoBranches: { a: ['pierce', 'frost'], b: ['hunter'] },
+  },
+  templar: {
+    name: '圣堂武士', icon: 'templar', evoIcon: 'holyfortress', pair: 'reviva',
+    clan: 'holy', role: 'vanguard',
+    desc: '嘲讽周围敌人，被攻击时反弹伤害',
+    evoName: '圣光堡垒', evoDesc: '嘲讽范围巨大化，反伤翻倍，为玩家持续充能护盾',
+    upDesc: ['', '嘲讽范围提升', '反伤伤害提升', '嘲讽更持久'],
+    evoBName: '审判骑士', evoBIcon: 'judgeknight', evoBDesc: '审判光环流！嘲讽同时释放圣光审判光环，持续伤害周围敌人',
+    evoBranches: { a: ['taunt', 'reflect'], b: ['judge'] },
+  },
+  plaguewitch: {
+    name: '瘟疫巫医', icon: 'plaguewitch', evoIcon: 'plaguemother', pair: 'curse',
+    clan: 'venom', role: 'caster',
+    desc: '给敌人挂腐蚀护甲 debuff，使其受到全队伤害递增',
+    evoName: '疫病之母', evoDesc: '腐蚀扩散，敌人死亡时传染周围，增伤更深',
+    upDesc: ['', '腐蚀增伤提升', '腐蚀持续更久', '可同时腐蚀更多敌人'],
+    evoBName: '腐蚀女王', evoBIcon: 'rotqueen', evoBDesc: '腐烂 DoT 流！腐蚀同时造成持续腐烂伤害',
+    evoBranches: { a: ['corrode', 'plague'], b: ['rot'] },
+  },
+  bonearcher: {
+    name: '骨弓手', icon: 'bonearcher', evoIcon: 'bonesniper', pair: 'swarm',
+    clan: 'undead', role: 'ranger',
+    desc: '吞食附近尸体永久提升伤害，远程射出骨箭',
+    evoName: '白骨神射', evoDesc: '射速飞升，多发骨箭齐射，吞尸范围扩大',
+    upDesc: ['', '吞尸伤害加成提升', '射速提升', '+1 骨箭齐射'],
+    evoBName: '亡灵猎手', evoBIcon: 'undeadhunter', evoBDesc: '追踪穿透流！骨箭穿透3敌且追踪，吞尸伤害翻倍',
+    evoBranches: { a: ['feast', 'hunter'], b: ['legion'] },
+  },
+  // —— P3.1 第二批新随从（6 只，含 2 只隐藏）——
+  lightpriest: {
+    name: '圣光祭司', icon: 'lightpriest', evoIcon: 'lightoracle', pair: 'reviva',
+    clan: 'holy', role: 'caster',
+    desc: '镜像玩家路径：记录玩家近 3 秒移动轨迹，在轨迹上生成圣光地雷',
+    evoName: '圣光先知', evoDesc: '轨迹更长更密，地雷爆炸附带眩晕，引爆后留圣光残焰',
+    upDesc: ['', '地雷伤害提升', '轨迹记录更长', '地雷爆炸范围提升'],
+    evoBName: '轨迹裁决者', evoBIcon: 'pathjudge', evoBDesc: '连锁引爆流！地雷连锁引爆，残血敌人直接裁决',
+    evoBranches: { a: ['trail', 'mine'], b: ['chain'] },
+  },
+  icegolem: {
+    name: '冰晶傀儡', icon: 'icegolem', evoIcon: 'glacierpull', pair: 'armor',
+    clan: 'frost', role: 'control',
+    desc: '牵引锁链：发射锁链把远敌人拉向自身，聚集后冰封',
+    evoName: '冰川牵引者', evoDesc: '锁链拉更多敌人，聚集后大范围冰封并碎裂伤害',
+    upDesc: ['', '锁链射程提升', '冰封伤害提升', '锁链可拉更多敌人'],
+    evoBName: '寒铁处刑人', evoBIcon: 'iceexecutioner', evoBDesc: '处刑收割流！拉来的敌人直接处刑，残血即杀',
+    evoBranches: { a: ['pull', 'freeze'], b: ['execute'] },
+  },
+  windsong: {
+    name: '风灵歌者', icon: 'windsong', evoIcon: 'windmaiden', pair: 'cdr',
+    clan: 'storm', role: 'support',
+    desc: '风之祝福：全队移速+15%闪避光环，周期性释放风刃',
+    evoName: '风之圣女', evoDesc: '光环扩大，风刃更密更远，闪避率提升',
+    upDesc: ['', '光环范围提升', '风刃伤害提升', '闪避率提升'],
+    evoBName: '风暴歌者', evoBIcon: 'stormsinger', evoBDesc: '风暴输出流！闪避降为5%但风刃化为风暴，持续绞杀周围',
+    evoBranches: { a: ['blessing', 'blade'], b: ['storm'] },
+  },
+  corruptbeast: {
+    name: '腐化巨兽', icon: 'corruptbeast', evoIcon: 'corrupttyrant', pair: 'scount',
+    clan: 'venom', role: 'vanguard',
+    desc: '吞尸成长坦克：吞噬附近死亡敌人位置，永久+体型+HP，嘲讽',
+    evoName: '腐化暴君', evoDesc: '吞噬更快更多，体型巨大化，嘲讽范围翻倍',
+    upDesc: ['', '吞噬速度提升', '吞噬加成提升', '嘲讽范围提升'],
+    evoBName: '疫源巨像', evoBIcon: 'plaguecolossus', evoBDesc: '毒雾巨像流！吞噬后释放毒雾，体型无上限增长',
+    evoBranches: { a: ['devour', 'taunt'], b: ['plague'] },
+  },
+  deathcleric: {
+    name: '亡灵牧师', icon: 'deathcleric', evoIcon: 'bonepriest', pair: 'swarm',
+    clan: 'undead', role: 'support', hidden: true,
+    desc: '连接治疗链：在随从间连治疗链（最多4个），溢出治疗转护盾',
+    evoName: '骨之祭司', evoDesc: '治疗链更长更多，溢出护盾上限提升',
+    upDesc: ['', '治疗量提升', '连接数+1', '护盾转化率提升'],
+    evoBName: '亡灵大祭司', evoBIcon: 'deathhighpriest', evoBDesc: '亡灵灌注流！治疗链同时灌注亡灵能量，连接者攻速+20%',
+    evoBranches: { a: ['chain', 'shield'], b: ['infuse'] },
+  },
+  emberbound: {
+    name: '焰缚之灵', icon: 'emberbound', evoIcon: 'flamewarden', pair: 'greed',
+    clan: 'infernal', role: 'support', hidden: true,
+    desc: '献祭增益光环：献祭回报+30%，光环内随从攻速+10%',
+    evoName: '烈焰庇护者', evoDesc: '光环扩大，攻速加成提升，周期性灼烧周围敌人',
+    upDesc: ['', '光环范围提升', '攻速加成提升', '献祭回报提升'],
+    evoBName: '焰魂守护', evoBIcon: 'embervessel', evoBDesc: '焰魂共鸣流！光环内随从获得焰甲，受击时反弹火焰',
+    evoBranches: { a: ['aura', 'sacrifice'], b: ['ward'] },
+  },
+  // —— P2.5 Union 合体超随从（6 只，hidden:true，仅合体获得）——
+  union_deathguard: {
+    name: '亡灵护卫', icon: 'union_deathguard', evoIcon: 'union_deathguard', pair: 'horn',
+    clan: 'undead', role: 'vanguard', hidden: true, union: true,
+    desc: '骸骨军团与死神合体，统领亡灵大军收割全场',
+    evoName: '亡灵护卫', evoDesc: '', upDesc: ['', '', '', ''],
+    evoBName: '亡灵护卫', evoBIcon: 'union_deathguard', evoBDesc: '', evoBranches: { a: [], b: [] },
+  },
+  union_stormfire: {
+    name: '雷火焚天', icon: 'union_stormfire', evoIcon: 'union_stormfire', pair: 'banner',
+    clan: 'infernal', role: 'caster', hidden: true, union: true,
+    desc: '炎魔与风暴之主合体，雷火交织焚尽万物',
+    evoName: '雷火焚天', evoDesc: '', upDesc: ['', '', '', ''],
+    evoBName: '雷火焚天', evoBIcon: 'union_stormfire', evoBDesc: '', evoBranches: { a: [], b: [] },
+  },
+  union_glacialwall: {
+    name: '冰岩壁垒', icon: 'union_glacialwall', evoIcon: 'union_glacialwall', pair: 'amulet',
+    clan: 'frost', role: 'vanguard', hidden: true, union: true,
+    desc: '冰川巨兽与远古巨像合体，冰封坚壁不可撼动',
+    evoName: '冰岩壁垒', evoDesc: '', upDesc: ['', '', '', ''],
+    evoBName: '冰岩壁垒', evoBIcon: 'union_glacialwall', evoBDesc: '', evoBranches: { a: [], b: [] },
+  },
+  union_swarmhunt: {
+    name: '蜂狼围猎', icon: 'union_swarmhunt', evoIcon: 'union_swarmhunt', pair: 'horn',
+    clan: 'storm', role: 'vanguard', hidden: true, union: true,
+    desc: '狼群之王与蜂巢之主合体，围猎本能无物不破',
+    evoName: '蜂狼围猎', evoDesc: '', upDesc: ['', '', '', ''],
+    evoBName: '蜂狼围猎', evoBIcon: 'union_swarmhunt', evoBDesc: '', evoBranches: { a: [], b: [] },
+  },
+  union_lifedeath: {
+    name: '生死轮回', icon: 'union_lifedeath', evoIcon: 'union_lifedeath', pair: 'magnet',
+    clan: 'venom', role: 'support', hidden: true, union: true,
+    desc: '瘟疫蟾王与大天使合体，毒与愈的生死轮回',
+    evoName: '生死轮回', evoDesc: '', upDesc: ['', '', '', ''],
+    evoBName: '生死轮回', evoBIcon: 'union_lifedeath', evoBDesc: '', evoBranches: { a: [], b: [] },
+  },
+  union_holyblade: {
+    name: '圣剑裁决', icon: 'union_holyblade', evoIcon: 'union_holyblade', pair: 'drum',
+    clan: 'holy', role: 'control', hidden: true, union: true,
+    desc: '剑魂风暴与圣光堡垒合体，圣剑审判一切',
+    evoName: '圣剑裁决', evoDesc: '', upDesc: ['', '', '', ''],
+    evoBName: '圣剑裁决', evoBIcon: 'union_holyblade', evoBDesc: '', evoBranches: { a: [], b: [] },
+  },
 };
 const SUMMON_MAX_LV = 4;
 const MAX_SUMMON_SLOTS = 5;
@@ -204,6 +366,119 @@ const BALANCE = {
       qb_toxin: 0.30,     // 中毒伤害 +30%
       qb_toxicswarm: 0.50, // 中毒持续 +50%
       qb_hive: 0.20,      // 蜂兵速度 +20%
+      // flameguard
+      fg_wall: 0.30,      // 火墙长度 +30%
+      fg_ember: 0.50,     // 火墙灼烧持续 +50%
+      fg_provoke: 0.25,   // 嘲讽范围 +25%
+      fg_wide: 0.25,      // 火墙更长 +25%
+      fg_burn: 0.30,      // 火墙伤害 +30%
+      fg_ward: 0.10,      // 火墙内减伤 10%
+      fg_rampart: 0.50,   // 火墙持续 +50%
+      fg_inferno: 0.40,   // 火墙伤害 +40%
+      fg_bastion: 15,     // 火墙为玩家充能护盾 15
+      // pyromancer
+      py_rapid: 0.5,      // 引爆时间 -0.5s
+      py_radius: 0.25,    // 爆炸半径 +25%
+      py_spread: 0.30,    // 标记扩散范围
+      py_multi: 1,        // 同时标记 +1
+      py_power: 0.30,     // 爆炸伤害 +30%
+      py_chain: 0.25,     // 连锁概率/范围
+      py_frenzy: 0.30,    // 标记频率 +30%
+      py_devastate: 0.50, // 爆炸伤害 +50%
+      py_legion: 1,       // 连锁 +1
+      // stormseer
+      ss_link: 1,         // 连接 +1
+      ss_voltage: 0.20,   // 激光伤害 +20%
+      ss_paralyze: 0.15,  // 激光附带麻痹概率
+      ss_wide: 0.25,      // 连接范围 +25%
+      ss_overload: 0.30,  // 伤害 +30%
+      ss_judge: 0.20,     // 激光末端落雷伤害 +20%
+      ss_mesh: 1,         // 连接 +1
+      ss_storm: 0.40,     // 伤害 +40%
+      ss_doom: 0.15,      // 连接敌人受全队伤害 +15%
+      // frostarcher
+      fa_pierce: 1,       // 穿透 +1
+      fa_chill: 0.50,     // 减速效果 +50%
+      fa_aim: 0.15,       // 暴击率 +15%
+      fa_multi: 1,        // 多射 +1
+      fa_freeze: 1.0,     // 冻结持续 1 秒
+      fa_power: 0.30,     // 伤害 +30%
+      fa_rail: 2,         // 穿透 +2
+      fa_glacier: 1,      // 冰锥留冰池
+      fa_sniper: 0.30,    // 残血增伤 +30%
+      // templar
+      tp_provoke: 0.30,   // 嘲讽范围 +30%
+      tp_thorn: 0.50,     // 反伤 +50%
+      tp_smite: 6,        // 光环伤害 6/拍
+      tp_hold: 0.50,      // 嘲讽持续 +50%
+      tp_aegis: 0.20,     // 反伤触发率 +20%
+      tp_judge: 0.30,     // 光环伤害 +30%
+      tp_fortress: 0.50,  // 嘲讽范围 +50%
+      tp_mirror: 2.0,     // 反伤翻倍
+      tp_crusade: 0.50,   // 光环伤害 +50% 且附带眩晕
+      // plaguewitch
+      pw_corrode: 0.10,   // 腐蚀增伤 +10%
+      pw_spread: 0.30,    // 腐蚀扩散范围
+      pw_rot: 4,          // 腐蚀附带 DoT 4/s
+      pw_deep: 0.15,      // 腐蚀增伤 +15%
+      pw_epidemic: 0.25,  // 死亡扩散概率
+      pw_decay: 0.50,     // DoT +50%
+      pw_shatter: 0.20,   // 腐蚀增伤 +20%
+      pw_pandemic: 0.30,  // 扩散范围 +30%
+      pw_blight: 2.0,     // DoT 翻倍
+      // bonearcher
+      ba_feast: 0.20,     // 吞尸伤害 +20%
+      ba_pierce: 1,       // 穿透 +1
+      ba_rapid: 0.15,     // 攻速 +15%
+      ba_hunger: 0.30,    // 吞尸范围 +30%
+      ba_hunter: 0.15,    // 箭矢追踪力 +15%
+      ba_twin: 1,         // 多射 +1
+      ba_gluttony: 0.40,  // 吞尸伤害 +40%
+      ba_railgun: 2,      // 穿透 +2
+      ba_skeleton: 0.20,  // 箭矢击杀召唤临时骷髅概率
+      // lightpriest（圣光祭司）
+      lp_trail: 1.0,      // 轨迹记录时长 +1s
+      lp_mine: 0.30,      // 地雷伤害 +30%
+      lp_density: 0.25,   // 地雷密度 +25%
+      lp_stun: 1.0,       // 地雷爆炸眩晕 1s
+      lp_boom: 0.30,      // 爆炸范围 +30%
+      lp_chain: 0.30,     // 连锁引爆范围 +30%
+      lp_execute: 0.15,   // 残血裁决阈值 +15%
+      // icegolem（冰晶傀儡）
+      ig_range: 0.30,     // 锁链射程 +30%
+      ig_freeze: 1.5,     // 冰封持续 +1.5s
+      ig_pull: 1,         // 锁链可拉 +1 个敌人
+      ig_shatter: 0.30,   // 碎裂伤害 +30%
+      ig_mass: 0.25,      // 聚集范围 +25%
+      ig_execute: 0.15,   // 处刑阈值 +15%
+      // windsong（风灵歌者）
+      ws_aura: 0.25,      // 光环范围 +25%
+      ws_blade: 0.30,     // 风刃伤害 +30%
+      ws_evade: 0.10,     // 闪避率 +10%
+      ws_speed: 0.05,     // 移速加成额外 +5%
+      ws_rapid: 0.20,     // 风刃频率 +20%
+      ws_storm: 0.40,     // 风暴伤害 +40%
+      // corruptbeast（腐化巨兽）
+      cb_devour: 0.30,    // 吞噬速度 +30%
+      cb_growth: 0.50,    // 吞噬加成 +50%
+      cb_taunt: 0.30,     // 嘲讽范围 +30%
+      cb_hp: 20,          // 每次吞噬 +HP
+      cb_plague: 4,       // 毒雾持续 4s
+      cb_colossus: 0.50,  // 毒雾伤害 +50%
+      // deathcleric（亡灵牧师·隐藏）
+      dc_heal: 0.30,      // 治疗量 +30%
+      dc_link: 1,         // 连接数 +1
+      dc_shield: 0.50,    // 护盾转化率 +50%
+      dc_radius: 0.25,    // 治疗链范围 +25%
+      dc_infuse: 0.20,    // 灌注攻速 +20%
+      dc_ward: 15,        // 灌注者获得护盾 15
+      // emberbound（焰缚之灵·隐藏）
+      eb_aura: 0.25,      // 光环范围 +25%
+      eb_atk: 0.05,       // 攻速加成额外 +5%
+      eb_sac: 0.10,       // 献祭回报额外 +10%
+      eb_burn: 6,         // 光环灼烧伤害 6/s
+      eb_ward: 0.30,      // 焰甲反伤 +30%
+      eb_ember: 0.40,     // 焰甲持续灼烧 +40%
     },
     ult: {
       skeleton:   { burst: { tmpMul: 1.5 }, legion: { count: 12 }, cleave: { chargeT: 6 } },
@@ -217,6 +492,28 @@ const BALANCE = {
       frog:       { potent: { dmgMul: 1.5 }, spread: { pools: 11 }, twin: { dotDur: 6 } },
       reaper:     { reap: { thresh: 0.45 }, mark: { vulnT: 5 }, slash: { dmgMul: 2 } },
       queenbee:   { stun: { stunAlways: true }, venom: { poisonMul: 1.5 }, pierce: { count: 36 } },
+      // —— P3.1 第一批新随从大招变体 ——
+      flameguard: { wall: { wallR: 130, wallDur: 6, taunt: true }, burn: { poolDps: 10, poolDur: 5 }, fortress: { shield: 40 } },
+      pyromancer: { mark: { count: 20 }, boom: { boomR: 60, dmgMul: 1.5 }, chain: { chainR: 80, chainDmg: 30 } },
+      stormseer:  { web: { links: 8 }, surge: { dmg: 50 }, judge: { stun: 3, dmg: 35 } },
+      frostarcher:{ pierce: { count: 24 }, frost: { freeze: 4 }, hunter: { count: 12, dmgMul: 2 } },
+      templar:    { taunt: { dur: 5, tauntR: 320 }, reflect: { reflectMul: 3 }, judge: { dmg: 40, judgeR: 220 } },
+      plaguewitch:{ corrode: { vuln: 0.5, dur: 8 }, plague: { spread: true }, rot: { dotDps: 12, dotDur: 5 } },
+      bonearcher: { feast: { dmgBoost: 2.0 }, hunter: { count: 20, pierce: 99 }, legion: { skelCount: 8 } },
+      // —— P3.1 第二批新随从大招变体 ——
+      lightpriest:  { trail: { mineN: 24, boomR: 70, stun: 2 }, mine: { boomR: 60, dmgMul: 1.5 }, chain: { chainR: 100, executeThresh: 0.20 } },
+      icegolem:     { pull: { pullR: 400, freeze: 4 }, freeze: { dmg: 50, freezeR: 200 }, execute: { thresh: 0.25, dmgMul: 3 } },
+      windsong:     { blessing: { evade: 0.5, dur: 8 }, blade: { bladeN: 32, dmgMul: 2 }, storm: { stormR: 300, dmg: 40 } },
+      corruptbeast: { devour: { devN: 30, heal: 80 }, taunt: { tauntR: 400, dur: 5 }, plague: { poolN: 8, dotDps: 15 } },
+      deathcleric:  { chain: { heal: 120, shield: 60 }, shield: { shield: 100, dur: 6 }, infuse: { atkBoost: 0.50, dur: 10 } },
+      emberbound:   { aura: { atkBoost: 0.30, dur: 10 }, sacrifice: { sacBoost: 0.50, heal: 60 }, ward: { wardDmg: 30, wardR: 200 } },
+      // —— P2.5 Union 合体超随从大招（两 parent 大招连发）——
+      union_deathguard:  { burst: {} },
+      union_stormfire:   { burst: {} },
+      union_glacialwall: { burst: {} },
+      union_swarmhunt:   { burst: {} },
+      union_lifedeath:   { burst: {} },
+      union_holyblade:   { burst: {} },
     },
   },
   // —— P2.4 分支进化 B 形态数值 ——
@@ -233,6 +530,132 @@ const BALANCE = {
     frog:       { poolMul: 0.5, poolFloor: 1, dmgMul: 3.0, executeThresh: 0.15 },
     reaper:     { threshMul: 0.6, markExplosionR: 50, markExplosionDmg: 25 },
     queenbee:   { beeMul: 0.5, beeFloor: 1, pierce: 3, spdMul: 2.0, stunAlways: true },
+    // —— P3.1 第一批新随从 B 形态数值 ——
+    flameguard: { movingWall: true, wallR: 52, wallDps: 8, wallDur: 5, dmgMul: 1.5 },
+    pyromancer: { chainR: 64, chainDmg: 20, markSpread: true, dmgMul: 1.3 },
+    stormseer:  { linkMul: 0.5, linkFloor: 2, dmgMul: 2.0, stun: true, stunDur: 1.0 },
+    frostarcher:{ singleShot: true, pierce: 99, dmgMul: 2.5, freeze: true, freezeDur: 1.5 },
+    templar:    { judgeR: 64, judgeDmg: 8, judgeInterval: 0.5, tauntMul: 1.3 },
+    plaguewitch:{ rotDps: 6, rotDur: 3, corrodeMul: 1.5 },
+    bonearcher: { pierce: 3, home: true, dmgMul: 1.8, feastMul: 2.0 },
+    // —— P3.1 第二批新随从 B 形态数值 ——
+    lightpriest:  { chainR: 80, chainDmg: 25, executeThresh: 0.20, dmgMul: 1.3 },
+    icegolem:     { executeThresh: 0.25, executeDmg: 50, dmgMul: 1.5 },
+    windsong:     { stormR: 90, stormDps: 8, evadeMul: 0.05, dmgMul: 1.4 },
+    corruptbeast: { plagueDps: 8, plagueDur: 4, plagueR: 50, growthNoCap: true, dmgMul: 1.3 },
+    deathcleric:  { infuseAtk: 0.20, infuseShield: 15, dmgMul: 1.2 },
+    emberbound:   { wardDmg: 12, wardR: 60, burnDps: 6, dmgMul: 1.3 },
+  },
+  // —— P2.7 随从 AI 三档指令 ——
+  // searchMul：索敌半径乘数；followMul：跟随距离乘数；turtleAuraMul：冰龟护卫档光环加成
+  stance: {
+    aggressive: { searchMul: 1.6, followMul: 1.5, label: '前锋', icon: '⚔' },
+    follow:     { searchMul: 1.0, followMul: 1.0, label: '跟随', icon: '➤' },
+    guard:      { searchMul: 0.5, followMul: 0.4, turtleAuraMul: 1.2, label: '护卫', icon: '🛡' },
+  },
+  // —— P2.7 新增法术数值 ——
+  spells: {
+    swap:     { dist: 999, iframes: 1.0 },
+    taunt:    { radius: 280, duration: 3 },
+    detonate: { hpCostPct: 0.10, dmgMul: 2.5 },
+  },
+  // —— P2.6 献祭机制 ——
+  sacrifice: {
+    burstDmgMul: 1.4,    // b 档：全队伤害 +40%
+    burstAtkMul: 1.4,    // b 档：全队攻速 +40%
+    burstDur: 20,        // b 档：持续秒数
+    slotDmgPct: 0.03,    // c 档：每级 3% 永久伤害
+    pillarT: 1.2,        // 告别光柱持续
+    flashT: 0.5,         // 全屏柔光
+  },
+  // —— P2.8 数量 vs 质量取舍轴 ——
+  tradeoff: {
+    legionDmgPenalty: 0.10,   // 军团之路：全队伤害 -10%
+    eliteDmgBonus: 0.25,      // 精锐之路：在场随从 +25% 伤害
+    eliteMinSlots: 4,         // 精锐之路：最少 4 槽
+    soloSizeMul: 1.5,         // 独宠之路：体型 +50%
+    soloDmgMul: 2.2,          // 独宠之路：伤害 ×2.2
+    soloAtkBonus: 0.30,       // 独宠之路：攻速 +30%
+  },
+  // —— P3.1b 新增被动数值 ——
+  passives: {
+    crit:   { chancePerLvl: 0.08, dmgMul: 2.0 },     // 暴击率 +8%/级，暴击 ×2
+    cdr:    { cdRedPerLvl: 0.08, cdMin: 0.35 },      // 冷却 -8%/级，最低 65% 原冷却
+    scount: { addPerLvl: 1 },                        // 数量 +1/级
+    area:   { mulPerLvl: 0.10 },                     // 范围 +10%/级
+    curse:  { eliteDmgPerLvl: 0.05 },                // 精英受伤 +5%/级（占位）
+    reviva: { reviveHpPct: 0.30, maxCharges: 1 },    // 复活 30% 血量，1 次
+    armor:  { drPerLvl: 0.06, drMax: 0.50 },         // 减伤 6%/级，上限 50%
+    greed:  { goldPerLvl: 0.20 },                    // 金币 +20%/级
+    swarm:  { dmgPerLvl: 0.05, atkPerLvl: 0.05 },    // 召唤伤害/攻速各 +5%/级
+  },
+  // —— P2.10 稀有度运气轴 ——
+  // G.luck 越高，稀有及以上概率越高；common 权重随 luck 递减
+  rarityLuck: { commonDec: 1.5, rareInc: 1.0, epicInc: 0.45, legendaryInc: 0.15 },
+  // —— P2.10 升级加权：升级类选项权重倍率 ——
+  upgradeWeight: { bias: 1.5 },   // 已持有项升级（sup/pup/evolve）权重 ×1.5
+  // —— P2.10 全满级供给：金币数额提升倍率 ——
+  supplyGoldBoost: 2.0,
+  // —— P2.5 Union 合体机制 ——
+  // FEATURES.union=false 时合体符不掉落、不触发；超随从占 1 槽、腾出 1 空位
+  union: {
+    powerMul: 1.3,          // 超随从数值倍率（伤害/治疗 ×1.3）
+    bossDropChance: 0.35,   // 普通 Boss 掉落合体符概率
+    eliteDropChance: 0.04,  // 精英小概率掉落
+    requireEvolved: true,   // 配对双方必须已进化
+  },
+  // —— P4 局内节奏与压力曲线重铸 ——
+  p4: {
+    // P4.0 诅咒档（0-5 级）
+    curse: {
+      maxLevel: 5,              // 最高可选等级
+      spawnMulPerLvl: 0.20,     // 每级刷怪率 +20%（复用 G.curse 通道）
+      hpMulPerLvl: 0.15,        // 每级敌人 HP +15%
+      xpMulPerLvl: 0.15,        // 每级 XP +15%
+      goldMulPerLvl: 0.15,      // 每级金币 +15%
+      eliteAffixBonus: { 3: 1, 5: 1 }, // 3 级/5 级各 +1 精英词缀
+    },
+    // P4.1 死神机制
+    reaper: {
+      firstSpawnOffset: 30,     // 胜利后 30 秒生成首只死神（即 15:30）
+      spawnInterval: 30,        // 每 30 秒再生成一只
+      speedMul: 1.4,            // 追击移速 = 玩家移速 ×1.4
+      r: 14,                    // 碰撞半径
+      maxAlive: 8,              // 同屏死神上限
+    },
+    // P4.2 Hyper 档
+    hyper: {
+      enemySpdMul: 1.20,        // 敌人移速 +20%
+      spawnMul: 1.40,           // 刷怪率 +40%
+      goldMul: 1.50,            // 金币 +50%
+      xpMul: 1.50,              // XP +50%
+    },
+    // P4.3 深渊档
+    abyss: {
+      duration: 1800,           // 30 分钟
+      bossTime: 1680,           // 28:00 Boss 出现
+      reaperOffset: 30,         // 30:00 后 30 秒起刷死神（30:30）
+      chestCount: 3,            // 远古宝匣数量
+      chestMinDist: 1500,       // 宝匣距玩家最小距离
+      chestMaxDist: 2500,       // 宝匣距玩家最大距离
+    },
+    // P4.4 Boss 战升级
+    boss: {
+      phase2HpPct: 0.66,        // 66% 血量转阶段 2
+      phase3HpPct: 0.33,        // 33% 血量转阶段 3
+      phaseInvulnT: 1.0,        // 转阶段无敌时间（秒）
+      phaseFlashT: 0.4,         // 全屏警示闪光持续
+      phaseAddsCount: 10,       // 转阶段召唤小怪数量
+      evoChestDropChance: 1.0,  // Boss 击杀必掉进化宝箱
+      evoChestTokenChance: 0.30, // 进化宝箱额外掉 union_token 概率
+    },
+    // P4.5 敌人护甲轴
+    armor: {
+      startTime: 600,           // 10 分钟后新刷敌人开始有护甲
+      perMin: 0.02,             // 每分钟护甲 +2%
+      cap: 0.35,                // 护甲上限 35%
+      corrodeReduction: 0.50,   // 腐蚀效果削减护甲 50%
+    },
   },
 };
 
@@ -261,6 +684,28 @@ const ULT_DEFS = {
   frog:       { name: '毒海漫灌', desc: '大地化为剧毒之海' },
   reaper:     { name: '死神降临', desc: '即刻收割全屏残血敌人' },
   queenbee:   { name: '蜂群末日', desc: '放出 24 只剧毒麻痹蜂兵' },
+  // —— P3.1 第一批新随从大招 ——
+  flameguard: { name: '烈焰长城', desc: '升起环绕玩家的巨型火墙，灼烧一切穿行者' },
+  pyromancer: { name: '爆炎天罚', desc: '标记全屏敌人并同步引爆' },
+  stormseer:  { name: '雷网天罗', desc: '在所有敌人间织出毁灭激光网' },
+  frostarcher:{ name: '凛冬风暴', desc: '向四面八方射出穿透冰锥风暴' },
+  templar:    { name: '圣光审判', desc: '嘲讽全屏敌人并爆发圣光审判' },
+  plaguewitch:{ name: '疫病降临', desc: '腐蚀全屏敌人，护甲崩溃' },
+  bonearcher: { name: '亡灵大军', desc: '吞食全场尸体并射出骨箭洪流' },
+  // —— P3.1 第二批新随从大招 ——
+  lightpriest:  { name: '圣光轨迹', desc: '在玩家走过的全屏路径上铺满圣光地雷并连锁引爆' },
+  icegolem:     { name: '绝对冰牢', desc: '锁链拉拢全屏敌人至中心，冰封后碎裂处决' },
+  windsong:     { name: '风暴圣歌', desc: '全队闪避飙升，释放全屏风暴风刃绞杀' },
+  corruptbeast: { name: '吞噬万物', desc: '吞噬全场尸体巨量成长，毒雾覆盖大地' },
+  deathcleric:  { name: '亡灵链疗', desc: '全队治疗链满溢护盾，灌注亡灵狂暴' },
+  emberbound:   { name: '焰魂献祭', desc: '全队攻速飙升，焰甲反弹灼烧一切来犯' },
+  // —— P2.5 Union 合体超随从大招（两 parent 大招连发）——
+  union_deathguard:  { name: '亡灵终焉', desc: '骸骨军团冲锋 + 死神收割连发' },
+  union_stormfire:   { name: '雷火灭世', desc: '焚天火雨 + 雷神之怒交织' },
+  union_glacialwall: { name: '冰岩崩天', desc: '绝对零度 + 天崩地裂共振' },
+  union_swarmhunt:   { name: '围猎终局', desc: '狼魂狂猎 + 蜂群末日齐发' },
+  union_lifedeath:   { name: '轮回终焉', desc: '毒海漫灌 + 神圣庇护共生' },
+  union_holyblade:   { name: '圣剑天诛', desc: '万剑归宗 + 圣光审判齐发' },
 };
 // 满级后溢出经验每攒满该值，触发一次溢出爆发
 const OVERFLOW_XP = 4000;
@@ -607,6 +1052,294 @@ const TALENT_TREES = {
       { branch: 'pierce', id: 'qb_guard',       name: '蜂巢卫队', desc: '3 只护卫蜂环绕你撞击敌人' },
     ],
   },
+  // —— P3.1 第一批新随从天赋树 ——
+  flameguard: {
+    branches: [
+      { id: 'wall',     name: '召墙流', tagline: '火墙更长，灼烧更久', color: '#ff5a2a' },
+      { id: 'burn',     name: '灼烧流', tagline: '火墙伤害，持续消耗', color: '#ff8c4a' },
+      { id: 'fortress', name: '堡垒流', tagline: '嘲讽控制，护盾充能', color: '#d8a060' },
+    ],
+    3: [
+      { branch: 'wall',     id: 'fg_wall',    name: '延展火墙', desc: '火墙长度 +30%' },
+      { branch: 'burn',     id: 'fg_ember',   name: '余烬灼烧', desc: '火墙灼烧持续 +50%' },
+      { branch: 'fortress', id: 'fg_provoke', name: '焰盾威慑', desc: '嘲讽范围 +25%' },
+    ],
+    5: [
+      { branch: 'wall',     id: 'fg_wide',  name: '长城', desc: '火墙长度再 +25%' },
+      { branch: 'burn',     id: 'fg_burn',  name: '烈焰', desc: '火墙灼烧伤害 +30%' },
+      { branch: 'fortress', id: 'fg_ward',  name: '焰盾庇护', desc: '火墙内你受到的伤害 -10%' },
+    ],
+    7: [
+      { branch: 'wall',     id: 'fg_rampart', name: '永燃壁垒', desc: '火墙持续时间 +50%' },
+      { branch: 'burn',     id: 'fg_inferno', name: '炼狱', desc: '火墙灼烧伤害 +40%' },
+      { branch: 'fortress', id: 'fg_bastion', name: '不动堡垒', desc: '火墙为你充能护盾' },
+    ],
+  },
+  pyromancer: {
+    branches: [
+      { id: 'mark',  name: '标记流', tagline: '多发标记，快速引爆', color: '#ff5a2a' },
+      { id: 'boom',  name: '爆炸流', tagline: '范围爆炸，毁灭波及', color: '#ffa84a' },
+      { id: 'chain', name: '连锁流', tagline: '连锁引爆，尸体传播', color: '#ff7030' },
+    ],
+    3: [
+      { branch: 'mark',  id: 'py_rapid',  name: '速燃', desc: '引爆时间缩短 0.5 秒' },
+      { branch: 'boom',  id: 'py_radius', name: '扩爆', desc: '爆炸半径 +25%' },
+      { branch: 'chain', id: 'py_spread', name: '标记扩散', desc: '爆炸波及敌人有概率被标记' },
+    ],
+    5: [
+      { branch: 'mark',  id: 'py_multi', name: '多发标记', desc: '同时标记 +1 个敌人' },
+      { branch: 'boom',  id: 'py_power', name: '爆炎强化', desc: '爆炸伤害 +30%' },
+      { branch: 'chain', id: 'py_chain', name: '连锁反应', desc: '爆炸触发额外标记' },
+    ],
+    7: [
+      { branch: 'mark',  id: 'py_frenzy',     name: '标记狂热', desc: '标记频率 +30%' },
+      { branch: 'boom',  id: 'py_devastate',  name: '毁灭引爆', desc: '爆炸伤害 +50%' },
+      { branch: 'chain', id: 'py_legion',     name: '连锁军团', desc: '连锁引爆 +1 层' },
+    ],
+  },
+  stormseer: {
+    branches: [
+      { id: 'web',   name: '雷网流', tagline: '更多连接，天罗地网', color: '#6ea8ff' },
+      { id: 'surge', name: '电涌流', tagline: '激光强化，伤害爆发', color: '#b08aff' },
+      { id: 'judge', name: '天劫流', tagline: '麻痹落雷，审判增伤', color: '#ffe94a' },
+    ],
+    3: [
+      { branch: 'web',   id: 'ss_link',     name: '增链', desc: '激光连接 +1' },
+      { branch: 'surge', id: 'ss_voltage',  name: '高压', desc: '激光伤害 +20%' },
+      { branch: 'judge', id: 'ss_paralyze', name: '麻痹电场', desc: '激光有概率麻痹敌人' },
+    ],
+    5: [
+      { branch: 'web',   id: 'ss_wide',    name: '广域连接', desc: '连接范围 +25%' },
+      { branch: 'surge', id: 'ss_overload', name: '过载', desc: '激光伤害 +30%' },
+      { branch: 'judge', id: 'ss_judge',   name: '末端落雷', desc: '激光末端轰下范围落雷' },
+    ],
+    7: [
+      { branch: 'web',   id: 'ss_mesh',  name: '天罗网', desc: '激光连接再 +1' },
+      { branch: 'surge', id: 'ss_storm', name: '雷暴', desc: '激光伤害 +40%' },
+      { branch: 'judge', id: 'ss_doom',  name: '天劫宣告', desc: '被连接敌人受全队伤害 +15%' },
+    ],
+  },
+  frostarcher: {
+    branches: [
+      { id: 'pierce', name: '穿透流', tagline: '冰锥穿透，横扫一线', color: '#6ee7ff' },
+      { id: 'frost',  name: '冰霜流', tagline: '减速冻结，冰池留痕', color: '#bfe6ff' },
+      { id: 'hunter', name: '神射流', tagline: '暴击精瞄，残血猎杀', color: '#ffe94a' },
+    ],
+    3: [
+      { branch: 'pierce', id: 'fa_pierce', name: '穿甲冰锥', desc: '冰锥穿透 +1' },
+      { branch: 'frost',  id: 'fa_chill',  name: '深寒', desc: '冰锥减速效果 +50%' },
+      { branch: 'hunter', id: 'fa_aim',    name: '瞄准', desc: '冰锥暴击率 +15%' },
+    ],
+    5: [
+      { branch: 'pierce', id: 'fa_multi',  name: '多重冰锥', desc: '同时发射 +1 根冰锥' },
+      { branch: 'frost',  id: 'fa_freeze', name: '冰封', desc: '冰锥命中附带短暂冻结' },
+      { branch: 'hunter', id: 'fa_power',  name: '聚力', desc: '冰锥伤害 +30%' },
+    ],
+    7: [
+      { branch: 'pierce', id: 'fa_rail',   name: '贯穿', desc: '冰锥穿透再 +2' },
+      { branch: 'frost',  id: 'fa_glacier', name: '冰川', desc: '冰锥命中留冰池减速' },
+      { branch: 'hunter', id: 'fa_sniper', name: '神射', desc: '对残血敌人伤害 +30%' },
+    ],
+  },
+  templar: {
+    branches: [
+      { id: 'taunt',   name: '嘲讽流', tagline: '嘲讽控制，聚怪引火', color: '#ffe680' },
+      { id: 'reflect', name: '反伤流', tagline: '反伤反弹，荆棘甲', color: '#fff6cf' },
+      { id: 'judge',   name: '审判流', tagline: '圣光光环，审判伤害', color: '#ffd866' },
+    ],
+    3: [
+      { branch: 'taunt',   id: 'tp_provoke', name: '威慑扩张', desc: '嘲讽范围 +30%' },
+      { branch: 'reflect', id: 'tp_thorn',   name: '荆棘甲', desc: '反伤伤害 +50%' },
+      { branch: 'judge',   id: 'tp_smite',   name: '圣光惩戒', desc: '光环持续灼伤周围敌人' },
+    ],
+    5: [
+      { branch: 'taunt',   id: 'tp_hold',  name: '坚壁', desc: '嘲讽持续时间 +50%' },
+      { branch: 'reflect', id: 'tp_aegis', name: '神盾', desc: '反伤触发率提升' },
+      { branch: 'judge',   id: 'tp_judge', name: '审判强化', desc: '光环伤害 +30%' },
+    ],
+    7: [
+      { branch: 'taunt',   id: 'tp_fortress', name: '圣光堡垒', desc: '嘲讽范围 +50%' },
+      { branch: 'reflect', id: 'tp_mirror',   name: '镜反', desc: '反伤伤害翻倍' },
+      { branch: 'judge',   id: 'tp_crusade',  name: '十字军', desc: '光环伤害 +50% 且附带眩晕' },
+    ],
+  },
+  plaguewitch: {
+    branches: [
+      { id: 'corrode', name: '腐蚀流', tagline: '护甲崩溃，增伤收割', color: '#7ec850' },
+      { id: 'plague',  name: '瘟疫流', tagline: '死亡传染，扩散蔓延', color: '#9be84a' },
+      { id: 'rot',     name: '腐烂流', tagline: '持续腐烂，DoT 消耗', color: '#5ab83a' },
+    ],
+    3: [
+      { branch: 'corrode', id: 'pw_corrode', name: '腐蚀护甲', desc: '腐蚀增伤 +10%' },
+      { branch: 'plague',  id: 'pw_spread',  name: '瘟疫扩散', desc: '腐蚀可传染附近敌人' },
+      { branch: 'rot',     id: 'pw_rot',     name: '腐烂', desc: '腐蚀附带持续伤害' },
+    ],
+    5: [
+      { branch: 'corrode', id: 'pw_deep',     name: '深度腐蚀', desc: '腐蚀增伤再 +15%' },
+      { branch: 'plague',  id: 'pw_epidemic', name: '疫病传播', desc: '腐蚀敌人死亡时扩散' },
+      { branch: 'rot',     id: 'pw_decay',    name: '加剧腐烂', desc: '腐烂 DoT +50%' },
+    ],
+    7: [
+      { branch: 'corrode', id: 'pw_shatter',  name: '护甲破碎', desc: '腐蚀增伤再 +20%' },
+      { branch: 'plague',  id: 'pw_pandemic', name: '大流行', desc: '扩散范围 +30%' },
+      { branch: 'rot',     id: 'pw_blight',   name: '枯萎', desc: '腐烂 DoT 翻倍' },
+    ],
+  },
+  bonearcher: {
+    branches: [
+      { id: 'feast',  name: '吞尸流', tagline: '吞噬成长，永久增伤', color: '#a8c0d0' },
+      { id: 'hunter', name: '猎手流', tagline: '追踪穿透，精准猎杀', color: '#bfe6ff' },
+      { id: 'legion', name: '军团流', tagline: '多发齐射，亡灵唤醒', color: '#7ec850' },
+    ],
+    3: [
+      { branch: 'feast',  id: 'ba_feast',  name: '吞噬', desc: '吞尸伤害加成 +20%' },
+      { branch: 'hunter', id: 'ba_pierce', name: '穿骨箭', desc: '骨箭穿透 +1' },
+      { branch: 'legion', id: 'ba_rapid',  name: '速射', desc: '攻速 +15%' },
+    ],
+    5: [
+      { branch: 'feast',  id: 'ba_hunger', name: '饥饿', desc: '吞尸范围 +30%' },
+      { branch: 'hunter', id: 'ba_hunter', name: '猎手', desc: '骨箭附带追踪' },
+      { branch: 'legion', id: 'ba_twin',   name: '双射', desc: '同时发射 +1 根骨箭' },
+    ],
+    7: [
+      { branch: 'feast',  id: 'ba_gluttony', name: '暴食', desc: '吞尸伤害加成 +40%' },
+      { branch: 'hunter', id: 'ba_railgun',  name: '贯穿骨箭', desc: '骨箭穿透再 +2' },
+      { branch: 'legion', id: 'ba_skeleton', name: '亡者之箭', desc: '箭矢击杀有概率召唤临时骷髅' },
+    ],
+  },
+  // —— P3.1 第二批新随从天赋树 ——
+  lightpriest: {
+    branches: [
+      { id: 'trail', name: '轨迹流', tagline: '轨迹更长，地雷更密', color: '#ffe680' },
+      { id: 'mine',  name: '地雷流', tagline: '爆炸更强，附带眩晕', color: '#fff6cf' },
+      { id: 'chain', name: '连锁流', tagline: '连锁引爆，残血裁决', color: '#ffd866' },
+    ],
+    3: [
+      { branch: 'trail', id: 'lp_trail',  name: '轨迹延伸', desc: '轨迹记录时长 +1 秒' },
+      { branch: 'mine',  id: 'lp_mine',   name: '圣光强化', desc: '地雷伤害 +30%' },
+      { branch: 'chain', id: 'lp_density', name: '密集布雷', desc: '地雷密度 +25%' },
+    ],
+    5: [
+      { branch: 'trail', id: 'lp_stun',  name: '圣光眩晕', desc: '地雷爆炸附带 1 秒眩晕' },
+      { branch: 'mine',  id: 'lp_boom',  name: '扩爆', desc: '爆炸范围 +30%' },
+      { branch: 'chain', id: 'lp_chain', name: '连锁范围', desc: '连锁引爆范围 +30%' },
+    ],
+    7: [
+      { branch: 'trail', id: 'lp_trail',  name: '圣光轨迹', desc: '轨迹记录时长再 +1 秒' },
+      { branch: 'mine',  id: 'lp_boom',   name: '圣光裁决', desc: '爆炸范围再 +30%' },
+      { branch: 'chain', id: 'lp_execute', name: '裁决', desc: '连锁引爆对残血敌人直接裁决' },
+    ],
+  },
+  icegolem: {
+    branches: [
+      { id: 'pull',    name: '牵引流', tagline: '锁链射程，聚怪冰封', color: '#6ee7ff' },
+      { id: 'freeze',  name: '冰封流', tagline: '大范围冰封，碎裂伤害', color: '#bfe6ff' },
+      { id: 'execute', name: '处刑流', tagline: '拉来即杀，残血处刑', color: '#6ea8ff' },
+    ],
+    3: [
+      { branch: 'pull',    id: 'ig_range',   name: '锁链延伸', desc: '锁链射程 +30%' },
+      { branch: 'freeze',  id: 'ig_freeze',  name: '深冻', desc: '冰封持续 +1.5 秒' },
+      { branch: 'execute', id: 'ig_shatter', name: '碎裂', desc: '碎裂伤害 +30%' },
+    ],
+    5: [
+      { branch: 'pull',    id: 'ig_pull',   name: '锁链多拽', desc: '锁链可拉 +1 个敌人' },
+      { branch: 'freeze',  id: 'ig_mass',   name: '聚集范围', desc: '聚集范围 +25%' },
+      { branch: 'execute', id: 'ig_execute', name: '处刑阈值', desc: '处刑残血阈值 +15%' },
+    ],
+    7: [
+      { branch: 'pull',    id: 'ig_range',   name: '锁链天网', desc: '锁链射程再 +30%' },
+      { branch: 'freeze',  id: 'ig_freeze',  name: '绝对冰牢', desc: '冰封持续再 +1.5 秒' },
+      { branch: 'execute', id: 'ig_shatter', name: '寒铁处刑', desc: '碎裂伤害再 +30%' },
+    ],
+  },
+  windsong: {
+    branches: [
+      { id: 'blessing', name: '祝福流', tagline: '光环扩大，闪避移速', color: '#6ea8ff' },
+      { id: 'blade',    name: '风刃流', tagline: '风刃伤害，频率提升', color: '#9fd8ff' },
+      { id: 'storm',    name: '风暴流', tagline: '风暴绞杀，持续输出', color: '#b08aff' },
+    ],
+    3: [
+      { branch: 'blessing', id: 'ws_aura',  name: '风域扩张', desc: '光环范围 +25%' },
+      { branch: 'blade',    id: 'ws_blade', name: '风刃强化', desc: '风刃伤害 +30%' },
+      { branch: 'storm',    id: 'ws_rapid', name: '疾风', desc: '风刃频率 +20%' },
+    ],
+    5: [
+      { branch: 'blessing', id: 'ws_evade', name: '风之闪避', desc: '闪避率 +10%' },
+      { branch: 'blade',    id: 'ws_blade', name: '锋刃', desc: '风刃伤害再 +30%' },
+      { branch: 'storm',    id: 'ws_storm', name: '风暴', desc: '风暴伤害 +40%' },
+    ],
+    7: [
+      { branch: 'blessing', id: 'ws_speed', name: '风速', desc: '移速加成额外 +5%' },
+      { branch: 'blade',    id: 'ws_rapid', name: '风刃风暴', desc: '风刃频率再 +20%' },
+      { branch: 'storm',    id: 'ws_storm', name: '风暴歌者', desc: '风暴伤害再 +40%' },
+    ],
+  },
+  corruptbeast: {
+    branches: [
+      { id: 'devour', name: '吞噬流', tagline: '吞噬成长，体型HP', color: '#7ec850' },
+      { id: 'taunt',  name: '嘲讽流', tagline: '聚怪引火，坦克承伤', color: '#9be84a' },
+      { id: 'plague', name: '毒雾流', tagline: '吞噬释毒，巨像扩散', color: '#5ab83a' },
+    ],
+    3: [
+      { branch: 'devour', id: 'cb_devour', name: '贪婪吞噬', desc: '吞噬速度 +30%' },
+      { branch: 'taunt',  id: 'cb_taunt',  name: '腐臭威慑', desc: '嘲讽范围 +30%' },
+      { branch: 'plague', id: 'cb_plague', name: '疫毒', desc: '吞噬后释放毒雾 4 秒' },
+    ],
+    5: [
+      { branch: 'devour', id: 'cb_growth', name: '成长', desc: '吞噬加成 +50%' },
+      { branch: 'taunt',  id: 'cb_taunt',  name: '威压', desc: '嘲讽范围再 +30%' },
+      { branch: 'plague', id: 'cb_colossus', name: '疫源', desc: '毒雾伤害 +50%' },
+    ],
+    7: [
+      { branch: 'devour', id: 'cb_hp',     name: '腐化体质', desc: '每次吞噬额外 +HP' },
+      { branch: 'taunt',  id: 'cb_growth', name: '暴君', desc: '吞噬加成再 +50%' },
+      { branch: 'plague', id: 'cb_colossus', name: '疫源巨像', desc: '毒雾伤害再 +50%' },
+    ],
+  },
+  deathcleric: {
+    branches: [
+      { id: 'chain',  name: '链疗流', tagline: '治疗链更多，溢出护盾', color: '#a8c0d0' },
+      { id: 'shield', name: '护盾流', tagline: '护盾转化，减伤续航', color: '#bfe6ff' },
+      { id: 'infuse', name: '灌注流', tagline: '亡灵灌注，攻速加成', color: '#7ec850' },
+    ],
+    3: [
+      { branch: 'chain',  id: 'dc_heal',   name: '治疗强化', desc: '治疗量 +30%' },
+      { branch: 'shield', id: 'dc_shield', name: '护盾转化', desc: '溢出治疗护盾转化率 +50%' },
+      { branch: 'infuse', id: 'dc_infuse', name: '亡灵灌注', desc: '连接者攻速 +20%' },
+    ],
+    5: [
+      { branch: 'chain',  id: 'dc_link',   name: '增链', desc: '治疗链连接 +1' },
+      { branch: 'shield', id: 'dc_radius', name: '链域扩张', desc: '治疗链范围 +25%' },
+      { branch: 'infuse', id: 'dc_ward',   name: '灌注护盾', desc: '灌注者获得护盾' },
+    ],
+    7: [
+      { branch: 'chain',  id: 'dc_heal',   name: '亡灵链疗', desc: '治疗量再 +30%' },
+      { branch: 'shield', id: 'dc_shield', name: '护盾大师', desc: '护盾转化率再 +50%' },
+      { branch: 'infuse', id: 'dc_infuse', name: '亡灵狂暴', desc: '灌注攻速再 +20%' },
+    ],
+  },
+  emberbound: {
+    branches: [
+      { id: 'aura',      name: '光环流', tagline: '光环扩大，攻速加成', color: '#ff6a2a' },
+      { id: 'sacrifice', name: '献祭流', tagline: '献祭回报，增益强化', color: '#ff8c4a' },
+      { id: 'ward',      name: '焰甲流', tagline: '焰甲反弹，灼烧来犯', color: '#ff5a3a' },
+    ],
+    3: [
+      { branch: 'aura',      id: 'eb_aura', name: '焰域扩张', desc: '光环范围 +25%' },
+      { branch: 'sacrifice', id: 'eb_sac',  name: '献祭增益', desc: '献祭回报额外 +10%' },
+      { branch: 'ward',      id: 'eb_burn', name: '焰甲', desc: '光环灼烧周围敌人' },
+    ],
+    5: [
+      { branch: 'aura',      id: 'eb_atk',  name: '攻速加成', desc: '光环攻速加成额外 +5%' },
+      { branch: 'sacrifice', id: 'eb_sac',  name: '增益强化', desc: '献祭回报额外再 +10%' },
+      { branch: 'ward',      id: 'eb_ward', name: '焰甲反伤', desc: '焰甲反伤 +30%' },
+    ],
+    7: [
+      { branch: 'aura',      id: 'eb_aura', name: '焰域笼罩', desc: '光环范围再 +25%' },
+      { branch: 'sacrifice', id: 'eb_sac',  name: '焰魂献祭', desc: '献祭回报额外再 +10%' },
+      { branch: 'ward',      id: 'eb_ember', name: '焰魂守护', desc: '焰甲持续灼烧 +40%' },
+    ],
+  },
 };
 
 // 天赋树辅助：取分支定义 / 取某层三选项
@@ -670,6 +1403,39 @@ const COMBO_DEFS = [
   { id: 'scorchedraid',a: 'firesprite', b: 'wolf',       name: '燎原突袭', desc: '影狼突袭灼烧中的敌人伤害 ×1.5' },
   { id: 'beesthunder', a: 'queenbee',   b: 'hawk',       name: '蜂雷天罗', desc: '被蜂针标记的敌人被闪电链优先索敌' },
   { id: 'rockblade',   a: 'golem',      b: 'orbitblade', name: '磐石剑阵', desc: '魔像嘲讽期间飞剑转速 +50%' },
+  // —— P3.1 新随从连携技（A 铺垫 + B 收割）——
+  { id: 'icefirewall', a: 'flameguard', b: 'turtle',     name: '冰火壁垒', desc: '穿过火墙的敌人受冰霜系攻击冻结' },
+  { id: 'deathblast',  a: 'pyromancer', b: 'reaper',     name: '死爆连锁', desc: '被死神印记标记的敌人引爆伤害 ×2' },
+  { id: 'laserblade',  a: 'stormseer',  b: 'orbitblade', name: '雷剑天网', desc: '被激光连接的敌人受飞剑伤害 +40%' },
+  { id: 'frosthunt',   a: 'frostarcher',b: 'wolf',       name: '冰原追猎', desc: '减速敌人受影狼突袭伤害 +50%' },
+  { id: 'holycharge',  a: 'templar',    b: 'skeleton',   name: '圣骨冲锋', desc: '被嘲讽的敌人受骷髅兵伤害 ×2' },
+  { id: 'corrospoison',a: 'plaguewitch',b: 'frog',       name: '腐蚀毒沼', desc: '腐蚀的敌人在毒池中受伤害 ×2' },
+  { id: 'bonereap',    a: 'bonearcher', b: 'reaper',     name: '亡灵收割', desc: '骨弓手吞尸时镰灵处决冷却减半' },
+  { id: 'fireinferno', a: 'flameguard', b: 'firesprite', name: '炎狱共鸣', desc: '火墙灼烧的敌人受火精灵伤害 +30%' },
+  { id: 'dualstorm',   a: 'stormseer',  b: 'hawk',       name: '双雷共振', desc: '被激光连接的敌人被闪电链优先索敌' },
+  { id: 'holybless',   a: 'templar',    b: 'butterfly',  name: '圣光庇佑', desc: '圣堂武士嘲讽期间圣光蝶治疗 +50%' },
+  // —— P3.1 第二批新随从连携技（A 铺垫 + B 收割）——
+  { id: 'lightmine',   a: 'lightpriest',  b: 'frostarcher', name: '圣光冰雷', desc: '圣光地雷上的敌人受冰锥伤害 ×2' },
+  { id: 'chainfreeze', a: 'icegolem',     b: 'stormseer',   name: '锁链雷网', desc: '被锁链拉来的敌人受激光伤害 +40%' },
+  { id: 'windblades',  a: 'windsong',     b: 'hawk',        name: '风雷共振', desc: '风灵光环内风雷系随从攻速额外 +15%' },
+  { id: 'corruptdevour', a: 'corruptbeast', b: 'bonearcher', name: '腐化吞尸', desc: '腐化巨兽吞噬时骨弓手也获得伤害加成' },
+  { id: 'deathheal',   a: 'deathcleric',  b: 'reaper',      name: '亡灵共生', desc: '亡灵牧师治疗链连接镰灵时处决冷却减半' },
+  { id: 'emberburn',   a: 'emberbound',   b: 'pyromancer',  name: '焰缚引爆', desc: '焰缚光环内被标记的敌人引爆伤害 ×1.5' },
+  { id: 'lightjudge',  a: 'lightpriest',  b: 'templar',     name: '圣光审判', desc: '圣光地雷上的被嘲讽敌人受伤害 +50%' },
+  { id: 'icecorrupt',  a: 'icegolem',     b: 'plaguewitch', name: '冰腐处刑', desc: '被冰封的敌人腐蚀增伤效果翻倍' },
+];
+
+// ===================== P2.5 Union 合体配方 =====================
+// 6 组指定"双进化随从"可通过合体符合体成超随从。
+// 合成表在图鉴打问号展示（配方发现文化）；合体过后 result 进图鉴。
+// FEATURES.union=false 时合体符不掉落、不触发。
+const UNION_RECIPES = [
+  { id: 'r_deathguard',  a: 'skeleton',   b: 'reaper',     result: 'union_deathguard',  name: '亡灵护卫', desc: '骸骨军团 × 死神收割 = 亡灵大军横扫全场' },
+  { id: 'r_stormfire',   a: 'firesprite', b: 'hawk',       result: 'union_stormfire',   name: '雷火焚天', desc: '炎魔之火 × 风暴之雷 = 雷火交织焚尽万物' },
+  { id: 'r_glacialwall', a: 'turtle',     b: 'golem',      result: 'union_glacialwall', name: '冰岩壁垒', desc: '冰川巨兽 × 远古巨像 = 冰封坚壁不可撼动' },
+  { id: 'r_swarmhunt',   a: 'wolf',       b: 'queenbee',   result: 'union_swarmhunt',   name: '蜂狼围猎', desc: '狼群之王 × 蜂巢之主 = 围猎本能无物不破' },
+  { id: 'r_lifedeath',   a: 'frog',       b: 'butterfly',  result: 'union_lifedeath',   name: '生死轮回', desc: '瘟疫蟾王 × 大天使 = 毒与愈的生死轮回' },
+  { id: 'r_holyblade',   a: 'orbitblade', b: 'templar',    result: 'union_holyblade',   name: '圣剑裁决', desc: '剑魂风暴 × 圣光堡垒 = 圣剑审判一切' },
 ];
 
 // ===================== 跨局熟练度（生涯击杀养成） =====================
@@ -685,8 +1451,12 @@ const SPELL_DEFS = {
   rally: { name: '集结号令', icon: 'icon_horn',  cd: 9, desc: '召回全部随从聚拢护身，并短暂狂暴 5 秒' },
   blink: { name: '暗影闪现', icon: 'icon_boots', cd: 6, desc: '朝移动方向瞬移一段，并获得短暂无敌' },
   nova:  { name: '亡魂冲击', icon: 'bomb',       cd: 8, desc: '以自身为中心爆发冲击波，击退并震晕周围敌人' },
+  // —— P2.7 新增法术（3→6）——
+  swap:     { name: '换位术',   icon: 'icon_boots', cd: 10, desc: '与最近的随从瞬间交换位置，双方获得 1 秒无敌' },
+  taunt:    { name: '嘲讽领域', icon: 'icon_horn',  cd: 14, desc: '召唤师周围大范围敌人被强制吸引 3 秒' },
+  detonate: { name: '献祭引爆', icon: 'bomb',       cd: 16, desc: '牺牲当前 10% 生命，令全体随从下次攻击伤害 ×2.5' },
 };
-const SPELL_KEYS = ['rally', 'blink', 'nova'];
+const SPELL_KEYS = ['rally', 'blink', 'nova', 'swap', 'taunt', 'detonate'];
 const DEFAULT_SPELL = 'rally';
 
 // ===================== 成就（结算时检测，达成发放永久金币奖励） =====================
@@ -772,8 +1542,38 @@ const PASSIVE_DEFS = {
   magnet: { name: '秘银磁石', icon: 'icon_magnet', max: 5, desc: '拾取范围 +30%' },
   amulet: { name: '生命护符', icon: 'icon_amulet', max: 5, desc: '生命上限 +25，缓慢回血' },
   charm:  { name: '诱惑之光', icon: 'icon_charm',  max: 3, desc: '攻击残血敌人有几率魅惑其倒戈 15 秒' },
+  // —— P3.1b 新增 9 个被动（7→16）——
+  crit:   { name: '致命一击', icon: 'icon_charm',  max: 5, desc: '暴击率 +8%，暴击造成 2 倍伤害' },
+  cdr:    { name: '冷却缩减', icon: 'icon_boots',  max: 5, desc: '召唤师法术冷却 -8%' },
+  scount: { name: '召唤精通', icon: 'icon_horn',   max: 2, desc: '全体有数量概念的随从 +1（稀有）' },
+  area:   { name: '范围扩张', icon: 'icon_magnet', max: 5, desc: '全体随从攻击/光环范围 +10%' },
+  curse:  { name: '诅咒水晶', icon: 'icon_charm',  max: 3, desc: '精英词缀敌人受到伤害 +5%（诅咒档联动待 P4.0）' },
+  reviva: { name: '复活护符', icon: 'icon_amulet', max: 1, desc: '召唤师死亡时复活 1 次，恢复 30% 生命（传说）' },
+  armor:  { name: '护甲',     icon: 'icon_banner', max: 5, desc: '受到伤害减免 +6%' },
+  greed:  { name: '贪婪之眼', icon: 'icon_magnet', max: 5, desc: '金币掉落 +20%' },
+  swarm:  { name: '蜂群之心', icon: 'icon_horn',   max: 5, desc: '召唤系专属：随从伤害 +5%、攻速 +5%' },
 };
 const MAX_PASSIVE_SLOTS = 4;
+
+// ===================== 奥义卡（Arcana，run 级规则改写）P2.9 =====================
+// 每张卡"改规则"而非纯数值；开局选 1 + 第 6/11 分钟发光精英各选 1，单局最多 3 张。
+const ARCANUM_DEFS = {
+  bond_master:       { id: 'bond_master',       name: '羁绊大师',   icon: 'icon_horn',   desc: '系别羁绊激活所需随从数 -1（2 只即激活二档）', rules: 'bondThreshold' },
+  sacrifice_empower: { id: 'sacrifice_empower', name: '献祭强化',   icon: 'icon_banner', desc: '献祭回报效果 +50%', rules: 'sacBoost' },
+  union_power:       { id: 'union_power',       name: '合体之力',   icon: 'icon_drum',   desc: 'Union 合体随从不占用召唤槽位', rules: 'unionZero' },
+  toxic_tide:        { id: 'toxic_tide',        name: '毒潮涌动',   icon: 'icon_magnet', desc: '所有毒池会缓慢移动，追踪附近敌人', rules: 'poolMove' },
+  death_blossom:     { id: 'death_blossom',     name: '死亡绽放',   icon: 'icon_charm',  desc: '随从死亡（含临时单位）时引爆范围伤害', rules: 'deathBoom' },
+  golden_bullets:    { id: 'golden_bullets',    name: '金币子弹',   icon: 'coin',        desc: '溢出金币自动转化为召唤师范围弹幕', rules: 'goldBullets' },
+  swift_pact:        { id: 'swift_pact',        name: '迅捷契约',   icon: 'icon_boots',  desc: '恶魔契约代价 -50%', rules: 'pactDiscount' },
+  treasure_sense:    { id: 'treasure_sense',    name: '寻宝直觉',   icon: 'icon_magnet', desc: '宝箱掉落率 +100%', rules: 'chestDrop' },
+  overcharge:        { id: 'overcharge',        name: '过载',       icon: 'icon_horn',   desc: '召唤师法术可同时持有 2 个充能', rules: 'spellCharge' },
+  last_stand:        { id: 'last_stand',        name: '背水一战',   icon: 'icon_banner', desc: '生命低于 30% 时全队伤害 ×2', rules: 'lowHpDmg' },
+  vampiric:          { id: 'vampiric',          name: '吸血光环',   icon: 'icon_amulet', desc: '随从造成的伤害 5% 转化为召唤师生命', rules: 'lifesteal' },
+  phoenix:           { id: 'phoenix',           name: '不死鸟',     icon: 'icon_charm',  desc: '首次死亡必定复活并全屏灼烧敌人', rules: 'phoenixRevive' },
+};
+const ARCANUM_ORDER = Object.keys(ARCANUM_DEFS);
+const ARCANUM_MAX_PER_RUN = 3;
+const ARCANUM_DROP_TIMES = [360, 660]; // 第 6 分钟、第 11 分钟（秒）
 
 // ===================== 局外商店（金币永久强化） =====================
 const SHOP_DEFS = {
@@ -837,6 +1637,8 @@ const ENEMY_DEFS = {
   ghost_v:  { hp: 80,    spd: 70, dmg: 24, xp: 6,  r: 7,  sprite: 'ghost_v',  color: '#e0c0ff', ghost: true },
   brute_v:  { hp: 360,   spd: 36, dmg: 40, xp: 14, r: 11, sprite: 'brute_v',  color: '#6a3a9a' },
   boss_v:   { hp: 13000, spd: 58, dmg: 56, xp: 0,  r: 16, sprite: 'boss_v',   color: '#ff6ee7', boss: true },
+  // —— 第 7 关 无底深渊（深渊变体，复用虚空系敌人 + 专属 Boss）——
+  boss_abyss: { hp: 22000, spd: 56, dmg: 62, xp: 0, r: 18, sprite: 'boss_v', color: '#9a4ad0', boss: true },
 };
 
 const ENEMY_NAMES = {
@@ -847,6 +1649,7 @@ const ENEMY_NAMES = {
   bat_p: '瘴蚊', slime_p: '毒沼史莱姆', zombie_p: '腐沼行尸', ghost_p: '瘴魂', brute_p: '沼泽巨蟾', boss_p: '毒瘴魔王',
   bat_d: '黄沙蝠', slime_d: '流沙怪', zombie_d: '古墓干尸', ghost_d: '沙魅', brute_d: '沙石巨像', boss_d: '沙暴领主',
   bat_v: '虚空蝠', slime_v: '虚空泥', zombie_v: '虚空行尸', ghost_v: '虚空怨魂', brute_v: '虚空巨魔', boss_v: '虚空君主',
+  boss_abyss: '深渊君主',
 };
 
 // 波次表：t 秒之后使用该波配置
@@ -1013,6 +1816,41 @@ const EVENTS_VOID = [
   { t: 860, kind: 'horde', enemy: 'demon',    count: 42, msg: '终焉之战！' },
 ];
 
+// —— 第 7 关 无底深渊：30 分钟超大关卡，5 个里程碑节点 + 29:00 起狂暴 ——
+const WAVES_ABYSS = [
+  { t: 0,    types: ['bat_v'],                              rate: 2.0 },
+  { t: 30,   types: ['bat_v', 'slime_v', 'zombie_v'],       rate: 2.6 },
+  { t: 120,  types: ['zombie_v', 'slime_v', 'ghost_v'],     rate: 3.2 },
+  { t: 240,  types: ['ghost_v', 'zombie_v', 'brute_v'],     rate: 3.8 },
+  { t: 360,  types: ['brute_v', 'ghost_v', 'demon'],        rate: 4.4 },
+  { t: 540,  types: ['demon', 'brute_v', 'ghost_v'],        rate: 5.0 },
+  { t: 720,  types: ['demon', 'brute_v'],                   rate: 5.8 },
+  { t: 900,  types: ['demon', 'brute_v', 'ghost_v'],        rate: 6.4 },
+  { t: 1080, types: ['demon', 'brute_v'],                   rate: 7.2 },
+  { t: 1260, types: ['demon', 'brute_v', 'ghost_v'],        rate: 8.0 },
+  { t: 1440, types: ['demon', 'brute_v'],                   rate: 8.8 },
+  { t: 1620, types: ['demon', 'brute_v', 'ghost_v'],        rate: 9.6 },
+  { t: 1740, types: ['demon', 'brute_v'],                   rate: 10.4 },
+];
+const EVENTS_ABYSS = [
+  // 5 个里程碑：0:30 / 6:00 / 11:00 / 21:00 / 25:00
+  { t: 30,   kind: 'ring',  enemy: 'bat_v',    count: 50, msg: '深渊裂隙开启！' },
+  { t: 360,  kind: 'mini',  enemy: 'brute_v',  name: '深渊守卫者' },
+  { t: 660,  kind: 'horde', enemy: 'demon',    count: 40, msg: '深渊恶魔潮！' },
+  { t: 1260, kind: 'mini',  enemy: 'ghost_v',  name: '深渊怨灵王' },
+  { t: 1500, kind: 'ring',  enemy: 'demon',    count: 48, msg: '终末包围圈！' },
+  // 中间波次填充
+  { t: 120,  kind: 'horde', enemy: 'zombie_v', count: 30, msg: '深渊行尸潮！' },
+  { t: 480,  kind: 'ring',  enemy: 'ghost_v',  count: 36, msg: '怨灵包围圈！' },
+  { t: 780,  kind: 'horde', enemy: 'brute_v',  count: 24, msg: '巨魔踩踏！' },
+  { t: 960,  kind: 'ring',  enemy: 'demon',    count: 38, msg: '恶魔包围圈！' },
+  { t: 1140, kind: 'horde', enemy: 'demon',    count: 34, msg: '恶魔横扫！' },
+  { t: 1380, kind: 'ring',  enemy: 'brute_v',  count: 30, msg: '巨魔包围圈！' },
+  // 29:00 起狂暴冲刺
+  { t: 1740, kind: 'horde', enemy: 'demon',    count: 50, msg: '深渊终焉冲锋！' },
+  { t: 1770, kind: 'ring',  enemy: 'demon',    count: 56, msg: '最后的审判！' },
+];
+
 // ===================== 关卡定义 =====================
 const STAGE_DEFS = {
   graveyard: {
@@ -1057,8 +1895,16 @@ const STAGE_DEFS = {
     boss: { type: 'boss_v', name: '虚空君主', adds: 'ghost_v' },
     mul: { hp: 1.78, dmg: 1.55, spd: 1.18 },
   },
+  abyss: {
+    name: '无底深渊', sub: '超大关卡', icon: 'boss_abyss', theme: 'void', unlock: 'void',
+    desc: '30 分钟超大关卡，远古宝匣散落深渊各处',
+    waves: WAVES_ABYSS, events: EVENTS_ABYSS,
+    boss: { type: 'boss_abyss', name: '深渊君主', adds: 'ghost_v' },
+    mul: { hp: 2.0, dmg: 1.7, spd: 1.2 },
+    duration: 1800,   // 30 分钟（其余关不写默认 900）
+  },
 };
-const STAGE_ORDER = ['graveyard', 'lava', 'ice', 'swamp', 'desert', 'void'];
+const STAGE_ORDER = ['graveyard', 'lava', 'ice', 'swamp', 'desert', 'void', 'abyss'];
 
 const KILL_MILESTONES = [50, 100, 200, 300, 500, 750, 1000, 1500, 2000, 3000];
 
@@ -1072,7 +1918,6 @@ const SKIP_GOLD = 12;           // 跳过升级的小额金币补偿
 const GOBLIN_INTERVAL = 70;     // 约每 70 秒尝试刷一只财宝哥布林
 const GOBLIN_COINS = 12;        // 财宝哥布林死亡爆出的金币堆数量
 const SHRINE_INTERVAL = 55;     // 约每 55 秒在玩家附近生成一座祭坛
-const CURSE_SPAWN_MUL = 0.22;   // 每层诅咒提升的刷怪速度比例
 
 const GAME_DURATION = 900;      // 15 分钟胜利
 const BOSS_TIME = 780;          // 13 分钟 Boss 现身
@@ -1121,6 +1966,7 @@ const STAGE_TERRAIN = {
   swamp:     { rock: 4, mud: 7 },
   desert:    { rock: 5, quicksand: 6 },
   void:      { rock: 4, voidrift: 5 },
+  abyss:     { rock: 6, voidrift: 8 },
 };
 
 // ===================== 升级稀有度 =====================
@@ -1203,6 +2049,7 @@ const BOSS_SKILL_SETS = {
   boss_p: ['radial', 'summon', 'bombard'],           // 毒瘴魔王：弹幕 + 召唤 + 轰炸
   boss_d: ['charge', 'radial', 'enrage'],            // 沙暴领主：冲锋 + 弹幕 + 狂暴
   boss_v: ['radial', 'charge', 'bombard', 'enrage'], // 虚空君主：全部主动 + 狂暴
+  boss_abyss: ['radial', 'charge', 'bombard', 'summon', 'enrage'], // 深渊君主：全技能
 };
 
 // ===================== 精英词缀 =====================

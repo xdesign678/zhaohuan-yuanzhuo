@@ -23,13 +23,17 @@
     <div id="rightcol">
       <div id="kills">☠ 0</div>
       <div id="goldhud">◆ 0</div>
+      <div id="cursemark" class="hudmark hidden"></div>
+      <div id="hypermark" class="hudmark hidden"></div>
     </div>
   </div>
   <div id="hudbtns">
+    <button id="stancebtn" class="iconbtn hidden" title="随从指令（Tab）">➤</button>
     <button id="mutebtn" class="iconbtn">♪</button>
     <button id="pausebtn" class="iconbtn">▐▐</button>
   </div>
   <div id="pactbar" class="hidden"></div>
+  <div id="arcanabar" class="hidden"></div>
   <button id="ultbtn" class="hidden">爆</button>
   <button id="spellbtn"></button>
 </div>
@@ -45,6 +49,8 @@
     <p class="choose">选择关卡</p>
     <div id="stagerow"></div>
     <button id="endlessbtn" class="endlessbtn hidden">∞ 无尽模式：关</button>
+    <button id="hyperbtn" class="hyperbtn hidden">⚡ Hyper：关</button>
+    <div id="cursebar" class="cursebar hidden"></div>
     <p class="choose">选择初始召唤物</p>
     <div id="menucards" class="cards"></div>
     <p class="choose">选择召唤师法术</p>
@@ -82,6 +88,14 @@
   </div>
 </div>
 
+<div id="unionpick" class="overlay hidden">
+  <div class="panel">
+    <h2 class="evotitle" id="uniontitle">★ 合 体 仪 式 ★</h2>
+    <p class="hint small" id="unionsub"></p>
+    <div id="unioncards" class="cards"></div>
+  </div>
+</div>
+
 <div id="chestov" class="overlay hidden">
   <div class="panel">
     <h2 class="chesttitle">✦ 宝 箱 ✦</h2>
@@ -100,6 +114,43 @@
     <h3 class="pacthead">☠ 恶魔契约</h3>
     <div id="mertpacts" class="cards"></div>
     <button id="mertclose" class="bigbtn dim">离开（继续战斗）</button>
+  </div>
+</div>
+
+<div id="sacov" class="overlay hidden">
+  <div class="panel">
+    <h2 id="sactitle">献祭</h2>
+    <p class="hint small" id="sacdesc" style="margin:4px 0 10px"></p>
+    <div id="saccards" class="cards"></div>
+    <button id="sacclose" class="bigbtn dim">取消</button>
+  </div>
+</div>
+
+<div id="solov" class="overlay hidden">
+  <div class="panel">
+    <h2>独宠之路</h2>
+    <p class="hint small" id="solodesc" style="margin:4px 0 10px"></p>
+    <div id="solocards" class="cards"></div>
+    <button id="soloclose" class="bigbtn dim">取消</button>
+  </div>
+</div>
+
+<div id="arcanaov" class="overlay hidden">
+  <div class="panel">
+    <h2 class="arcanatitle" id="arcanatitle">✦ 奥 义 卡 ✦</h2>
+    <p class="hint small" id="arcanasub" style="margin:4px 0 10px"></p>
+    <div id="arcanacards" class="cards"></div>
+  </div>
+</div>
+
+<div id="deathov" class="overlay hidden">
+  <div class="panel">
+    <h2 class="evotitle">☠ 胜 利 在 望 ☠</h2>
+    <p class="hint small" style="margin:4px 0 14px">Boss 已被击败，你可以带着战利品离开，或继续搜刮（死神将追猎你）</p>
+    <div class="deathbtns">
+      <button id="deathleave" class="bigbtn">离开战场（结算胜利）</button>
+      <button id="deathcontinue" class="bigbtn dim">继续搜刮（死神降临）</button>
+    </div>
   </div>
 </div>
 

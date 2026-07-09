@@ -3,12 +3,17 @@ const Input = {
   keys: {},
   joy: { active: false, id: null, ox: 0, oy: 0, dx: 0, dy: 0 },
   RADIUS: 56,
+  // P2.7：点击集火检测——记录按下时间/位置，抬起时判定是否为轻触
+  tap: { sx: 0, sy: 0, st: 0, maxMove: 15, maxTime: 150 },
 
   init(canvas) {
+    this._canvas = canvas;
     window.addEventListener('keydown', e => {
       this.keys[e.code] = true;
       if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
       if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) UI.togglePause();
+      // P2.7：Tab 键切换随从 AI 三档指令
+      if (e.code === 'Tab' && !e.repeat) { e.preventDefault(); if (typeof cycleStance === 'function') cycleStance(); }
     });
     window.addEventListener('keyup', e => { this.keys[e.code] = false; });
 
@@ -19,6 +24,8 @@ const Input = {
       this.joy.id = e.pointerId;
       this.joy.ox = e.clientX; this.joy.oy = e.clientY;
       this.joy.dx = 0; this.joy.dy = 0;
+      // P2.7：记录点击起点用于集火判定
+      this.tap.sx = e.clientX; this.tap.sy = e.clientY; this.tap.st = performance.now();
       canvas.setPointerCapture(e.pointerId);
       e.preventDefault();
     });
@@ -32,6 +39,12 @@ const Input = {
     });
     const end = e => {
       if (e.pointerId === this.joy.id) {
+        // P2.7：抬起时判定是否为轻触（位移小 + 时间短）→ 集火标记
+        const moveDist = Math.hypot(e.clientX - this.tap.sx, e.clientY - this.tap.sy);
+        const elapsed = performance.now() - this.tap.st;
+        if (moveDist < this.tap.maxMove && elapsed < this.tap.maxTime) {
+          if (typeof handleCanvasTap === 'function') handleCanvasTap(e.clientX, e.clientY);
+        }
         this.joy.active = false; this.joy.id = null;
         this.joy.dx = 0; this.joy.dy = 0;
       }
@@ -49,6 +62,7 @@ const Input = {
         this.joy.active = true; this.joy.id = t.identifier;
         this.joy.ox = t.clientX; this.joy.oy = t.clientY;
         this.joy.dx = 0; this.joy.dy = 0;
+        this.tap.sx = t.clientX; this.tap.sy = t.clientY; this.tap.st = performance.now();
         e.preventDefault();
       }, { passive: false });
       canvas.addEventListener('touchmove', e => {
@@ -65,6 +79,11 @@ const Input = {
       const tend = e => {
         for (const t of e.changedTouches) {
           if (t.identifier === this.joy.id) {
+            const moveDist = Math.hypot(t.clientX - this.tap.sx, t.clientY - this.tap.sy);
+            const elapsed = performance.now() - this.tap.st;
+            if (moveDist < this.tap.maxMove && elapsed < this.tap.maxTime) {
+              if (typeof handleCanvasTap === 'function') handleCanvasTap(t.clientX, t.clientY);
+            }
             this.joy.active = false; this.joy.id = null;
             this.joy.dx = 0; this.joy.dy = 0;
           }

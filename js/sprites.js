@@ -957,6 +957,710 @@ const SPRITE_DEFS = {
       '..ss...ss..',
     ]
   },
+  // —— P3.1 第一批新随从精灵 ——
+  flameguard: {
+    p: { s:'#8a3a1a', r:'#e3401f', O:'#ff8c1a', Y:'#ffd23f', f:'#f0c8a0', e:'#2a1008', d:'#5a2a18' },
+    r: [
+      '..ssssss..',
+      '.ssOOOOss.',
+      '.sOYYOOOs.',
+      '.sOdddds..',
+      'ssOOOYOss.',
+      'ssdfffds..',
+      '.sdfefd s.',
+      '.sdfffd s.',
+      '..s..s.s.',
+      '..s..s.s.',
+      '..ss.ss.s.',
+    ]
+  },
+  lavawall: {
+    p: { s:'#5a1a08', r:'#e3401f', O:'#ff8c1a', Y:'#ffd23f', f:'#f0c8a0', e:'#2a1008', d:'#8a3a1a', A:'#ffd866' },
+    r: [
+      '.ssssssssss.',
+      '.sOOOOOOOOs.',
+      'ssOYYYYYYOss',
+      'sOddffffddOs',
+      'sOAffffffAOs',
+      'sOAfefeffAOs',
+      'sOAffffffAOs',
+      '.sddffffdds.',
+      '..sss..sss..',
+      '..sss..sss..',
+      '..sss..sss..',
+    ]
+  },
+  flamejudge: {
+    p: { h:'#2a0a1a', r:'#9f3adf', O:'#d06eff', Y:'#ffd23f', f:'#f0c8a0', e:'#ffffff', d:'#5a1a3a', A:'#c06eff' },
+    r: [
+      '.h........h.',
+      '.hh..AA..hh.',
+      '..h.OOOO.h..',
+      '..sOYYYYOs..',
+      '.sOddffdds..',
+      'sOAfffffAOs.',
+      'sOAfefefAOs.',
+      'sOAfffffAOs.',
+      '.sddfffdds..',
+      '..sss..sss..',
+      '..sss..sss..',
+    ]
+  },
+  pyromancer: {
+    p: { k:'#2a1a0a', r:'#e3401f', O:'#ff8c1a', Y:'#ffd23f', e:'#ffffff', d:'#5a2a18', h:'#8a3a1a' },
+    r: [
+      '...kkkk...',
+      '..khhhhk..',
+      '.khddddhk.',
+      '.kdffffdk.',
+      '.kefefedk.',
+      '.kdddddkk.',
+      'kOOOOOOk..',
+      'kOYYYYOk..',
+      '.kOOOOk...',
+      '..kkkk....',
+    ]
+  },
+  pyromaster: {
+    p: { k:'#1a0a04', r:'#e3401f', O:'#ff8c1a', Y:'#ffd23f', e:'#ffffff', d:'#8a3a1a', h:'#cd5a2a', A:'#ffd866' },
+    r: [
+      '..AAAAAAAA..',
+      '..khhhhhhk..',
+      '.khddddddhk.',
+      '.kdffffffdk.',
+      '.kefefefedk.',
+      '.kdddddddk..',
+      'kOOOOOOOOk..',
+      'kOYYYYYYOk..',
+      'kOOOOOOOOk..',
+      '.kOOOOOOk...',
+      '..kkkkkk....',
+    ]
+  },
+  ashlord: {
+    p: { k:'#1a0a1a', a:'#6a6a6a', r:'#9f3adf', O:'#d06eff', Y:'#ffd23f', e:'#ffffff', d:'#3a2a3a', A:'#c06eff' },
+    r: [
+      '..AAAAAAAA..',
+      '..kkaaaakk..',
+      '.kadddddak..',
+      '.kdfffffdk..',
+      '.kefefefedk.',
+      '.kdddddddk..',
+      'kOOOOOOOOk..',
+      'kOYYYYYYOk..',
+      'kOOOOOOOOk..',
+      '.kOOOOOOk...',
+      '..kkkkkk....',
+    ]
+  },
+  stormseer: {
+    p: { b:'#2a4a8a', l:'#6ea8ff', e:'#ffffff', Y:'#ffd23f', d:'#1a2a4a', s:'#bfe6ff' },
+    r: [
+      '..bbbbbb..',
+      '.blllllb.',
+      '.blelelb.',
+      '.bllllllb',
+      'bllddddllb',
+      'blllssllb.',
+      '.blllllb.',
+      '..bb..bb..',
+      '..bb..bb..',
+      '..bb..bb..',
+    ]
+  },
+  stormweaver: {
+    p: { b:'#1a3a6a', l:'#6ea8ff', e:'#ffffff', Y:'#ffd23f', d:'#2a4a8a', s:'#bfe6ff', A:'#9fd8ff' },
+    r: [
+      '..AAAAAAAA..',
+      '.bbllllllbb.',
+      '.blellelb.',
+      '.bllllllllb',
+      'bllddddddllb',
+      'bllssssllb..',
+      '.blllllllb..',
+      '..bbb..bbb..',
+      '..bbb..bbb..',
+      '..bbb..bbb..',
+    ]
+  },
+  doomprophecy: {
+    p: { b:'#2a1a4a', l:'#9f6eff', e:'#ffe94a', Y:'#ffd23f', d:'#1a0a2a', s:'#c06eff', A:'#ffd866' },
+    r: [
+      '..AAAAAAAA..',
+      '.bbsllllsbb.',
+      '.bsleleslb..',
+      '.bsllllllsb.',
+      'bslddddddlsb',
+      'bsllsssslsb.',
+      '.bslllllsb..',
+      '..bbb..bbb..',
+      '..bbb..bbb..',
+      '..bbb..bbb..',
+    ]
+  },
+  frostarcher: {
+    p: { c:'#5ab8e8', i:'#dff5ff', w:'#ffffff', e:'#1a3a55', b:'#4a7ac0', y:'#bfe6ff' },
+    r: [
+      '...cccc...',
+      '..ciiiic..',
+      '.ciweewic.',
+      '.ciiiiiic.',
+      '..ciiwic..',
+      '..cddddc..',
+      '.ccddddcc.',
+      'c.ccddcc.c',
+      '..c....c..',
+      '..c....c..',
+      '..cc..cc..',
+    ]
+  },
+  polarhunter: {
+    p: { c:'#3a8ad8', i:'#dff5ff', w:'#ffffff', e:'#0a2a45', b:'#2a5a9a', y:'#bfe6ff', A:'#6ee7ff' },
+    r: [
+      '..AAAAAAAA..',
+      '..cciiiicc..',
+      '.ciweeweic..',
+      '.ciiiiiiiic.',
+      '..ciiwwic...',
+      '..cdddddc...',
+      '.ccdddddcc..',
+      'c.ccd ddc.c.',
+      '..c.....c...',
+      '..c.....c...',
+      '..cc...cc...',
+    ]
+  },
+  wintergod: {
+    p: { c:'#1a4a8a', i:'#dff5ff', w:'#ffffff', e:'#0a1a35', b:'#0a2a5a', y:'#bfe6ff', A:'#ffd866', g:'#6ee7ff' },
+    r: [
+      '..AAAAAAAA..',
+      '..gcciiiicg.',
+      '.gciweeweicg',
+      '.ciiiiiiiic.',
+      '..ciiwwiic..',
+      '..cddddddc..',
+      '.ccddddddcc.',
+      'c.ccd..dcc.c',
+      '..c......c..',
+      '..c......c..',
+      '..cc....cc..',
+    ]
+  },
+  templar: {
+    p: { a:'#ffd866', w:'#fff6cf', s:'#e8d8a0', e:'#5a4a1a', d:'#b8860b', f:'#f0c8a0', g:'#c8a83a' },
+    r: [
+      '..aaaaaa..',
+      '.asassasa.',
+      '.aSSSSSSa.',
+      '.aSwwwwSa.',
+      '.aSweewSa.',
+      '.aSwwwwSa.',
+      'aSSSggSSSa',
+      'aSddddddSa',
+      '.aSffffSa.',
+      '.aSf..fSa.',
+      '..aa..aa..',
+    ]
+  },
+  holyfortress: {
+    p: { a:'#ffd866', w:'#fff6cf', s:'#e8d8a0', e:'#5a4a1a', d:'#b8860b', f:'#f0c8a0', g:'#c8a83a', A:'#ffe94a', S:'#fff0d8' },
+    r: [
+      '..AAAAAAAA..',
+      '.aSSSSSSSSa.',
+      'aSSwwwwwwSSa',
+      'aSweeeeeewSa',
+      'aSwwwwwwwwSa',
+      'aSSSggggSSSa',
+      'aSSddddd dSSa',
+      '.aSffffffSa.',
+      '.aSf....fSa.',
+      '..aa....aa..',
+      '..aa....aa..',
+    ]
+  },
+  judgeknight: {
+    p: { a:'#ffd866', w:'#fff6cf', s:'#e8d8a0', e:'#5a4a1a', d:'#9f6eff', f:'#f0c8a0', g:'#c86eff', A:'#c06eff', S:'#fff0d8' },
+    r: [
+      '..AAAAAAAA..',
+      '.aSSSSSSSSa.',
+      'aSSwwwwwwSSa',
+      'aSweeeeeewSa',
+      'aSwwwwwwwwSa',
+      'aSSSggggSSSa',
+      'aSSddddd dSSa',
+      '.aSffffffSa.',
+      '.aSf....fSa.',
+      '..aa....aa..',
+      '..aa....aa..',
+    ]
+  },
+  plaguewitch: {
+    p: { g:'#5a8a3a', d:'#2a4a18', e:'#0a1808', y:'#b8e84a', P:'#9f3adf', c:'#7ec850', p:'#6a4a8a' },
+    r: [
+      '...pppp...',
+      '..phhhhp..',
+      '.pheeehp..',
+      '.phegehp..',
+      '.phggghp..',
+      'ppggddggpp',
+      '.pgyyyygp.',
+      '..pggggp..',
+      '..p....p..',
+      '..p....p..',
+      '..pp..pp..',
+    ]
+  },
+  plaguemother: {
+    p: { g:'#3a6a2a', d:'#1a3a18', e:'#0a1808', y:'#b8e84a', P:'#9f3adf', c:'#7ec850', p:'#5a3a7a', A:'#c06eff' },
+    r: [
+      '..AAAAAAAA..',
+      '..pppppppp..',
+      '.ppheeeeehpp.',
+      '.phegegehp.',
+      '.phggggghp.',
+      'ppggddggpp.',
+      'pgyyyyyypg.',
+      '.pgyyyygp..',
+      '..pggggp...',
+      '..p....p...',
+      '..pp..pp...',
+    ]
+  },
+  rotqueen: {
+    p: { g:'#2a5a1a', d:'#0a2a08', e:'#0a1808', y:'#9be84a', P:'#c06eff', c:'#5ab83a', p:'#7a3a9a', A:'#c06eff', s:'#d06eff' },
+    r: [
+      '..ssAAAAss..',
+      '..pppppppp..',
+      '.ppheeeeehpp.',
+      '.phegegehp.',
+      '.phggggghp.',
+      'ppggddggpp.',
+      'pgyyyyyypg.',
+      '.pgyyyygp..',
+      '..pggggp...',
+      '..p....p...',
+      '..pp..pp...',
+    ]
+  },
+  bonearcher: {
+    p: { w:'#e8e8d8', d:'#b8b8a8', e:'#1a1a1a', b:'#8a6d3b', r:'#ff5050', y:'#ffd866' },
+    r: [
+      '...wwww...',
+      '..wwwwww..',
+      '..weewew..',
+      '..wwwwww..',
+      '...wddw...',
+      '..wwwwww..',
+      'ww.www.ww.',
+      'w..www..w.',
+      '...wbw....',
+      '...www....',
+      '...w.w....',
+      '...w.w....',
+    ]
+  },
+  bonesniper: {
+    p: { w:'#f0f0e0', d:'#c0c0b0', e:'#1a1a1a', b:'#b8860b', r:'#ff3030', y:'#ffd866', A:'#ffd866' },
+    r: [
+      '....AAAA....',
+      '...wwwwww...',
+      '..wwwwwwww..',
+      '..weewewew..',
+      '..wwwwwwww..',
+      '...wddddw...',
+      '..wwwwwwww..',
+      'ww..wwww..ww',
+      'w...wbw...w.',
+      '....www.....',
+      '....w.w.....',
+      '....w.w.....',
+    ]
+  },
+  undeadhunter: {
+    p: { w:'#d8d8c8', d:'#a0a090', e:'#0a0a0a', b:'#8a6d3b', r:'#ff3030', y:'#c06eff', A:'#c06eff', s:'#9f3adf' },
+    r: [
+      '....ssss....',
+      '...wwwwww...',
+      '..wwwwwwww..',
+      '..weewewew..',
+      '..wwwwwwww..',
+      '...wddddw...',
+      '..wwwwwwww..',
+      'ww..wwww..ww',
+      'w...wbw...w.',
+      '....www.....',
+      '....w.w.....',
+      '....w.w.....',
+    ]
+  },
+  // —— P3.1 第二批新随从精灵 ——
+  lightpriest: {
+    p: { g:'#ffe680', w:'#fff6cf', y:'#ffd23f', e:'#ffffff', d:'#c0a040', A:'#ffd866' },
+    r: [
+      '...gggg...',
+      '..gwwwwg..',
+      '.gwewewg..',
+      '.gwwwwwg..',
+      '..gddddg..',
+      '.AwwwwwwA.',
+      '.AwewewwA.',
+      '.AwwwwwwA.',
+      '..g..g.g..',
+      '..g..g.g..',
+      '..gg.gg...',
+    ]
+  },
+  lightoracle: {
+    p: { g:'#ffd866', w:'#ffffff', y:'#ffd23f', e:'#ffe680', d:'#c0a040', A:'#fff6cf', s:'#ffe680' },
+    r: [
+      '..AAAAAAAA..',
+      '..gwwwwwwg..',
+      '.gwewewewg..',
+      '.gwwwwwwwg..',
+      '..gdddddg..',
+      'AAwwwwwwwAA.',
+      'AweweewewA..',
+      'AAwwwwwwwAA.',
+      '..g..g..g..',
+      '..g..g..g..',
+      '..gg.gg.g..',
+    ]
+  },
+  pathjudge: {
+    p: { g:'#c0a040', w:'#ffe680', y:'#ffd23f', e:'#ffffff', d:'#8a6a20', A:'#ffd866', s:'#ff9040' },
+    r: [
+      '..AAAAAAAA..',
+      '..gssssssg..',
+      '.gsewewesg..',
+      '.gsssssssg..',
+      '..gdddddg..',
+      'AAwwwwwwwAA.',
+      'AweweewewA..',
+      'AAwwwwwwwAA.',
+      '..s..s..s..',
+      '..s..s..s..',
+      '..ss.ss.s..',
+    ]
+  },
+  icegolem: {
+    p: { i:'#6ee7ff', b:'#bfe6ff', d:'#3a8acc', e:'#ffffff', w:'#dff2ff', s:'#6ea8ff' },
+    r: [
+      '..iiiiii..',
+      '.ibbbbbbi.',
+      '.ibebwebwi',
+      '.ibbbbbbbi',
+      'ibdddddbi.',
+      'ibbssbbbi.',
+      '.ibbbbbbi.',
+      '..ii..ii..',
+      '..ii..ii..',
+      '..ii..ii..',
+    ]
+  },
+  glacierpull: {
+    p: { i:'#6ee7ff', b:'#dff2ff', d:'#2a6aaa', e:'#ffffff', w:'#ffffff', s:'#6ea8ff', A:'#bfe6ff' },
+    r: [
+      '..AAAAAAAA..',
+      '.iiiiiiiiii.',
+      '.ibbbbbbbbi.',
+      'ibebwwwebi..',
+      'ibbbbbbbbi..',
+      'ibbssssbbi..',
+      '.ibbbbbbi...',
+      '..iii..iii..',
+      '..iii..iii..',
+      '..iii..iii..',
+    ]
+  },
+  iceexecutioner: {
+    p: { i:'#6ea8ff', b:'#bfe6ff', d:'#1a4a8a', e:'#ffffff', w:'#dff2ff', s:'#3a6acc', A:'#6ee7ff' },
+    r: [
+      '..AAAAAAAA..',
+      '.iiiiiiiiii.',
+      '.ibbbbbbbbi.',
+      'ibebwwwebi..',
+      'ibbdddddbi..',
+      'ibssAAAAbi..',
+      '.ibbbbbbi...',
+      '..iii..iii..',
+      '..iii..iii..',
+      '..iii..iii..',
+    ]
+  },
+  windsong: {
+    p: { l:'#6ea8ff', b:'#bfe6ff', e:'#ffffff', w:'#dff2ff', d:'#3a6aaa', s:'#9fd8ff' },
+    r: [
+      '....ll....',
+      '...lbbl...',
+      '..lbewbl..',
+      '..lbbbbl..',
+      '.lbddddbl.',
+      '.lbssssbl.',
+      '..lbbbbl..',
+      '...ll.ll..',
+      '....l.l...',
+      '....l.l...',
+    ]
+  },
+  windmaiden: {
+    p: { l:'#9fd8ff', b:'#dff2ff', e:'#ffffff', w:'#ffffff', d:'#4a8acc', s:'#bfe6ff', A:'#6ea8ff' },
+    r: [
+      '..AAAAAAAA..',
+      '...llllll...',
+      '..lbwwwwbl..',
+      '..lbewebl...',
+      '.lbdddddbl..',
+      '.lbssssbl...',
+      '..lbbbbbl...',
+      '...ll.ll....',
+      '....l.l.....',
+      '....l.l.....',
+    ]
+  },
+  stormsinger: {
+    p: { l:'#6ea8ff', b:'#bfe6ff', e:'#ffffff', w:'#dff2ff', d:'#2a4a8a', s:'#b08aff', A:'#9fd8ff' },
+    r: [
+      '..AAAAAAAA..',
+      '...llllll...',
+      '..lbwwwwbl..',
+      '..lbewebl...',
+      '.lbdddddbl..',
+      '.lbssssbl...',
+      '..lbbbbbl...',
+      '...ll.ll....',
+      '....l.l.....',
+      '....l.l.....',
+    ]
+  },
+  corruptbeast: {
+    p: { g:'#7ec850', d:'#4a8a2a', e:'#0a0a0a', b:'#5ab83a', o:'#9be84a', t:'#3a6a1a' },
+    r: [
+      '..gggggg..',
+      '.gbbbbbbg.',
+      '.gbebeebg.',
+      '.gbbbbbbg.',
+      'gbbddddbbg',
+      'gbbotttobg',
+      '.gbbbbbbg.',
+      '..gg.gg..',
+      '..gg.gg..',
+      '..gg.gg..',
+    ]
+  },
+  corrupttyrant: {
+    p: { g:'#5ab83a', d:'#3a6a1a', e:'#0a0a0a', b:'#7ec850', o:'#9be84a', t:'#2a4a0a', A:'#c8ff4a' },
+    r: [
+      '.ggggggggg.',
+      'gbbbbbbbb g',
+      'gbebebeebg.',
+      'gbbbbbbbb g',
+      'gbbdddddb g',
+      'gbbotttobg.',
+      '.gbbbbbbg..',
+      '..gg.gg.g..',
+      '..gg.gg.g..',
+      '..gg.gg.g..',
+    ]
+  },
+  plaguecolossus: {
+    p: { g:'#4a8a2a', d:'#2a4a0a', e:'#0a0a0a', b:'#5ab83a', o:'#7ec850', t:'#1a3a08', A:'#9be84a' },
+    r: [
+      'AAAAAAAAAAA',
+      'gbbbbbbbbbg',
+      'gbebebeebg.',
+      'gbbbbbbbbbg',
+      'gbbodddobg.',
+      'gbboooobg..',
+      '.gbbbbbbg..',
+      '..gg.gg.g..',
+      '..gg.gg.g..',
+      '..gg.gg.g..',
+    ]
+  },
+  deathcleric: {
+    p: { w:'#a8c0d0', d:'#6a8a9a', e:'#0a0a0a', b:'#c0d0d8', y:'#c06eff', A:'#a8c0d0', s:'#7ec850' },
+    r: [
+      '...wwww...',
+      '..wwwwww..',
+      '..wewwew..',
+      '..wwwwww..',
+      '...wddw...',
+      '.AwsssswA.',
+      '.AweweewA.',
+      '.AwwwwwwA.',
+      '...w..w...',
+      '...w..w...',
+      '..ww..ww..',
+    ]
+  },
+  bonepriest: {
+    p: { w:'#c0d0d8', d:'#8aa0b0', e:'#0a0a0a', b:'#dff2ff', y:'#c06eff', A:'#bfe6ff', s:'#7ec850' },
+    r: [
+      '..AAAAAAAA..',
+      '..wwwwwwww..',
+      '.wwewwweww..',
+      '.wwwwwwwwww.',
+      '..wddddddw..',
+      'AAwssssswAA.',
+      'AAweweewAA..',
+      'AAwwwwwwAA..',
+      '...w..w.....',
+      '...w..w.....',
+      '..ww..ww....',
+    ]
+  },
+  deathhighpriest: {
+    p: { w:'#a8c0d0', d:'#5a7a8a', e:'#0a0a0a', b:'#c06eff', y:'#9f3adf', A:'#d8b0ff', s:'#7ec850' },
+    r: [
+      '..AAAAAAAA..',
+      '..wwwwwwww..',
+      '.wwewwweww..',
+      '.wwwwwwwwww.',
+      '..wddddddw..',
+      'AAysssssyAA.',
+      'AAyeweeyAA..',
+      'AAyyyyyyAA..',
+      '...w..w.....',
+      '...w..w.....',
+      '..ww..ww....',
+    ]
+  },
+  emberbound: {
+    p: { r:'#ff6a2a', O:'#ff8c4a', Y:'#ffd23f', e:'#ffffff', d:'#8a3a1a', f:'#f0c8a0', k:'#2a1008' },
+    r: [
+      '...kkkk...',
+      '..krrrrk..',
+      '.kreOerOk.',
+      '.krrrrrrk.',
+      '..kdddkk..',
+      'kOOOOOOk..',
+      'kOYfffYOk.',
+      'kOffffoOk.',
+      '.kOOOOk...',
+      '..kkkk....',
+    ]
+  },
+  flamewarden: {
+    p: { r:'#ff6a2a', O:'#ff8c4a', Y:'#ffd23f', e:'#ffffff', d:'#8a3a1a', f:'#f0c8a0', k:'#1a0a04', A:'#ffd866' },
+    r: [
+      '..AAAAAAAA..',
+      '..krrrrrrk..',
+      '.kreOerOrk..',
+      '.krrrrrrrk..',
+      '..kdddddkk..',
+      'kOOOOOOOOk..',
+      'kOYffffYOk..',
+      'kOfffffoOk..',
+      '.kOOOOOOk...',
+      '..kkkkkk....',
+    ]
+  },
+  embervessel: {
+    p: { r:'#9f3adf', O:'#d06eff', Y:'#ffd23f', e:'#ffffff', d:'#5a1a3a', f:'#f0c8a0', k:'#2a0a1a', A:'#c06eff' },
+    r: [
+      '..AAAAAAAA..',
+      '..krrrrrrk..',
+      '.kreOerOrk..',
+      '.krrrrrrrk..',
+      '..kdddddkk..',
+      'kOOOOOOOOk..',
+      'kOYffffYOk..',
+      'kOYYYYYYOk..',
+      '.kOOOOOOk...',
+      '..kkkkkk....',
+    ]
+  },
+  // —— P2.5 Union 合体超随从精灵（金色光环风格）——
+  union_deathguard: {
+    p: { w:'#e8e8d8', d:'#b8b8a8', e:'#0a0a0a', A:'#ffd866', r:'#ff3030', y:'#c06eff', s:'#5fe88a' },
+    r: [
+      '..AAAAAAAA..',
+      '...wwwwww...',
+      '..wewwewww..',
+      '..wwwwwwww..',
+      'AAwwddwwAA..',
+      'AwsswwsswA..',
+      'AwewwwwwA...',
+      'AAwwwwwwAA..',
+      '...w..w.....',
+      '..ww..ww....',
+    ]
+  },
+  union_stormfire: {
+    p: { r:'#e3401f', O:'#ff8c1a', Y:'#ffd23f', e:'#ffffff', l:'#6ea8ff', A:'#ffd866', s:'#9fd8ff' },
+    r: [
+      '..AAAAAAAA..',
+      '..rllllllr..',
+      '.rlOOOOOOlr.',
+      '.rleOYlOelr.',
+      'rlOdddddolr.',
+      'rlOOOOOOOlr.',
+      '.rlYYYYYlr..',
+      '..rllllllr..',
+      '..rr..rr....',
+      '..rr..rr....',
+    ]
+  },
+  union_glacialwall: {
+    p: { i:'#6ee7ff', b:'#bfe6ff', d:'#3a8acc', e:'#ffffff', w:'#dff2ff', s:'#6ea8ff', A:'#ffd866', g:'#8a8a96' },
+    r: [
+      '..AAAAAAAA..',
+      '.iiiiiiiiii.',
+      '.ibbbggbbbi.',
+      'ibebwwwebgi.',
+      'ibbdddddbi..',
+      'ibbssssbbi..',
+      '.ibbbbbbi...',
+      '..iii..iii..',
+      '..iii..iii..',
+      '..iii..iii..',
+    ]
+  },
+  union_swarmhunt: {
+    p: { w:'#5a5a6a', d:'#3a3a4a', e:'#0a0a0a', r:'#ff6a2a', Y:'#ffd23f', A:'#ffd866', s:'#5fe88a', y:'#c06eff' },
+    r: [
+      '..AAAAAAAA..',
+      '...wwwwww...',
+      '..weywweyw..',
+      '..wwwwwwww..',
+      'AAwddddwwAA.',
+      'AwsrrrrrswA.',
+      'AweYYYYewA..',
+      'AAwwwwwwAA..',
+      '...w..w.....',
+      '..ww..ww....',
+    ]
+  },
+  union_lifedeath: {
+    p: { g:'#7ec850', s:'#5ab83a', w:'#ffe680', e:'#ffffff', d:'#4a8a2a', A:'#ffd866', b:'#bfe6ff' },
+    r: [
+      '..AAAAAAAA..',
+      '...gssgww...',
+      '..gsewsgbw..',
+      '..gssssgbw..',
+      'AAgddddgbAA.',
+      'AgsssssgbA..',
+      'AgswwwsgbA..',
+      'AAgsssggAA..',
+      '...g..g.....',
+      '..gg..gg....',
+    ]
+  },
+  union_holyblade: {
+    p: { w:'#e8e8d8', d:'#b8b8a8', e:'#0a0a0a', A:'#ffd866', g:'#ffe680', y:'#c06eff', s:'#5fe88a', b:'#fff6cf' },
+    r: [
+      '..AAAAAAAA..',
+      '...wwwwww...',
+      '..wbebwbgw..',
+      '..wwwwwwww..',
+      'AAwddwwdwAA.',
+      'AwsswwsswA..',
+      'AwbwwwwwbA..',
+      'AAwwwwwwAA..',
+      '...w..w.....',
+      '..ww..ww....',
+    ]
+  },
 };
 
 // 关卡怪物变体：沿用像素形状，仅替换调色板

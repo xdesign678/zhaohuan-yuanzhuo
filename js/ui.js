@@ -77,6 +77,17 @@ const UI = (() => {
       case 'gold': info = { icon: 'coin', title: '战利品袋', tag: '补给', desc: `立即获得 ${Math.round(30 * rm)} 金币` }; break;
       case 'rage': info = { icon: 'icon_banner', title: '血怒药剂', tag: '补给', desc: '随从伤害 +30%，持续 30 秒', gold: true }; break;
       case 'boom': info = { icon: 'bomb', title: '震爆符咒', tag: '补给', desc: rm > 1 ? `立即震爆周围的敌人（威力 ×${rm}）` : '立即震爆周围的敌人' }; break;
+      case 'chestvoucher': info = { icon: 'chest', title: '宝箱券', tag: '补给', desc: '立即开启一个宝箱，获得随机强化', gold: true }; break;
+    // P2.8：数量 vs 质量取舍轴
+    case 'tradeoff': {
+      const TP = BALANCE.tradeoff;
+      if (opt.key === 'legion') info = { icon: 'icon_banner', title: '军团之路', tag: '取 舍', desc: `+1 召唤槽，但全体随从伤害 -${Math.round(TP.legionDmgPenalty * 100)}%`, gold: true, rarity: opt.rarity };
+      else if (opt.key === 'elite') info = { icon: 'icon_banner', title: '精锐之路', tag: '取 舍', desc: `召唤槽 -1（至少 ${TP.eliteMinSlots}），在场随从全体 +${Math.round(TP.eliteDmgBonus * 100)}% 伤害`, gold: true, rarity: opt.rarity };
+      else if (opt.key === 'solo') info = { icon: 'icon_banner', title: '独宠之路', tag: '取 舍', desc: `仅剩 1 只随从（选择保留哪只），该随从体型 +${Math.round((TP.soloSizeMul - 1) * 100)}%、伤害 ×${TP.soloDmgMul}、攻速 +${Math.round(TP.soloAtkBonus * 100)}%`, gold: true, rarity: opt.rarity };
+      else info = { icon: 'icon_banner', title: '取舍', tag: '取舍', desc: '未知取舍' };
+      if (opt.rarity) info.rarity = opt.rarity;
+      return info;
+    }
       default: info = { icon: 'gem', title: '经验结晶', tag: '补给', desc: `立即获得 ${Math.round(15 * rm)} 点经验` };
     }
     if (opt.rarity) info.rarity = opt.rarity;
@@ -91,6 +102,7 @@ const UI = (() => {
   }
   function nextLevelOrClose() {
     if (G.pendingLv > 0) showLevelUp(buildOptions());
+    else if (G.state === 'solopick' || G.state === 'sacrifice') $('levelup').classList.add('hidden');
     else closeLevelUp();
   }
   function showLevelUp(opts) {
@@ -230,6 +242,18 @@ const UI = (() => {
   function hideEvoPick() {
     $('evopick').classList.add('hidden');
   }
+
+  // ---------- P4.1 死神覆盖层：离开战场 / 继续搜刮 ----------
+  function showDeathPrompt() {
+    const ov = $('deathov');
+    if (!ov) return;
+    const leaveBtn = $('deathleave');
+    const contBtn = $('deathcontinue');
+    // 重绑按钮（避免重复监听）
+    leaveBtn.onclick = () => { Sfx.click(); ov.classList.add('hidden'); chooseDeathLeave(); };
+    contBtn.onclick = () => { Sfx.click(); ov.classList.add('hidden'); chooseDeathContinue(); };
+    ov.classList.remove('hidden');
+  }
   function makeEvoCard(item, form, icon, name, desc, recommend) {
     const c = el('button', 'card evocard' + (form === 'a' ? ' formA' : ' formB'));
     const img = document.createElement('img');
@@ -244,6 +268,49 @@ const UI = (() => {
     c.appendChild(body);
     c.addEventListener('click', () => { Sfx.click(); applyEvoChoice(item, form); });
     return c;
+  }
+
+  // ---------- P2.5 Union 合体确认 ----------
+  function showUnionPick(recipe) {
+    const dA = SUMMON_DEFS[recipe.a], dB = SUMMON_DEFS[recipe.b], dR = SUMMON_DEFS[recipe.result];
+    const wrap = $('unioncards');
+    wrap.innerHTML = '';
+    $('uniontitle').textContent = '★ 合 体 仪 式 ★';
+    $('unionsub').textContent = recipe.name + '：' + recipe.desc;
+    // 配对展示卡
+    const card = el('div', 'card unioncard');
+    const row = el('div', 'unionrow');
+    const imgA = document.createElement('img');
+    imgA.src = spriteURL(dA.evolved ? dA.evoIcon : dA.icon, 48);
+    imgA.alt = '';
+    row.appendChild(imgA);
+    row.appendChild(el('div', 'unionplus', '✚'));
+    const imgB = document.createElement('img');
+    imgB.src = spriteURL(dB.evolved ? dB.evoIcon : dB.icon, 48);
+    imgB.alt = '';
+    row.appendChild(imgB);
+    row.appendChild(el('div', 'unionplus', '➜'));
+    const imgR = document.createElement('img');
+    imgR.src = spriteURL(dR.icon, 56);
+    imgR.alt = '';
+    row.appendChild(imgR);
+    card.appendChild(row);
+    card.appendChild(el('div', 'cdesc', dA.name + ' + ' + dB.name + ' → ' + dR.name));
+    card.appendChild(el('div', 'cdesc', '合体后占 1 槽，腾出 1 空位，数值 ×1.3'));
+    wrap.appendChild(card);
+    // 确认 / 取消
+    const btns = el('div', 'unionbtns');
+    const okBtn = el('button', 'bigbtn', '确认合体');
+    okBtn.addEventListener('click', () => { Sfx.click(); applyUnionChoice(recipe); });
+    btns.appendChild(okBtn);
+    const noBtn = el('button', 'bigbtn dim', '取消');
+    noBtn.addEventListener('click', () => { Sfx.click(); resumeAfterUnionPick(); });
+    btns.appendChild(noBtn);
+    wrap.appendChild(btns);
+    $('unionpick').classList.remove('hidden');
+  }
+  function hideUnionPick() {
+    $('unionpick').classList.add('hidden');
   }
 
   // ---------- 宝箱 ----------
@@ -263,10 +330,10 @@ const UI = (() => {
   function updateSummonBar() {
     const bar = $('summonbar');
     bar.innerHTML = '';
-    for (const s of G.summons) {
+    G.summons.forEach((s, idx) => {
       const d = SUMMON_DEFS[s.key];
       const clanDef = CLAN_DEFS[d.clan];
-      const ic = el('div', 'sicon' + (s.evolved ? ' evolved' : ''));
+      const ic = el('div', 'sicon' + (s.evolved ? ' evolved' : '') + (s.clvl >= CLVL_MAX && FEATURES.sacrifice ? ' sacready' : ''));
       if (clanDef) {
         // 进化金色边框优先于系别色（系别信息由角标圆点承载）
         if (!s.evolved) ic.style.borderColor = clanDef.color;
@@ -280,8 +347,88 @@ const UI = (() => {
       ic.appendChild(img);
       ic.appendChild(el('span', 'slv', s.evolved ? (s.evoForm === 'b' ? 'B★' : '★') : 'L' + s.lvl));
       ic.appendChild(el('span', 'cxlv' + (s.clvl >= CLVL_MAX ? ' max' : ''), s.clvl));
+      // P2.6：满级随从长按/右键弹出献祭面板
+      if (FEATURES.sacrifice && s.clvl >= CLVL_MAX) {
+        let pressTimer = null;
+        ic.addEventListener('pointerdown', e => {
+          pressTimer = setTimeout(() => { pressTimer = null; openSacrificePanel(idx); }, 500);
+        });
+        ic.addEventListener('pointerup', () => { if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; } });
+        ic.addEventListener('pointerleave', () => { if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; } });
+        ic.addEventListener('contextmenu', e => { e.preventDefault(); openSacrificePanel(idx); });
+      }
       bar.appendChild(ic);
+    });
+  }
+
+  // ---------- P2.7 随从 AI 三档指令按钮 ----------
+  let lastStance = '';
+  function updateStanceBtn() {
+    const btn = $('stancebtn');
+    if (!btn) return;
+    if (G.state !== 'playing') { btn.classList.add('hidden'); return; }
+    btn.classList.remove('hidden');
+    if (G.stance === lastStance) return;
+    lastStance = G.stance;
+    const def = BALANCE.stance[G.stance];
+    btn.textContent = def.icon;
+    btn.title = '随从指令：' + def.label + '（Tab 切换）';
+    btn.dataset.stance = G.stance;
+  }
+
+  // ---------- P2.6 献祭面板 ----------
+  function showSacrifice(idx) {
+    const s = G.summons[idx];
+    if (!s) { closeSacrificePanel(); return; }
+    const d = SUMMON_DEFS[s.key];
+    const ov = $('sacov');
+    $('sactitle').textContent = '献祭 ' + d.name;
+    $('sacdesc').innerHTML = `将 <b>${d.name}</b>（战斗等级 ${s.clvl}）献祭，化作星光助力全军。<br>此操作不可撤销。`;
+    const wrap = $('saccards');
+    wrap.innerHTML = '';
+    const opts = [
+      { id: 'a', icon: '✦', name: '大招充能', desc: '全队大招立即充能至满' },
+      { id: 'b', icon: '⚔', name: '全队爆发', desc: `全体随从伤害+攻速 +${Math.round(BALANCE.sacrifice.burstDmgMul * 100 - 100)}%，持续 ${BALANCE.sacrifice.burstDur} 秒` },
+      { id: 'c', icon: '◆', name: '腾位强化', desc: `移除该随从空出 1 槽，本局全队伤害永久 +${s.clvl * 3}%` },
+    ];
+    for (const o of opts) {
+      const c = el('button', 'card saccard');
+      c.appendChild(el('div', 'sacicon', o.icon));
+      c.appendChild(el('span', 'cardtitle', o.name));
+      c.appendChild(el('span', 'carddesc', o.desc));
+      c.addEventListener('click', () => { Sfx.click(); applySacrifice(idx, o.id); });
+      wrap.appendChild(c);
     }
+    ov.classList.remove('hidden');
+  }
+  function hideSacrifice() {
+    const ov = $('sacov');
+    if (ov) ov.classList.add('hidden');
+  }
+
+  // ---------- P2.8 独宠之路：选择保留哪只随从 ----------
+  function showSoloPick() {
+    const ov = $('solov');
+    const wrap = $('solocards');
+    wrap.innerHTML = '';
+    $('solodesc').textContent = '独宠之路：选择一只随从保留，其余将被移除。保留的随从将大幅强化。';
+    G.summons.forEach((s, idx) => {
+      const d = SUMMON_DEFS[s.key];
+      const c = el('button', 'card solocard');
+      const img = document.createElement('img');
+      img.src = spriteURL(s.isB() ? d.evoBIcon : (s.evolved ? d.evoIcon : d.icon), 36);
+      c.appendChild(img);
+      c.appendChild(el('span', 'cardtitle', d.name));
+      const info = 'Lv' + s.lvl + ' · CLv' + s.clvl + (s.evolved ? ' ★' : '');
+      c.appendChild(el('span', 'carddesc', info));
+      c.addEventListener('click', () => { Sfx.click(); applySoloChoice(idx); });
+      wrap.appendChild(c);
+    });
+    ov.classList.remove('hidden');
+  }
+  function hideSoloPick() {
+    const ov = $('solov');
+    if (ov) ov.classList.add('hidden');
   }
 
   function fmtTime(t) {
@@ -441,8 +588,9 @@ const UI = (() => {
     updatePactBar();
     updateMutationBar();
     updateBondsPanel();
+    updateStanceBtn();
     const hasUlt = G.summons.some(s => s.clvl >= CLVL_MAX);
-    const key = `${G.time | 0}|${G.kills}|${G.xp | 0}|${G.level}|${G.goldRun}|${G.ultCharge}|${hasUlt ? 1 : 0}|${(G.pacts||[]).join(',')}`;
+    const key = `${G.time | 0}|${G.kills}|${G.xp | 0}|${G.level}|${G.goldRun}|${G.ultCharge}|${hasUlt ? 1 : 0}|${(G.pacts||[]).join(',')}|${G.curse||0}|${G.hyper?1:0}`;
     if (key === lastHud) return;
     lastHud = key;
     $('timer').textContent = fmtTime(G.time);
@@ -450,6 +598,18 @@ const UI = (() => {
     $('goldhud').textContent = '◆ ' + G.goldRun;
     $('lvltext').textContent = 'Lv ' + G.level;
     $('xpfill').style.width = Math.min(100, G.xp / xpNeed(G.level) * 100) + '%';
+    // P4.0 诅咒等级 HUD 标记（含祭坛叠加后的总 G.curse）
+    const cm = $('cursemark');
+    if (cm) {
+      if (G.curse > 0) { cm.classList.remove('hidden'); cm.textContent = '☠' + G.curse; }
+      else cm.classList.add('hidden');
+    }
+    // P4.2 Hyper 档 HUD 标记
+    const hm = $('hypermark');
+    if (hm) {
+      if (G.hyper) { hm.classList.remove('hidden'); hm.textContent = '⚡Hyper'; }
+      else hm.classList.add('hidden');
+    }
     // 大招按钮：任一随从战斗等级 10 级后出现，击杀攒怒气
     const ub = $('ultbtn');
     if (!hasUlt) {
@@ -493,6 +653,13 @@ const UI = (() => {
     }
     if (G.endless && G.mutations && G.mutations.length) {
       extra += `<div class="statrow"><span>变异因子</span><b style="font-size:12px;color:#ff5fa0">${G.mutations.length} 重</b></div>`;
+    }
+    // P4.0/P4.2 结算显示诅咒与 Hyper
+    if (G.curseLevel > 0) {
+      extra += `<div class="statrow"><span>诅咒等级</span><b style="color:#ff5fa0">☠ ${G.curseLevel}</b></div>`;
+    }
+    if (G.hyper) {
+      extra += `<div class="statrow"><span>Hyper 模式</span><b style="color:#ffd866">⚡ 开启</b></div>`;
     }
     return `
       <div class="statrow"><span>关卡</span><b>${STAGE_DEFS[G.stageKey].name}${G.endless ? ' · 无尽' : ''}</b></div>
@@ -544,9 +711,55 @@ const UI = (() => {
   // ---------- 菜单 / 商店 / 图鉴 ----------
   let selStage = 'graveyard';
   let endlessOn = false;
+  let selCurse = 0;     // P4.0 诅咒等级选择
+  let hyperOn = false;  // P4.2 Hyper 档开关
 
   function stageLocked(key) {
     return !Unlocks.contentAvailable('stage', key);
+  }
+
+  // P4.0 诅咒解锁等级：Save.counter('curseUnlocked') 记录最高已解锁级
+  function maxCurseUnlocked() {
+    return Math.min(BALANCE.p4.curse.maxLevel, Save.counter('curseUnlocked'));
+  }
+
+  // P4.0 诅咒选择条：仅在通关任意关卡后显示
+  function refreshCurseBar() {
+    const bar = $('cursebar');
+    if (!bar) return;
+    const anyCleared = STAGE_ORDER.some(k => Save.stageCleared(k));
+    if (!anyCleared) { bar.classList.add('hidden'); return; }
+    bar.classList.remove('hidden');
+    const maxLvl = maxCurseUnlocked();
+    if (selCurse > maxLvl) selCurse = maxLvl;
+    bar.innerHTML = '';
+    const label = el('span', 'curselabel', '诅咒等级');
+    bar.appendChild(label);
+    for (let i = 0; i <= BALANCE.p4.curse.maxLevel; i++) {
+      const btn = el('button', 'cursebtn' + (i <= maxLvl ? '' : ' locked') + (i === selCurse ? ' sel' : ''));
+      btn.textContent = i === 0 ? '0' : String(i);
+      btn.title = i === 0 ? '无诅咒' : (i <= maxLvl ? '诅咒 ' + i + ' 级' : '未解锁（以诅咒 ' + (i - 1) + ' 通关解锁）');
+      if (i <= maxLvl) {
+        btn.addEventListener('click', () => { Sfx.click(); selCurse = i; refreshCurseBar(); });
+      } else {
+        btn.addEventListener('click', () => { Sfx.click(); banner('需以诅咒 ' + (i - 1) + ' 级通关任意关卡来解锁', 1); });
+      }
+      bar.appendChild(btn);
+    }
+  }
+
+  // P4.2 Hyper 档按钮：仅在该关卡已通关后显示
+  function refreshHyperBtn() {
+    const btn = $('hyperbtn');
+    if (!btn) return;
+    if (!Save.stageCleared(selStage)) {
+      hyperOn = false;
+      btn.classList.add('hidden');
+      return;
+    }
+    btn.classList.remove('hidden');
+    btn.classList.toggle('on', hyperOn);
+    btn.textContent = hyperOn ? '⚡ Hyper：开' : '⚡ Hyper：关';
   }
 
   function refreshEndlessBtn() {
@@ -595,6 +808,8 @@ const UI = (() => {
       row.appendChild(c);
     }
     refreshEndlessBtn();
+    refreshHyperBtn();    // P4.2 Hyper 档
+    refreshCurseBar();    // P4.0 诅咒选择条
   }
 
   function refreshStarters() {
@@ -603,6 +818,7 @@ const UI = (() => {
     mc.innerHTML = '';
     for (const key in SUMMON_DEFS) {
       const d = SUMMON_DEFS[key];
+      if (d.union) continue; // Union 超随从仅局内合体获得，不作为起始随从展示
       const avail = Unlocks.contentAvailable('summon', key);
       const c = el('button', 'scard' + (avail ? '' : ' gated'));
       if (avail) {
@@ -616,18 +832,22 @@ const UI = (() => {
         const def = Unlocks.defByReward('summon', key);
         c.appendChild(el('span', 'scname', def ? def.name : '???'));
         if (def) c.appendChild(el('div', 'gatehint', '解锁：' + def.desc));
+        else if (d.hidden) c.appendChild(el('div', 'gatehint', '传闻某些战场上游荡着神秘的灵体……'));
       }
       c.addEventListener('click', () => {
         if (!avail) {
           Sfx.click();
           const def = Unlocks.defByReward('summon', key);
-          banner(def ? ('解锁条件：' + def.desc) : ('【' + d.name + '】尚未解锁'), 1);
+          banner(def ? ('解锁条件：' + def.desc) : (d.hidden ? '神秘随从：据说要在冒险中偶遇并驯服' : ('【' + d.name + '】尚未解锁')), 1);
           return;
         }
         Sfx.unlock();
         $('menu').classList.add('hidden');
         $('hud').classList.remove('hidden');
         lastHud = '';
+        // P4.0/P4.2：通过 G 预设变量传递诅咒等级和 Hyper 模式
+        G.presetCurse = selCurse;
+        G.presetHyper = hyperOn;
         startRun(key, selStage, endlessOn, selSpell);
       });
       mc.appendChild(c);
@@ -719,11 +939,14 @@ const UI = (() => {
     wrap.innerHTML = '';
     for (const key in SUMMON_DEFS) {
       const d = SUMMON_DEFS[key];
+      if (d.union) continue;   // P2.5 Union 超随从在合体配方区展示
       const hasBase = Save.hasCodex(key);
       const hasB = Save.hasCodex(key + '_evoB');
       const row = el('div', 'codexrow');
+      // P3.1 隐藏随从：未解锁时名称显示 ???
+      const nameDisplay = (d.hidden && !hasBase && !hasB) ? '？？？？' : d.name;
       row.appendChild(el('div', 'codexcell',
-        `<img src="${spriteURL(d.icon, 36)}"><div class="cxname">${d.name}</div>`));
+        `<img src="${spriteURL(d.icon, 36)}"><div class="cxname">${nameDisplay}</div>`));
       row.appendChild(el('div', 'codexarrow', '➜'));
       // P2.4：图鉴分 A/B 两形态条目
       const evoA = el('div', 'codexcell' + (hasBase ? ' unlocked' : ' locked'));
@@ -736,9 +959,16 @@ const UI = (() => {
         ? `<img src="${spriteURL(d.evoBIcon, 36)}"><div class="cxname evoB">${d.evoBName}</div>`
         : `<div class="cxq">?</div><div class="cxname">？？？</div>`;
       row.appendChild(evoB);
-      const tip = el('div', 'codextip', hasBase || hasB
-        ? (hasBase ? d.evoDesc + ' ' : '') + (hasB ? d.evoBDesc : '')
-        : `${d.name} 满级 + 持有【${PASSIVE_DEFS[d.pair].name}】时可进化`);
+      // P3.1 隐藏随从：未解锁时显示神秘提示
+      let tipText;
+      if (d.hidden && !hasBase && !hasB) {
+        tipText = '？？？？·隐藏随从·特殊条件触发';
+      } else if (hasBase || hasB) {
+        tipText = (hasBase ? d.evoDesc + ' ' : '') + (hasB ? d.evoBDesc : '');
+      } else {
+        tipText = `${d.name} 满级 + 持有【${(PASSIVE_DEFS[d.pair] || { name: '???' }).name}】时可进化`;
+      }
+      const tip = el('div', 'codextip', tipText);
       const box = el('div', 'codexbox');
       box.appendChild(row);
       box.appendChild(tip);
@@ -751,6 +981,33 @@ const UI = (() => {
       box.appendChild(el('div', 'codextip mastery',
         `${title}生涯击杀 ${prog}${mt > 0 ? ` · 伤害 +${mt * 2}%${mt >= 2 ? '，开局战阶 Lv2' : '，开局自带经验'}` : ''}`));
       wrap.appendChild(box);
+    }
+    // P2.5 Union 合体配方区（打问号展示，配方发现文化）
+    if (typeof UNION_RECIPES !== 'undefined' && FEATURES.union) {
+      const header = el('div', 'codexunionheader', '✦ Union 合体配方 ✦');
+      wrap.appendChild(header);
+      for (const r of UNION_RECIPES) {
+        const dA = SUMMON_DEFS[r.a], dB = SUMMON_DEFS[r.b], dR = SUMMON_DEFS[r.result];
+        const hasR = Save.hasCodex(r.result);
+        const box = el('div', 'codexbox unionrecipe' + (hasR ? ' unlocked' : ' locked'));
+        const row = el('div', 'codexrow');
+        const cellA = el('div', 'codexcell');
+        cellA.innerHTML = `<img src="${spriteURL(dA.evoIcon, 32)}"><div class="cxname">${dA.evoName}</div>`;
+        row.appendChild(cellA);
+        row.appendChild(el('div', 'codexarrow', '✚'));
+        const cellB = el('div', 'codexcell');
+        cellB.innerHTML = `<img src="${spriteURL(dB.evoIcon, 32)}"><div class="cxname">${dB.evoName}</div>`;
+        row.appendChild(cellB);
+        row.appendChild(el('div', 'codexarrow', '➜'));
+        const cellR = el('div', 'codexcell' + (hasR ? ' unlocked' : ' locked'));
+        cellR.innerHTML = hasR
+          ? `<img src="${spriteURL(dR.icon, 36)}"><div class="cxname gold">${dR.name}</div>`
+          : `<div class="cxq">?</div><div class="cxname">？？？</div>`;
+        row.appendChild(cellR);
+        box.appendChild(row);
+        box.appendChild(el('div', 'codextip', hasR ? r.desc : '？？？·收集合体符合体后解锁'));
+        wrap.appendChild(box);
+      }
     }
   }
 
@@ -954,6 +1211,8 @@ const UI = (() => {
     $('skillpick').classList.add('hidden');
     $('chestov').classList.add('hidden');
     $('merchantov').classList.add('hidden');
+    const dov = $('deathov');
+    if (dov) dov.classList.add('hidden');
     $('hud').classList.add('hidden');
     $('menu').classList.remove('hidden');
     refreshMenu();
@@ -990,6 +1249,14 @@ const UI = (() => {
       refreshEndlessBtn();
     });
 
+    // P4.2 Hyper 档开关
+    const hb = $('hyperbtn');
+    if (hb) hb.addEventListener('click', () => {
+      Sfx.click();
+      hyperOn = !hyperOn;
+      refreshHyperBtn();
+    });
+
     $('shopbtn').addEventListener('click', () => { Sfx.click(); refreshShop(); $('shopov').classList.remove('hidden'); });
     $('shopclose').addEventListener('click', () => { Sfx.click(); $('shopov').classList.add('hidden'); refreshMenu(); });
     $('codexbtn').addEventListener('click', () => { Sfx.click(); refreshCodex(); $('codexov').classList.remove('hidden'); });
@@ -1010,6 +1277,15 @@ const UI = (() => {
     $('ultbtn').addEventListener('click', () => castUlt());
     $('spellbtn').addEventListener('click', () => castSpell());
     $('pausebtn').addEventListener('click', () => { Sfx.click(); pauseGame(); });
+    // P2.7：随从 AI 三档指令按钮
+    const sb = $('stancebtn');
+    if (sb) sb.addEventListener('click', () => { Sfx.click(); cycleStance(); });
+    // P2.6：献祭面板关闭按钮
+    const sacclose = $('sacclose');
+    if (sacclose) sacclose.addEventListener('click', () => { Sfx.click(); closeSacrificePanel(); });
+    // P2.8：独宠面板取消按钮
+    const soloclose = $('soloclose');
+    if (soloclose) soloclose.addEventListener('click', () => { Sfx.click(); closeSoloPick(); });
     $('resumebtn').addEventListener('click', () => { Sfx.click(); resumeGame(); });
     $('quitbtn').addEventListener('click', () => { Sfx.click(); backToMenu(); });
     $('restartbtn').addEventListener('click', () => { Sfx.click(); backToMenu(); });
@@ -1024,5 +1300,49 @@ const UI = (() => {
     });
   }
 
-  return { init, showLevelUp, showChest, showMerchant, updateSummonBar, updateHUD, updateMutationBar, updateBondsPanel, showOver, pauseGame, togglePause, optionInfo, showSkillPick, hideSkillPick, showEvoPick, hideEvoPick, refreshCodex, refreshQuests, renderOverUnlocks };
+  // ---------- P2.9 奥义卡选择 ----------
+  function showArcanaPick(optIds) {
+    const wrap = $('arcanacards');
+    wrap.innerHTML = '';
+    $('arcanatitle').textContent = '✦ 奥 义 卡 ✦';
+    $('arcanasub').textContent = '选择一张奥义卡，改写本局规则！（单局最多 ' + ARCANUM_MAX_PER_RUN + ' 张）';
+    for (const id of optIds) {
+      const def = ARCANUM_DEFS[id];
+      const c = el('button', 'card arcanacard');
+      const img = document.createElement('img');
+      img.src = spriteURL(def.icon, 48);
+      img.alt = '';
+      const body = el('div');
+      body.appendChild(el('div', null, `<span class="cname">${def.name}</span><span class="ctag">奥义</span>`));
+      body.appendChild(el('div', 'cdesc', def.desc));
+      c.appendChild(img);
+      c.appendChild(body);
+      c.addEventListener('click', () => { Sfx.click(); applyArcana(id); });
+      wrap.appendChild(c);
+    }
+    $('arcanaov').classList.remove('hidden');
+  }
+  function hideArcanaPick() {
+    $('arcanaov').classList.add('hidden');
+  }
+  function updateArcanaBar() {
+    const bar = $('arcanabar');
+    if (!bar) return;
+    bar.innerHTML = '';
+    if (!FEATURES.arcana || !G.arcana || !G.arcana.length) { bar.classList.add('hidden'); return; }
+    bar.classList.remove('hidden');
+    for (const id of G.arcana) {
+      const def = ARCANUM_DEFS[id];
+      if (!def) continue;
+      const ic = el('div', 'arcanahud');
+      ic.title = def.name + '：' + def.desc;
+      const img = document.createElement('img');
+      img.src = spriteURL(def.icon, 22);
+      img.alt = '';
+      ic.appendChild(img);
+      bar.appendChild(ic);
+    }
+  }
+
+  return { init, showLevelUp, showChest, showMerchant, updateSummonBar, updateHUD, updateMutationBar, updateBondsPanel, showOver, pauseGame, togglePause, optionInfo, showSkillPick, hideSkillPick, showEvoPick, hideEvoPick, showUnionPick, hideUnionPick, refreshCodex, refreshQuests, renderOverUnlocks, updateStanceBtn, showSacrifice, hideSacrifice, showSoloPick, hideSoloPick, showArcanaPick, hideArcanaPick, updateArcanaBar, showDeathPrompt };
 })();

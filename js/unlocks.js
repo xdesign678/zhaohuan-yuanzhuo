@@ -30,6 +30,22 @@ const Unlocks = (() => {
     { id: 'u_reaper',     name: '镰灵',       desc: '累计游玩 3 局',           icon: 'reaper',       cond: { type: 'total', counter: 'totalRuns', count: 3 }, reward: { type: 'summon', key: 'reaper' } },
     { id: 'u_queenbee',   name: '蜂后',       desc: '影狼练到满级(4 级)',      icon: 'queenbee',     cond: { type: 'summonLevel', key: 'wolf', lvl: 4 }, reward: { type: 'summon', key: 'queenbee' } },
     { id: 'u_nova',       name: '亡魂冲击',   desc: '单局击杀 3 只精英',       icon: 'bomb',         cond: { type: 'runEvent', event: 'elitesKilled', count: 3 }, reward: { type: 'spell', key: 'nova' } },
+    // ---- P3.1 新随从（11 只常规，2 只隐藏走局内驯服，不在此列）----
+    { id: 'u_flameguard',  name: '炎狱卫士',   desc: '完成火精灵进化',           icon: 'flameguard',  cond: { type: 'summonLevel', key: 'firesprite', evolved: true }, reward: { type: 'summon', key: 'flameguard' }, requires: ['u_golem'] },
+    { id: 'u_pyromancer',  name: '烈焰法师',   desc: '单局击杀 500 个敌人',      icon: 'pyromancer',  cond: { type: 'runEvent', event: 'kills', count: 500 }, reward: { type: 'summon', key: 'pyromancer' }, requires: ['u_flameguard'] },
+    { id: 'u_stormseer',   name: '雷暴先知',   desc: '雷隼练到满级(4 级)',       icon: 'stormseer',   cond: { type: 'summonLevel', key: 'hawk', lvl: 4 }, reward: { type: 'summon', key: 'stormseer' }, requires: ['u_hawk'] },
+    { id: 'u_frostarcher', name: '霜羽射手',   desc: '完成冰龟进化',             icon: 'frostarcher', cond: { type: 'summonLevel', key: 'turtle', evolved: true }, reward: { type: 'summon', key: 'frostarcher' }, requires: ['u_turtle'] },
+    { id: 'u_templar',     name: '圣殿骑士',   desc: '累计通关 2 个关卡',        icon: 'templar',     cond: { type: 'total', counter: 'stageClears', count: 2 }, reward: { type: 'summon', key: 'templar' } },
+    { id: 'u_plaguewitch', name: '瘟疫女巫',   desc: '毒蛙练到 3 级',            icon: 'plaguewitch', cond: { type: 'summonLevel', key: 'frog', lvl: 3 }, reward: { type: 'summon', key: 'plaguewitch' }, requires: ['u_frog'] },
+    { id: 'u_bonearcher',  name: '白骨弓手',   desc: '累计击杀 1000 个敌人',     icon: 'bonearcher',  cond: { type: 'total', counter: 'totalKills', count: 1000 }, reward: { type: 'summon', key: 'bonearcher' }, requires: ['u_orbitblade'] },
+    { id: 'u_lightpriest', name: '圣光祭司',   desc: '完成圣光蝶进化',           icon: 'lightpriest', cond: { type: 'summonLevel', key: 'butterfly', evolved: true }, reward: { type: 'summon', key: 'lightpriest' }, requires: ['u_butterfly'] },
+    { id: 'u_icegolem',    name: '冰晶傀儡',   desc: '石魔像练到满级(4 级)',     icon: 'icegolem',    cond: { type: 'summonLevel', key: 'golem', lvl: 4 }, reward: { type: 'summon', key: 'icegolem' }, requires: ['u_golem'] },
+    { id: 'u_windsong',    name: '风灵歌者',   desc: '单局施放召唤师法术 15 次', icon: 'windsong',    cond: { type: 'runEvent', event: 'spellCasts', count: 15 }, reward: { type: 'summon', key: 'windsong' }, requires: ['u_butterfly'] },
+    { id: 'u_corruptbeast', name: '腐化巨兽',  desc: '蜂后生涯击杀 100',         icon: 'corruptbeast', cond: { type: 'total', counter: 'mastery_queenbee', count: 100 }, reward: { type: 'summon', key: 'corruptbeast' }, requires: ['u_queenbee'] },
+    // ---- 召唤师新法术（W3-A 法术 3→6）----
+    { id: 'u_swap',     name: '灵魂换位',   desc: '单局存活 240 秒',       icon: 'icon_amulet', cond: { type: 'survive', seconds: 240 }, reward: { type: 'spell', key: 'swap' }, requires: ['u_blink'] },
+    { id: 'u_taunt',    name: '嘲讽领域',   desc: '单局击杀 5 只精英',     icon: 'icon_charm',  cond: { type: 'runEvent', event: 'elitesKilled', count: 5 }, reward: { type: 'spell', key: 'taunt' }, requires: ['u_nova'] },
+    { id: 'u_detonate', name: '献祭引爆',   desc: '单局完成 2 次随从进化', icon: 'bomb',        cond: { type: 'runEvent', event: 'evolvedCount', count: 2 }, reward: { type: 'spell', key: 'detonate' }, requires: ['u_nova'] },
     // ---- 关卡（5 关，奖励 type=stage；前置形成 DAG 链）----
     { id: 'u_lava',   name: '熔岩洞窟', desc: '通关暗夜墓园',     icon: 'slime_l',  cond: { type: 'survive', stage: 'graveyard', win: true }, reward: { type: 'stage', key: 'lava' },   requires: ['u_hawk'] },
     { id: 'u_ice',    name: '冰封王座', desc: '通关熔岩洞窟',     icon: 'ghost_i',  cond: { type: 'survive', stage: 'lava', win: true },      reward: { type: 'stage', key: 'ice' },    requires: ['u_lava'] },
@@ -72,6 +88,8 @@ const Unlocks = (() => {
   // ---- 随从专精板：每随从 4 条（生涯击杀 / 满级 / 进化 / 大招次数）----
   for (const key in SUMMON_DEFS) {
     const d = SUMMON_DEFS[key];
+    if (d.union) continue; // Union 超随从不进专精板（合体获得，非常规养成对象）
+    if (d.hidden && !(Save.hasStarter && Save.hasStarter(key))) continue; // 隐藏随从驯服前不泄露
     const base = 'q_spec_' + key + '_';
     QUEST_DEFS.push({ id: base + 1, board: 'spec', summon: key, name: d.name + '·熟练', desc: d.name + '生涯击杀 100', icon: d.icon, cond: { type: 'total', counter: 'mastery_' + key, count: 100 }, gold: 40 });
     QUEST_DEFS.push({ id: base + 2, board: 'spec', summon: key, name: d.name + '·满级', desc: d.name + '练到满级(4 级)', icon: d.icon, cond: { type: 'summonLevel', key: key, lvl: 4 }, gold: 60 });

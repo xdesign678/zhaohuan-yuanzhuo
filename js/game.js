@@ -36,16 +36,67 @@ const G = {
   mutations: [], mutationTimer: 0,
   bench: null,
   perf: { stage: 0, dprScale: 1, reduceText: false, reduceParticles: false, frameSkip: false, degradeEvents: [] },
+  // P2.7 随从 AI 三档指令
+  stance: 'follow', searchMul: 1, followMul: 1,
+  // P2.7 标记集火
+  focusTarget: null, focusT: 0,
+  // P2.6 献祭
+  sacBonusDmg: 0, sacBurstT: 0,
+  // P2.8 数量 vs 质量取舍
+  maxSlots: MAX_SUMMON_SLOTS, tradeoffPicked: null, soloMul: 0,
+  _tauntSpellT: 0, _tauntSpellPos: null,
+  // P3.1b 新增被动相关全局乘子
+  critChance: 0, areaMulV: 1, cdrV: 1, armorV: 0, goldMulV: 1, revivaCharges: 0, revivaUsed: 0,
+  // P2.9 奥义卡
+  arcana: [], arcanaPickShown: 0, arcanaDropIdx: 0, _phoenixUsed: false,
+  // P2.10 运气轴
+  luck: 0,
+  // P2.9 过载奥义卡：法术充能
+  spellCharges: 1, spellMaxCharges: 1,
+  // P2.5 Union 合体
+  pendingUnions: [],
+  // P3.1 风灵歌者：闪避光环
+  dodgeChance: 0,
+  // P3.1 风灵歌者：移速加成
+  windSpeedBonus: 0,
+  // P4.0 诅咒档
+  curseLevel: 0, presetCurse: 0,
+  // P4.1 死神机制
+  winLocked: false, deathPromptShown: false, reapers: [], reaperTimer: 0,
+  // P4.2 Hyper 档
+  hyper: false, presetHyper: false,
+  // P4.3 深渊档：远古宝匣
+  ancientChests: [],
 };
 
 // 定帧：短暂冻结时间，强化打击感（主循环按此缩放 dt）
 function hitStop(s) { if (s > G.hitstop) G.hitstop = s; }
 
+// ---------- P2.9 奥义卡辅助 ----------
+function hasArcana(id) { return FEATURES.arcana && G.arcana && G.arcana.indexOf(id) >= 0; }
+// 背水一战：生命低于 30% 时全队伤害 ×2
+function arcanaLastStandMul() {
+  if (!hasArcana('last_stand') || !G.player) return 1;
+  return G.player.hp < G.player.maxhp * 0.3 ? 2 : 1;
+}
+// P2.9 死亡绽放：单位消亡时范围爆炸
+function deathBlossomBoom(x, y) {
+  G.effects.push({ type: 'boom', x, y, t: 0.25, ttl: 0.25, r: 40 });
+  Grid.query(x, y, 40, e => damageEnemy(e, 20 * G.dmgMulV, 0, 0, '#ff9040', 'death_blossom'));
+  Sfx.boom();
+}
+
 // ---------- 召唤师主动技 ----------
 function castSpell() {
-  if (G.state !== 'playing' || G.spellCd > 0) return;
+  // P2.9 过载奥义卡：可同时持有 2 个充能
+  G.spellMaxCharges = hasArcana('overcharge') ? 2 : 1;
+  if (G.state !== 'playing') return;
+  if (G.spellCd > 0 && G.spellCharges <= 0) return;
   const p = G.player;
-  G.spellCd = G.spellMax;
+  G.spellCharges--;
+  if (G.spellCharges <= 0) {
+    G.spellCd = G.spellMax * G.cdrV;   // P3.1b 冷却缩减被动
+  }
   G.spellCasts++;
   if (G.spell === 'rally') {
     for (const s of G.summons) {
@@ -90,6 +141,83 @@ function castSpell() {
     });
     banner('亡魂冲击！', 1);
     Sfx.boom();
+  } else if (G.spell === 'swap') {
+    // P2.7 换位术：与最近的随从瞬间交换位置，双方获得 1 秒无敌
+    const SP = BALANCE.spells.swap;
+    let nearest = null, nd = Infinity;
+    for (const s of G.summons) {
+      const a = s.anchor();
+      const d = dist2(p.x, p.y, a.x, a.y);
+      if (d < nd) { nd = d; nearest = s; }
+    }
+    if (nearest) {
+      const a = nearest.anchor();
+      const tx = a.x, ty = a.y;
+      G.effects.push({ type: 'poof', x: p.x, y: p.y, t: 0.3, ttl: 0.3, r: 10 });
+      G.effects.push({ type: 'poof', x: tx, y: ty, t: 0.3, ttl: 0.3, r: 10 });
+      // 交换随从 anchor 位置
+      if (nearest.units && nearest.units.length) {
+        const u0 = nearest.units[0];
+        const oldPx = u0.x, oldPy = u0.y;
+        u0.x = p.x; u0.y = p.y;
+        if (nearest.units.length > 1) {
+          nearest.units.forEach((u, i) => { if (i > 0) { u.x = p.x + rand(-20, 20); u.y = p.y + rand(-20, 20); } });
+        }
+        p.x = oldPx; p.y = oldPy;
+      } else if (nearest.x !== undefined) {
+        const oldX = nearest.x, oldY = nearest.y;
+        nearest.x = p.x; nearest.y = p.y;
+        p.x = oldX; p.y = oldY;
+      }
+      p.iframes = Math.max(p.iframes, SP.iframes);
+      nearest._iframes = SP.iframes; // 随从无敌标记（update 中递减）
+      G.effects.push({ type: 'holy', x: p.x, y: p.y, t: 0.4, ttl: 0.4 });
+      G.effects.push({ type: 'holy', x: tx, y: ty, t: 0.4, ttl: 0.4 });
+      banner('换位术！', 1);
+      Sfx.zap();
+    } else {
+      // 无随从时退回冷却与充能（不消耗）
+      G.spellCd = 0; G.spellCasts--;
+      G.spellCharges = Math.min(G.spellMaxCharges, G.spellCharges + 1);
+      banner('附近无随从可换位', 1);
+    }
+  } else if (G.spell === 'taunt') {
+    // P2.7 嘲讽领域：召唤师周围大范围敌人被强制吸引 3 秒（复用 tauntT 机制）
+    const TP = BALANCE.spells.taunt;
+    const R = TP.radius;
+    G.effects.push({ type: 'enova', x: p.x, y: p.y, t: 0.5, ttl: 0.5, r: R, col: '255,200,80' });
+    G.shake = Math.max(G.shake, 0.15);
+    let cnt = 0;
+    Grid.query(p.x, p.y, R, e => {
+      if (!e.boss && !e.mini && !e.elite) { e.tauntT = TP.duration; cnt++; }
+    });
+    // 临时设 G.golemPos 为玩家位置，使嘲讽的敌人朝玩家移动
+    G._tauntSpellT = TP.duration;
+    G._tauntSpellPos = { x: p.x, y: p.y };
+    banner('嘲讽领域！吸引 ' + cnt + ' 名敌人', 1);
+    Sfx.boom();
+  } else if (G.spell === 'detonate') {
+    // P2.7 献祭引爆：牺牲当前 10% 生命，令全体随从下次攻击伤害 ×2.5
+    const DP = BALANCE.spells.detonate;
+    const cost = Math.round(p.hp * DP.hpCostPct);
+    if (p.hp - cost <= 0) {
+      // 生命不足以施放
+      G.spellCd = 0; G.spellCasts--;
+      banner('生命不足，无法献祭引爆', 1);
+      return;
+    }
+    p.hp -= cost;
+    for (const s of G.summons) {
+      s._detonateMul = DP.dmgMul; // 下次攻击伤害倍率
+      s._detonateT = 0.5; // 0.5 秒窗口内有效
+    }
+    G.effects.push({ type: 'flash', t: 0.3, ttl: 0.3 });
+    G.effects.push({ type: 'enova', x: p.x, y: p.y, t: 0.4, ttl: 0.4, r: 60, col: '255,80,40' });
+    G.shake = Math.max(G.shake, 0.2);
+    hitStop(0.04);
+    pushText(p.x, p.y - 18, '-' + cost, 0.8, 0.8, '#ff5050', 6);
+    banner('献祭引爆！全队下次攻击 ×' + DP.dmgMul, 1);
+    Sfx.boom();
   }
 }
 function curStage() { return STAGE_DEFS[G.stageKey] || STAGE_DEFS.graveyard; }
@@ -97,8 +225,19 @@ function curStage() { return STAGE_DEFS[G.stageKey] || STAGE_DEFS.graveyard; }
 function plv(key) { return G.passives[key] || 0; }
 function rand(a, b) { return a + Math.random() * (b - a); }
 function dist2(ax, ay, bx, by) { const dx = ax - bx, dy = ay - by; return dx * dx + dy * dy; }
-function goldMul() { return (1 + 0.1 * Save.shopLvl('gold')) * (hasPact('pact_greed') ? 2 : 1) * (hasMutation('greed_curse') ? 1.5 : 1); }
-function xpMul() { return 1 + 0.05 * Save.shopLvl('xp'); }
+
+// P4.3 per-stage duration：abyss=1800，其余默认 900
+function stageDuration() { const d = curStage().duration; return d || GAME_DURATION; }
+function stageBossTime() { return stageDuration() - 120; }    // Boss 出现 = duration-120
+function stageFrenzyTime() { return stageDuration() - 180; }   // 狂暴 = duration-180
+
+// P4.0/P4.2：金币/XP 倍率加入诅咒与 Hyper
+function curseGoldMul() { return 1 + (G.curseLevel || 0) * BALANCE.p4.curse.goldMulPerLvl; }
+function curseXpMul() { return 1 + (G.curseLevel || 0) * BALANCE.p4.curse.xpMulPerLvl; }
+function hyperGoldMul() { return G.hyper ? BALANCE.p4.hyper.goldMul : 1; }
+function hyperXpMul() { return G.hyper ? BALANCE.p4.hyper.xpMul : 1; }
+function goldMul() { return (1 + 0.1 * Save.shopLvl('gold')) * (hasPact('pact_greed') ? 2 : 1) * (hasMutation('greed_curse') ? 1.5 : 1) * G.goldMulV * curseGoldMul() * hyperGoldMul(); }
+function xpMul() { return (1 + 0.05 * Save.shopLvl('xp')) * curseXpMul() * hyperXpMul(); }
 function perfTextLimit(base) { return G.perf && G.perf.reduceText ? Math.max(8, base >> 1) : base; }
 
 const TextPool = [];
@@ -263,8 +402,19 @@ const Grid = {
 };
 
 function nearestEnemy(x, y, maxR, visited) {
-  let best = null, bd = maxR * maxR;
-  Grid.query(x, y, maxR, e => {
+  // P2.7：标记集火优先——全队优先攻击被标记的敌人
+  if (G.focusTarget && !G.focusTarget.dead && !G.focusTarget.gone && G.focusTarget.charmT <= 0) {
+    const ft = G.focusTarget;
+    if (!visited || !visited.has(ft)) {
+      const fd = dist2(x, y, ft.x, ft.y);
+      const effR = maxR * (G.searchMul || 1) * 2; // 集火目标用 2 倍搜索半径
+      if (fd < effR * effR) return ft;
+    }
+  }
+  // P2.7：档位系数——aggressive 搜敌范围大，guard 搜敌范围小
+  const r = maxR * (G.searchMul || 1);
+  let best = null, bd = r * r;
+  Grid.query(x, y, r, e => {
     if (e.charmT > 0) return;
     if (visited && visited.has(e)) return;
     const d = dist2(x, y, e.x, e.y);
@@ -274,8 +424,18 @@ function nearestEnemy(x, y, maxR, visited) {
 }
 // 优先索敌带某标记（如 huntT 蜂针标记）的敌人（羁绊·蜂雷天罗）
 function nearestEnemyMarked(x, y, maxR, visited, mark) {
-  let best = null, bd = maxR * maxR;
-  Grid.query(x, y, maxR, e => {
+  // P2.7：标记集火优先
+  if (G.focusTarget && !G.focusTarget.dead && !G.focusTarget.gone && G.focusTarget.charmT <= 0) {
+    const ft = G.focusTarget;
+    if ((!visited || !visited.has(ft)) && (!(ft[mark] > 0))) {
+      const fd = dist2(x, y, ft.x, ft.y);
+      const effR = maxR * (G.searchMul || 1) * 2;
+      if (fd < effR * effR) return ft;
+    }
+  }
+  const r = maxR * (G.searchMul || 1);
+  let best = null, bd = r * r;
+  Grid.query(x, y, r, e => {
     if (e.charmT > 0) return;
     if (visited && visited.has(e)) return;
     if (!(e[mark] > 0)) return;
@@ -288,12 +448,26 @@ function nearestEnemyMarked(x, y, maxR, visited, mark) {
 // ---------- 伤害与击杀 ----------
 function damageEnemy(e, dmg, kx = 0, ky = 0, color = '#fff', src = null) {
   if (e.dead || e.gone || e.charmT > 0) return;
+  // P4.4 Boss 转阶段无敌
+  if (e.boss && (e.phaseInvuln || 0) > 0) return;
   let mult = 1;
   if (e.vulnT > 0) mult += 0.15;                  // 静电烙印
+  if ((e.corrodeT || 0) > 0) mult += (e.corrodeMul || 0.15);  // P3.1 瘟疫巫医腐蚀护甲
   if (e.tauntT > 0 && G.golemVuln) mult += 0.15;  // 破绽打击
   // 冰霜羁绊二档：被减速/冻结的敌人受全队伤害 +20%
   if (clanBondTier('frost') >= 2 && (e.frozen > 0 || (e.bondSlowT || 0) > 0)) mult += BALANCE.bonds.frost.dmgMul - 1;
+  // P3.1b 暴击被动：按 G.critChance 概率造成暴击
+  let isCrit = false;
+  if (G.critChance > 0 && Math.random() < G.critChance) { mult += BALANCE.passives.crit.dmgMul - 1; isCrit = true; }
+  // P3.1b 诅咒水晶被动：精英词缀敌人受到额外伤害
+  if (e.elite && e.affixes && e.affixes.length) mult += BALANCE.passives.curse.eliteDmgPerLvl * plv('curse');
   dmg *= mult;
+  // P4.5 护甲轴：先扣护甲减免（腐蚀同时削减 armor 的 50%）
+  if (e.armor > 0) {
+    let effArmor = e.armor;
+    if ((e.corrodeT || 0) > 0) effArmor *= (1 - BALANCE.p4.armor.corrodeReduction);
+    dmg *= (1 - effArmor);
+  }
   // 精英护盾词缀：吸收伤害
   if (e.shieldHp > 0) {
     const ab = Math.min(e.shieldHp, dmg);
@@ -314,8 +488,13 @@ function damageEnemy(e, dmg, kx = 0, ky = 0, color = '#fff', src = null) {
     const km = (e.elite && e.affixes && e.affixes.indexOf('magnet') >= 0) ? 0.3 : 1;
     e.kbx += kx * km; e.kby += ky * km;
   }
-  pushText(e.x + rand(-4, 4), e.y - e.r - 4, Math.round(dmg), 0.6, 0.6, color, dmg >= 25 ? 7 : 5.5);
+  pushText(e.x + rand(-4, 4), e.y - e.r - 4, Math.round(dmg), 0.6, 0.6, isCrit ? '#ffd866' : color, isCrit ? 8 : (dmg >= 25 ? 7 : 5.5));
   Sfx.hit();
+  // P2.9 吸血光环奥义卡：随从本体伤害的 5% 转化为召唤师生命（排除羁绊/法术/宝箱等非随从来源）
+  if (hasArcana('vampiric') && src && SUMMON_DEFS[src] && G.player && G.player.hp < G.player.maxhp) {
+    const heal = dmg * 0.05;
+    G.player.hp = Math.min(G.player.maxhp, G.player.hp + heal);
+  }
   if (e.hp <= 0) killEnemy(e);
   // 战斗经验与击杀归属（团队共享一部分，辅助型随从也能成长）
   if (src) {
@@ -443,8 +622,10 @@ function killEnemy(e) {
   if (e.boss) {
     hitStop(0.12);
     for (let i = 0; i < 10; i++) G.gems.push({ x: e.x + rand(-30, 30), y: e.y + rand(-30, 30), v: 20 });
+    // P4.4 进化宝箱：Boss 击杀必掉 1 chest + 30% union_token
     dropItem(e.x, e.y, 'chest');
     dropItem(e.x + 20, e.y, 'chicken');
+    if (FEATURES.union && Math.random() < BALANCE.p4.boss.evoChestTokenChance) dropItem(e.x - 20, e.y, 'union_token');
     banner((e.name || nameOf(e.type)) + ' 被击败！');
     G.bossRef = null;
     return;
@@ -460,6 +641,10 @@ function killEnemy(e) {
     G.elitesKilled = (G.elitesKilled || 0) + 1;
     G.gems.push({ x: e.x, y: e.y, v: 35 });
     dropItem(e.x + 10, e.y, 'chest');
+    // P2.5 Union：精英小概率掉落合体符
+    if (FEATURES.union && Math.random() < BALANCE.union.eliteDropChance) dropItem(e.x, e.y, 'union_token');
+    // P2.9 寻宝直觉奥义卡：额外掉一个宝箱
+    if (hasArcana('treasure_sense')) dropItem(e.x - 10, e.y, 'chest');
     // 精英爆炸词缀：死亡时延迟引爆（有预警圈）
     if (e.affixes && e.affixes.indexOf('explode') >= 0) {
       G.affixBooms.push({ x: e.x, y: e.y, t: 0.6, ttl: 0.6, r: 55, dmg: e.dmg * 1.5, fired: false });
@@ -500,10 +685,18 @@ function endRun(win) {
   Music.stop();
   Save.setBest(G.time, G.kills);
   if (win) Save.setStageClear(G.stageKey);
-  if (G.endless && G.time >= GAME_DURATION) {
+  if (G.endless && G.time >= stageDuration()) {
     Save.setStageClear(G.stageKey);
     Save.setEndlessBest(G.stageKey, G.time);
     Save.setMutationBest(G.stageKey, (G.mutations || []).length);
+  }
+  // P4.0 诅咒解锁进阶：以诅咒 c 通关任意关卡 → 解锁 c+1 级
+  // curseUnlocked 记录最高已解锁级（0=只有无诅咒，1=解锁了1级，…5=全解锁）
+  if (win) {
+    const cur = Save.counter('curseUnlocked');
+    // 通关诅咒 c → 应解锁到 c+1（上限 maxLevel）
+    const target = Math.min(BALANCE.p4.curse.maxLevel, (G.curseLevel || 0) + 1);
+    if (target > cur) Save.bump('curseUnlocked', target - cur);
   }
   // 生涯熟练度结算（只记召唤物，魅惑随从不算）
   G.masteryUps = [];
@@ -534,6 +727,9 @@ function endRun(win) {
     ults: G.ults || 0,
     summonArr: G.summons.map(s => ({ key: s.key, lvl: s.lvl, evolved: s.evolved, clvl: s.clvl })),
     evolvedAny: G.summons.some(s => s.evolved),
+    // —— P4 新增字段 ——
+    curse: G.curseLevel || 0,
+    hyper: !!G.hyper,
   };
   G.achUnlocked = [];
   for (const a of ACHIEVEMENT_DEFS) {
@@ -553,6 +749,8 @@ function endRun(win) {
     pactsSigned: astats.pactsSigned, shrinesUsed: astats.shrinesUsed,
     ults: astats.ults, ultCasts: G.ultCasts,
     evolvedCount: G.summons.filter(s => s.evolved).length,
+    // P4 新增字段
+    curse: astats.curse, hyper: astats.hyper,
   });
   Save.flush();
   if (win) Sfx.win(); else Sfx.lose();
@@ -562,8 +760,16 @@ function endRun(win) {
 function damagePlayer(dmg, attacker) {
   const p = G.player;
   if (p.iframes > 0 || G.state !== 'playing') return;
-  // 贪婪契约：受到伤害 +30%
-  if (hasPact('pact_greed')) dmg *= 1.3;
+  // P3.1 风灵歌者：闪避光环
+  if (G.dodgeChance > 0 && Math.random() < G.dodgeChance) {
+    pushText(p.x, p.y - 14, '闪避', 0.7, 0.7, '#9fd8ff', 6);
+    Sfx.hit();
+    return;
+  }
+  // 贪婪契约：受到伤害 +30%（P2.9 迅捷契约奥义卡：代价 -50% → +15%）
+  if (hasPact('pact_greed')) dmg *= hasArcana('swift_pact') ? 1.15 : 1.3;
+  // P3.1b 护甲被动：伤害减免
+  dmg *= (1 - G.armorV);
   // 剧毒羁绊一档：中毒的敌人造成的伤害 -15%
   if (attacker && attacker.dotT > 0 && attacker.dotKind === 'poison' && clanBondTier('venom') >= 1) {
     dmg *= 1 - BALANCE.bonds.venom.dmgReduction;
@@ -610,6 +816,16 @@ function damagePlayer(dmg, attacker) {
     if (heal > 0) attacker.hp += heal;
   }
   if (p.hp <= 0) {
+    // P2.9 不死鸟奥义卡：首次死亡必定复活并全屏灼烧
+    if (hasArcana('phoenix') && !G._phoenixUsed) {
+      G._phoenixUsed = true;
+      p.hp = p.maxhp * 0.5; p.iframes = 3;
+      banner('不死鸟复活！全屏灼烧！', 1);
+      Sfx.evolve();
+      G.effects.push({ type: 'flash', t: 0.5, ttl: 0.5 });
+      Grid.query(p.x, p.y, 400, e => damageEnemy(e, 120 * G.dmgMulV, 0, 0, '#ff9040', 'phoenix'));
+      return;
+    }
     if (G.reviveReady) {
       G.reviveReady = false;
       p.hp = p.maxhp * 0.5;
@@ -617,9 +833,18 @@ function damagePlayer(dmg, attacker) {
       banner('大天使的祝福！你复活了！');
       Sfx.evolve();
       G.effects.push({ type: 'holy', x: p.x, y: p.y, t: 0.8, ttl: 0.8 });
+    } else if (G.revivaCharges > 0) {
+      // P3.1b 复活护符被动（一次性资源：用 revivaUsed 记账，防止每帧重算导致无限复活）
+      G.revivaUsed++;
+      p.hp = p.maxhp * BALANCE.passives.reviva.reviveHpPct;
+      p.iframes = 2.5;
+      banner('复活护符激活！你复活了！');
+      Sfx.evolve();
+      G.effects.push({ type: 'holy', x: p.x, y: p.y, t: 0.8, ttl: 0.8 });
     } else {
       p.hp = 0;
-      endRun(false);
+      // P4.1 死神机制：继续搜刮模式下死亡仍按胜利结算
+      endRun(!!G.winLocked);
     }
   }
 }
@@ -673,12 +898,28 @@ class BaseSummon {
     else if (this.mtier === 1) this.cxp = 60;
   }
   cMul() {
-    let m = (1 + 0.06 * (this.clvl - 1)) * (this.clvl >= CLVL_MAX ? 1.15 : 1) * (1 + 0.02 * this.mtier) * (this.rDmg || 1);
+    let m = (1 + 0.06 * (this.clvl - 1)) * (this.clvl >= CLVL_MAX ? 1.15 : 1) * (1 + 0.02 * this.mtier) * (this.rDmg || 1) * (1 + (G.sacBonusDmg || 0));
     // P2.3 天赋树专精：同分支 3 连点 → 伤害乘区 +masteryBonus
     if (FEATURES.talentTree && isMastery(this)) m *= (1 + BALANCE.talents.masteryBonus);
+    // P2.7 献祭引爆：下次攻击伤害倍率（短时间窗口内有效）
+    if (this._detonateMul) m *= this._detonateMul;
+    // P2.6 献祭爆发 b 档：全队伤害/攻速加成
+    if (G.sacBurstT > 0) m *= BALANCE.sacrifice.burstDmgMul;
+    // P2.8 独宠之路：单只随从伤害加成
+    if (G.soloMul > 0 && G.summons.length === 1) m *= G.soloMul;
     return m;
   }
-  cAtk() { return 1 + 0.04 * (this.clvl - 1); }
+  cAtk() {
+    let a = 1 + 0.04 * (this.clvl - 1);
+    // P2.6 献祭爆发 b 档：全队攻速加成
+    if (G.sacBurstT > 0) a *= BALANCE.sacrifice.burstAtkMul;
+    // P2.8 独宠之路：单只随从攻速加成
+    if (G.soloMul > 0 && G.summons.length === 1) a *= (1 + BALANCE.tradeoff.soloAtkBonus);
+    // P3.1 亡灵牧师灌注：治疗链目标短时攻速提升；大招期间全队生效
+    if (this._dcInfuseT > 0) a *= (1 + (this._dcInfuse || 0));
+    if (G._dcInfuseUltT > 0) a *= (1 + BALANCE.talents.n.dc_infuse);
+    return a;
+  }
   sk(n) { return this.clvl >= n; }
   has(id) { return this.sx[3] === id || this.sx[5] === id || this.sx[7] === id; }
   // P2.4：B 形态判定（evolved + evoForm==='b'）
@@ -777,6 +1018,63 @@ function resumeAfterEvoPick() {
   UI.updateSummonBar();
 }
 
+// ===================== P2.5 Union 合体机制 =====================
+// 合体符拾取：检查所有 UNION_RECIPES，若场上同时有配对的已进化随从则排队弹窗
+function tryPickupUnionToken() {
+  if (!FEATURES.union) { banner('合体符：未激活合体机制'); return; }
+  let found = 0;
+  for (const r of UNION_RECIPES) {
+    const sa = getSummon(r.a), sb = getSummon(r.b);
+    if (!sa || !sb) continue;
+    if (BALANCE.union.requireEvolved && !(sa.evolved && sb.evolved)) continue;
+    // 已经有该超随从则跳过
+    if (getSummon(r.result)) continue;
+    G.pendingUnions.push(r);
+    found++;
+  }
+  if (found > 0) {
+    banner('合体符合一！发现 ' + found + ' 组可合体配对', 1);
+    Sfx.evolve();
+  } else {
+    banner('合体符：当前无可合体的进化配对', 1);
+  }
+}
+
+// 合体确认回调（玩家在弹窗中确认后调用）
+function applyUnionChoice(recipe) {
+  const sa = getSummon(recipe.a), sb = getSummon(recipe.b);
+  if (!sa || !sb) { resumeAfterUnionPick(); return; }
+  // 移除两只 parent
+  const idxA = G.summons.indexOf(sa);
+  if (idxA >= 0) G.summons.splice(idxA, 1);
+  const idxB = G.summons.indexOf(sb);
+  if (idxB >= 0) G.summons.splice(idxB, 1);
+  // 创建超随从
+  const cls = SUMMON_CLASSES[recipe.result];
+  if (cls) {
+    const union = new cls(sa, sb);
+    G.summons.push(union);
+  }
+  // 图鉴解锁
+  Save.unlockCodex(recipe.result);
+  banner('合体！【' + recipe.name + '】降临！' + recipe.desc, 1);
+  Sfx.evolve();
+  G.effects.push({ type: 'holy', x: G.player.x, y: G.player.y, t: 1.0, ttl: 1.0 });
+  G.effects.push({ type: 'flash', t: 0.4, ttl: 0.4 });
+  G.shake = Math.max(G.shake, 0.3);
+  hitStop(0.1);
+  refreshCombos();
+  refreshClanBonds();
+  resumeAfterUnionPick();
+}
+
+// 合体选择完成后恢复游戏状态 / 继续消费队列
+function resumeAfterUnionPick() {
+  UI.hideUnionPick();
+  if (G.state === 'unionpick') G.state = 'playing';
+  UI.updateSummonBar();
+}
+
 // 满级溢出爆发：金色冲击波 + 小额金币
 function overflowBurst(s) {
   const a = s.anchor();
@@ -830,9 +1128,13 @@ function refreshClanBonds() {
   }
   G.clanCounts = counts;
   const tier = {};
+  // P2.9 羁绊大师奥义卡：激活所需随从数 -1（2 只即二档）
+  const bm = hasArcana('bond_master');
   for (const c of CLAN_ORDER) {
     const n = counts[c] || 0;
-    const t = n >= 3 ? 2 : n >= 2 ? 1 : 0;
+    const t2 = bm ? 2 : 3;   // 二档所需数量
+    const t1 = 2;             // 一档所需数量（不受影响）
+    const t = n >= t2 ? 2 : n >= t1 ? 1 : 0;
     tier[c] = t;
     // 新激活高亮计时
     if (t > 0 && (G.clanTier[c] || 0) < t) {
@@ -845,6 +1147,191 @@ function refreshClanBonds() {
     }
   }
   G.clanTier = tier;
+}
+
+// ===================== P2.7 随从 AI 三档指令 =====================
+const STANCE_ORDER = ['follow', 'aggressive', 'guard'];
+function cycleStance() {
+  if (G.state !== 'playing') return;
+  const i = STANCE_ORDER.indexOf(G.stance);
+  G.stance = STANCE_ORDER[(i + 1) % STANCE_ORDER.length];
+  const def = BALANCE.stance[G.stance];
+  G.searchMul = def.searchMul;
+  G.followMul = def.followMul;
+  banner('随从指令：' + def.icon + ' ' + def.label, 1);
+  Sfx.click();
+  UI.updateStanceBtn();
+}
+
+// ===================== P2.7 标记集火 =====================
+function setFocusTarget(e) {
+  if (!e || e.dead || e.gone) { G.focusTarget = null; G.focusT = 0; return; }
+  G.focusTarget = e;
+  G.focusT = 5; // 5 秒集火标记
+  G.effects.push({ type: 'enova', x: e.x, y: e.y, t: 0.3, ttl: 0.3, r: 20, col: '255,80,80' });
+  Sfx.zap();
+}
+
+// P2.7：点击/轻触 canvas → 屏幕坐标转世界坐标 → 找最近敌人 → 集火标记
+function handleCanvasTap(clientX, clientY) {
+  if (G.state !== 'playing') return;
+  const z = G.camera.zoom;
+  const wx = (clientX - VW / 2) / z + G.camera.x;
+  const wy = (clientY - VH / 2) / z + G.camera.y;
+  // 固定半径纯距离搜索，绕过档位 searchMul 与集火优先，保证点击切换目标精准一致
+  const TAPR = 40;
+  let best = null, bd = TAPR * TAPR;
+  Grid.query(wx, wy, TAPR, e => {
+    if (e.charmT > 0 || e.dead || e.gone) return;
+    const d = dist2(wx, wy, e.x, e.y);
+    if (d < bd) { bd = d; best = e; }
+  });
+  if (best) setFocusTarget(best);
+}
+
+// ===================== P2.6 献祭机制 =====================
+// 满级(clvl=10)随从可献祭，三档回报可选
+function canSacrifice(s) {
+  return FEATURES.sacrifice && s && s.clvl >= CLVL_MAX;
+}
+
+// 清理随从残留：从 G.summons 移除 + 清理 golemPos / units / 光环等
+function cleanupSummon(s) {
+  const idx = G.summons.indexOf(s);
+  if (idx < 0) return;
+  // P2.9 死亡绽放奥义卡：随从死亡时引爆范围伤害
+  if (hasArcana('death_blossom')) {
+    const a = s.anchor ? s.anchor() : { x: G.player.x, y: G.player.y };
+    deathBlossomBoom(a.x, a.y);
+  }
+  // 清理魔像位置引用
+  if (s.key === 'golem') { G.golemPos = null; G.golemVuln = false; }
+  // 清理单位引用
+  if (s.units) s.units.length = 0;
+  // P2.5 Union：清理 parent 残留
+  if (s.parentA && s.parentA.units) s.parentA.units.length = 0;
+  if (s.parentB && s.parentB.units) s.parentB.units.length = 0;
+  G.summons.splice(idx, 1);
+  refreshCombos();
+  refreshClanBonds();
+  UI.updateSummonBar();
+}
+
+// 献祭确认：弹出选择面板
+function openSacrificePanel(idx) {
+  const s = G.summons[idx];
+  if (!s || !canSacrifice(s)) return;
+  G.state = 'sacrifice';
+  UI.showSacrifice(idx);
+}
+
+// 执行献祭
+function applySacrifice(idx, choice) {
+  const s = G.summons[idx];
+  if (!s || !canSacrifice(s)) { closeSacrificePanel(); return; }
+  const d = SUMMON_DEFS[s.key];
+  const a = s.anchor();
+  const SP = BALANCE.sacrifice;
+  // 告别演出：光柱 + 全屏柔光 + banner
+  G.effects.push({ type: 'pillar', x: a.x, y: a.y, t: SP.pillarT, ttl: SP.pillarT });
+  G.effects.push({ type: 'flash', t: SP.flashT, ttl: SP.flashT });
+  Sfx.evolve();
+
+  // P3.1 焰缚之灵：献祭回报放大（emberSacBonus 每帧由光环刷新）
+  const sacMul = 1 + (G.emberSacBonus || 0);
+  switch (choice) {
+    case 'a': // 全队大招立即充能
+      G.ultCharge = ULT_KILLS;
+      if (sacMul > 1) G.sacBurstT = Math.max(G.sacBurstT, SP.burstDur * (sacMul - 1)); // 焰缚加成：附赠短暂爆发
+      banner(d.name + ' 化作星光…全队大招充能！', 1);
+      break;
+    case 'b': // 全队爆发：伤害+攻速 +40%，20 秒
+      G.sacBurstT = SP.burstDur * sacMul;
+      banner(d.name + ' 化作星光…全队爆发 ' + Math.round(SP.burstDur * sacMul) + ' 秒！', 1);
+      break;
+    case 'c': // 腾位强化：移除该随从空出 1 槽，本局全队伤害永久 +(clvl×3%)
+      G.sacBonusDmg += s.clvl * SP.slotDmgPct * (hasArcana('sacrifice_empower') ? 1.5 : 1) * sacMul;
+      if (G.maxSlots < MAX_SUMMON_SLOTS + 3) G.maxSlots++;
+      banner(d.name + ' 化作星光…全队永久伤害 +' + Math.round(s.clvl * SP.slotDmgPct * 100) + '%，+1 槽位', 1);
+      break;
+  }
+  cleanupSummon(s);
+  closeSacrificePanel();
+}
+
+function closeSacrificePanel() {
+  UI.hideSacrifice();
+  if (G.state === 'sacrifice') G.state = 'playing';
+}
+
+// ===================== P2.8 数量 vs 质量取舍轴 =====================
+const TRADEOFF_KINDS = ['legion', 'elite', 'solo'];
+function applyTradeoff(kind) {
+  if (G.tradeoffPicked) return;
+  // solo 需玩家在面板二次确认，确认成功才提交（取消可回退）；a/b 立即生效即提交
+  if (kind !== 'solo') G.tradeoffPicked = kind;
+  const TP = BALANCE.tradeoff;
+  switch (kind) {
+    case 'legion': // +1 召唤槽，全体随从伤害 -10%
+      G.maxSlots++;
+      G.sacBonusDmg -= TP.legionDmgPenalty; // 用 sacBonusDmg 统一管伤害加成
+      banner('军团之路！+1 召唤槽，全队伤害 -' + Math.round(TP.legionDmgPenalty * 100) + '%', 1);
+      Sfx.evolve();
+      break;
+    case 'elite': // 召唤槽 -1（至少 4），在场随从全体 +25% 伤害
+      G.maxSlots = Math.max(TP.eliteMinSlots, G.maxSlots - 1);
+      // 若当前随从数超限，移除最后加入的
+      while (G.summons.length > G.maxSlots) {
+        const last = G.summons[G.summons.length - 1];
+        cleanupSummon(last);
+      }
+      G.sacBonusDmg += TP.eliteDmgBonus;
+      banner('精锐之路！召唤槽 -1，全队伤害 +' + Math.round(TP.eliteDmgBonus * 100) + '%', 1);
+      Sfx.evolve();
+      break;
+    case 'solo': // 弹出选择保留哪只，其余移除，该随从强化
+      if (G.summons.length <= 1) {
+        // 只有一只时直接强化
+        G.tradeoffPicked = 'solo';
+        applySoloChoice(0);
+      } else {
+        G.state = 'solopick';
+        UI.showSoloPick();
+      }
+      break;
+  }
+  UI.updateSummonBar();
+}
+
+function applySoloChoice(keepIdx) {
+  const TP = BALANCE.tradeoff;
+  const kept = G.summons[keepIdx];
+  if (!kept) { closeSoloPick(); return; }
+  G.tradeoffPicked = 'solo'; // 确认成功才提交取舍状态（面板取消不锁定）
+  // 移除其余随从
+  const toRemove = [];
+  for (let i = 0; i < G.summons.length; i++) {
+    if (i !== keepIdx) toRemove.push(G.summons[i]);
+  }
+  for (const s of toRemove) {
+    const a = s.anchor();
+    G.effects.push({ type: 'pillar', x: a.x, y: a.y, t: 0.8, ttl: 0.8 });
+    cleanupSummon(s);
+  }
+  // 强化保留的随从
+  G.soloMul = TP.soloDmgMul;
+  G.maxSlots = 1;
+  // 体型放大
+  kept._soloSizeMul = TP.soloSizeMul;
+  banner(SUMMON_DEFS[kept.key].name + ' 独宠之路！体型 +' + Math.round((TP.soloSizeMul - 1) * 100) + '%，伤害 ×' + TP.soloDmgMul, 1);
+  Sfx.evolve();
+  G.effects.push({ type: 'flash', t: 0.4, ttl: 0.4 });
+  closeSoloPick();
+}
+
+function closeSoloPick() {
+  UI.hideSoloPick();
+  if (G.state === 'solopick') G.state = 'playing';
 }
 
 // 升级卡羁绊提示：若选某随从可使某系差 1 只即激活，返回提示文字（供 UI 展示角标）
@@ -903,6 +1390,9 @@ function updateTempSkels(dt) {
         G.effects.push({ type: 'slash', x: tgt.x, y: tgt.y, t: 0.12, ttl: 0.12, a: Math.atan2(dy, dx) });
       }
       G.tempSkels[w++] = u;
+    } else if (hasArcana('death_blossom')) {
+      // P2.9 死亡绽放：临时单位消亡时爆炸
+      deathBlossomBoom(u.x, u.y);
     }
   }
   G.tempSkels.length = w;
@@ -972,7 +1462,7 @@ function tryCharm(e) {
 class SkeletonSummon extends BaseSummon {
   constructor() { super('skeleton'); this.units = []; this.chargeCd = 7; this.chargeT = 0; }
   count() {
-    let base = [1, 2, 3, 3][this.lvl - 1] + plv('horn') + (this.isA() ? 2 : 0) + (this.has('sk_reinforce') ? BALANCE.talents.n.sk_reinforce : 0);
+    let base = [1, 2, 3, 3][this.lvl - 1] + plv('horn') + (this.isA() ? 2 : 0) + (this.has('sk_reinforce') ? BALANCE.talents.n.sk_reinforce : 0) + plv('scount');
     if (this.isB()) { const eb = BALANCE.evoB.skeleton; base = Math.max(eb.countFloor, Math.ceil(base * eb.countMul)); }
     return base;
   }
@@ -1038,6 +1528,8 @@ class SkeletonSummon extends BaseSummon {
         if (this.has('sk_stun') && Math.random() < 0.2 && !tgt.boss) tgt.stunT = Math.max(tgt.stunT || 0, 0.6);
         // 羁绊·掩护冲锋：震地震晕的敌人受骷髅兵伤害 ×2
         if (G.comboSet.has('shieldcharge') && (tgt.quakeT || 0) > 0) dm *= 2;
+        // 羁绊·圣骨冲锋：被嘲讽的敌人受骷髅兵伤害 ×2
+        if (G.comboSet.has('holycharge') && (tgt.tauntT || 0) > 0) dm *= 2;
         // P2.4 B 形态：骸骨巨像攻击附带击退
         const kb = this.isB() ? BALANCE.evoB.skeleton.knockback : 30;
         damageEnemy(tgt, dm, dx / d * kb, dy / d * kb, '#ffe8c0', 'skeleton');
@@ -1073,7 +1565,7 @@ class SkeletonSummon extends BaseSummon {
 
 class FireSpriteSummon extends BaseSummon {
   constructor() { super('firesprite'); this.units = []; this.breathCd = 6; this.rainCd = 9; }
-  count() { return (this.lvl >= 4 ? 2 : 1) + plv('horn'); }
+  count() { return (this.lvl >= 4 ? 2 : 1) + plv('horn') + plv('scount'); }
   dmg() { return (this.isB() ? 28 : (this.isA() ? 28 : [10, 14, 14, 20][this.lvl - 1])) * G.dmgMulV * this.cMul() * (this.has('fs_soul') ? 1.2 : 1) * (this.isB() ? BALANCE.evoB.firesprite.burnMul : 1); }
   cd() { return (this.isA() ? 0.85 : (this.isB() ? 0.85 : [1.6, 1.4, 1.1, 1.0][this.lvl - 1])) / (G.atkMulV * this.cAtk()) * (this.has('fs_rapid') ? 0.85 : 1); }
   pierce() { return this.isB() ? 2 : (this.isA() ? 2 : (this.lvl >= 3 ? 1 : 0)); }
@@ -1210,7 +1702,8 @@ class HawkSummon extends BaseSummon {
   update(dt) {
     const p = G.player;
     this.a += dt * 2.0;
-    const nx = p.x + Math.cos(this.a) * 56, ny = p.y + Math.sin(this.a) * 40 - 14;
+    const fm = G.followMul || 1;
+    const nx = p.x + Math.cos(this.a) * 56 * fm, ny = p.y + Math.sin(this.a) * 40 * fm - 14;
     this.face = nx > this.x ? 1 : -1;
     this.x = nx; this.y = ny;
     this.cdT -= dt;
@@ -1265,7 +1758,7 @@ class HawkSummon extends BaseSummon {
 
 class TurtleSummon extends BaseSummon {
   constructor() { super('turtle'); this.x = 0; this.y = 0; this.tick = 0; this.thorn = 0; this.freezeCd = 6; this.eroT = 0; this.novaCd = 10; this.init = false; }
-  radius() { return (this.isB() ? 150 * BALANCE.evoB.turtle.radiusMul : (this.isA() ? 150 : [80, 95, 110, 125][this.lvl - 1])) * (this.has('tt_wide') ? 1.2 : 1) * (this.has('tt_glacier') ? (1 + BALANCE.talents.n.tt_glacier) : 1); }
+  radius() { return (this.isB() ? 150 * BALANCE.evoB.turtle.radiusMul : (this.isA() ? 150 : [80, 95, 110, 125][this.lvl - 1])) * (this.has('tt_wide') ? 1.2 : 1) * (this.has('tt_glacier') ? (1 + BALANCE.talents.n.tt_glacier) : 1) * (G.stance === 'guard' ? BALANCE.stance.guard.turtleAuraMul : 1) * G.areaMulV; }
   slow() { return (this.isB() ? 0.5 : (this.isA() ? 0.5 : 0.35)) + (this.has('tt_deep') ? 0.15 : 0); }
   dmg() { return (this.isA() ? 24 : (this.isB() ? 24 : [10, 12, 16, 20][this.lvl - 1])) * G.dmgMulV * this.cMul(); }
   update(dt) {
@@ -1342,7 +1835,7 @@ class WolfSummon extends BaseSummon {
   constructor() { super('wolf'); this.units = []; this.frenzyT = 0; this.ultDmgT = 0; this.ultDmgMul = 1; }
   count() {
     if (this.isB()) return BALANCE.evoB.wolf.countFixed;
-    return [1, 2, 2, 3][this.lvl - 1] + plv('horn') + (this.isA() ? 2 : 0) + (this.has('wf_howl') ? BALANCE.talents.n.wf_howl : 0);
+    return [1, 2, 2, 3][this.lvl - 1] + plv('horn') + (this.isA() ? 2 : 0) + (this.has('wf_howl') ? BALANCE.talents.n.wf_howl : 0) + plv('scount');
   }
   dmg() { return (this.isB() ? 38 * BALANCE.evoB.wolf.dmgMul : (this.isA() ? 38 : [14, 16, 22, 26][this.lvl - 1])) * G.dmgMulV * this.cMul() * (this.has('wf_pack') ? 1 + 0.06 * this.units.length : 1) * (this.has('wf_alpha') ? 1 + BALANCE.talents.n.wf_alpha * this.units.length : 1) * (this.ultDmgT > 0 ? this.ultDmgMul : 1); }
   dashCd() { return (this.isB() ? 0.9 * BALANCE.evoB.wolf.dashCdMul : (this.isA() ? 0.9 : [1.6, 1.4, 1.2, 1.1][this.lvl - 1])) / (G.atkMulV * this.cAtk()) * (this.frenzyT > 0 ? 0.7 : 1) * (this.has('wf_swift') ? (1 - BALANCE.talents.n.wf_swift) : 1) * stormAtkFactor(); }
@@ -1367,7 +1860,8 @@ class WolfSummon extends BaseSummon {
     this.units.forEach((u, i) => {
       if (u.state === 'idle') {
         const a = i / n * Math.PI * 2 + G.time * 0.8;
-        const tx = p.x + Math.cos(a) * 38, ty = p.y + Math.sin(a) * 38;
+        const fm = G.followMul || 1;
+        const tx = p.x + Math.cos(a) * 38 * fm, ty = p.y + Math.sin(a) * 38 * fm;
         const dx = tx - u.x, dy = ty - u.y, d = Math.hypot(dx, dy) || 1;
         if (d > 4) { u.x += dx / d * Math.min(220, d * 4) * dt; u.y += dy / d * Math.min(220, d * 4) * dt; u.face = dx > 0 ? 1 : -1; }
         u.cd -= dt;
@@ -1386,6 +1880,8 @@ class WolfSummon extends BaseSummon {
           if (G.comboSet.has('huntmark') && e.huntT > 0) dm *= 1.3;          // 羁绊·围猎本能
           // 羁绊·燎原突袭：影狼突袭灼烧中的敌人伤害 ×1.5
           if (G.comboSet.has('scorchedraid') && e.dotKind === 'burn' && e.dotT > 0) dm *= 1.5;
+          // 羁绊·冰原追猎：减速敌人受影狼突袭伤害 +50%
+          if (G.comboSet.has('frosthunt') && ((e.bondSlowT || 0) > 0 || (e.frozen || 0) > 0)) dm *= 1.5;
           if (this.has('wf_bleed')) applyDot(e, 5 * G.dmgMulV, 2, '#d8b0ff', 'wolf', 'bleed'); // 撕裂利爪
           damageEnemy(e, dm, u.vx * 0.12, u.vy * 0.12, '#d8b0ff', 'wolf');
           // 风雷羁绊二档：风雷系攻击 20% 概率追加一道小闪电
@@ -1591,7 +2087,7 @@ class ButterflySummon extends BaseSummon {
 class OrbitBladeSummon extends BaseSummon {
   constructor() { super('orbitblade'); this.a = 0; this.pulseCd = 5; this.pulseT = 0; this.p2Cd = 7; this.p2T = 0; }
   count() {
-    let base = [2, 3, 3, 4][this.lvl - 1] + (this.isA() ? 2 : 0) + (this.has('ob_five') ? 1 : 0);
+    let base = [2, 3, 3, 4][this.lvl - 1] + (this.isA() ? 2 : 0) + (this.has('ob_five') ? 1 : 0) + plv('scount');
     if (this.isB()) { const eb = BALANCE.evoB.orbitblade; base = Math.max(eb.countFloor, Math.ceil(base * eb.countMul)); }
     return base;
   }
@@ -1604,12 +2100,12 @@ class OrbitBladeSummon extends BaseSummon {
   }
   radius() {
     if (this.isA() && this.pulseT > 0) {
-      return 46 + Math.sin((1 - this.pulseT / 1.6) * Math.PI) * 70;
+      return (46 + Math.sin((1 - this.pulseT / 1.6) * Math.PI) * 70) * G.areaMulV;
     }
     if (this.p2T > 0) {
-      return 46 + Math.sin((1 - this.p2T / 1.2) * Math.PI) * 34;
+      return (46 + Math.sin((1 - this.p2T / 1.2) * Math.PI) * 34) * G.areaMulV;
     }
-    return 46;
+    return 46 * G.areaMulV;
   }
   hitBlade(bx, by) {
     const p = G.player;
@@ -1997,7 +2493,7 @@ class ReaperSummon extends BaseSummon {
 class QueenBeeSummon extends BaseSummon {
   constructor() { super('queenbee'); this.a = Math.random() * 6; this.cdT = 1; this.burstCd = 10; this.x = 0; this.y = 0; this.ga = 0; }
   beeCount() {
-    let base = (this.isA() ? 4 : (this.isB() ? 4 : [2, 3, 3, 3][this.lvl - 1])) + (this.has('qb_extra') ? 1 : 0);
+    let base = (this.isA() ? 4 : (this.isB() ? 4 : [2, 3, 3, 3][this.lvl - 1])) + (this.has('qb_extra') ? 1 : 0) + plv('scount');
     if (this.isB()) { const eb = BALANCE.evoB.queenbee; base = Math.max(eb.beeFloor, Math.ceil(base * eb.beeMul)); }
     return base;
   }
@@ -2083,14 +2579,1067 @@ class QueenBeeSummon extends BaseSummon {
   }
 }
 
+// ---------- P3.1 新随从：烈焰守卫（召墙）----------
+class FlameGuardSummon extends BaseSummon {
+  constructor() { super('flameguard'); this.x = 0; this.y = 0; this.init = false; this.wallCd = 2; this.face = 1; this.walls = []; this.shieldCd = 5; }
+  dmg() { return (this.isB() ? 18 * BALANCE.evoB.flameguard.dmgMul : (this.isA() ? 18 : [8, 10, 13, 16][this.lvl - 1])) * G.dmgMulV * this.cMul(); }
+  wallDps() { return this.dmg() * 0.5 * (this.has('fg_burn') ? (1 + BALANCE.talents.n.fg_burn) : 1) * (this.has('fg_inferno') ? (1 + BALANCE.talents.n.fg_inferno) : 1); }
+  wallLen() {
+    let base = (this.isA() ? 90 : [50, 56, 64, 72][this.lvl - 1]) * (this.has('fg_wall') ? (1 + BALANCE.talents.n.fg_wall) : 1) * (this.has('fg_wide') ? (1 + BALANCE.talents.n.fg_wide) : 1) * (G.areaMulV || 1);
+    return base;
+  }
+  wallDur() { return (this.isA() ? 4 : [3, 3.2, 3.5, 4][this.lvl - 1]) * (this.has('fg_rampart') ? (1 + BALANCE.talents.n.fg_rampart) : 1) * (this.has('fg_ember') ? (1 + BALANCE.talents.n.fg_ember) : 1); }
+  tauntR() { return (this.isA() ? 100 : 70) * (this.has('fg_provoke') ? (1 + BALANCE.talents.n.fg_provoke) : 1); }
+  update(dt) {
+    const p = G.player;
+    if (!this.init) { this.x = p.x - 16; this.y = p.y + 8; this.init = true; }
+    // 跟随玩家
+    const dx = p.x - 18 - this.x, dy = p.y + 6 - this.y, d = Math.hypot(dx, dy) || 1;
+    if (d > 22) { this.x += dx / d * 95 * dt; this.y += dy / d * 95 * dt; this.face = dx > 0 ? 1 : -1; }
+    // 火墙倒计时与灼烧
+    for (const w of this.walls) {
+      w.t -= dt;
+      w.tick -= dt;
+      if (w.tick <= 0) {
+        w.tick = 0.4;
+        Grid.query(w.x, w.y, w.len * 0.55, e => {
+          if (e.dead || e.gone) return;
+          // 判断敌人是否在墙的线段附近（简化为矩形检测）
+          const ex = e.x - w.x, ey = e.y - w.y;
+          const lx = Math.cos(w.a) * w.len * 0.5, ly = Math.sin(w.a) * w.len * 0.5;
+          const proj = (ex * lx + ey * ly) / (w.len * w.len * 0.25 + 1);
+          const px = Math.max(-1, Math.min(1, proj)) * lx, py = Math.max(-1, Math.min(1, proj)) * ly;
+          const dist = Math.hypot(ex - px, ey - py);
+          if (dist < 22 + e.r) {
+            damageEnemy(e, this.wallDps() * 0.4, 0, 0, '#ff9040', 'flameguard');
+            applyDot(e, this.wallDps() * 0.3, 2, '#ff9040', 'flameguard', 'burn');
+            // 羁绊·冰火壁垒：火墙中的敌人受冰霜系攻击冻结
+            if (G.comboSet.has('icefirewall')) e.bondSlowT = Math.max(e.bondSlowT || 0, 1.5);
+            // 羁绊·炎狱共鸣：火墙灼烧的敌人受全队伤害 +15%
+            if (G.comboSet.has('fireinferno')) e.vulnT = Math.max(e.vulnT || 0, 2);
+            // A 形态嘲讽：墙内敌人被嘲讽
+            if (this.isA() && !e.boss && !e.mini && !e.elite) e.tauntT = Math.max(e.tauntT || 0, 0.6);
+          }
+        });
+      }
+    }
+    this.walls = this.walls.filter(w => w.t > 0);
+    // B 形态：移动火域（跟随随从的持续灼烧光环）
+    if (this.isB()) {
+      const eb = BALANCE.evoB.flameguard;
+      this.fieldTick = (this.fieldTick || 0) - dt;
+      if (this.fieldTick <= 0) {
+        this.fieldTick = 0.4;
+        Grid.query(this.x, this.y, eb.wallR, e => {
+          damageEnemy(e, eb.wallDps * G.dmgMulV * 0.4, 0, 0, '#ff7030', 'flameguard');
+          applyDot(e, eb.wallDps * G.dmgMulV * 0.3, 2, '#ff7030', 'flameguard', 'burn');
+        });
+      }
+    }
+    // 周期召墙
+    this.wallCd -= dt;
+    if (this.wallCd <= 0) {
+      const tgt = nearestEnemy(this.x, this.y, 300);
+      const a = tgt ? Math.atan2(tgt.y - this.y, tgt.x - this.x) : (this.face > 0 ? 0 : Math.PI);
+      this.walls.push({ x: this.x + Math.cos(a) * this.wallLen() * 0.3, y: this.y + Math.sin(a) * this.wallLen() * 0.3, a, len: this.wallLen(), t: this.wallDur(), tick: 0 });
+      G.effects.push({ type: 'enova', x: this.x, y: this.y, t: 0.3, ttl: 0.3, r: 24, col: '255,140,40' });
+      Sfx.zap();
+      this.wallCd = this.isA() ? 3.5 : (this.isB() ? 99 : [4, 3.6, 3.2, 2.8][this.lvl - 1]) / (G.atkMulV * this.cAtk());
+    }
+    // 堡垒天赋：火墙为玩家充能护盾
+    if (this.has('fg_bastion')) {
+      this.shieldCd -= dt;
+      if (this.shieldCd <= 0 && this.walls.length > 0) {
+        this.shieldCd = 4;
+        p.shield = Math.min(30, p.shield + BALANCE.talents.n.fg_bastion);
+      }
+    }
+  }
+  draw() {
+    // 火墙绘制
+    for (const w of this.walls) {
+      const k = Math.min(1, w.t / 0.6);
+      const hx = w.x - Math.cos(w.a) * w.len * 0.5, hy = w.y - Math.sin(w.a) * w.len * 0.5;
+      const tx = w.x + Math.cos(w.a) * w.len * 0.5, ty = w.y + Math.sin(w.a) * w.len * 0.5;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = `rgba(255,${100 + k * 80 | 0},40,${0.5 * k})`;
+      ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(tx, ty); ctx.stroke();
+      ctx.strokeStyle = `rgba(255,200,80,${0.6 * k})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(tx, ty); ctx.stroke();
+      ctx.restore();
+    }
+    // B 形态移动火域
+    if (this.isB()) {
+      const eb = BALANCE.evoB.flameguard;
+      blob(this.x, this.y, eb.wallR, 'rgba(255,100,40,0.10)');
+      ctx.strokeStyle = 'rgba(255,140,40,0.3)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(this.x, this.y, eb.wallR, 0, Math.PI * 2); ctx.stroke();
+    }
+    drawAlly(this.isB() ? 'flamejudge' : (this.isA() ? 'lavawall' : 'flameguard'), this.x, this.y, 1, this.face < 0);
+  }
+}
+
+// ---------- P3.1 新随从：焚天术士（标记引爆）----------
+class PyromancerSummon extends BaseSummon {
+  constructor() { super('pyromancer'); this.x = 0; this.y = 0; this.init = false; this.cdT = 1; this.face = 1; }
+  dmg() { return (this.isB() ? 22 * BALANCE.evoB.pyromancer.dmgMul : (this.isA() ? 22 : [10, 12, 16, 20][this.lvl - 1])) * G.dmgMulV * this.cMul() * (this.has('py_power') ? (1 + BALANCE.talents.n.py_power) : 1) * (this.has('py_devastate') ? (1 + BALANCE.talents.n.py_devastate) : 1); }
+  cd() { return (this.isA() ? 1.4 : (this.isB() ? 1.4 : [2.4, 2.2, 1.9, 1.7][this.lvl - 1])) / (G.atkMulV * this.cAtk()) * (this.has('py_frenzy') ? (1 - BALANCE.talents.n.py_frenzy * 0.5) : 1) * G.cdrV; }
+  markDur() { return (this.isA() ? 1.5 : 2) - (this.has('py_rapid') ? BALANCE.talents.n.py_rapid : 0); }
+  boomR() { return (this.isA() ? 44 : 32) * (this.has('py_radius') ? (1 + BALANCE.talents.n.py_radius) : 1) * (G.areaMulV || 1); }
+  markCount() { return (this.isA() ? 3 : 2) + (this.has('py_multi') ? BALANCE.talents.n.py_multi : 0); }
+  update(dt) {
+    const p = G.player;
+    if (!this.init) { this.x = p.x + 14; this.y = p.y - 10; this.init = true; }
+    // 跟随
+    const dx = p.x + 12 - this.x, dy = p.y - 8 - this.y, d = Math.hypot(dx, dy) || 1;
+    if (d > 24) { this.x += dx / d * 90 * dt; this.y += dy / d * 90 * dt; this.face = dx > 0 ? 1 : -1; }
+    // 标记引爆倒计时
+    Grid.query(p.x, p.y, 380, e => {
+      if (e.dead || e.gone) return;
+      if (e.pyroMarkT > 0) {
+        e.pyroMarkT -= dt;
+        if (e.pyroMarkT <= 0) {
+          this.detonate(e);
+        }
+      }
+    });
+    // 周期标记
+    this.cdT -= dt;
+    if (this.cdT <= 0) {
+      const visited = new Set();
+      let marked = 0;
+      for (let i = 0; i < this.markCount(); i++) {
+        const tgt = nearestEnemy(this.x, this.y, 320, visited);
+        if (!tgt) break;
+        visited.add(tgt);
+        tgt.pyroMarkT = this.markDur();
+        G.effects.push({ type: 'spark', x: tgt.x, y: tgt.y, col: '255,140,40', r: 8, t: 0.3, ttl: 0.3 });
+        marked++;
+      }
+      this.cdT = marked ? this.cd() : 0.3;
+      if (marked) Sfx.shoot();
+    }
+  }
+  detonate(e) {
+    if (e.dead || e.gone) return;
+    const R = this.boomR();
+    let boomDm = this.dmg() * 1.5;
+    // 羁绊·死爆连锁：被死神印记标记的敌人引爆伤害 ×2
+    if (G.comboSet.has('deathblast') && (e.vulnT || 0) > 0) boomDm *= 2;
+    G.effects.push({ type: 'boom', x: e.x, y: e.y, t: 0.3, ttl: 0.3, r: R });
+    Grid.query(e.x, e.y, R, e2 => {
+      if (e2 === e) { damageEnemy(e2, boomDm, 0, 0, '#ff9040', 'pyromancer'); return; }
+      damageEnemy(e2, boomDm * 0.6, 0, 0, '#ff9040', 'pyromancer');
+      applyDot(e2, this.dmg() * 0.2, 2, '#ff9040', 'pyromancer', 'burn');
+      // B 形态连锁：爆炸波及的敌人有概率被标记
+      if (this.isB() && Math.random() < 0.35) e2.pyroMarkT = this.markDur() * 0.8;
+      // 连锁天赋：爆炸触发额外标记
+      if (this.has('py_chain') && Math.random() < BALANCE.talents.n.py_chain) e2.pyroMarkT = this.markDur() * 0.8;
+      // 标记扩散天赋
+      if (this.has('py_spread') && Math.random() < BALANCE.talents.n.py_spread) e2.pyroMarkT = this.markDur() * 0.6;
+    });
+    Sfx.zap();
+  }
+  draw() {
+    // 标记倒计时光圈
+    Grid.query(G.player.x, G.player.y, 380, e => {
+      if (e.pyroMarkT > 0) {
+        const k = e.pyroMarkT / this.markDur();
+        ctx.strokeStyle = `rgba(255,140,40,${k * 0.6})`;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 4 + (1 - k) * 6, 0, Math.PI * 2); ctx.stroke();
+      }
+    });
+    drawAlly(this.isB() ? 'ashlord' : (this.isA() ? 'pyromaster' : 'pyromancer'), this.x, this.y + Math.sin(G.time * 4) * 2, 1, this.face < 0);
+  }
+}
+
+// ---------- P3.1 新随从：雷纹先知（连接激光）----------
+class StormSeerSummon extends BaseSummon {
+  constructor() { super('stormseer'); this.x = 0; this.y = 0; this.init = false; this.linkT = 0; this.face = 1; this.tickT = 0; }
+  dmg() { return (this.isB() ? 24 * BALANCE.evoB.stormseer.dmgMul : (this.isA() ? 24 : [10, 13, 17, 21][this.lvl - 1])) * G.dmgMulV * this.cMul() * (this.has('ss_voltage') ? (1 + BALANCE.talents.n.ss_voltage) : 1) * (this.has('ss_overload') ? (1 + BALANCE.talents.n.ss_overload) : 1) * (this.has('ss_storm') ? (1 + BALANCE.talents.n.ss_storm) : 1); }
+  cd() { return (this.isA() ? 2.2 : (this.isB() ? 2.2 : [3.2, 2.8, 2.5, 2.2][this.lvl - 1])) / (G.atkMulV * this.cAtk()) * stormAtkFactor() * G.cdrV; }
+  maxLinks() {
+    let base = (this.isA() ? 6 : [3, 4, 4, 5][this.lvl - 1]) + (this.has('ss_link') ? BALANCE.talents.n.ss_link : 0) + (this.has('ss_mesh') ? BALANCE.talents.n.ss_mesh : 0);
+    if (this.isB()) { const eb = BALANCE.evoB.stormseer; base = Math.max(eb.linkFloor, Math.ceil(base * eb.linkMul)); }
+    return base;
+  }
+  linkRange() { return (this.isA() ? 260 : 200) * (this.has('ss_wide') ? (1 + BALANCE.talents.n.ss_wide) : 1) * (G.areaMulV || 1); }
+  update(dt) {
+    const p = G.player;
+    if (!this.init) { this.x = p.x + 10; this.y = p.y - 14; this.init = true; }
+    // 跟随
+    const dx = p.x + 8 - this.x, dy = p.y - 12 - this.y, d = Math.hypot(dx, dy) || 1;
+    if (d > 26) { this.x += dx / d * 85 * dt; this.y += dy / d * 85 * dt; this.face = dx > 0 ? 1 : -1; }
+    // 连接周期
+    this.linkT -= dt;
+    if (this.linkT <= 0) {
+      this.linkT = this.cd();
+      this.links = [];
+      const visited = new Set();
+      let first = nearestEnemy(this.x, this.y, this.linkRange());
+      let cur = first;
+      for (let i = 0; i < this.maxLinks() && cur; i++) {
+        this.links.push(cur);
+        visited.add(cur);
+        cur = nearestEnemy(cur.x, cur.y, this.linkRange() * 0.6, visited);
+      }
+      if (this.links.length) Sfx.zap();
+    }
+    // 激光持续伤害
+    this.tickT -= dt;
+    if (this.tickT <= 0 && this.links && this.links.length) {
+      this.tickT = 0.3;
+      for (const e of this.links) {
+        if (e.dead || e.gone) continue;
+        damageEnemy(e, this.dmg() * 0.3, 0, 0, '#9fdcff', 'stormseer');
+        // 天劫天赋：激光末端落雷
+        if (this.has('ss_judge')) {
+          Grid.query(e.x, e.y, 30, e2 => { if (e2 !== e) damageEnemy(e2, this.dmg() * 0.15, 0, 0, '#9fdcff', 'stormseer'); });
+        }
+        // 麻痹电场
+        if (this.has('ss_paralyze') && Math.random() < BALANCE.talents.n.ss_paralyze && !e.boss) e.stunT = Math.max(e.stunT || 0, 0.4);
+        // B 形态：激光眩晕
+        if (this.isB() && !e.boss) e.stunT = Math.max(e.stunT || 0, BALANCE.evoB.stormseer.stunDur * 0.5);
+        // 天劫宣告：被连接敌人受全队伤害 +15%
+        if (this.has('ss_doom')) e.vulnT = Math.max(e.vulnT || 0, BALANCE.talents.n.ss_doom);
+        // 羁绊·雷剑天网：被激光连接的敌人受飞剑伤害 +40%
+        if (G.comboSet.has('laserblade')) e.shockT = Math.max(e.shockT || 0, 2);
+        // 羁绊·双雷共振：被激光连接的敌人被闪电链优先索敌
+        if (G.comboSet.has('dualstorm')) e.huntT = Math.max(e.huntT || 0, 3);
+      }
+    }
+  }
+  draw() {
+    // 激光绘制
+    if (this.links && this.links.length) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const w = this.isB() ? 3 : 2;
+      let prev = { x: this.x, y: this.y };
+      for (const e of this.links) {
+        if (e.dead || e.gone) { prev = { x: this.x, y: this.y }; continue; }
+        ctx.strokeStyle = `rgba(160,220,255,0.7)`;
+        ctx.lineWidth = w;
+        ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(e.x, e.y); ctx.stroke();
+        ctx.strokeStyle = `rgba(220,240,255,0.9)`;
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(e.x, e.y); ctx.stroke();
+        prev = { x: e.x, y: e.y };
+      }
+      ctx.restore();
+    }
+    drawAlly(this.isB() ? 'doomprophecy' : (this.isA() ? 'stormweaver' : 'stormseer'), this.x, this.y + Math.sin(G.time * 3) * 2, 1, this.face < 0);
+  }
+}
+
+// ---------- P3.1 新随从：霜羽射手（冰锥穿透弹）----------
+class FrostArcherSummon extends BaseSummon {
+  constructor() { super('frostarcher'); this.x = 0; this.y = 0; this.init = false; this.cdT = 1; this.face = 1; }
+  dmg() { return (this.isB() ? 26 * BALANCE.evoB.frostarcher.dmgMul : (this.isA() ? 26 : [9, 11, 15, 19][this.lvl - 1])) * G.dmgMulV * this.cMul() * (this.has('fa_power') ? (1 + BALANCE.talents.n.fa_power) : 1); }
+  cd() { return (this.isA() ? 1.2 : (this.isB() ? 1.6 : [2.0, 1.8, 1.6, 1.4][this.lvl - 1])) / (G.atkMulV * this.cAtk()); }
+  pierce() {
+    if (this.isB()) return BALANCE.evoB.frostarcher.pierce;
+    return (this.isA() ? 3 : 1) + (this.has('fa_pierce') ? BALANCE.talents.n.fa_pierce : 0) + (this.has('fa_rail') ? BALANCE.talents.n.fa_rail : 0);
+  }
+  shots() { return (this.isB() ? 1 : (this.isA() ? 2 : 1)) + (this.has('fa_multi') ? BALANCE.talents.n.fa_multi : 0); }
+  update(dt) {
+    const p = G.player;
+    if (!this.init) { this.x = p.x + 18; this.y = p.y - 6; this.init = true; }
+    // 跟随
+    const dx = p.x + 16 - this.x, dy = p.y - 4 - this.y, d = Math.hypot(dx, dy) || 1;
+    if (d > 26) { this.x += dx / d * 100 * dt; this.y += dy / d * 100 * dt; this.face = dx > 0 ? 1 : -1; }
+    this.cdT -= dt;
+    if (this.cdT <= 0) {
+      const tgt = nearestEnemy(this.x, this.y, 340);
+      if (tgt) {
+        this.cdT = this.cd();
+        this.face = tgt.x > this.x ? 1 : -1;
+        const base = Math.atan2(tgt.y - this.y, tgt.x - this.x);
+        const n = this.shots();
+        for (let i = 0; i < n; i++) {
+          const a = base + (n > 1 ? (i - (n - 1) / 2) * 0.18 : 0);
+          G.projectiles.push({
+            x: this.x, y: this.y - 4, vx: Math.cos(a) * 340, vy: Math.sin(a) * 340,
+            dmg: this.dmg(), pierce: this.pierce(), life: 1.2, hit: new Set(),
+            src: 'frostarcher', kind: 'frost',
+            slow: 0.4 + (this.has('fa_chill') ? BALANCE.talents.n.fa_chill : 0),
+            freeze: this.isB() ? BALANCE.evoB.frostarcher.freezeDur : (this.has('fa_freeze') ? BALANCE.talents.n.fa_freeze : 0),
+            home: this.has('fa_sniper') ? tgt : undefined,   // 神射流 tier7：冰锥追踪残血目标
+          });
+        }
+        Sfx.shoot();
+      } else this.cdT = 0.3;
+    }
+  }
+  draw() {
+    drawAlly(this.isB() ? 'wintergod' : (this.isA() ? 'polarhunter' : 'frostarcher'), this.x, this.y + Math.sin(G.time * 6) * 1.5, 1, this.face < 0);
+  }
+}
+
+// ---------- P3.1 新随从：圣堂武士（嘲讽+反伤光环）----------
+class TemplarSummon extends BaseSummon {
+  constructor() { super('templar'); this.x = 0; this.y = 0; this.init = false; this.face = 1; this.reflectTick = 0; this.judgeTick = 0; this.shieldCd = 5; }
+  dmg() { return (this.isB() ? 16 * BALANCE.evoB.templar.judgeDmg : (this.isA() ? 14 : [8, 10, 12, 14][this.lvl - 1])) * G.dmgMulV * this.cMul(); }
+  tauntR() {
+    let base = (this.isA() ? 120 : [70, 80, 90, 100][this.lvl - 1]) * (this.has('tp_provoke') ? (1 + BALANCE.talents.n.tp_provoke) : 1) * (this.has('tp_fortress') ? (1 + BALANCE.talents.n.tp_fortress) : 1) * (G.areaMulV || 1);
+    if (this.isB()) base *= BALANCE.evoB.templar.tauntMul;
+    return base;
+  }
+  tauntDur() { return (this.isA() ? 1.0 : 0.6) * (this.has('tp_hold') ? (1 + BALANCE.talents.n.tp_hold) : 1); }
+  reflectDmg() { return this.dmg() * (this.isA() ? 1.5 : 1) * (this.has('tp_thorn') ? (1 + BALANCE.talents.n.tp_thorn) : 1) * (this.has('tp_mirror') ? BALANCE.talents.n.tp_mirror : 1); }
+  update(dt) {
+    const p = G.player;
+    if (!this.init) { this.x = p.x - 14; this.y = p.y + 10; this.init = true; }
+    // 跟随
+    const dx = p.x - 12 - this.x, dy = p.y + 8 - this.y, d = Math.hypot(dx, dy) || 1;
+    if (d > 24) { this.x += dx / d * 90 * dt; this.y += dy / d * 90 * dt; this.face = dx > 0 ? 1 : -1; }
+    // 嘲讽
+    Grid.query(this.x, this.y, this.tauntR(), e => {
+      if (e.dead || e.gone || e.charmT > 0) return;
+      if (!e.boss && !e.mini && !e.elite) e.tauntT = Math.max(e.tauntT || 0, this.tauntDur());
+    });
+    // 反伤光环：对嘲讽中的敌人周期反伤
+    this.reflectTick -= dt;
+    if (this.reflectTick <= 0) {
+      this.reflectTick = 0.5;
+      Grid.query(this.x, this.y, this.tauntR() + 20, e => {
+        if (e.dead || e.gone || e.tauntT <= 0) return;
+        damageEnemy(e, this.reflectDmg() * 0.5, 0, 0, '#fff6cf', 'templar');
+      });
+    }
+    // 圣光惩戒/审判光环
+    if (this.has('tp_smite') || this.isB()) {
+      this.judgeTick -= dt;
+      if (this.judgeTick <= 0) {
+        const interval = this.isB() ? BALANCE.evoB.templar.judgeInterval : 0.6;
+        this.judgeTick = interval;
+        const jr = this.isB() ? BALANCE.evoB.templar.judgeR : 50;
+        const jDmg = this.has('tp_smite') ? BALANCE.talents.n.tp_smite : 0;
+        const jMul = this.has('tp_judge') ? (1 + BALANCE.talents.n.tp_judge) : 1;
+        const jMul2 = this.has('tp_crusade') ? (1 + BALANCE.talents.n.tp_crusade) : 1;
+        Grid.query(this.x, this.y, jr, e => {
+          if (e.dead || e.gone) return;
+          let dm = jDmg * jMul * jMul2 * G.dmgMulV * this.cMul();
+          if (this.isB()) dm += BALANCE.evoB.templar.judgeDmg * G.dmgMulV * this.cMul();
+          if (dm > 0) {
+            damageEnemy(e, dm, 0, 0, '#fff6cf', 'templar');
+            // 十字军天赋：附带眩晕
+            if (this.has('tp_crusade') && !e.boss) e.stunT = Math.max(e.stunT || 0, 0.4);
+          }
+        });
+      }
+    }
+    // A 形态：为玩家充能护盾
+    if (this.isA()) {
+      this.shieldCd -= dt;
+      if (this.shieldCd <= 0) {
+        this.shieldCd = 4;
+        p.shield = Math.min(35, p.shield + 6);
+      }
+    }
+    // 羁绊·圣光庇佑：嘲讽期间圣光蝶治疗 +50%
+    if (G.comboSet.has('holybless') && p.hp < p.maxhp) {
+      this.blessTick = (this.blessTick || 0) - dt;
+      if (this.blessTick <= 0) {
+        this.blessTick = 1.5;
+        p.hp = Math.min(p.maxhp, p.hp + 4 * healMul());
+        pushText(p.x, p.y - 14, '+4', 0.5, 0.5, '#7dff9a', 5.5);
+      }
+    }
+  }
+  draw() {
+    // 嘲讽光环
+    const tr = this.tauntR();
+    ctx.strokeStyle = 'rgba(255,230,128,0.2)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(this.x, this.y, tr, 0, Math.PI * 2); ctx.stroke();
+    // 审判光环（B 形态或惩戒天赋）
+    if (this.isB() || this.has('tp_smite')) {
+      const jr = this.isB() ? BALANCE.evoB.templar.judgeR : 50;
+      blob(this.x, this.y, jr, 'rgba(255,246,200,0.08)');
+    }
+    drawAlly(this.isB() ? 'judgeknight' : (this.isA() ? 'holyfortress' : 'templar'), this.x, this.y, 1, this.face < 0);
+  }
+}
+
+// ---------- P3.1 新随从：瘟疫巫医（腐蚀护甲）----------
+class PlagueWitchSummon extends BaseSummon {
+  constructor() { super('plaguewitch'); this.x = 0; this.y = 0; this.init = false; this.cdT = 1; this.face = 1; }
+  dmg() { return (this.isB() ? 14 * BALANCE.evoB.plaguewitch.corrodeMul : (this.isA() ? 14 : [7, 9, 11, 13][this.lvl - 1])) * G.dmgMulV * this.cMul(); }
+  cd() { return (this.isA() ? 1.6 : (this.isB() ? 1.6 : [2.4, 2.2, 2.0, 1.8][this.lvl - 1])) / (G.atkMulV * this.cAtk()) * G.cdrV; }
+  corrodeMul() {
+    let base = 0.15 + (this.has('pw_corrode') ? BALANCE.talents.n.pw_corrode : 0) + (this.has('pw_deep') ? BALANCE.talents.n.pw_deep : 0) + (this.has('pw_shatter') ? BALANCE.talents.n.pw_shatter : 0);
+    if (this.isB()) base *= BALANCE.evoB.plaguewitch.corrodeMul;
+    return base;
+  }
+  corrodeDur() { return (this.isA() ? 5 : 4) * (G.areaMulV || 1); }
+  markCount() { return (this.isA() ? 4 : 3); }
+  update(dt) {
+    const p = G.player;
+    if (!this.init) { this.x = p.x + 12; this.y = p.y + 12; this.init = true; }
+    // 跟随
+    const dx = p.x + 10 - this.x, dy = p.y + 10 - this.y, d = Math.hypot(dx, dy) || 1;
+    if (d > 28) { this.x += dx / d * 85 * dt; this.y += dy / d * 85 * dt; this.face = dx > 0 ? 1 : -1; }
+    // 腐蚀持续效果与 DoT
+    Grid.query(p.x, p.y, 400, e => {
+      if (e.dead || e.gone) return;
+      if (e.corrodeT > 0) {
+        e.corrodeMul = this.corrodeMul();
+        // B 形态/腐烂天赋：腐蚀附带 DoT
+        if (this.isB() || this.has('pw_rot')) {
+          const rotDps = (this.isB() ? BALANCE.evoB.plaguewitch.rotDps : BALANCE.talents.n.pw_rot) * G.dmgMulV * (this.has('pw_decay') ? (1 + BALANCE.talents.n.pw_decay) : 1) * (this.has('pw_blight') ? BALANCE.talents.n.pw_blight : 1);
+          e.plagueTick = (e.plagueTick || 0) - dt;
+          if (e.plagueTick <= 0) {
+            e.plagueTick = 0.5;
+            damageEnemy(e, rotDps * 0.5, 0, 0, '#9be84a', 'plaguewitch');
+          }
+        }
+      }
+    });
+    // 周期施放腐蚀
+    this.cdT -= dt;
+    if (this.cdT <= 0) {
+      const visited = new Set();
+      let cast = 0;
+      for (let i = 0; i < this.markCount(); i++) {
+        const tgt = nearestEnemy(this.x, this.y, 300, visited);
+        if (!tgt) break;
+        visited.add(tgt);
+        tgt.corrodeT = this.corrodeDur();
+        tgt.corrodeMul = this.corrodeMul();
+        G.effects.push({ type: 'spark', x: tgt.x, y: tgt.y, col: '122,255,90', r: 8, t: 0.3, ttl: 0.3 });
+        cast++;
+      }
+      this.cdT = cast ? this.cd() : 0.3;
+      if (cast) Sfx.shoot();
+    }
+  }
+  draw() {
+    // 腐蚀标记
+    Grid.query(G.player.x, G.player.y, 400, e => {
+      if (e.corrodeT > 0) {
+        ctx.strokeStyle = `rgba(122,255,90,0.4)`;
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 3, 0, Math.PI * 2); ctx.stroke();
+      }
+    });
+    drawAlly(this.isB() ? 'rotqueen' : (this.isA() ? 'plaguemother' : 'plaguewitch'), this.x, this.y + Math.sin(G.time * 3) * 2, 1, this.face < 0);
+  }
+}
+
+// ---------- P3.1 新随从：骨弓手（吞尸成长）----------
+class BoneArcherSummon extends BaseSummon {
+  constructor() { super('bonearcher'); this.x = 0; this.y = 0; this.init = false; this.cdT = 1; this.face = 1; this.feastBonus = 0; }
+  dmg() {
+    let base = (this.isB() ? 18 * BALANCE.evoB.bonearcher.dmgMul : (this.isA() ? 18 : [8, 10, 13, 16][this.lvl - 1])) * G.dmgMulV * this.cMul();
+    base *= (1 + this.feastBonus * 0.01);   // 每吞一具尸体 +1% 永久伤害
+    return base;
+  }
+  cd() { return (this.isA() ? 1.1 : (this.isB() ? 1.1 : [1.8, 1.6, 1.4, 1.2][this.lvl - 1])) / (G.atkMulV * this.cAtk()) * (this.has('ba_rapid') ? (1 - BALANCE.talents.n.ba_rapid * 0.5) : 1); }
+  pierce() {
+    if (this.isB()) return BALANCE.evoB.bonearcher.pierce;
+    return (this.has('ba_pierce') ? BALANCE.talents.n.ba_pierce : 0) + (this.has('ba_railgun') ? BALANCE.talents.n.ba_railgun : 0);
+  }
+  shots() { return (this.isA() ? 2 : 1) + (this.has('ba_twin') ? BALANCE.talents.n.ba_twin : 0); }
+  feastR() { return 80 * (1 + (this.has('ba_hunger') ? BALANCE.talents.n.ba_hunger : 0)); }
+  update(dt) {
+    const p = G.player;
+    if (!this.init) { this.x = p.x + 20; this.y = p.y + 4; this.init = true; }
+    // 跟随
+    const dx = p.x + 18 - this.x, dy = p.y + 2 - this.y, d = Math.hypot(dx, dy) || 1;
+    if (d > 24) { this.x += dx / d * 95 * dt; this.y += dy / d * 95 * dt; this.face = dx > 0 ? 1 : -1; }
+    // 吞尸：扫描死亡敌人
+    const feastMul = (this.has('ba_feast') ? (1 + BALANCE.talents.n.ba_feast) : 1) * (this.has('ba_gluttony') ? (1 + BALANCE.talents.n.ba_gluttony) : 1) * (this.isB() ? BALANCE.evoB.bonearcher.feastMul : 1);
+    for (const e of G.enemies) {
+      if (!e.dead || e.gone || e.devoured) continue;
+      const dd = Math.hypot(e.x - this.x, e.y - this.y);
+      if (dd < this.feastR()) {
+        e.devoured = true;
+        this.feastBonus += 2 * feastMul;   // 每具尸体 +2% × 加成
+        G.effects.push({ type: 'soul', x: e.x, y: e.y - 4, t: 0.4, ttl: 0.4 });
+        // 羁绊·亡灵收割：骨弓手吞尸时镰灵处决冷却减半
+        if (G.comboSet.has('bonereap')) {
+          const rp = getSummon('reaper');
+          if (rp && rp.cdT > 0) rp.cdT *= 0.5;
+        }
+      }
+    }
+    // 射击
+    this.cdT -= dt;
+    if (this.cdT <= 0) {
+      const tgt = nearestEnemy(this.x, this.y, 340);
+      if (tgt) {
+        this.cdT = this.cd();
+        this.face = tgt.x > this.x ? 1 : -1;
+        const base = Math.atan2(tgt.y - this.y, tgt.x - this.x);
+        const n = this.shots();
+        for (let i = 0; i < n; i++) {
+          const a = base + (n > 1 ? (i - (n - 1) / 2) * 0.15 : 0);
+          G.projectiles.push({
+            x: this.x, y: this.y - 4, vx: Math.cos(a) * 320, vy: Math.sin(a) * 320,
+            dmg: this.dmg(), pierce: this.pierce(), life: 1.3, hit: new Set(),
+            src: 'bonearcher', kind: 'rock',
+            home: this.isB() ? tgt : (this.has('ba_hunter') ? tgt : undefined),
+            boneArrow: true,
+            skeleton: this.has('ba_skeleton'),
+          });
+        }
+        Sfx.shoot();
+      } else this.cdT = 0.3;
+    }
+  }
+  draw() {
+    drawAlly(this.isB() ? 'undeadhunter' : (this.isA() ? 'bonesniper' : 'bonearcher'), this.x, this.y + Math.sin(G.time * 5) * 1.5, 1, this.face < 0);
+  }
+}
+
+// ---------- P3.1 第二批新随从：圣光祭司（镜像玩家路径·圣光地雷）----------
+class LightPriestSummon extends BaseSummon {
+  constructor() { super('lightpriest'); this.x = 0; this.y = 0; this.init = false; this.face = 1; this.trail = []; this.mineCd = 1; this.mines = []; }
+  dmg() { return (this.isB() ? 16 * BALANCE.evoB.lightpriest.dmgMul : (this.isA() ? 16 : [7, 9, 12, 15][this.lvl - 1])) * G.dmgMulV * this.cMul() * (this.has('lp_mine') ? (1 + BALANCE.talents.n.lp_mine) : 1); }
+  trailDur() { return (3 + (this.has('lp_trail') ? BALANCE.talents.n.lp_trail * 2 : 0)) * (this.isA() ? 1.3 : 1); }
+  boomR() { return (this.isA() ? 50 : 40) * (1 + (this.has('lp_boom') ? BALANCE.talents.n.lp_boom : 0)) * (this.has('lp_density') ? BALANCE.talents.n.lp_density : 1) * G.areaMulV; }
+  update(dt) {
+    const p = G.player;
+    if (!this.init) { this.x = p.x + 12; this.y = p.y - 8; this.init = true; }
+    // 跟随玩家
+    const dx = p.x + 10 - this.x, dy = p.y - 6 - this.y, d = Math.hypot(dx, dy) || 1;
+    if (d > 20) { this.x += dx / d * 90 * dt; this.y += dy / d * 90 * dt; this.face = dx > 0 ? 1 : -1; }
+    // 记录玩家轨迹
+    this.trail.push({ x: p.x, y: p.y, t: this.trailDur() });
+    for (const tp of this.trail) tp.t -= dt;
+    this.trail = this.trail.filter(tp => tp.t > 0);
+    if (this.trail.length > 60) this.trail = this.trail.slice(-60);
+    // 周期在轨迹上布雷
+    this.mineCd -= dt;
+    if (this.mineCd <= 0 && this.trail.length > 2) {
+      const tp = this.trail[(Math.random() * this.trail.length) | 0];
+      this.mines.push({ x: tp.x, y: tp.y, r: this.boomR(), t: 5, armed: 0.3 });
+      G.effects.push({ type: 'enova', x: tp.x, y: tp.y, t: 0.3, ttl: 0.3, r: 12, col: '255,230,128' });
+      this.mineCd = (this.isA() ? 0.8 : [1.4, 1.2, 1.0, 0.8][this.lvl - 1]) / (G.atkMulV * this.cAtk());
+    }
+    // 地雷检测与爆炸
+    for (const m of this.mines) {
+      m.t -= dt;
+      m.armed -= dt;
+      if (m.armed > 0) continue;
+      let detonate = m.t <= 0;
+      if (!detonate) {
+        Grid.query(m.x, m.y, m.r + 8, e => {
+          if (e.dead || e.gone) return;
+          if (dist2(e.x, e.y, m.x, m.y) < (m.r + e.r) * (m.r + e.r)) detonate = true;
+        });
+      }
+      if (detonate) {
+        m.t = -1;
+        G.effects.push({ type: 'boom', x: m.x, y: m.y, t: 0.3, ttl: 0.3, r: m.r });
+        Grid.query(m.x, m.y, m.r, e => {
+          if (e.dead || e.gone) return;
+          const dd = Math.hypot(e.x - m.x, e.y - m.y) || 1;
+          damageEnemy(e, this.dmg(), (e.x - m.x) / dd * 80, (e.y - m.y) / dd * 80, '#ffe680', 'lightpriest');
+          if (this.has('lp_stun') && !e.boss) e.stunT = Math.max(e.stunT || 0, BALANCE.talents.n.lp_stun);
+          // 羁绊·圣光冰雷：地雷上的敌人受冰锥伤害 ×2
+          if (G.comboSet.has('lightmine')) e.vulnT = Math.max(e.vulnT || 0, 2);
+          // 羁绊·圣光审判：地雷上的被嘲讽敌人受伤害 +50%
+          if (G.comboSet.has('lightjudge') && e.tauntT > 0) e.vulnT = Math.max(e.vulnT || 0, 2);
+        });
+        // B 形态：连锁引爆
+        if (this.isB()) {
+          const eb = BALANCE.evoB.lightpriest;
+          for (const m2 of this.mines) {
+            if (m2 === m || m2.t < 0) continue;
+            if (dist2(m2.x, m2.y, m.x, m.y) < eb.chainR * eb.chainR) { m2.armed = 0; m2.t = Math.min(m2.t, 0.1); }
+          }
+          // 残血裁决
+          Grid.query(m.x, m.y, m.r, e => {
+            if (!e.boss && !e.mini && !e.elite && e.hp <= e.maxhp * eb.executeThresh) {
+              damageEnemy(e, this.dmg() * 3, 0, 0, '#ffd866', 'lightpriest');
+            }
+          });
+        }
+        Sfx.boom();
+      }
+    }
+    this.mines = this.mines.filter(m => m.t > -0.1);
+  }
+  draw() {
+    // 轨迹虚线
+    if (this.trail.length > 1) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,230,128,0.15)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(this.trail[0].x, this.trail[0].y);
+      for (let i = 1; i < this.trail.length; i++) ctx.lineTo(this.trail[i].x, this.trail[i].y);
+      ctx.stroke();
+      ctx.restore();
+    }
+    // 地雷
+    for (const m of this.mines) {
+      if (m.t < 0) continue;
+      const blink = m.armed > 0 ? 0.3 : (0.4 + Math.sin(G.time * 8) * 0.2);
+      blob(m.x, m.y, m.r * 0.3, `rgba(255,230,128,${blink * 0.5})`);
+      ctx.strokeStyle = `rgba(255,230,128,${blink})`; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(m.x, m.y, m.r * 0.4, 0, Math.PI * 2); ctx.stroke();
+    }
+    drawAlly(this.isB() ? 'pathjudge' : (this.isA() ? 'lightoracle' : 'lightpriest'), this.x, this.y + Math.sin(G.time * 4) * 2, 1, this.face < 0);
+  }
+}
+
+// ---------- P3.1 第二批新随从：冰晶傀儡（牵引锁链·冰封聚集）----------
+class IceGolemSummon extends BaseSummon {
+  constructor() { super('icegolem'); this.x = 0; this.y = 0; this.init = false; this.face = 1; this.chainCd = 2; this.chains = []; this.freezeDone = false; }
+  dmg() { return (this.isB() ? 20 * BALANCE.evoB.icegolem.dmgMul : (this.isA() ? 20 : [9, 11, 15, 18][this.lvl - 1])) * G.dmgMulV * this.cMul(); }
+  pullR() { return (this.isA() ? 300 : 240) * (1 + (this.has('ig_range') ? BALANCE.talents.n.ig_range : 0)) * G.areaMulV; }
+  pullN() { return (this.isA() ? 4 : 3) + (this.has('ig_pull') ? BALANCE.talents.n.ig_pull : 0); }
+  freezeDur() { return (this.isA() ? 2 : 1.5) + (this.has('ig_freeze') ? BALANCE.talents.n.ig_freeze : 0); }
+  tauntR() { return (this.isA() ? 120 : 90) * (1 + (this.has('cb_taunt') ? 0 : 0)); }
+  update(dt) {
+    const p = G.player;
+    if (!this.init) { this.x = p.x - 16; this.y = p.y + 12; this.init = true; }
+    // 跟随玩家（慢速坦克）
+    const dx = p.x - 14 - this.x, dy = p.y + 10 - this.y, d = Math.hypot(dx, dy) || 1;
+    if (d > 28) { this.x += dx / d * 70 * dt; this.y += dy / d * 70 * dt; this.face = dx > 0 ? 1 : -1; }
+    // 锁链牵引
+    this.chainCd -= dt;
+    if (this.chainCd <= 0) {
+      const targets = [];
+      Grid.query(this.x, this.y, this.pullR(), e => {
+        if (e.dead || e.gone || e.charmT > 0) return;
+        if (e.boss || e.mini) return;
+        targets.push(e);
+      });
+      shuffle(targets);
+      for (const t of targets.slice(0, this.pullN())) {
+        this.chains.push({ tgt: t, t: 0.5, sx: this.x, sy: this.y });
+      }
+      if (targets.length) { Sfx.zap(); this.chainCd = (this.isA() ? 3.5 : [4.5, 4, 3.5, 3][this.lvl - 1]) / (G.atkMulV * this.cAtk()); this.freezeDone = false; }
+      else this.chainCd = 0.5;
+    }
+    // 锁链更新：把敌人拉向自身
+    for (const c of this.chains) {
+      c.t -= dt;
+      if (c.tgt && !c.tgt.dead && !c.tgt.gone) {
+        const dx2 = this.x - c.tgt.x, dy2 = this.y - c.tgt.y, d2 = Math.hypot(dx2, dy2) || 1;
+        if (d2 > 30) {
+          const pullSpd = 280;
+          c.tgt.kbx = dx2 / d2 * pullSpd;
+          c.tgt.kby = dy2 / d2 * pullSpd;
+        }
+      }
+    }
+    this.chains = this.chains.filter(c => c.t > 0);
+    // 锁链结束后冰封聚集的敌人（仅触发一次，用 freezeDone 防止每帧重复）
+    if (this.chains.length === 0 && this.chainCd > 2.5 && !this.freezeDone) {
+      this.freezeDone = true;
+      // 刚发射完锁链，聚集后冰封
+      const massR = 60 * (1 + (this.has('ig_mass') ? BALANCE.talents.n.ig_mass : 0));
+      Grid.query(this.x, this.y, massR, e => {
+        if (e.dead || e.gone) return;
+        if (!e.boss) e.frozen = Math.max(e.frozen || 0, this.freezeDur());
+        const shatterDmg = this.dmg() * (this.has('ig_shatter') ? (1 + BALANCE.talents.n.ig_shatter) : 1);
+        damageEnemy(e, shatterDmg, 0, 0, '#bfe6ff', 'icegolem');
+        // 羁绊·锁链雷网：被拉来的敌人受激光伤害 +40%
+        if (G.comboSet.has('chainfreeze')) e.vulnT = Math.max(e.vulnT || 0, 3);
+        // 羁绊·冰腐处刑：被冰封的敌人腐蚀增伤翻倍
+        if (G.comboSet.has('icecorrupt') && e.corrodeT > 0) e.corrodeMul = (e.corrodeMul || 0.15) * 2;
+        // B 形态：处刑
+        if (this.isB()) {
+          const eb = BALANCE.evoB.icegolem;
+          if (!e.boss && !e.mini && !e.elite && e.hp <= e.maxhp * eb.executeThresh) {
+            damageEnemy(e, eb.executeDmg * G.dmgMulV * this.cMul(), 0, 0, '#6ea8ff', 'icegolem');
+          }
+        }
+      });
+      if (massR > 0) G.effects.push({ type: 'freeze', x: this.x, y: this.y, t: 0.4, ttl: 0.4, r: massR });
+    }
+    // 嘲讽近敌
+    Grid.query(this.x, this.y, this.tauntR(), e => {
+      if (e.dead || e.gone || e.boss || e.mini || e.elite) return;
+      e.tauntT = Math.max(e.tauntT || 0, 0.6);
+    });
+  }
+  draw() {
+    // 锁链绘制
+    for (const c of this.chains) {
+      if (!c.tgt || c.tgt.dead || c.tgt.gone) continue;
+      ctx.strokeStyle = 'rgba(140,210,255,0.6)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(this.x, this.y); ctx.lineTo(c.tgt.x, c.tgt.y); ctx.stroke();
+      ctx.strokeStyle = 'rgba(200,240,255,0.8)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(this.x, this.y); ctx.lineTo(c.tgt.x, c.tgt.y); ctx.stroke();
+    }
+    drawAlly(this.isB() ? 'iceexecutioner' : (this.isA() ? 'glacierpull' : 'icegolem'), this.x, this.y, 1.2, false);
+  }
+}
+
+// ---------- P3.1 第二批新随从：风灵歌者（风之祝福·移速闪避光环）----------
+class WindSongSummon extends BaseSummon {
+  constructor() { super('windsong'); this.x = 0; this.y = 0; this.init = false; this.bladeCd = 2; }
+  dmg() { return (this.isB() ? 12 * BALANCE.evoB.windsong.dmgMul : (this.isA() ? 12 : [5, 7, 9, 11][this.lvl - 1])) * G.dmgMulV * this.cMul() * (this.has('ws_blade') ? (1 + BALANCE.talents.n.ws_blade) : 1); }
+  radius() { return (this.isA() ? 130 : [70, 80, 95, 110][this.lvl - 1]) * (1 + (this.has('ws_aura') ? BALANCE.talents.n.ws_aura : 0)) * G.areaMulV; }
+  evade() {
+    if (this.isB()) return BALANCE.evoB.windsong.evadeMul; // B 形态：闪避降为 5%
+    return (this.isA() ? 0.25 : 0.15) + (this.has('ws_evade') ? BALANCE.talents.n.ws_evade : 0);
+  }
+  speedBonus() { return 0.15 + (this.has('ws_speed') ? BALANCE.talents.n.ws_speed : 0); }
+  update(dt) {
+    const p = G.player;
+    if (!this.init) { this.x = p.x + 6; this.y = p.y - 12; this.init = true; }
+    // 跟随玩家（漂浮）
+    const dx = p.x + 4 - this.x, dy = p.y - 10 - this.y, d = Math.hypot(dx, dy) || 1;
+    if (d > 18) { this.x += dx / d * 110 * dt; this.y += dy / d * 110 * dt; }
+    // 风之祝福光环：全队移速 +15%、闪避
+    G.dodgeChance = Math.max(G.dodgeChance, this.evade());
+    G.windSpeedBonus = Math.max(G.windSpeedBonus, this.speedBonus());
+    // 周期性释放风刃
+    this.bladeCd -= dt;
+    if (this.bladeCd <= 0) {
+      const tgt = nearestEnemy(this.x, this.y, 300);
+      if (tgt) {
+        this.bladeCd = (this.isA() ? 1.2 : [2, 1.7, 1.4, 1.2][this.lvl - 1]) / (G.atkMulV * this.cAtk()) * (this.has('ws_rapid') ? (1 - BALANCE.talents.n.ws_rapid * 0.5) : 1);
+        const a = Math.atan2(tgt.y - this.y, tgt.x - this.x);
+        G.projectiles.push({
+          x: this.x, y: this.y, vx: Math.cos(a) * 360, vy: Math.sin(a) * 360,
+          dmg: this.dmg(), pierce: 2, life: 1.0, hit: new Set(),
+          src: 'windsong', kind: 'wave',
+        });
+        Sfx.shoot();
+        // 羁绊·风雷共振：光环内风雷系随从攻速额外 +15%
+        if (G.comboSet.has('windblades')) G.auraAtk = Math.max(G.auraAtk, this.aura() + 0.15);
+      } else this.bladeCd = 0.3;
+    }
+    // B 形态：风暴持续绞杀
+    if (this.isB()) {
+      const eb = BALANCE.evoB.windsong;
+      this.stormTick = (this.stormTick || 0) - dt;
+      if (this.stormTick <= 0) {
+        this.stormTick = 0.3;
+        Grid.query(this.x, this.y, eb.stormR, e => {
+          if (e.dead || e.gone) return;
+          damageEnemy(e, eb.stormDps * G.dmgMulV * this.cMul() * 0.3, 0, 0, '#9fd8ff', 'windsong');
+        });
+      }
+    }
+  }
+  aura() { return 1 + this.speedBonus(); }
+  draw() {
+    const r = this.radius();
+    blob(this.x, this.y, r, 'rgba(110,168,255,0.08)');
+    ctx.strokeStyle = 'rgba(160,200,255,0.25)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(this.x, this.y, r, 0, Math.PI * 2); ctx.stroke();
+    // B 形态风暴圈
+    if (this.isB()) {
+      const eb = BALANCE.evoB.windsong;
+      blob(this.x, this.y, eb.stormR, 'rgba(160,200,255,0.06)');
+      ctx.strokeStyle = 'rgba(180,220,255,0.2)';
+      ctx.beginPath(); ctx.arc(this.x, this.y, eb.stormR, 0, Math.PI * 2); ctx.stroke();
+    }
+    drawAlly(this.isB() ? 'stormsinger' : (this.isA() ? 'windmaiden' : 'windsong'), this.x, this.y + Math.sin(G.time * 6) * 3, 1, false);
+  }
+}
+
+// ---------- P3.1 第二批新随从：腐化巨兽（吞尸成长坦克·嘲讽）----------
+class CorruptBeastSummon extends BaseSummon {
+  constructor() { super('corruptbeast'); this.x = 0; this.y = 0; this.init = false; this.face = 1; this.devourCount = 0; this.sizeMul = 1; this.plagueTick = 0; }
+  dmg() { return (this.isB() ? 14 * BALANCE.evoB.corruptbeast.dmgMul : (this.isA() ? 14 : [6, 8, 11, 13][this.lvl - 1])) * G.dmgMulV * this.cMul() * (1 + this.devourCount * 0.02); }
+  devourR() { return 70 * (1 + (this.has('cb_devour') ? BALANCE.talents.n.cb_devour : 0)); }
+  tauntR() { return (this.isA() ? 130 : 90) * (1 + (this.has('cb_taunt') ? BALANCE.talents.n.cb_taunt : 0)); }
+  maxhp() { return 200 + this.devourCount * (BALANCE.talents.n.cb_hp || 20); }
+  update(dt) {
+    const p = G.player;
+    if (!this.init) { this.x = p.x - 18; this.y = p.y + 14; this.init = true; this.hp = this.maxhp(); }
+    // 跟随玩家（重型坦克，慢速）
+    const dx = p.x - 16 - this.x, dy = p.y + 12 - this.y, d = Math.hypot(dx, dy) || 1;
+    if (d > 32) { this.x += dx / d * 65 * dt; this.y += dy / d * 65 * dt; this.face = dx > 0 ? 1 : -1; }
+    // 体型成长
+    const growthMul = (this.has('cb_growth') ? (1 + BALANCE.talents.n.cb_growth) : 1) * (this.isB() && BALANCE.evoB.corruptbeast.growthNoCap ? 1 : 1);
+    this.sizeMul = 1 + this.devourCount * 0.03 * growthMul;
+    if (this.sizeMul > 3) this.sizeMul = 3;
+    // 吞噬附近死亡敌人
+    for (const e of G.enemies) {
+      if (!e.dead || e.gone || e.devoured) continue;
+      const dd = Math.hypot(e.x - this.x, e.y - this.y);
+      if (dd < this.devourR()) {
+        e.devoured = true;
+        this.devourCount++;
+        this.hp = Math.min(this.maxhp(), (this.hp || this.maxhp()) + (BALANCE.talents.n.cb_hp || 20));
+        G.effects.push({ type: 'soul', x: e.x, y: e.y - 4, t: 0.4, ttl: 0.4 });
+        // 羁绊·腐化吞尸：腐化巨兽吞噬时骨弓手也获得伤害加成
+        if (G.comboSet.has('corruptdevour')) {
+          const ba = getSummon('bonearcher');
+          if (ba) ba.feastBonus = (ba.feastBonus || 0) + 3;
+        }
+        // B 形态：释放毒雾
+        if (this.isB()) {
+          const eb = BALANCE.evoB.corruptbeast;
+          spawnPool(e.x, e.y, eb.plagueR, eb.plagueDps * G.dmgMulV * this.cMul(), eb.plagueDur, 'corruptbeast', { hue: 'green' });
+        }
+        // 天赋：吞噬后释放毒雾
+        if (this.has('cb_plague')) {
+          spawnPool(e.x, e.y, 40, BALANCE.talents.n.cb_plague * G.dmgMulV * this.cMul() * 2, 3, 'corruptbeast', { hue: 'green' });
+        }
+      }
+    }
+    // 嘲讽近敌
+    Grid.query(this.x, this.y, this.tauntR(), e => {
+      if (e.dead || e.gone || e.boss || e.mini || e.elite) return;
+      e.tauntT = Math.max(e.tauntT || 0, 0.8);
+    });
+    // 近身攻击
+    this.atkCd = (this.atkCd || 0) - dt;
+    if (this.atkCd <= 0) {
+      const tgt = nearestEnemy(this.x, this.y, 35);
+      if (tgt) {
+        this.atkCd = 1.2 / (G.atkMulV * this.cAtk());
+        damageEnemy(tgt, this.dmg(), 0, 0, '#7ec850', 'corruptbeast');
+        applyDot(tgt, this.dmg() * 0.3, 2, '#7ec850', 'corruptbeast', 'poison');
+      } else this.atkCd = 0.3;
+    }
+  }
+  draw() {
+    drawAlly(this.isB() ? 'plaguecolossus' : (this.isA() ? 'corrupttyrant' : 'corruptbeast'), this.x, this.y, this.sizeMul, this.face < 0);
+  }
+}
+
+// ---------- P3.1 第二批新随从：亡灵牧师（连接治疗链·隐藏）----------
+class DeathClericSummon extends BaseSummon {
+  constructor() { super('deathcleric'); this.x = 0; this.y = 0; this.init = false; this.healAcc = 0; this.chainTick = 0; }
+  heal() { return (this.isB() ? 2.5 * BALANCE.evoB.deathcleric.dmgMul : (this.isA() ? 2.5 : [0.7, 1.0, 1.3, 1.8][this.lvl - 1])) * this.cMul() * (this.has('dc_heal') ? (1 + BALANCE.talents.n.dc_heal) : 1); }
+  maxLinks() { return (this.isA() ? 5 : 4) + (this.has('dc_link') ? BALANCE.talents.n.dc_link : 0); }
+  chainR() { return 160 * (1 + (this.has('dc_radius') ? BALANCE.talents.n.dc_radius : 0)) * G.areaMulV; }
+  shieldCap() { return 30 + (this.has('dc_ward') ? BALANCE.talents.n.dc_ward : 0); }
+  update(dt) {
+    const p = G.player;
+    if (!this.init) { this.x = p.x + 8; this.y = p.y - 10; this.init = true; }
+    // 跟随玩家
+    const dx = p.x + 6 - this.x, dy = p.y - 8 - this.y, d = Math.hypot(dx, dy) || 1;
+    if (d > 20) { this.x += dx / d * 85 * dt; this.y += dy / d * 85 * dt; }
+    // 治疗链：连接附近随从 + 玩家
+    this.chainTick -= dt;
+    if (this.chainTick <= 0) {
+      this.chainTick = 0.5;
+      this.links = [];
+      // 找附近随从
+      const candidates = G.summons.filter(s => s !== this && s.anchor);
+      for (const s of candidates) {
+        const a = s.anchor();
+        if (dist2(a.x, a.y, this.x, this.y) < this.chainR() * this.chainR()) this.links.push(s);
+      }
+      this.links = this.links.slice(0, this.maxLinks() - 1); // -1 留给玩家
+    }
+    // 持续治疗
+    this.healAcc += this.heal() * healMul() * dt;
+    if (this.healAcc >= 1) {
+      const h = Math.floor(this.healAcc);
+      this.healAcc -= h;
+      // 治疗玩家
+      const toHp = Math.min(p.maxhp - p.hp, h);
+      if (toHp > 0) { p.hp += toHp; pushText(p.x, p.y - 14, '+' + toHp, 0.6, 0.6, '#a8c0d0', 5.5); }
+      // 溢出转护盾
+      let over = h - toHp;
+      if (over > 0 && (this.has('dc_shield') || this.isA())) {
+        const rate = this.has('dc_shield') ? (1 + BALANCE.talents.n.dc_shield) : 0.5;
+        const toShield = Math.min(this.shieldCap() - p.shield, Math.floor(over * rate));
+        if (toShield > 0) p.shield += toShield;
+      }
+      // 治疗连接的随从（恢复其内部 hp 如果有）
+      for (const s of (this.links || [])) {
+        if (s.hp !== undefined && s.maxhp) s.hp = Math.min(s.maxhp, s.hp + h * 0.5);
+      }
+      this.gainCXP((toHp + over) * 6);
+      // 羁绊·亡灵共生：治疗链连接镰灵时处决冷却减半
+      if (G.comboSet.has('deathheal') && this.links) {
+        const rp = this.links.find(s => s.key === 'reaper');
+        if (rp && rp.cdT > 0) rp.cdT *= 0.5;
+      }
+    }
+    // B 形态：灌注亡灵能量，连接者攻速 +20%
+    if (this.isB() && this.links) {
+      for (const s of this.links) {
+        if (s.cAtk) s._dcInfuseT = (s._dcInfuseT || 0);
+      }
+    }
+    // 天赋：灌注
+    if (this.has('dc_infuse') && this.links) {
+      for (const s of this.links) {
+        s._dcInfuse = BALANCE.talents.n.dc_infuse;
+        s._dcInfuseT = 0.6;
+        if (this.has('dc_ward') && s.anchor) {
+          const a = s.anchor();
+          // 灌注者获得护盾（加到玩家而非随从，随从无 shield 概念）
+        }
+      }
+    }
+  }
+  draw() {
+    // 治疗链绘制
+    if (this.links && this.links.length) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(168,192,208,0.35)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(this.x, this.y);
+      for (const s of this.links) {
+        const a = s.anchor();
+        ctx.lineTo(a.x, a.y);
+      }
+      ctx.stroke();
+      // 连到玩家
+      ctx.strokeStyle = 'rgba(168,192,208,0.5)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(this.x, this.y); ctx.lineTo(G.player.x, G.player.y); ctx.stroke();
+      ctx.restore();
+    }
+    drawAlly(this.isB() ? 'deathhighpriest' : (this.isA() ? 'bonepriest' : 'deathcleric'), this.x, this.y + Math.sin(G.time * 3) * 2, 1, false);
+  }
+}
+
+// ---------- P3.1 第二批新随从：焰缚之灵（献祭增益光环·隐藏）----------
+class EmberBoundSummon extends BaseSummon {
+  constructor() { super('emberbound'); this.x = 0; this.y = 0; this.init = false; this.burnTick = 0; }
+  dmg() { return (this.isB() ? 10 * BALANCE.evoB.emberbound.dmgMul : (this.isA() ? 10 : [4, 6, 8, 9][this.lvl - 1])) * G.dmgMulV * this.cMul(); }
+  radius() { return (this.isA() ? 120 : [65, 75, 90, 105][this.lvl - 1]) * (1 + (this.has('eb_aura') ? BALANCE.talents.n.eb_aura : 0)) * G.areaMulV; }
+  atkBonus() { return 0.10 + (this.has('eb_atk') ? BALANCE.talents.n.eb_atk : 0); }
+  sacBonus() { return 0.30 + (this.has('eb_sac') ? BALANCE.talents.n.eb_sac : 0); }
+  update(dt) {
+    const p = G.player;
+    if (!this.init) { this.x = p.x + 14; this.y = p.y + 6; this.init = true; }
+    // 跟随玩家
+    const dx = p.x + 12 - this.x, dy = p.y + 4 - this.y, d = Math.hypot(dx, dy) || 1;
+    if (d > 22) { this.x += dx / d * 88 * dt; this.y += dy / d * 88 * dt; }
+    // 献祭增益光环：全队攻速 +10%
+    G.auraAtk = Math.max(G.auraAtk, 1 + this.atkBonus());
+    // 献祭回报加成（全局）
+    G.emberSacBonus = this.sacBonus();
+    // 周期灼烧周围敌人
+    this.burnTick -= dt;
+    if (this.burnTick <= 0) {
+      this.burnTick = 0.5;
+      const burnDmg = (this.has('eb_burn') ? BALANCE.talents.n.eb_burn : 0) * G.dmgMulV * this.cMul();
+      if (burnDmg > 0 || this.isA()) {
+        Grid.query(this.x, this.y, this.radius(), e => {
+          if (e.dead || e.gone) return;
+          if (burnDmg > 0) damageEnemy(e, burnDmg, 0, 0, '#ff8c4a', 'emberbound');
+          // B 形态：焰甲反伤标记
+          if (this.isB()) e.emberWard = true;
+          // 羁绊·焰缚引爆：光环内被标记的敌人引爆伤害 ×1.5
+          if (G.comboSet.has('emberburn') && e.pyroMarkT > 0) e.vulnT = Math.max(e.vulnT || 0, 2);
+        });
+      }
+    }
+  }
+  draw() {
+    const r = this.radius();
+    blob(this.x, this.y, r, 'rgba(255,140,40,0.08)');
+    ctx.strokeStyle = 'rgba(255,140,60,0.25)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(this.x, this.y, r, 0, Math.PI * 2); ctx.stroke();
+    drawAlly(this.isB() ? 'embervessel' : (this.isA() ? 'flamewarden' : 'emberbound'), this.x, this.y + Math.sin(G.time * 5) * 2, 1, false);
+  }
+}
+
+// ===================== P2.5 Union 合体超随从 =====================
+// 超随从内部持有两个 parent 实例，每帧驱动两个 parent 的 update/draw（从同一位置发出），数值 ×1.3，占 1 槽。
+class UnionSummon extends BaseSummon {
+  constructor(key, parentA, parentB) {
+    super(key);
+    this.parentA = parentA;
+    this.parentB = parentB;
+    this.x = parentA.x !== undefined ? parentA.x : G.player.x;
+    this.y = parentA.y !== undefined ? parentA.y : G.player.y;
+    this.evolved = true;
+    this.evoForm = 'a';
+    // 继承较高 parent 的战斗等级
+    this.clvl = Math.max(parentA.clvl || 1, parentB.clvl || 1);
+    this.cxp = 0;
+    // 数值 ×1.3：包装 parent 的 cMul
+    const mul = BALANCE.union.powerMul;
+    const wrapCmul = (parent) => {
+      const orig = parent.cMul.bind(parent);
+      parent.cMul = function () { return orig() * mul; };
+    };
+    wrapCmul(parentA);
+    wrapCmul(parentB);
+    // parent 标记为 union 成员（不再被 G.summons 直接遍历）
+    parentA._inUnion = true;
+    parentB._inUnion = true;
+  }
+  cMul() {
+    let m = (1 + 0.06 * (this.clvl - 1)) * (this.clvl >= CLVL_MAX ? 1.15 : 1) * BALANCE.union.powerMul;
+    if (G.sacBurstT > 0) m *= BALANCE.sacrifice.burstDmgMul;
+    return m;
+  }
+  anchor() { return this; }
+  update(dt) {
+    // 同步位置：跟随玩家
+    const p = G.player;
+    const dx = p.x - this.x, dy = p.y - this.y, d = Math.hypot(dx, dy) || 1;
+    if (d > 10) { this.x += dx / d * 80 * dt; this.y += dy / d * 80 * dt; }
+    // 驱动两个 parent 的 update（从同一位置发出）
+    this.parentA.x = this.x; this.parentA.y = this.y;
+    this.parentB.x = this.x; this.parentB.y = this.y;
+    this.parentA.update(dt);
+    this.parentB.update(dt);
+    // 收集 parent 产生的 projectiles/effects 不需要额外处理（parent 直接 push 到全局数组）
+  }
+  draw() {
+    // 驱动两个 parent 的 draw
+    this.parentA.x = this.x; this.parentA.y = this.y;
+    this.parentB.x = this.x; this.parentB.y = this.y;
+    this.parentA.draw();
+    this.parentB.draw();
+    // 合体光环
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    blob(this.x, this.y, 28, 'rgba(255,216,102,0.08)');
+    ctx.strokeStyle = 'rgba(255,216,102,0.3)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(this.x, this.y, 24, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+}
+
+class UnionDeathGuardSummon extends UnionSummon {
+  constructor(a, b) { super('union_deathguard', a, b); }
+}
+class UnionStormFireSummon extends UnionSummon {
+  constructor(a, b) { super('union_stormfire', a, b); }
+}
+class UnionGlacialWallSummon extends UnionSummon {
+  constructor(a, b) { super('union_glacialwall', a, b); }
+}
+class UnionSwarmHuntSummon extends UnionSummon {
+  constructor(a, b) { super('union_swarmhunt', a, b); }
+}
+class UnionLifeDeathSummon extends UnionSummon {
+  constructor(a, b) { super('union_lifedeath', a, b); }
+}
+class UnionHolyBladeSummon extends UnionSummon {
+  constructor(a, b) { super('union_holyblade', a, b); }
+}
+
 const SUMMON_CLASSES = {
   skeleton: SkeletonSummon, firesprite: FireSpriteSummon, hawk: HawkSummon,
   turtle: TurtleSummon, wolf: WolfSummon, butterfly: ButterflySummon,
   orbitblade: OrbitBladeSummon, golem: GolemSummon,
   frog: FrogSummon, reaper: ReaperSummon, queenbee: QueenBeeSummon,
+  // P3.1 第一批新随从
+  flameguard: FlameGuardSummon, pyromancer: PyromancerSummon, stormseer: StormSeerSummon,
+  frostarcher: FrostArcherSummon, templar: TemplarSummon, plaguewitch: PlagueWitchSummon,
+  bonearcher: BoneArcherSummon,
+  // P3.1 第二批新随从
+  lightpriest: LightPriestSummon, icegolem: IceGolemSummon, windsong: WindSongSummon,
+  corruptbeast: CorruptBeastSummon, deathcleric: DeathClericSummon, emberbound: EmberBoundSummon,
+  // P2.5 Union 合体超随从
+  union_deathguard: UnionDeathGuardSummon, union_stormfire: UnionStormFireSummon,
+  union_glacialwall: UnionGlacialWallSummon, union_swarmhunt: UnionSwarmHuntSummon,
+  union_lifedeath: UnionLifeDeathSummon, union_holyblade: UnionHolyBladeSummon,
 };
 
 function getSummon(key) { return G.summons.find(s => s.key === key); }
+// P2.9 合体之力奥义卡：Union 超随从不占槽位
+function usedSlots() {
+  if (!hasArcana('union_power')) return G.summons.length;
+  return G.summons.reduce((n, s) => n + ((SUMMON_DEFS[s.key] && SUMMON_DEFS[s.key].union) ? 0 : 1), 0);
+}
 
 // ===================== 终极爆发（10 级大招） =====================
 function ultReady() {
@@ -2307,10 +3856,310 @@ function summonUlt(s) {
       }
       break;
     }
+    // —— P3.1 新随从大招 ——
+    case 'flameguard': {
+      // 烈焰长城：环绕玩家的巨型火墙
+      const wallR = uv && uv.wallR ? uv.wallR : 100;
+      const wallDur = uv && uv.wallDur ? uv.wallDur : 5;
+      const segs = 12;
+      for (let i = 0; i < segs; i++) {
+        const a = i / segs * Math.PI * 2;
+        const wx = p.x + Math.cos(a) * wallR, wy = p.y + Math.sin(a) * wallR;
+        const next = ((i + 1) / segs) * Math.PI * 2;
+        const na = Math.atan2(Math.sin(next) - Math.sin(a), Math.cos(next) - Math.cos(a));
+        s.walls.push({ x: wx, y: wy, a: na + Math.PI / 2, len: wallR * 0.6, t: wallDur, tick: 0 });
+      }
+      G.effects.push({ type: 'enova', x: p.x, y: p.y, t: 0.5, ttl: 0.5, r: wallR, col: '255,140,40' });
+      if (uv && uv.shield) p.shield = Math.max(p.shield, uv.shield);
+      if (uv && uv.poolDps) {
+        for (let i = 0; i < 6; i++) {
+          const a = i / 6 * Math.PI * 2;
+          spawnPool(p.x + Math.cos(a) * 60, p.y + Math.sin(a) * 60, 36, uv.poolDps * G.dmgMulV, uv.poolDur, 'flameguard', { hue: 'orange' });
+        }
+      }
+      banner('烈焰长城！', 1);
+      break;
+    }
+    case 'pyromancer': {
+      // 爆炎天罚：标记全屏敌人并同步引爆
+      const targets = [];
+      Grid.query(p.x, p.y, 420, e => targets.push(e));
+      const cnt = uv && uv.count ? uv.count : Math.min(15, targets.length);
+      shuffle(targets);
+      for (const t of targets.slice(0, cnt)) {
+        t.pyroMarkT = 0.3;   // 短延迟后同步引爆
+      }
+      // 大招变体：爆炸时连锁
+      if (uv && uv.chainR) {
+        for (const t of targets.slice(0, cnt)) {
+          G.effects.push({ type: 'boom', x: t.x, y: t.y, t: 0.3, ttl: 0.3, r: uv.chainR });
+          Grid.query(t.x, t.y, uv.chainR, e2 => damageEnemy(e2, (uv.chainDmg || 30) * G.dmgMulV * s.cMul(), 0, 0, '#ff9040', 'pyromancer'));
+        }
+      }
+      G.effects.push({ type: 'flash', t: 0.3, ttl: 0.3 });
+      banner('爆炎天罚！', 1);
+      break;
+    }
+    case 'stormseer': {
+      // 雷网天罗：在所有敌人间织出激光网
+      const targets = [];
+      Grid.query(p.x, p.y, 400, e => targets.push(e));
+      shuffle(targets);
+      const links = uv && uv.links ? uv.links : 8;
+      s.links = targets.slice(0, Math.min(links, targets.length));
+      s.linkT = 3;   // 激光持续 3 秒
+      const surgeDmg = uv && uv.dmg ? uv.dmg : 40;
+      if (uv && uv.stun) {
+        for (const e of s.links) { if (e && !e.boss) e.stunT = Math.max(e.stunT || 0, uv.stun); }
+      }
+      // 立即造成一次爆发伤害
+      for (const e of s.links) {
+        if (!e || e.dead || e.gone) continue;
+        damageEnemy(e, surgeDmg * G.dmgMulV * s.cMul(), 0, 0, '#9fdcff', 'stormseer');
+      }
+      G.effects.push({ type: 'flash', t: 0.3, ttl: 0.3 });
+      banner('雷网天罗！', 1);
+      break;
+    }
+    case 'frostarcher': {
+      // 凛冬风暴：向四面八方射出穿透冰锥
+      const cnt = uv && uv.count ? uv.count : 20;
+      const freezeDur = uv && uv.freeze ? uv.freeze : 0;
+      const dmgMul = uv && uv.dmgMul ? uv.dmgMul : 1.5;
+      for (let i = 0; i < cnt; i++) {
+        const a = i / cnt * Math.PI * 2;
+        G.projectiles.push({
+          x: s.x, y: s.y, vx: Math.cos(a) * 320, vy: Math.sin(a) * 320,
+          dmg: s.dmg() * dmgMul, pierce: 5, life: 1.5, hit: new Set(),
+          src: 'frostarcher', kind: 'frost', slow: 0.5, freeze: freezeDur,
+        });
+      }
+      G.effects.push({ type: 'freeze', x: p.x, y: p.y, t: 0.5, ttl: 0.5, r: 200 });
+      banner('凛冬风暴！', 1);
+      break;
+    }
+    case 'templar': {
+      // 圣光审判：嘲讽全屏敌人并爆发圣光
+      const tauntR = uv && uv.tauntR ? uv.tauntR : 300;
+      const dur = uv && uv.dur ? uv.dur : 4;
+      Grid.query(p.x, p.y, tauntR, e => {
+        if (e.dead || e.gone) return;
+        if (!e.boss && !e.mini && !e.elite) e.tauntT = Math.max(e.tauntT || 0, dur);
+        if (uv && uv.dmg) damageEnemy(e, uv.dmg * G.dmgMulV * s.cMul(), 0, 0, '#fff6cf', 'templar');
+      });
+      const reflectMul = uv && uv.reflectMul ? uv.reflectMul : 2;
+      Grid.query(p.x, p.y, tauntR, e => {
+        if (e.dead || e.gone || e.tauntT <= 0) return;
+        damageEnemy(e, s.reflectDmg() * reflectMul, 0, 0, '#fff6cf', 'templar');
+      });
+      if (uv && uv.judgeR) G.effects.push({ type: 'holy', x: p.x, y: p.y, t: 0.8, ttl: 0.8 });
+      G.effects.push({ type: 'enova', x: p.x, y: p.y, t: 0.5, ttl: 0.5, r: tauntR, col: '255,233,74' });
+      banner('圣光审判！', 1);
+      break;
+    }
+    case 'plaguewitch': {
+      // 疫病降临：腐蚀全屏敌人
+      const vuln = uv && uv.vuln ? uv.vuln : 0.4;
+      const dur = uv && uv.dur ? uv.dur : 6;
+      Grid.query(p.x, p.y, 420, e => {
+        if (e.dead || e.gone) return;
+        e.corrodeT = dur;
+        e.corrodeMul = vuln;
+        G.effects.push({ type: 'spark', x: e.x, y: e.y, col: '122,255,90', r: 8, t: 0.3, ttl: 0.3 });
+        if (uv && uv.dotDps) applyDot(e, uv.dotDps * G.dmgMulV, uv.dotDur || 4, '#9be84a', 'plaguewitch', 'poison');
+      });
+      G.effects.push({ type: 'enova', x: p.x, y: p.y, t: 0.5, ttl: 0.5, r: 420, col: '122,255,90' });
+      banner('疫病降临！', 1);
+      break;
+    }
+    case 'bonearcher': {
+      // 亡灵大军：吞食全场尸体并射出骨箭洪流
+      let devoured = 0;
+      for (const e of G.enemies) {
+        if (!e.dead || e.gone || e.devoured) continue;
+        e.devoured = true; devoured++;
+        G.effects.push({ type: 'soul', x: e.x, y: e.y - 4, t: 0.4, ttl: 0.4 });
+      }
+      const boost = (uv && uv.dmgBoost ? uv.dmgBoost : 1.5) * Math.max(1, devoured * 0.1);
+      s.feastBonus = (s.feastBonus || 0) + boost * 50;
+      // 射出骨箭洪流
+      const cnt = uv && uv.count ? uv.count : 16;
+      const pierce = uv && uv.pierce ? uv.pierce : 5;
+      for (let i = 0; i < cnt; i++) {
+        const a = i / cnt * Math.PI * 2;
+        G.projectiles.push({
+          x: s.x, y: s.y, vx: Math.cos(a) * 300, vy: Math.sin(a) * 300,
+          dmg: s.dmg() * 2, pierce, life: 1.5, hit: new Set(),
+          src: 'bonearcher', kind: 'rock', boneArrow: true,
+        });
+      }
+      // 军团变体：召唤临时骷髅
+      if (uv && uv.skelCount) {
+        const sk = getSummon('skeleton');
+        if (sk) {
+          for (let i = 0; i < uv.skelCount; i++) {
+            const a = i / uv.skelCount * Math.PI * 2;
+            sk.units.push({ x: p.x + Math.cos(a) * 30, y: p.y + Math.sin(a) * 30, cd: 0, face: 1, tmp: 10 });
+            G.effects.push({ type: 'poof', x: p.x + Math.cos(a) * 30, y: p.y + Math.sin(a) * 30, t: 0.25, ttl: 0.25, r: 8 });
+          }
+        }
+      }
+      G.effects.push({ type: 'flash', t: 0.3, ttl: 0.3 });
+      banner('亡灵大军！', 1);
+      break;
+    }
+    // —— P3.1 第二批新随从大招 ——
+    case 'lightpriest': {
+      // 圣光轨迹：在玩家走过的路径上铺满地雷并引爆
+      const mineN = uv && uv.mineN ? uv.mineN : 20;
+      const boomR = uv && uv.boomR ? uv.boomR : 60;
+      const stunDur = uv && uv.stun ? uv.stun : 1.5;
+      for (let i = 0; i < mineN; i++) {
+        const a = i / mineN * Math.PI * 2;
+        const dist = 30 + (i % 3) * 40;
+        const mx = p.x + Math.cos(a) * dist, my = p.y + Math.sin(a) * dist;
+        G.effects.push({ type: 'boom', x: mx, y: my, t: 0.4, ttl: 0.4, r: boomR });
+        Grid.query(mx, my, boomR, e => {
+          if (e.dead || e.gone) return;
+          damageEnemy(e, s.dmg() * 1.5, 0, 0, '#ffe680', 'lightpriest');
+          if (!e.boss) e.stunT = Math.max(e.stunT || 0, stunDur);
+        });
+      }
+      // B 形态连锁引爆：残血裁决
+      if (uv && uv.executeThresh) {
+        Grid.query(p.x, p.y, 300, e => {
+          if (!e.boss && !e.mini && !e.elite && e.hp <= e.maxhp * uv.executeThresh)
+            damageEnemy(e, s.dmg() * 4, 0, 0, '#ffd866', 'lightpriest');
+        });
+      }
+      G.effects.push({ type: 'flash', t: 0.4, ttl: 0.4 });
+      banner('圣光轨迹！', 1);
+      break;
+    }
+    case 'icegolem': {
+      // 绝对冰牢：锁链拉拢全屏敌人至中心，冰封后碎裂处决
+      const pullR = uv && uv.pullR ? uv.pullR : 350;
+      const freezeDur = uv && uv.freeze ? uv.freeze : 3;
+      Grid.query(p.x, p.y, pullR, e => {
+        if (e.dead || e.gone || e.boss || e.mini) return;
+        const dd = Math.hypot(s.x - e.x, s.y - e.y) || 1;
+        e.kbx = (s.x - e.x) / dd * 400;
+        e.kby = (s.y - e.y) / dd * 400;
+        if (!e.boss) e.frozen = Math.max(e.frozen || 0, freezeDur);
+      });
+      const freezeDmg = uv && uv.dmg ? uv.dmg : 40;
+      const dmgMul = uv && uv.dmgMul ? uv.dmgMul : 2;
+      Grid.query(s.x, s.y, 120, e => {
+        if (e.dead || e.gone) return;
+        damageEnemy(e, freezeDmg * G.dmgMulV * s.cMul() * dmgMul, 0, 0, '#bfe6ff', 'icegolem');
+        if (uv && uv.thresh && !e.boss && !e.mini && !e.elite && e.hp <= e.maxhp * uv.thresh)
+          damageEnemy(e, s.dmg() * 3, 0, 0, '#6ea8ff', 'icegolem');
+      });
+      G.effects.push({ type: 'freeze', x: s.x, y: s.y, t: 0.7, ttl: 0.7, r: 150 });
+      banner('绝对冰牢！', 1);
+      break;
+    }
+    case 'windsong': {
+      // 风暴圣歌：全队闪避飙升，释放全屏风暴风刃
+      const bladeN = uv && uv.bladeN ? uv.bladeN : 28;
+      const dmgMul = uv && uv.dmgMul ? uv.dmgMul : 1.5;
+      for (let i = 0; i < bladeN; i++) {
+        const a = i / bladeN * Math.PI * 2;
+        G.projectiles.push({
+          x: s.x, y: s.y, vx: Math.cos(a) * 340, vy: Math.sin(a) * 340,
+          dmg: s.dmg() * dmgMul, pierce: 4, life: 1.5, hit: new Set(),
+          src: 'windsong', kind: 'wave',
+        });
+      }
+      if (uv && uv.evade) G.dodgeChance = Math.max(G.dodgeChance, uv.evade);
+      if (uv && uv.stormR) {
+        Grid.query(s.x, s.y, uv.stormR, e => damageEnemy(e, (uv.dmg || 30) * G.dmgMulV * s.cMul(), 0, 0, '#9fd8ff', 'windsong'));
+      }
+      G.effects.push({ type: 'enova', x: p.x, y: p.y, t: 0.5, ttl: 0.5, r: 200, col: '160,200,255' });
+      banner('风暴圣歌！', 1);
+      break;
+    }
+    case 'corruptbeast': {
+      // 吞噬万物：吞噬全场尸体巨量成长，毒雾覆盖
+      let devoured = 0;
+      for (const e of G.enemies) {
+        if (!e.dead || e.gone || e.devoured) continue;
+        e.devoured = true; devoured++;
+        G.effects.push({ type: 'soul', x: e.x, y: e.y - 4, t: 0.4, ttl: 0.4 });
+      }
+      s.devourCount = (s.devourCount || 0) + devoured;
+      if (s.maxhp) s.hp = Math.min(s.maxhp(), (s.hp || s.maxhp()) + devoured * 20);
+      const heal = uv && uv.heal ? uv.heal : 60;
+      p.hp = Math.min(p.maxhp, p.hp + heal);
+      // 毒雾覆盖
+      const poolN = uv && uv.poolN ? uv.poolN : 6;
+      const dotDps = uv && uv.dotDps ? uv.dotDps : 10;
+      for (let i = 0; i < poolN; i++) {
+        const a = i / poolN * Math.PI * 2;
+        spawnPool(p.x + Math.cos(a) * 70, p.y + Math.sin(a) * 70, 50, dotDps * G.dmgMulV, 5, 'corruptbeast', { hue: 'green' });
+      }
+      // 嘲讽全屏
+      const tauntR = uv && uv.tauntR ? uv.tauntR : 300;
+      Grid.query(p.x, p.y, tauntR, e => {
+        if (e.dead || e.gone || e.boss || e.mini || e.elite) return;
+        e.tauntT = Math.max(e.tauntT || 0, uv && uv.dur ? uv.dur : 4);
+      });
+      G.effects.push({ type: 'flash', t: 0.3, ttl: 0.3 });
+      banner('吞噬万物！', 1);
+      break;
+    }
+    case 'deathcleric': {
+      // 亡灵链疗：全队治疗链满溢护盾，灌注亡灵狂暴
+      const healAmt = uv && uv.heal ? uv.heal : 80;
+      const shieldAmt = uv && uv.shield ? uv.shield : 50;
+      p.hp = Math.min(p.maxhp, p.hp + healAmt);
+      p.shield = Math.max(p.shield, shieldAmt);
+      pushText(p.x, p.y - 14, '+' + healAmt, 0.8, 0.8, '#a8c0d0', 7);
+      // 灌注全队攻速
+      if (uv && uv.atkBoost) {
+        G.auraAtk = Math.max(G.auraAtk, 1 + uv.atkBoost);
+        G._dcInfuseUltT = uv.dur || 8;
+      }
+      G.effects.push({ type: 'holy', x: p.x, y: p.y, t: 0.8, ttl: 0.8 });
+      banner('亡灵链疗！', 1);
+      break;
+    }
+    case 'emberbound': {
+      // 焰魂献祭：全队攻速飙升，焰甲反弹灼烧
+      const atkBoost = uv && uv.atkBoost ? uv.atkBoost : 0.25;
+      G.auraAtk = Math.max(G.auraAtk, 1 + atkBoost);
+      if (uv && uv.dur) G._emberUltT = uv.dur;
+      if (uv && uv.heal) { p.hp = Math.min(p.maxhp, p.hp + uv.heal); }
+      // 焰甲反弹：灼烧周围敌人
+      if (uv && uv.wardR) {
+        Grid.query(p.x, p.y, uv.wardR, e => {
+          if (e.dead || e.gone) return;
+          damageEnemy(e, (uv.wardDmg || 20) * G.dmgMulV * s.cMul(), 0, 0, '#ff8c4a', 'emberbound');
+          applyDot(e, (uv.wardDmg || 20) * 0.3 * G.dmgMulV, 3, '#ff8c4a', 'emberbound', 'burn');
+        });
+        G.effects.push({ type: 'enova', x: p.x, y: p.y, t: 0.5, ttl: 0.5, r: uv.wardR, col: '255,140,40' });
+      }
+      if (uv && uv.sacBoost) G.emberSacBonus = Math.max(G.emberSacBonus || 0, uv.sacBoost);
+      G.effects.push({ type: 'flash', t: 0.3, ttl: 0.3 });
+      banner('焰魂献祭！', 1);
+      break;
+    }
+    // —— P2.5 Union 合体超随从大招（两 parent 大招连发）——
+    default:
+      if (s.key && s.key.indexOf('union_') === 0 && s.parentA && s.parentB) {
+        // 临时伪装成 parent 调用 summonUlt
+        const saveKey = s.key;
+        s.parentA.x = s.x; s.parentA.y = s.y;
+        s.parentB.x = s.x; s.parentB.y = s.y;
+        summonUlt(s.parentA);
+        summonUlt(s.parentB);
+        s.key = saveKey;
+        banner(ULT_DEFS[saveKey] ? ULT_DEFS[saveKey].name + '！' : '合体大招！', 1);
+        break;
+      }
+      break;
   }
 }
-
-// ---------- 工具 ----------
 function jagged(pts) {
   const out = [];
   for (let i = 0; i < pts.length - 1; i++) {
@@ -2369,6 +4218,7 @@ function startRun(starterKey, stageKey = 'graveyard', endless = false, spellKey 
   G.hitstop = 0; G.cine = 0;
   G.goblinTimer = 42; G.shrineTimer = 26; G.curse = 0;
   G.merchant = null; G.merchantTimer = MERCHANT_FIRST; G.pacts = []; G.lastWaveIdx = 0;
+  G.tameSpirit = null; G.tameSpawned = false;
   G.affixBooms = [];
   G.mutations = []; G.mutationTimer = 0;
   G.spell = SPELL_DEFS[spellKey] ? spellKey : DEFAULT_SPELL;
@@ -2377,6 +4227,36 @@ function startRun(starterKey, stageKey = 'graveyard', endless = false, spellKey 
   // P1 解锁引擎：局内事件计数
   G.chestsOpened = 0; G.elitesKilled = 0; G.shrinesUsed = 0;
   G.ults = 0; G.ultCasts = {};
+  // P2.7/P2.6/P2.8 局内变量初始化
+  G.stance = 'follow'; G.searchMul = 1; G.followMul = 1;
+  G.focusTarget = null; G.focusT = 0;
+  G.sacBonusDmg = 0; G.sacBurstT = 0;
+  G.maxSlots = MAX_SUMMON_SLOTS; G.tradeoffPicked = null; G.soloMul = 0;
+  G._tauntSpellT = 0; G._tauntSpellPos = null;
+  // P3.1b 被动扩容：新全局乘子初始化
+  G.critChance = 0; G.areaMulV = 1; G.cdrV = 1; G.armorV = 0; G.goldMulV = 1; G.revivaCharges = 0; G.revivaUsed = 0;
+  G._dcInfuseUltT = 0;
+  // P2.9 奥义卡：开局发放由 main loop 检测触发
+  G.arcana = []; G.arcanaPickShown = 0; G.arcanaDropIdx = 0; G._phoenixUsed = false;
+  // P2.10 运气轴
+  G.luck = 0;
+  // P2.9 过载奥义卡：法术充能初始化
+  G.spellMaxCharges = 1; G.spellCharges = 1;
+  // P2.5 Union 合体：队列初始化
+  G.pendingUnions = [];
+  // P3.1 风灵歌者：闪避初始化
+  G.dodgeChance = 0;
+  G.windSpeedBonus = 0;
+  // P4.0 诅咒档：从预设变量读取诅咒等级，写入 G.curse（与祭坛叠加）
+  G.curseLevel = G.presetCurse || 0;
+  G.curse = G.curseLevel;
+  // P4.1 死神机制
+  G.winLocked = false; G.deathPromptShown = false; G.reapers = []; G.reaperTimer = 0;
+  // P4.2 Hyper 档：从预设变量读取
+  G.hyper = G.presetHyper || false;
+  // P4.3 深渊档：远古宝匣
+  G.ancientChests = [];
+  if (G.stageKey === 'abyss') spawnAncientChests();
   G.camera.x = 0; G.camera.y = 0;
   G.summons.push(new SUMMON_CLASSES[starterKey]());
   Save.unlockStarter(starterKey);
@@ -2435,10 +4315,14 @@ function spawnEnemy(type, opts = {}) {
   if (hasMutation('hardened')) mutHp *= 1.25;
   if (hasMutation('swift')) mutSpd *= 1.15;
   if (hasMutation('greed_curse')) mutDmg *= 1.15;
+  // P4.0 诅咒：敌人 HP +15%/级
+  const curseHp = 1 + (G.curseLevel || 0) * BALANCE.p4.curse.hpMulPerLvl;
+  // P4.2 Hyper：敌人移速 +20%
+  const hyperSpd = G.hyper ? BALANCE.p4.hyper.enemySpdMul : 1;
   const e = {
     type, def, x: pos.x, y: pos.y,
-    hp: def.hp * scale * hpMul * mutHp, maxhp: def.hp * scale * hpMul * mutHp,
-    spd: def.spd * mul.spd * (opts.mini ? 0.95 : opts.elite ? 0.85 : rand(0.9, 1.1)) * mutSpd,
+    hp: def.hp * scale * hpMul * mutHp * curseHp, maxhp: def.hp * scale * hpMul * mutHp * curseHp,
+    spd: def.spd * mul.spd * (opts.mini ? 0.95 : opts.elite ? 0.85 : rand(0.9, 1.1)) * mutSpd * hyperSpd,
     dmg: def.dmg * mul.dmg * (opts.mini ? 2 : opts.elite ? 1.5 : 1) * mutDmg,
     xp: def.xp, r: def.r * (opts.mini ? 2.2 : opts.elite ? 1.6 : 1),
     elite: !!opts.elite, mini: !!opts.mini, boss: !!def.boss, ghost: !!def.ghost,
@@ -2449,7 +4333,16 @@ function spawnEnemy(type, opts = {}) {
     vulnT: 0, dotT: 0, dotDps: 0, dotTick: 0, dotKind: null, dotColor: '#fff', dotSrc: null,
     dead: false, gone: false,
     bob: Math.random() * Math.PI * 2, face: 1,
+    // P4.5 护甲轴：10 分钟后新刷敌人获得随时间成长的护甲（Boss/mini 不吃）
+    armor: 0,
   };
+  // P4.5 护甲：非 Boss/mini 的敌人，10 分钟后随时间获得护甲
+  if (!e.boss && !e.mini) {
+    const armorCfg = BALANCE.p4.armor;
+    if (G.time > armorCfg.startTime) {
+      e.armor = Math.min(armorCfg.cap, (G.time - armorCfg.startTime) / 60 * armorCfg.perMin);
+    }
+  }
   // Boss 技能组初始化
   if (e.boss) {
     const set = BOSS_SKILL_SETS[type] || ['radial', 'summon', 'enrage'];
@@ -2473,6 +4366,11 @@ function spawnEnemy(type, opts = {}) {
     if (hasMutation('elite_revolt')) twoChance = 1;        // 精英暴动：必出 2 词缀
     let affixCount = Math.random() < twoChance ? 2 : 1;
     if (hasMutation('affix_party')) affixCount += 1;        // 词缀狂欢：+1 词缀
+    // P4.0 诅咒：3 级/5 级各 +1 精英词缀
+    const curseAffix = BALANCE.p4.curse.eliteAffixBonus;
+    for (const lvl in curseAffix) {
+      if ((G.curseLevel || 0) >= parseInt(lvl)) affixCount += curseAffix[lvl];
+    }
     const pool = ELITE_AFFIX_POOL.slice();
     e.affixes = [];
     for (let i = 0; i < affixCount && pool.length; i++) {
@@ -2516,7 +4414,127 @@ function spawnBoss() {
   const b = curStage().boss;
   G.bossRef = spawnEnemy(b.type);
   G.bossRef.name = b.name;
+  // P4.4 Boss 初始只激活前 2 个技能（不含 enrage），转阶段后逐步解锁
+  G.bossRef.allSkills = G.bossRef.skills.slice();
+  const activeSkills = G.bossRef.skills.filter(s => s !== 'enrage');
+  G.bossRef.skills = activeSkills.slice(0, Math.min(2, activeSkills.length));
+  // 把 enrage 放回去（被动触发不占主动槽位）
+  if (G.bossRef.allSkills.indexOf('enrage') >= 0) G.bossRef.skills.push('enrage');
+  G.bossRef.phaseInvuln = 0;
   banner('⚠ ' + b.name + ' 现身 ⚠');
+}
+
+// P4.4 Boss 转阶段：切换技能组 + 全屏闪光 + 召唤一圈小怪 + 短暂无敌
+function bossPhaseTransition(e, phase) {
+  const cfg = BALANCE.p4.boss;
+  // 全屏警示闪光
+  G.effects.push({ type: 'flash', t: cfg.phaseFlashT, ttl: cfg.phaseFlashT });
+  G.shake = Math.max(G.shake, 0.3);
+  hitStop(0.08);
+  // 短暂无敌
+  e.phaseInvuln = cfg.phaseInvulnT;
+  // 切换技能组：轮换技能顺序，解锁下一个技能
+  if (e.allSkills) {
+    const actives = e.allSkills.filter(s => s !== 'enrage');
+    const currentActives = e.skills.filter(s => s !== 'enrage');
+    // 找到还没激活的技能
+    const unused = actives.filter(s => currentActives.indexOf(s) < 0);
+    if (unused.length) {
+      // 轮换：移除第一个主动技能，添加一个新技能
+      e.skills = e.skills.filter(s => s !== currentActives[0]);
+      e.skills.push(unused[0]);
+    } else {
+      // 全部技能都已激活：轮换顺序
+      e.skills.push(e.skills.shift());
+    }
+    // 重置全部主动技能冷却，防止轮换回来的技能残留 ≤0 冷却导致转阶段瞬间连发
+    for (const sk of e.skills) {
+      if (sk === 'enrage') continue;
+      e.skCd[sk] = rand(3, BOSS_SKILLS[sk].cd);
+    }
+  }
+  // 召唤一圈小怪
+  const adds = curStage().boss.adds;
+  for (let i = 0; i < cfg.phaseAddsCount; i++) {
+    const a = i / cfg.phaseAddsCount * Math.PI * 2;
+    spawnEnemy(adds, { x: e.x + Math.cos(a) * 70, y: e.y + Math.sin(a) * 70 });
+  }
+  // 阶段强化
+  if (phase === 2) {
+    e.spdMul = Math.max(e.spdMul || 1, 1.3);
+    e.spd = e.baseSpd * Math.min(e.spdMul, 1.5);
+    e.dmg *= 1.2;
+    banner('⚠ ' + (e.name || nameOf(e.type)) + ' 进入第二阶段！');
+  } else {
+    e.spdMul = Math.max(e.spdMul || 1, 1.5);
+    e.spd = e.baseSpd * Math.min(e.spdMul, 1.8);
+    e.dmg *= 1.3;
+    banner('⚠ ' + (e.name || nameOf(e.type)) + ' 进入最终阶段！');
+  }
+}
+
+// P4.1 死神生成：从屏幕外随机方位出现，追击玩家
+function spawnReaper() {
+  const z = G.camera.zoom;
+  const hw = VW / z / 2 + 80, hh = VH / z / 2 + 80;
+  const side = (Math.random() * 4) | 0;
+  let x, y;
+  if (side === 0) { x = G.camera.x + rand(-hw, hw); y = G.camera.y - hh; }
+  else if (side === 1) { x = G.camera.x + rand(-hw, hw); y = G.camera.y + hh; }
+  else if (side === 2) { x = G.camera.x - hw; y = G.camera.y + rand(-hh, hh); }
+  else { x = G.camera.x + hw; y = G.camera.y + rand(-hh, hh); }
+  G.reapers.push({ x, y, r: BALANCE.p4.reaper.r, bob: 0, dead: false });
+  Sfx.boom();
+}
+
+// P4.1 死神覆盖层：选择离开（结算胜利）
+function chooseDeathLeave() {
+  G.state = 'playing';
+  endRun(true);
+}
+
+// P4.1 死神覆盖层：选择继续搜刮
+function chooseDeathContinue() {
+  G.state = 'playing';
+  G.winLocked = true;
+  // 首只死神在 duration + 30 秒生成（即标准局 15:30）
+  G.reaperTimer = BALANCE.p4.reaper.firstSpawnOffset;
+  banner('继续搜刮！死神即将降临…', 1);
+}
+
+// P4.3 深渊远古宝匣：开局在距玩家 1500-2500 随机方位放 3 个
+function spawnAncientChests() {
+  const p = G.player;
+  const cfg = BALANCE.p4.abyss;
+  G.ancientChests = [];
+  for (let i = 0; i < cfg.chestCount; i++) {
+    const angle = (i / cfg.chestCount) * Math.PI * 2 + rand(-0.3, 0.3);
+    const dist = rand(cfg.chestMinDist, cfg.chestMaxDist);
+    G.ancientChests.push({
+      x: p.x + Math.cos(angle) * dist,
+      y: p.y + Math.sin(angle) * dist,
+      opened: false,
+      bob: Math.random() * Math.PI * 2,
+    });
+  }
+}
+
+// P4.3 远古宝匣开启：掉落 1 被动道具箱 + 1 堆金币 + 1 union_token
+function openAncientChest(ch) {
+  ch.opened = true;
+  G.chestsOpened = (G.chestsOpened || 0) + 1;
+  // 被动道具箱
+  dropItem(ch.x, ch.y, 'chest');
+  // 金币堆
+  const goldAmt = Math.round(80 * goldMul());
+  for (let i = 0; i < 5; i++) {
+    dropItem(ch.x + rand(-20, 20), ch.y + rand(-20, 20), 'coin', Math.round(goldAmt / 5));
+  }
+  // union_token
+  dropItem(ch.x + 15, ch.y, 'union_token');
+  G.effects.push({ type: 'holy', x: ch.x, y: ch.y, t: 0.8, ttl: 0.8 });
+  banner('远古宝匣开启！', 1);
+  Sfx.chest();
 }
 
 // Boss 技能组：每帧 ticking，按冷却触发技能，预警到期执行效果
@@ -2759,9 +4777,10 @@ function applyPact(pactId) {
   if (!def) return;
   G.pacts.push(pactId);
   const p = G.player;
-  // 立即生效的代价
+  // 立即生效的代价（P2.9 迅捷契约奥义卡：代价 -50%）
+  const sp = hasArcana('swift_pact') ? 0.5 : 1;
   if (pactId === 'pact_power') {
-    p.maxhp = Math.round(p.maxhp * 0.75);
+    p.maxhp = Math.round(p.maxhp * (1 - 0.25 * sp));
     p.hp = Math.min(p.hp, p.maxhp);
   }
   G.effects.push({ type: 'holy', x: p.x, y: p.y, t: 0.8, ttl: 0.8, col: '255,80,80' });
@@ -2846,14 +4865,15 @@ function updateSpawns(dt) {
     return;
   }
   const stage = curStage();
-  // 最终狂暴期：12 分钟起刷怪压力陡增
-  if (!G.frenzyOn && G.time >= FRENZY_TIME) {
+  // 最终狂暴期：狂暴时间起刷怪压力陡增（per-stage: duration-180）
+  if (!G.frenzyOn && G.time >= stageFrenzyTime()) {
     G.frenzyOn = true;
     banner('⚠ 最终狂暴！怪物倾巢而出 ⚠');
   }
   const w = currentWave();
-  let rate = w.rate * (1 + G.time / 600 * 0.5) * (G.frenzyOn ? 1.35 : 1) * (1 + G.curse * CURSE_SPAWN_MUL);
-  if (G.endlessOn) rate *= 1 + (G.time - GAME_DURATION) / 120 * 0.25;
+  let rate = w.rate * (1 + G.time / 600 * 0.5) * (G.frenzyOn ? 1.35 : 1) * (1 + G.curse * BALANCE.p4.curse.spawnMulPerLvl);
+  if (G.hyper) rate *= BALANCE.p4.hyper.spawnMul;       // P4.2 Hyper：刷怪率 +40%
+  if (G.endlessOn) rate *= 1 + (G.time - stageDuration()) / 120 * 0.25;
   if (hasMutation('frenzy')) rate *= 1.3;
   G.spawnAcc += rate * dt;
   while (G.spawnAcc >= 1) {
@@ -2891,13 +4911,24 @@ function updateSpawns(dt) {
     G.merchantTimer = MERCHANT_INTERVAL + rand(-20, 20);
     spawnMerchant();
   }
+  // P3.1 隐藏随从：3 分钟后在特定关卡出现可驯服的神秘灵体（宝可梦式偶遇）
+  if (!G.tameSpawned && G.time >= 180) {
+    G.tameSpawned = true;
+    const tameKey = (G.stageKey === 'graveyard' || G.stageKey === 'void') ? 'deathcleric'
+                  : (G.stageKey === 'lava') ? 'emberbound' : null;
+    if (tameKey && !Save.hasStarter(tameKey) && SUMMON_DEFS[tameKey]) {
+      const ta = Math.random() * Math.PI * 2, td = 500 + Math.random() * 150;
+      G.tameSpirit = { key: tameKey, x: G.player.x + Math.cos(ta) * td, y: G.player.y + Math.sin(ta) * td, bob: Math.random() * 6 };
+    }
+  }
   // 狂热契约：波次升级时最大生命 -1%
   const widx = currentWaveIdx();
   if (widx !== G.lastWaveIdx) {
     G.lastWaveIdx = widx;
     if (hasPact('pact_frenzy')) {
       const p = G.player;
-      p.maxhp = Math.max(1, Math.round(p.maxhp * 0.99));
+      const sp = hasArcana('swift_pact') ? 0.5 : 1;
+      p.maxhp = Math.max(1, Math.round(p.maxhp * (1 - 0.01 * sp)));
       p.hp = Math.min(p.hp, p.maxhp);
     }
   }
@@ -2905,9 +4936,23 @@ function updateSpawns(dt) {
   while (G.eventIdx < events.length && G.time >= events[G.eventIdx].t) {
     triggerEvent(events[G.eventIdx++]);
   }
-  if (!G.bossSpawned && G.time >= BOSS_TIME) {
+  if (!G.bossSpawned && G.time >= stageBossTime()) {
     G.bossSpawned = true;
     spawnBoss();
+  }
+  // P2.9 奥义卡：开局选 1 + 第 6/11 分钟发光精英掉"奥义卡箱"各选 1
+  if (FEATURES.arcana && G.state === 'playing') {
+    if (G.arcanaPickShown === 0 && G.time > 2) {
+      G.arcanaPickShown = 1;
+      showArcanaPick();
+    }
+    while (G.arcanaDropIdx < ARCANUM_DROP_TIMES.length && G.time >= ARCANUM_DROP_TIMES[G.arcanaDropIdx]) {
+      G.arcanaDropIdx++;
+      if (G.arcana.length < ARCANUM_MAX_PER_RUN) {
+        showArcanaPick();
+        break;
+      }
+    }
   }
   // 无尽模式：事件与 Boss 周期性重现
   if (G.endlessOn) {
@@ -2944,12 +4989,14 @@ function optSig(o) { return o.kind + ':' + (o.key || ''); }
 // 按权重随机滚动一个稀有度；玩家等级与关卡序号越高，rare+ 权重缓慢增长（运气成长）。
 function rollRarity() {
   const stageIdx = STAGE_ORDER.indexOf(G.stageKey);
-  const luck = (G.level || 1) + (stageIdx > 0 ? stageIdx * 2 : 0);
+  const baseLuck = (G.level || 1) + (stageIdx > 0 ? stageIdx * 2 : 0);
+  const luck = baseLuck + (G.luck || 0);    // P2.10：运气轴加成
+  const RL = BALANCE.rarityLuck;
   const w = {
-    common:    RARITY_DEFS.common.weight    - luck * 1.2,
-    rare:      RARITY_DEFS.rare.weight      + luck * 0.8,
-    epic:      RARITY_DEFS.epic.weight      + luck * 0.35,
-    legendary: RARITY_DEFS.legendary.weight + luck * 0.12,
+    common:    RARITY_DEFS.common.weight    - luck * RL.commonDec,
+    rare:      RARITY_DEFS.rare.weight      + luck * RL.rareInc,
+    epic:      RARITY_DEFS.epic.weight      + luck * RL.epicInc,
+    legendary: RARITY_DEFS.legendary.weight + luck * RL.legendaryInc,
   };
   let total = 0;
   for (const k of RARITY_ORDER) total += Math.max(1, w[k]);
@@ -2962,45 +5009,74 @@ function rollRarity() {
 const RARITY_NUMERIC_KINDS = { sup: 1, pup: 1, heal: 1, gold: 1, boom: 1, xp: 1 };
 
 function buildOptions() {
+  const UW = BALANCE.upgradeWeight.bias;
   const pool = [];
   for (const s of G.summons) {
     if (s.lvl < SUMMON_MAX_LV) {
-      pool.push({ kind: 'sup', key: s.key, w: 10 });
+      pool.push({ kind: 'sup', key: s.key, w: 10 * UW });  // P2.10：升级类加权
     } else if (!s.evolved && plv(SUMMON_DEFS[s.key].pair) > 0 && !G.pendingEvos.some(pe => pe.key === s.key)) {
-      pool.push({ kind: 'evolve', key: s.key, w: 16 });
+      pool.push({ kind: 'evolve', key: s.key, w: 16 * UW });
     }
   }
-  if (G.summons.length < MAX_SUMMON_SLOTS) {
+  if (usedSlots() < G.maxSlots) {
     for (const key in SUMMON_DEFS) {
       if (!Unlocks.contentAvailable('summon', key)) continue;   // P1：未解锁随从不出现在升级池
-      if (!getSummon(key)) pool.push({ kind: 'snew', key, w: 8 });
+      if (!getSummon(key)) pool.push({ kind: 'snew', key, w: 8 }); // P2.10：新项保持原 w
     }
   }
   const pCount = Object.keys(G.passives).length;
   for (const key in PASSIVE_DEFS) {
     const lv = plv(key);
-    if (lv > 0 && lv < PASSIVE_DEFS[key].max) pool.push({ kind: 'pup', key, w: 7 });
+    if (lv > 0 && lv < PASSIVE_DEFS[key].max) pool.push({ kind: 'pup', key, w: 7 * UW });  // P2.10：升级类加权
     else if (lv === 0 && pCount < MAX_PASSIVE_SLOTS) pool.push({ kind: 'pnew', key, w: 6 });
+  }
+  // P2.8：数量 vs 质量取舍轴——互斥三选一，高档稀有度，未选过时才出现
+  if (!G.tradeoffPicked) {
+    pool.push({ kind: 'tradeoff', key: 'legion', w: 5, rarity: RARITY_DEFS.epic });
+    if (G.summons.length > BALANCE.tradeoff.eliteMinSlots || G.maxSlots > BALANCE.tradeoff.eliteMinSlots) {
+      pool.push({ kind: 'tradeoff', key: 'elite', w: 5, rarity: RARITY_DEFS.epic });
+    }
+    if (G.summons.length > 1) {
+      pool.push({ kind: 'tradeoff', key: 'solo', w: 5, rarity: RARITY_DEFS.legendary });
+    }
   }
   // 过滤本局已封禁的选项（全被封禁则回退到完整池，避免无选项）
   const banned = G.banned || new Set();
   let avail = pool.filter(o => !banned.has(optSig(o)));
   if (!avail.length) avail = pool;
+  // P2.10 全满级判定：当 pool 里没有升级/新项/取舍类选项时，变为纯供给
+  const hasProgression = pool.some(o => ['sup', 'pup', 'evolve', 'snew', 'pnew', 'tradeoff'].indexOf(o.kind) >= 0);
   const picks = [];
-  while (picks.length < 3 && avail.length > 0) {
-    let total = 0;
-    for (const o of avail) total += o.w;
-    let r = Math.random() * total, idx = 0;
-    for (let i = 0; i < avail.length; i++) { r -= avail[i].w; if (r <= 0) { idx = i; break; } }
-    picks.push(avail.splice(idx, 1)[0]);
-  }
-  // 构建满配后的补给选项：金币 / 血怒 / 震爆 / 回血 / 经验
-  if (picks.length < 3) {
-    const supply = [{ kind: 'heal' }, { kind: 'gold' }, { kind: 'rage' }, { kind: 'boom' }, { kind: 'xp' }];
+  if (!hasProgression) {
+    // 全满级：纯供给选项，金币数额提升
+    const supply = [
+      { kind: 'heal' },
+      { kind: 'gold', boosted: true },
+      { kind: 'chestvoucher' },
+      { kind: 'rage' },
+      { kind: 'xp' },
+    ];
     shuffle(supply);
     for (const s of supply) {
       if (picks.length >= 3) break;
-      if (!picks.some(p => p.kind === s.kind)) picks.push(s);
+      picks.push(s);
+    }
+  } else {
+    while (picks.length < 3 && avail.length > 0) {
+      let total = 0;
+      for (const o of avail) total += o.w;
+      let r = Math.random() * total, idx = 0;
+      for (let i = 0; i < avail.length; i++) { r -= avail[i].w; if (r <= 0) { idx = i; break; } }
+      picks.push(avail.splice(idx, 1)[0]);
+    }
+    // 不足 3 个时用补给选项补齐
+    if (picks.length < 3) {
+      const supply = [{ kind: 'heal' }, { kind: 'gold' }, { kind: 'rage' }, { kind: 'boom' }, { kind: 'xp' }];
+      shuffle(supply);
+      for (const s of supply) {
+        if (picks.length >= 3) break;
+        if (!picks.some(p => p.kind === s.kind)) picks.push(s);
+      }
     }
   }
   // 为数值型选项随机赋予稀有度（进化/新随从/新被动/血怒保持原有金色或普通样式）
@@ -3012,6 +5088,37 @@ function buildOptions() {
     }
   }
   return picks;
+}
+
+// ---------- P2.9 奥义卡选择 ----------
+// 从未选过的卡中随机抽 3 张供玩家选择
+function arcanaOptions() {
+  const avail = ARCANUM_ORDER.filter(id => G.arcana.indexOf(id) < 0);
+  shuffle(avail);
+  return avail.slice(0, 3);
+}
+function showArcanaPick() {
+  if (!FEATURES.arcana) return;
+  if (G.arcana.length >= ARCANUM_MAX_PER_RUN) return;
+  const opts = arcanaOptions();
+  if (!opts.length) return;
+  G.state = 'levelup';  // 复用暂停态防止战斗继续
+  UI.showArcanaPick(opts);
+}
+function applyArcana(id) {
+  if (G.arcana.indexOf(id) < 0) {
+    G.arcana.push(id);
+    const def = ARCANUM_DEFS[id];
+    banner('奥义：' + def.name + '！', 1);
+    Sfx.evolve();
+    G.effects.push({ type: 'holy', x: G.player.x, y: G.player.y, t: 0.8, ttl: 0.8 });
+    UI.updateArcanaBar();
+    // P2.9 过载：选中立即生效充能上限，补齐额外充能，避免延迟一个周期
+    if (id === 'overcharge') { G.spellMaxCharges = 2; G.spellCharges = Math.max(G.spellCharges, 2); }
+  }
+  // 关闭弹窗，恢复战斗
+  UI.hideArcanaPick();
+  G.state = 'playing';
 }
 
 function applyChoice(opt) {
@@ -3069,11 +5176,16 @@ function applyChoice(opt) {
       gainXP(Math.round(15 * rmul));
       break;
     case 'gold': {
-      const g = Math.round(30 * rmul * goldMul());
+      const boost = opt.boosted ? BALANCE.supplyGoldBoost : 1;  // P2.10：全满级供给金币提升
+      const g = Math.round(30 * rmul * boost * goldMul());
       G.goldRun += g; Save.addGold(g);
       Sfx.coin();
       break;
     }
+    case 'chestvoucher':   // P2.10：宝箱券——立即开一个宝箱
+      UI.showChest(openChest());
+      Sfx.chest();
+      break;
     case 'rage':
       G.rageT = 30;
       banner('血怒觉醒！随从伤害 +30%（30 秒）', 1);
@@ -3085,6 +5197,9 @@ function applyChoice(opt) {
       hitStop(0.05);
       Grid.query(G.player.x, G.player.y, 380, e => damageEnemy(e, 180 * rmul * G.dmgMulV, 0, 0, '#ffd866', 'bomb'));
       Sfx.boom();
+      break;
+    case 'tradeoff':
+      applyTradeoff(opt.key);
       break;
   }
   UI.updateSummonBar();
@@ -3243,15 +5358,33 @@ function update(dt) {
   const p = G.player;
   G.time += dt;
   if (G.cine > 0) G.cine -= dt;
-  if (G.spellCd > 0) G.spellCd -= dt;
+  if (G.spellCd > 0) {
+    G.spellCd -= dt;
+    if (G.spellCd <= 0) { G.spellCd = 0; G.spellMaxCharges = hasArcana('overcharge') ? 2 : 1; G.spellCharges = G.spellMaxCharges; }  // P2.9 过载：冷却结束恢复充能
+  }
 
   // 数值
   G.auraAtk = 1;
   if (G.rageT > 0) G.rageT -= dt;
-  G.dmgMulV = (1 + 0.12 * plv('banner') + 0.12 * (G.rnBonus && G.rnBonus.banner || 0)) * (1 + 0.05 * Save.shopLvl('dmg')) * (G.rageT > 0 ? 1.3 : 1) * (hasPact('pact_power') ? 1.4 : 1);
+  G.dmgMulV = (1 + 0.12 * plv('banner') + 0.12 * (G.rnBonus && G.rnBonus.banner || 0) + BALANCE.passives.swarm.dmgPerLvl * plv('swarm')) * (1 + 0.05 * Save.shopLvl('dmg')) * (G.rageT > 0 ? 1.3 : 1) * (hasPact('pact_power') ? 1.4 : 1) * arcanaLastStandMul();
   G.slowZones.length = 0;
   G.golemPos = null;
   G.golemVuln = false;
+  // P2.7/P2.6/P2.8 局内计时器
+  if (G.focusT > 0) { G.focusT -= dt; if (G.focusT <= 0 || (G.focusTarget && (G.focusTarget.dead || G.focusTarget.gone))) { G.focusTarget = null; G.focusT = 0; } }
+  if (G.sacBurstT > 0) G.sacBurstT -= dt;
+  if (G._dcInfuseUltT > 0) G._dcInfuseUltT -= dt;
+  for (const s of G.summons) if (s._dcInfuseT > 0) s._dcInfuseT -= dt;
+  if (G._tauntSpellT > 0) {
+    G._tauntSpellT -= dt;
+    G._tauntSpellPos = { x: p.x, y: p.y };
+    if (G._tauntSpellT <= 0) G._tauntSpellPos = null;
+  } else { G._tauntSpellPos = null; }
+  // 献祭引爆 & 换位无敌计时
+  for (const s of G.summons) {
+    if (s._detonateT > 0) { s._detonateT -= dt; if (s._detonateT <= 0) s._detonateMul = 0; }
+    if (s._iframes > 0) s._iframes -= dt;
+  }
   // 地形：泥沼/流沙减速带注入 slowZones（供敌人 AI 的 slowMul 读取）+ 传送门冷却递减 + 虚空裂隙周期脉冲
   if (G.terrains.length) {
     for (const t of G.terrains) {
@@ -3284,7 +5417,7 @@ function update(dt) {
 
   // 玩家移动
   const v = Input.vec();
-  const spd = 115 * (1 + 0.08 * plv('boots') + 0.08 * (G.rnBonus && G.rnBonus.boots || 0)) * (1 + 0.03 * Save.shopLvl('spd')) * terrainSlowAt(p.x, p.y);
+  const spd = 115 * (1 + 0.08 * plv('boots') + 0.08 * (G.rnBonus && G.rnBonus.boots || 0)) * (1 + 0.03 * Save.shopLvl('spd')) * (1 + (G.windSpeedBonus || 0)) * terrainSlowAt(p.x, p.y);
   p.moving = (v.x !== 0 || v.y !== 0);
   // 冰面滑行：踩在冰面上保留惯性、低摩擦滑动；其余地形正常移动
   let onIce = false;
@@ -3329,8 +5462,22 @@ function update(dt) {
   Grid.rebuild(G.enemies);
 
   // 召唤物（先让蝶设置光环，再算攻速）
+  G.auraAtk = 1;
+  G.dodgeChance = 0;
+  G.emberSacBonus = 0;
+  G.windSpeedBonus = 0;
   for (const s of G.summons) if (s.key === 'butterfly') s.update(dt);
-  G.atkMulV = (1 + 0.10 * plv('drum') + 0.10 * (G.rnBonus && G.rnBonus.drum || 0)) * G.auraAtk * (hasPact('pact_frenzy') ? 1.35 : 1);
+  G.atkMulV = (1 + 0.10 * plv('drum') + 0.10 * (G.rnBonus && G.rnBonus.drum || 0) + BALANCE.passives.swarm.atkPerLvl * plv('swarm')) * G.auraAtk * (hasPact('pact_frenzy') ? 1.35 : 1);
+  // P3.1b 被动扩容：新全局乘子每帧重算
+  const PB = BALANCE.passives;
+  G.critChance = PB.crit.chancePerLvl * plv('crit');
+  G.areaMulV = 1 + PB.area.mulPerLvl * plv('area');
+  G.cdrV = Math.max(PB.cdr.cdMin, 1 - PB.cdr.cdRedPerLvl * plv('cdr'));
+  G.armorV = Math.min(PB.armor.drMax, PB.armor.drPerLvl * plv('armor'));
+  G.goldMulV = 1 + PB.greed.goldPerLvl * plv('greed');
+  G.revivaCharges = Math.max(0, plv('reviva') - G.revivaUsed);
+  // P2.10 运气轴：由被动等级 + 奥义卡 + 商店累积
+  G.luck = (G.level || 1) + Object.keys(G.passives).reduce((a, k) => a + plv(k), 0) + G.arcana.length * 2;
   for (const s of G.summons) if (s.key !== 'butterfly') s.update(dt);
   // 战斗经验涓流：辅助型召唤物也能慢慢成长
   for (const s of G.summons) s.gainCXP(2 * dt);
@@ -3379,14 +5526,27 @@ function update(dt) {
       pr.hit.add(e);
       if (e.charmT > 0) return;
       const col = pr.kind === 'bee' ? '#ffd23f' : pr.kind === 'glob' ? '#9be84a' : pr.kind === 'rock' ? '#d8d8e8'
-        : pr.kind === 'holy' ? '#fff6cf' : pr.kind === 'wave' ? '#bfe6ff' : '#ffc060';
+        : pr.kind === 'holy' ? '#fff6cf' : pr.kind === 'wave' ? '#bfe6ff' : pr.kind === 'frost' ? '#bfe6ff' : '#ffc060';
       damageEnemy(e, pr.dmg, pr.vx * 0.05, pr.vy * 0.05, col, pr.src || 'firesprite');
       if (pr.burn) applyDot(e, pr.burn, pr.burnDur || 2, '#ff9040', pr.src, 'burn');
       if (pr.poison) applyDot(e, (pr.poisonMul || 1) * 5 * G.dmgMulV, pr.poisonDur || 2, '#9be84a', pr.src, 'poison');
       if (pr.bleed) applyDot(e, 5 * G.dmgMulV, 2, '#d8b0ff', pr.src, 'bleed');
+      // P3.1 冰锥：减速/冻结
+      if (pr.slow) { e.bondSlowT = Math.max(e.bondSlowT || 0, 2); e.slowAmt = Math.max(e.slowAmt || 0, pr.slow); }
+      if (pr.freeze && !e.boss) e.frozen = Math.max(e.frozen || 0, pr.freeze);
       if (pr.stunAlways) { if (!e.boss) e.stunT = Math.max(e.stunT || 0, pr.stunAlwaysDur || 1.0); }
       else if (pr.stun && Math.random() < 0.15 && !e.boss) e.stunT = Math.max(e.stunT || 0, 0.5);
       if (pr.kind === 'bee') e.huntT = 4;   // 蜂针标记（羁绊·围猎本能）
+      // P3.1 霜羽射手：冰锥命中标记（羁绊·冰原追猎）
+      if (pr.kind === 'frost') e.huntT = Math.max(e.huntT || 0, 3);
+      // P3.1 骨弓手：箭矢击杀有概率召唤临时骷髅
+      if (pr.skeleton && e.dead && !e.boss && !e.mini && !e.elite && Math.random() < BALANCE.talents.n.ba_skeleton) {
+        const sk = getSummon('skeleton');
+        if (sk && countTmpUnits(sk.units) < 5) {
+          sk.units.push({ x: e.x, y: e.y, cd: 0, face: 1, tmp: 8 });
+          G.effects.push({ type: 'poof', x: e.x, y: e.y, t: 0.25, ttl: 0.25, r: 8 });
+        }
+      }
       if (pr.boomR) {
         G.effects.push({ type: 'boom', x: pr.x, y: pr.y, t: 0.25, ttl: 0.25, r: pr.boomR });
         Grid.query(pr.x, pr.y, pr.boomR, e2 => { if (e2 !== e) damageEnemy(e2, pr.dmg * 0.6, 0, 0, '#ffc060', pr.src); });
@@ -3438,11 +5598,30 @@ function update(dt) {
     for (const pl of G.pools) {
       pl.t -= dt;
       pl.tick -= dt;
+      // P2.9 毒潮涌动奥义卡：毒池缓慢移动追踪附近敌人
+      if (hasArcana('toxic_tide') && !pl._moved) {
+        pl._moved = true; pl.mvx = 0; pl.mvy = 0; pl.mtick = 0;
+      }
+      if (hasArcana('toxic_tide')) {
+        pl.mtick -= dt;
+        if (pl.mtick <= 0) {
+          pl.mtick = 1.0;
+          const tgt = nearestEnemy(pl.x, pl.y, 200);
+          if (tgt) {
+            const dx = tgt.x - pl.x, dy = tgt.y - pl.y, d = Math.hypot(dx, dy) || 1;
+            pl.mvx = dx / d * 18; pl.mvy = dy / d * 18;
+          } else { pl.mvx = 0; pl.mvy = 0; }
+        }
+        pl.x += pl.mvx * dt; pl.y += pl.mvy * dt;
+      }
       if (pl.tick <= 0) {
         pl.tick = 0.5;
         const col = pl.hue === 'orange' ? '#ffb060' : '#9be84a';
         Grid.query(pl.x, pl.y, pl.r, e => {
-          damageEnemy(e, pl.dps * 0.5, 0, 0, col, pl.src);
+          let poolDm = pl.dps * 0.5;
+          // 羁绊·腐蚀毒沼：腐蚀的敌人在毒池中受伤害 ×2
+          if (G.comboSet.has('corrospoison') && (e.corrodeT || 0) > 0 && pl.hue === 'green') poolDm *= 2;
+          damageEnemy(e, poolDm, 0, 0, col, pl.src);
           if (!pl.noDot) applyDot(e, pl.dps * 0.4, 2, '#9be84a', pl.src, 'poison');
         });
         // 羁绊·腐生之愈：站在毒池里回血
@@ -3490,6 +5669,7 @@ function update(dt) {
     if (e.tauntT > 0) e.tauntT -= dt;
     if (e.vulnT > 0) e.vulnT -= dt;
     if (e.huntT > 0) e.huntT -= dt;
+    if ((e.corrodeT || 0) > 0) e.corrodeT -= dt;   // P3.1 瘟疫巫医腐蚀护甲倒计时
     // 血月变异：敌人持续缓慢回血（每秒约 0.8% 最大生命）
     if (hasMutation('bloodmoon') && e.hp < e.maxhp) {
       e.bmAcc = (e.bmAcc || 0) + dt;
@@ -3551,6 +5731,8 @@ function update(dt) {
     }
     // 冰霜羁绊一档减速（bondSlowT）
     if ((e.bondSlowT || 0) > 0) { e.bondSlowT -= dt; slowMul = Math.min(slowMul, 1 - BALANCE.bonds.frost.slowAmt); }
+    // P3.1 霜羽射手自定义减速（slowAmt 由冰锥投射物设置）
+    if ((e.bondSlowT || 0) > 0 && (e.slowAmt || 0) > BALANCE.bonds.frost.slowAmt) slowMul = Math.min(slowMul, 1 - e.slowAmt);
     // 羁绊临时标记计时衰减
     if ((e.shockT || 0) > 0) e.shockT -= dt;
     if ((e.quakeT || 0) > 0) e.quakeT -= dt;
@@ -3652,10 +5834,12 @@ function update(dt) {
       }
     } else {
       let tx = p.x, ty = p.y;
-      if (e.tauntT > 0 && G.golemPos) { tx = G.golemPos.x; ty = G.golemPos.y; }
+      // P2.7：嘲讽领域法术优先于魔像嘲讽
+      const tauntPos = G._tauntSpellPos || G.golemPos;
+      if (e.tauntT > 0 && tauntPos) { tx = tauntPos.x; ty = tauntPos.y; }
       const dx = tx - e.x, dy = ty - e.y, d = Math.hypot(dx, dy) || 1;
       e.face = dx > 0 ? 1 : -1;
-      const stop = (e.tauntT > 0 && G.golemPos) ? 14 : 0;
+      const stop = (e.tauntT > 0 && tauntPos) ? 14 : 0;
       if (d > stop) {
         e.x += (dx / d * e.spd * slowMul + e.kbx) * dt;
         e.y += (dy / d * e.spd * slowMul + e.kby) * dt;
@@ -3678,33 +5862,17 @@ function update(dt) {
       }
     }
     if (dp < e.r + 9 && !(e.boss && e.charging > 0)) damagePlayer(e.dmg, e);
-    // Boss 阶段：半血狂暴召唤援军，残血再度加速
+    // P4.4 Boss 阶段：66%/33% 转阶段（切换技能组 + 闪光 + 召唤 + 无敌）
     if (e.boss) {
-      if (!e.phase2 && e.hp < e.maxhp * 0.5) {
+      if (!e.phase2 && e.hp < e.maxhp * BALANCE.p4.boss.phase2HpPct) {
         e.phase2 = true;
-        e.spdMul = Math.max(e.spdMul || 1, 1.3);
-        e.spd = e.baseSpd * Math.min(e.spdMul, 1.5);
-        e.dmg *= 1.2;
-        banner('⚠ ' + (e.name || nameOf(e.type)) + ' 狂暴了！');
-        G.shake = Math.max(G.shake, 0.3);
-        hitStop(0.08);
-        const adds = curStage().boss.adds;
-        for (let i = 0; i < 10; i++) {
-          const a = i / 10 * Math.PI * 2;
-          spawnEnemy(adds, { x: e.x + Math.cos(a) * 70, y: e.y + Math.sin(a) * 70 });
-        }
+        bossPhaseTransition(e, 2);
       }
-      if (!e.phase3 && e.hp < e.maxhp * 0.2) {
+      if (!e.phase3 && e.hp < e.maxhp * BALANCE.p4.boss.phase3HpPct) {
         e.phase3 = true;
-        e.spdMul = Math.max(e.spdMul || 1, 1.2);
-        e.spd = e.baseSpd * Math.min(e.spdMul, 1.5);
-        banner((e.name || nameOf(e.type)) + ' 进入濒死狂怒！', 1);
-        const adds = curStage().boss.adds;
-        for (let i = 0; i < 8; i++) {
-          const a = i / 8 * Math.PI * 2;
-          spawnEnemy(adds, { x: e.x + Math.cos(a) * 60, y: e.y + Math.sin(a) * 60 });
-        }
+        bossPhaseTransition(e, 3);
       }
+      if (e.phaseInvuln > 0) e.phaseInvuln -= dt;
     }
   }
   compactEnemies();
@@ -3758,13 +5926,23 @@ function update(dt) {
       it.pull = true;
       it.x += dx / d * 340 * dt; it.y += dy / d * 340 * dt;
     }
-    const pickR = it.type === 'chest' ? 20 : (it.type === 'shrine' || it.type === 'cursedshrine') ? 18 : 16;
+    const pickR = it.type === 'chest' ? 20 : (it.type === 'shrine' || it.type === 'cursedshrine' || it.type === 'union_token') ? 18 : 16;
     if (d < pickR) {
       it.got = true;
       if (it.type === 'coin') {
         const g = Math.round(it.v * goldMul()) || 1;
         G.goldRun += g; Save.addGold(g);
         Sfx.coin();
+        // P2.9 金币子弹奥义卡：每次拾取金币有概率发射范围弹幕
+        if (hasArcana('golden_bullets') && Math.random() < 0.15) {
+          for (let i = 0; i < 6; i++) {
+            const a = i / 6 * Math.PI * 2;
+            G.projectiles.push({
+              x: p.x, y: p.y, vx: Math.cos(a) * 200, vy: Math.sin(a) * 200,
+              dmg: 8 * G.dmgMulV, pierce: 0, life: 0.6, hit: new Set(), src: 'golden_bullets', kind: 'gold'
+            });
+          }
+        }
       } else if (it.type === 'chicken') {
         p.hp = Math.min(p.maxhp, p.hp + 30);
         Sfx.heal();
@@ -3788,10 +5966,42 @@ function update(dt) {
         triggerShrine(false);
       } else if (it.type === 'cursedshrine') {
         triggerShrine(true);
+      } else if (it.type === 'union_token') {
+        tryPickupUnionToken();
       }
     }
   }
   compactGot(G.items);
+
+  // 隐藏随从灵体：靠近即驯服
+  if (G.tameSpirit) {
+    const ts = G.tameSpirit;
+    if (Math.hypot(p.x - ts.x, p.y - ts.y) < 26) {
+      const d = SUMMON_DEFS[ts.key];
+      Save.unlockStarter(ts.key);
+      Save.unlockCodex(ts.key);
+      Save.flush();
+      if (usedSlots() < G.maxSlots && !getSummon(ts.key)) {
+        G.summons.push(new SUMMON_CLASSES[ts.key]());
+        refreshCombos(); refreshClanBonds();
+        UI.updateSummonBar();
+      }
+      banner('驯服成功！神秘随从【' + d.name + '】永久加入图鉴！', 1);
+      Sfx.evolve();
+      G.effects.push({ type: 'holy', x: ts.x, y: ts.y, t: 0.8, ttl: 0.8 });
+      G.tameSpirit = null;
+    }
+  }
+
+  // P4.3 深渊远古宝匣：靠近即开启
+  if (G.ancientChests && G.ancientChests.length) {
+    for (const ch of G.ancientChests) {
+      if (ch.opened) continue;
+      if (Math.hypot(p.x - ch.x, p.y - ch.y) < 24) {
+        openAncientChest(ch);
+      }
+    }
+  }
 
   // 神秘商人：靠近自动开店 + 停留时间倒计时
   if (G.merchant) {
@@ -3844,10 +6054,24 @@ function update(dt) {
     UI.showEvoPick(G.pendingEvos.shift());
   }
 
+  // P2.5 Union 合体确认触发（排在进化弹窗之后，同样互斥）
+  if (FEATURES.union && G.pendingUnions.length && G.state === 'playing') {
+    G.state = 'unionpick';
+    UI.showUnionPick(G.pendingUnions.shift());
+  }
+
   // 胜利 / 无尽模式
-  if (G.time >= GAME_DURATION && G.state === 'playing') {
+  if (G.time >= stageDuration() && G.state === 'playing') {
     if (!G.endless) {
-      endRun(true);
+      // P4.1 死神机制：Boss 已被击杀 → 弹出"离开/继续"覆盖层
+      if (G.bossSpawned && !G.bossRef && !G.deathPromptShown) {
+        G.deathPromptShown = true;
+        G.state = 'deathprompt';
+        UI.showDeathPrompt();
+      } else if (!G.deathPromptShown && !G.winLocked) {
+        // Boss 还活着或未出现 → 正常胜利
+        endRun(true);
+      }
     } else if (!G.endlessOn) {
       G.endlessOn = true;
       G.endlessEventT = ENDLESS_EVENT_INTERVAL;
@@ -3855,6 +6079,50 @@ function update(dt) {
       G.mutationTimer = MUTATION_FIRST;
       banner('∞ 无尽模式：活得越久，怪越凶！');
     }
+  }
+  // P4.1 死神机制：选择继续搜刮后，定时生成死神
+  if (G.winLocked && G.state === 'playing') {
+    G.reaperTimer -= dt;
+    if (G.reaperTimer <= 0 && (G.reapers || []).length < BALANCE.p4.reaper.maxAlive) {
+      G.reaperTimer = BALANCE.p4.reaper.spawnInterval;
+      spawnReaper();
+      banner('☠ 死神降临！ ☠');
+      G.shake = Math.max(G.shake, 0.3);
+    }
+  }
+  // 死神更新：追击玩家 + 碰触即死
+  if (G.reapers && G.reapers.length) {
+    const p = G.player;
+    // 玩家基础移速约 115（不含装备/地形），死神 = 基础移速 ×1.4 ≈ 161
+    // 死神不受地形减速影响，始终追击
+    const rs = 115 * BALANCE.p4.reaper.speedMul;
+    for (const rp of G.reapers) {
+      if (rp.dead) continue;
+      const dx = p.x - rp.x, dy = p.y - rp.y, d = Math.hypot(dx, dy) || 1;
+      rp.x += (dx / d * rs) * dt;
+      rp.y += (dy / d * rs) * dt;
+      rp.bob += dt * 4;
+      // 碰触玩家 → 死亡（无视护甲/闪避/减伤，蝴蝶复活可以救一次）
+      if (d < rp.r + 8 && p.iframes <= 0) {
+        const bf = getSummon('butterfly');
+        if (bf && bf.has('bf_guard') && bf.guardCd <= 0) {
+          bf.guardCd = 30;
+          p.hp = Math.min(p.maxhp, p.hp + 15);
+          p.iframes = 1.5;
+          banner('天使守护挡下了死神的一击！', 1);
+          G.effects.push({ type: 'holy', x: p.x, y: p.y, t: 0.6, ttl: 0.6 });
+          Sfx.heal();
+          // 把这只死神推开避免连续触发
+          rp.x -= (dx / d) * 60; rp.y -= (dy / d) * 60;
+        } else {
+          // 死神击杀：直接清空血量，按胜利结算
+          p.hp = 0;
+          if (G.winLocked) endRun(true);
+          else endRun(false);
+        }
+      }
+    }
+    G.reapers = G.reapers.filter(r => !r.dead);
   }
   // 无尽模式变异因子：周期性叠加（永久、累计，不重复抽取）
   if (G.endlessOn && G.state === 'playing') {
@@ -3953,6 +6221,7 @@ function drawSprite(name, x, y, scale = 1, flip = false, alpha = 1, white = fals
 }
 // 友方绘制：带荧绿描边，和敌人一眼区分
 function drawAlly(name, x, y, scale = 1, flip = false, alpha = 1) {
+  scale *= (G._curSoloMul || 1); // P2.8 独宠体型放大
   const img = buildSpriteSizeCache(name, scale, 'normal');
   if (!img) return;
   const outline = buildSpriteSizeCache(name, scale, 'outline');
@@ -4019,6 +6288,53 @@ function shadow(x, y, r) {
     s.beginPath(); s.ellipse(16, 8, 15, 7, 0, 0, Math.PI * 2); s.fill();
   }
   ctx.drawImage(ShadowTex, (x - r) | 0, (y + 3 - r * 0.45) | 0, r * 2, r * 0.9);
+}
+
+// P4.1 死神程序化绘制：镰刀 + 斗篷剪影 + 发光描边
+function drawReaper(rp) {
+  const x = rp.x, y = rp.y + Math.sin(rp.bob) * 2;
+  const r = rp.r;
+  // 发光底
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  blob(x, y, r + 8, 'rgba(180,60,200,0.12)');
+  ctx.restore();
+  shadow(x, y, r * 0.9);
+  // 斗篷剪影：深紫色椭圆 + 底部波浪
+  ctx.fillStyle = '#3a1a4a';
+  ctx.beginPath();
+  ctx.ellipse(x, y, r * 0.8, r * 1.1, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // 斗篷底部波浪
+  ctx.fillStyle = '#2a0a3a';
+  ctx.beginPath();
+  ctx.moveTo(x - r * 0.8, y + r * 0.8);
+  for (let i = 0; i <= 4; i++) {
+    const wx = x - r * 0.8 + (i / 4) * r * 1.6;
+    const wy = y + r * 0.8 + Math.sin(G.time * 4 + i) * 2;
+    ctx.lineTo(wx, wy);
+  }
+  ctx.lineTo(x + r * 0.8, y + r * 0.8);
+  ctx.fill();
+  // 头部：暗色圆 + 红眼
+  ctx.fillStyle = '#1a0a2a';
+  ctx.beginPath(); ctx.arc(x, y - r * 0.4, r * 0.5, 0, Math.PI * 2); ctx.fill();
+  blob(x - r * 0.18, y - r * 0.4, 1.5, '#ff2040');
+  blob(x + r * 0.18, y - r * 0.4, 1.5, '#ff2040');
+  // 镰刀：弧形白色刀刃 + 棕色柄
+  ctx.strokeStyle = '#c0a060'; ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(x + r * 0.7, y + r * 0.2);
+  ctx.lineTo(x + r * 0.9, y - r * 0.6);
+  ctx.stroke();
+  ctx.strokeStyle = '#e0e0f0'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(x + r * 0.9, y - r * 0.6, r * 0.5, -Math.PI * 0.3, Math.PI * 0.4);
+  ctx.stroke();
+  // 发光描边
+  ctx.strokeStyle = `rgba(200,80,220,${0.4 + Math.sin(G.time * 6) * 0.2})`;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(x, y, r + 2, 0, Math.PI * 2); ctx.stroke();
 }
 
 // ===================== 地形渲染 =====================
@@ -4207,7 +6523,49 @@ function renderFrame(alpha = 1) {
     if (it.type === 'chest') blob(it.x, it.y, 12, 'rgba(255,216,102,0.18)');
     else if (it.type === 'shrine') blob(it.x, it.y, 14 + Math.sin(G.time * 3) * 2, 'rgba(110,231,255,0.16)');
     else if (it.type === 'cursedshrine') blob(it.x, it.y, 14 + Math.sin(G.time * 3) * 2, 'rgba(255,95,160,0.18)');
-    drawSprite(it.type, it.x, it.y + (isShrine ? 0 : bobY), 1);
+    else if (it.type === 'union_token') {
+      // 合体符：金色发光宝石
+      blob(it.x, it.y, 14 + Math.sin(G.time * 4) * 2, 'rgba(255,216,102,0.2)');
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      blob(it.x, it.y, 6, 'rgba(255,216,102,0.4)');
+      ctx.restore();
+      ctx.strokeStyle = 'rgba(255,216,102,0.5)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(it.x, it.y, 8 + Math.sin(G.time * 4) * 1.5, 0, Math.PI * 2); ctx.stroke();
+    }
+    if (it.type !== 'union_token') drawSprite(it.type, it.x, it.y + (isShrine ? 0 : bobY), 1);
+  }
+
+  // 隐藏随从神秘灵体（半透明幽灵态 + 柔光）
+  if (G.tameSpirit) {
+    const ts = G.tameSpirit;
+    const tbob = Math.sin(G.time * 2.5 + ts.bob) * 2.5;
+    blob(ts.x, ts.y, 16 + Math.sin(G.time * 2) * 3, 'rgba(180,160,255,0.14)');
+    ctx.save();
+    ctx.globalAlpha = 0.55 + Math.sin(G.time * 3) * 0.15;
+    drawAlly(ts.key, ts.x, ts.y + tbob, 1, false);
+    ctx.restore();
+    ctx.font = 'bold 7px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(200,180,255,0.8)';
+    ctx.fillText('?', ts.x, ts.y - 16 + Math.sin(G.time * 4) * 1.5);
+  }
+
+  // P4.3 深渊远古宝匣（未开启时绘制：金色发光宝箱 + ? 标记）
+  if (G.ancientChests && G.ancientChests.length) {
+    for (const ch of G.ancientChests) {
+      if (ch.opened) continue;
+      const cbob = Math.sin(G.time * 3 + ch.bob) * 2;
+      blob(ch.x, ch.y, 18 + Math.sin(G.time * 2) * 3, 'rgba(180,140,255,0.16)');
+      shadow(ch.x, ch.y, 10);
+      drawSprite('chest', ch.x, ch.y + cbob, 1.3);
+      ctx.strokeStyle = 'rgba(200,160,255,0.6)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(ch.x, ch.y, 14 + Math.sin(G.time * 3) * 1.5, 0, Math.PI * 2); ctx.stroke();
+      ctx.font = 'bold 8px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#d8b0ff';
+      ctx.fillText('远古', ch.x, ch.y - 18 + Math.sin(G.time * 4) * 1.5);
+    }
   }
 
   // 神秘商人 NPC
@@ -4282,6 +6640,18 @@ function renderFrame(alpha = 1) {
     const sc = e.mini ? 2.2 : e.elite ? 1.5 : 1;
     const al = e.ghost ? 0.75 : 1;
     drawSprite(e.def.sprite, e.x + jx, e.y + Math.sin(e.bob) * 1.2, sc, e.face < 0, al, e.jit > 0.05);
+    // P4.5 护甲轴：有护甲的敌人画淡蓝描边示意
+    if (e.armor > 0) {
+      ctx.strokeStyle = `rgba(150,200,255,${0.4 + e.armor * 0.8})`;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 1.5, 0, Math.PI * 2); ctx.stroke();
+    }
+    // P4.4 Boss 转阶段无敌：闪烁金色光环
+    if (e.boss && (e.phaseInvuln || 0) > 0) {
+      ctx.strokeStyle = `rgba(255,216,102,${0.5 + Math.sin(G.time * 20) * 0.3})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 6, 0, Math.PI * 2); ctx.stroke();
+    }
     // 精英词缀视觉：彩色描边 + 词缀名 + 护盾光环
     if (e.elite && e.affixes && e.affixes.length) {
       for (let i = 0; i < e.affixes.length; i++) {
@@ -4339,18 +6709,41 @@ function renderFrame(alpha = 1) {
         ctx.fillText(af.name, e.x, ty);
       }
     }
+    // P2.7：集火标记（头顶红色靶心图标）
+    if (G.focusTarget === e && G.focusT > 0) {
+      const fy = e.y - e.r * 2.4 - 8 + Math.sin(G.time * 6) * 1.5;
+      const blink = G.focusT < 1.5 && ((G.time * 6) | 0) % 2 === 0;
+      if (!blink) {
+        ctx.strokeStyle = '#ff4040';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(e.x, fy, 4, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(e.x - 6, fy); ctx.lineTo(e.x + 6, fy); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(e.x, fy - 6); ctx.lineTo(e.x, fy + 6); ctx.stroke();
+        blob(e.x, fy, 1.5, '#ff6060');
+      }
+    }
   }
 
   // 召唤物（脚下绿圈标记区分敌我）
   for (const s of G.summons) {
-    if (s.units) for (const u of s.units) friendMark(u.x, u.y, 5);
-    else if (s.key === 'turtle' || s.key === 'golem' || s.key === 'frog' || s.key === 'reaper') friendMark(s.x, s.y, 7);
+    G._curSoloMul = s._soloSizeMul || 1; // P2.8 独宠体型放大
+    if (s.units) for (const u of s.units) friendMark(u.x, u.y, 5 * G._curSoloMul);
+    else if (s.x !== undefined && s.y !== undefined) friendMark(s.x, s.y, 7 * G._curSoloMul);
     s.draw();
   }
+  G._curSoloMul = 1;
   // 亡灵羁绊临时骷髅（无 skeleton 随从时的弱化单位）
   drawTempSkels();
   // 召唤物头顶战斗等级
   for (const s of G.summons) drawSummonLevel(s);
+
+  // P4.1 死神渲染（程序化：镰刀+斗篷剪影 + 发光描边）
+  if (G.reapers && G.reapers.length) {
+    for (const rp of G.reapers) {
+      if (rp.dead) continue;
+      drawReaper(rp);
+    }
+  }
 
   // 玩家（受击时闪烁）
   if (!(p.iframes > 0 && ((G.time * 12) | 0) % 2 === 0)) {
@@ -4381,6 +6774,9 @@ function renderFrame(alpha = 1) {
     } else if (pr.kind === 'rock') {
       blob(pr.x, pr.y, 3, '#8a8a96');
       blob(pr.x, pr.y, 1.5, '#a8a8b4');
+    } else if (pr.kind === 'frost') {
+      blob(pr.x, pr.y, 4, '#bfe6ff');
+      blob(pr.x, pr.y, 2.5, '#dff5ff');
     } else {
       blob(pr.x, pr.y, 3.5, '#ff8c1a');
       blob(pr.x, pr.y, 2, '#ffd23f');
@@ -4498,6 +6894,20 @@ function renderFrame(alpha = 1) {
       ctx.globalAlpha = k;
       for (const pt of fx.parts) ctx.fillRect(pt.x - 1, pt.y - 1, 2, 2);
       ctx.globalAlpha = 1;
+    } else if (fx.type === 'pillar') {
+      // P2.6 献祭告别光柱
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const pw = 12 * (1 - k * 0.3);
+      const ph = 80 * k + 20;
+      const grad = ctx.createLinearGradient(fx.x, fx.y - ph, fx.x, fx.y);
+      grad.addColorStop(0, `rgba(255,240,200,0)`);
+      grad.addColorStop(0.5, `rgba(255,230,160,${k * 0.6})`);
+      grad.addColorStop(1, `rgba(255,216,102,${k * 0.8})`);
+      ctx.fillStyle = grad;
+      ctx.fillRect(fx.x - pw / 2, fx.y - ph, pw, ph);
+      blob(fx.x, fx.y - ph * 0.3, pw * 0.6 * k, `rgba(255,240,180,${k * 0.5})`);
+      ctx.restore();
     }
   }
 
@@ -4511,6 +6921,44 @@ function renderFrame(alpha = 1) {
 
   // 屏幕空间 UI
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  // P4.3 深渊远古宝匣：屏幕边缘箭头指向最近的未开宝匣
+  if (G.ancientChests && G.ancientChests.length) {
+    const unopened = G.ancientChests.filter(ch => !ch.opened);
+    if (unopened.length && G.player) {
+      // 找最近的未开宝匣
+      let nearest = unopened[0], minD = Infinity;
+      for (const ch of unopened) {
+        const d = dist2(G.player.x, G.player.y, ch.x, ch.y);
+        if (d < minD) { minD = d; nearest = ch; }
+      }
+      // 判断是否在屏幕外
+      const z = G.camera.zoom;
+      const hw = VW / z / 2 - 30, hh = VH / z / 2 - 30;
+      const dx = nearest.x - G.camera.x, dy = nearest.y - G.camera.y;
+      const sx = dx * z + VW / 2, sy = dy * z + VH / 2;
+      if (sx < 20 || sx > VW - 20 || sy < 20 || sy > VH - 20) {
+        // 屏幕外：在边缘画箭头
+        const ang = Math.atan2(dy, dx);
+        const margin = 28;
+        let ax = Math.max(margin, Math.min(VW - margin, sx));
+        let ay = Math.max(margin, Math.min(VH - margin, sy));
+        // 钳制到边缘
+        if (Math.abs(dx) > Math.abs(dy)) {
+          ax = dx > 0 ? VW - margin : margin;
+        } else {
+          ay = dy > 0 ? VH - margin : margin;
+        }
+        ctx.save();
+        ctx.translate(ax, ay);
+        ctx.rotate(ang);
+        ctx.fillStyle = 'rgba(200,160,255,0.85)';
+        ctx.beginPath();
+        ctx.moveTo(10, 0); ctx.lineTo(-6, -6); ctx.lineTo(-6, 6);
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+    }
+  }
   // 炸弹白闪
   for (const fx of G.effects) {
     if (fx.type === 'flash') {
