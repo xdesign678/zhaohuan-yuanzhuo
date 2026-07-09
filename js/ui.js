@@ -647,6 +647,10 @@ const UI = (() => {
     if (G.masteryUps && G.masteryUps.length) {
       extra += `<div class="statrow"><span>生涯晋升</span><b style="font-size:12px;color:#7dff9a">${G.masteryUps.join('，')}</b></div>`;
     }
+    // P3.3 晋升升级结算显示
+    if (G.promoUps && G.promoUps.length) {
+      extra += `<div class="statrow"><span>资质晋升</span><b style="font-size:12px;color:#6ea8ff">${G.promoUps.join('，')}</b></div>`;
+    }
     if (G.achUnlocked && G.achUnlocked.length) {
       const names = G.achUnlocked.map(a => `${a.icon} ${a.name}（+${a.gold}金）`).join('，');
       extra += `<div class="statrow"><span>解锁成就</span><b style="font-size:12px;color:#ffd866">${names}</b></div>`;
@@ -848,6 +852,10 @@ const UI = (() => {
         // P4.0/P4.2：通过 G 预设变量传递诅咒等级和 Hyper 模式
         G.presetCurse = selCurse;
         G.presetHyper = hyperOn;
+        // P3.5 亲密度 1 级：选随从时 banner 显示专属台词
+        if (typeof BOND_QUOTES !== 'undefined' && BOND_QUOTES[key] && (Save.pet(key).bond || 0) >= 1) {
+          banner('「' + BOND_QUOTES[key] + '」', 2);
+        }
         startRun(key, selStage, endlessOn, selSpell);
       });
       mc.appendChild(c);
@@ -969,9 +977,11 @@ const UI = (() => {
         tipText = `${d.name} 满级 + 持有【${(PASSIVE_DEFS[d.pair] || { name: '???' }).name}】时可进化`;
       }
       const tip = el('div', 'codextip', tipText);
-      const box = el('div', 'codexbox');
+      const box = el('div', 'codexbox archivable');
       box.appendChild(row);
       box.appendChild(tip);
+      // P3.6 点击图鉴卡 → 打开随从档案馆
+      box.addEventListener('click', () => { Sfx.click(); showArchive(key); });
       // 生涯熟练度
       const mk = Save.masteryKills(key);
       const mt = masteryTier(key);
@@ -980,6 +990,34 @@ const UI = (() => {
       const prog = next ? `${mk} / ${next}` : `${mk}（已满）`;
       box.appendChild(el('div', 'codextip mastery',
         `${title}生涯击杀 ${prog}${mt > 0 ? ` · 伤害 +${mt * 2}%${mt >= 2 ? '，开局战阶 Lv2' : '，开局自带经验'}` : ''}`));
+      // P3.2/P3.3 晋升等级 + 觉醒进度
+      if (hasBase || hasB) {
+        const pLvl = (typeof promoLvl === 'function') ? promoLvl(key) : 1;
+        const pet = Save.pet(key);
+        const awN = (pet.awakens || []).filter(w => w).length;
+        const pMax = BALANCE.p3.promo.maxLvl;
+        const aMax = BALANCE.p3.awaken.maxCount;
+        let promoTxt = `资质晋升 Lv${pLvl}/${pMax}`;
+        if (pLvl < pMax) {
+          const nextTh = PROMO_THRESHOLDS[pLvl - 1] || 0;
+          promoTxt += ` · ${pet.promoXp || 0}/${nextTh}`;
+        }
+        box.appendChild(el('div', 'codextip promo', promoTxt));
+        if (pLvl >= pMax) {
+          let awTxt = `觉醒 ${awN}/${aMax}`;
+          if (awN > 0) awTxt += '（' + (pet.awakens || []).filter(w => w).map(w => {
+            const def = AWAKEN_WORD_DEFS.find(d => d.id === w);
+            return def ? def.name : w;
+          }).join('·') + '）';
+          box.appendChild(el('div', 'codextip awaken', awTxt));
+          // 觉醒按钮（晋升满 10 且觉醒未满 5）
+          if (awN < aMax) {
+            const awBtn = el('button', 'bigbtn awakenbtn', '✦ 觉醒（三选一）');
+            awBtn.addEventListener('click', (e2) => { e2.stopPropagation(); Sfx.click(); showAwakenPick(key); });
+            box.appendChild(awBtn);
+          }
+        }
+      }
       wrap.appendChild(box);
     }
     // P2.5 Union 合体配方区（打问号展示，配方发现文化）
@@ -1006,6 +1044,11 @@ const UI = (() => {
         row.appendChild(cellR);
         box.appendChild(row);
         box.appendChild(el('div', 'codextip', hasR ? r.desc : '？？？·收集合体符合体后解锁'));
+        // P3.6 已发现 Union 超随从可点击查看档案
+        if (hasR) {
+          box.classList.add('archivable');
+          box.addEventListener('click', () => { Sfx.click(); showArchive(r.result); });
+        }
         wrap.appendChild(box);
       }
     }
@@ -1261,6 +1304,9 @@ const UI = (() => {
     $('shopclose').addEventListener('click', () => { Sfx.click(); $('shopov').classList.add('hidden'); refreshMenu(); });
     $('codexbtn').addEventListener('click', () => { Sfx.click(); refreshCodex(); $('codexov').classList.remove('hidden'); });
     $('codexclose').addEventListener('click', () => { Sfx.click(); $('codexov').classList.add('hidden'); });
+    // P3.3 觉醒浮层关闭按钮
+    const awCloseBtn = $('awakenclose');
+    if (awCloseBtn) awCloseBtn.addEventListener('click', () => { Sfx.click(); hideAwakenPick(); });
     $('achbtn').addEventListener('click', () => { Sfx.click(); refreshAch(); $('achov').classList.remove('hidden'); });
     $('achclose').addEventListener('click', () => { Sfx.click(); $('achov').classList.add('hidden'); });
     $('questbtn').addEventListener('click', () => { Sfx.click(); refreshQuests(); $('questov').classList.remove('hidden'); });
@@ -1286,6 +1332,12 @@ const UI = (() => {
     // P2.8：独宠面板取消按钮
     const soloclose = $('soloclose');
     if (soloclose) soloclose.addEventListener('click', () => { Sfx.click(); closeSoloPick(); });
+    // P3.4 魂印选择浮层关闭
+    const smClose = $('soulmarkclose');
+    if (smClose) smClose.addEventListener('click', () => { Sfx.click(); hideSoulMarkPick(); });
+    // P3.6 档案馆关闭
+    const arcClose = $('archiveclose');
+    if (arcClose) arcClose.addEventListener('click', () => { Sfx.click(); hideArchive(); });
     $('resumebtn').addEventListener('click', () => { Sfx.click(); resumeGame(); });
     $('quitbtn').addEventListener('click', () => { Sfx.click(); backToMenu(); });
     $('restartbtn').addEventListener('click', () => { Sfx.click(); backToMenu(); });
@@ -1325,6 +1377,75 @@ const UI = (() => {
   function hideArcanaPick() {
     $('arcanaov').classList.add('hidden');
   }
+
+  // ---------- P3.3 觉醒三选一浮层（最小版，独立函数供档案馆复用） ----------
+  let _awakenKey = null;       // 当前觉醒的随从 key
+  let _awakenRerolled = false; // 本轮是否已重选过
+
+  function showAwakenPick(key) {
+    _awakenKey = key;
+    _awakenRerolled = false;
+    renderAwakenCards();
+    $('awakenov').classList.remove('hidden');
+  }
+  function hideAwakenPick() {
+    _awakenKey = null;
+    $('awakenov').classList.add('hidden');
+    // 刷新图鉴以反映觉醒变化；若档案馆正打开则刷新档案
+    if (_archiveKey) { renderArchive(); } else { refreshCodex(); }
+  }
+  function renderAwakenCards() {
+    const key = _awakenKey;
+    if (!key) return;
+    const d = SUMMON_DEFS[key];
+    const pet = Save.pet(key);
+    const awN = (pet.awakens || []).filter(w => w).length;
+    const aMax = BALANCE.p3.awaken.maxCount;
+    if (awN >= aMax) { hideAwakenPick(); return; }
+    // 从池中随机 3 条不重复已选
+    const chosen = new Set((pet.awakens || []).filter(w => w));
+    const pool = AWAKEN_WORD_DEFS.filter(def => !chosen.has(def.id));
+    // 洗牌取前 3
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    const picks = pool.slice(0, 3);
+    const wrap = $('awakencards');
+    wrap.innerHTML = '';
+    $('awakentitle').textContent = '✦ ' + d.name + ' · 觉醒 ' + (awN + 1) + '/' + aMax + ' ✦';
+    $('awakensub').textContent = '选择一条觉醒词条（小机制，非大数值）。词条永久绑定该随从。';
+    for (const def of picks) {
+      const c = el('button', 'card awakencard');
+      const img = document.createElement('img');
+      img.src = spriteURL(d.evolved ? d.evoIcon : d.icon, 48);
+      img.alt = '';
+      const body = el('div');
+      body.appendChild(el('div', null, `<span class="cname">${def.name}</span><span class="ctag">觉醒</span>`));
+      body.appendChild(el('div', 'cdesc', def.desc));
+      c.appendChild(img);
+      c.appendChild(body);
+      c.addEventListener('click', () => {
+        Sfx.evolve();
+        Save.setAwaken(key, awN, def.id);
+        banner(d.name + ' 觉醒【' + def.name + '】', 1);
+        hideAwakenPick();
+      });
+      wrap.appendChild(c);
+    }
+    // 重选按钮：花 200 金重新随机 3 条
+    const bar = el('div', 'lvactions');
+    const rr = el('button', 'lvact' + (_awakenRerolled ? ' disabled' : ''), `🔄 重选（${BALANCE.p3.awaken.rerollCost}金）`);
+    rr.addEventListener('click', () => {
+      if (_awakenRerolled) return;
+      if (!Save.spend(BALANCE.p3.awaken.rerollCost)) { Sfx.hurt(); banner('金币不足', 1); return; }
+      _awakenRerolled = true;
+      Sfx.click();
+      renderAwakenCards();
+    });
+    bar.appendChild(rr);
+    wrap.appendChild(bar);
+  }
   function updateArcanaBar() {
     const bar = $('arcanabar');
     if (!bar) return;
@@ -1344,5 +1465,435 @@ const UI = (() => {
     }
   }
 
-  return { init, showLevelUp, showChest, showMerchant, updateSummonBar, updateHUD, updateMutationBar, updateBondsPanel, showOver, pauseGame, togglePause, optionInfo, showSkillPick, hideSkillPick, showEvoPick, hideEvoPick, showUnionPick, hideUnionPick, refreshCodex, refreshQuests, renderOverUnlocks, updateStanceBtn, showSacrifice, hideSacrifice, showSoloPick, hideSoloPick, showArcanaPick, hideArcanaPick, updateArcanaBar, showDeathPrompt };
+  // ---------- P3.4 魂印镶嵌选择浮层 ----------
+  let _soulMarkKey = null;
+  let _soulMarkSlot = 0;
+
+  function showSoulMarkPick(key, slot) {
+    _soulMarkKey = key;
+    _soulMarkSlot = slot;
+    const d = SUMMON_DEFS[key];
+    $('soulmarktitle').textContent = '✦ ' + d.name + ' · 魂印槽 ' + (slot + 1) + ' ✦';
+    $('soulmarksub').textContent = '选择一枚魂印镶嵌（替换时旧魂印退回背包）。晋升 Lv3 解锁槽1，Lv6 解锁槽2。';
+    const wrap = $('soulmarkcards');
+    wrap.innerHTML = '';
+    const inv = Save.soulInv();
+    const pet = Save.pet(key);
+    const current = (pet.soulMarks || [])[slot];
+    // 卸下按钮
+    if (current) {
+      const def = SOUL_MARK_DEFS.find(s => s.id === current);
+      const offBtn = el('button', 'card soulmarkcard equipped');
+      const img = document.createElement('img');
+      img.src = spriteURL(def.icon, 44);
+      const body = el('div');
+      body.appendChild(el('div', null, `<span class="cname">${def.name}</span><span class="ctag soulmarktag">已装备</span>`));
+      body.appendChild(el('div', 'cdesc', def.desc));
+      offBtn.appendChild(img);
+      offBtn.appendChild(body);
+      offBtn.addEventListener('click', () => {
+        Sfx.click();
+        Save.removeSoulMark(key, slot);
+        banner('卸下魂印【' + def.name + '】', 1);
+        hideSoulMarkPick();
+      });
+      wrap.appendChild(offBtn);
+    }
+    // 背包中的魂印
+    let hasAny = false;
+    for (const smDef of SOUL_MARK_DEFS) {
+      const cnt = inv[smDef.id] || 0;
+      if (cnt <= 0) continue;
+      hasAny = true;
+      const c = el('button', 'card soulmarkcard');
+      const img = document.createElement('img');
+      img.src = spriteURL(smDef.icon, 44);
+      img.alt = '';
+      const body = el('div');
+      body.appendChild(el('div', null, `<span class="cname">${smDef.name}</span><span class="ctag soulmarktag">×${cnt}</span>`));
+      body.appendChild(el('div', 'cdesc', smDef.desc));
+      c.appendChild(img);
+      c.appendChild(body);
+      c.addEventListener('click', () => {
+        Sfx.click();
+        Save.consumeSoul(smDef.id);
+        Save.setSoulMark(key, slot, smDef.id);
+        banner('镶嵌魂印【' + smDef.name + '】', 1);
+        hideSoulMarkPick();
+      });
+      wrap.appendChild(c);
+    }
+    if (!hasAny && !current) {
+      wrap.appendChild(el('div', 'codextip', '背包中暂无魂印。击败 Boss 或精英可获得魂印。'));
+    }
+    $('soulmarkov').classList.remove('hidden');
+  }
+  function hideSoulMarkPick() {
+    _soulMarkKey = null;
+    $('soulmarkov').classList.add('hidden');
+    // 若档案馆正打开则刷新档案以反映魂印变化
+    if (_archiveKey) { renderArchive(); } else { refreshCodex(); }
+  }
+
+  // ---------- P3.6 随从档案馆（全屏档案页） ----------
+  let _archiveKey = null;
+
+  function showArchive(key) {
+    _archiveKey = key;
+    renderArchive();
+    $('archiveov').classList.remove('hidden');
+  }
+  function hideArchive() {
+    _archiveKey = null;
+    $('archiveov').classList.add('hidden');
+    refreshCodex();
+  }
+
+  // 五维资质雷达图（canvas 绘制）
+  function drawRadarChart(canvas, apt) {
+    const cx = canvas.width / 2, cy = canvas.height / 2, R = Math.min(cx, cy) - 20;
+    const ctx2 = canvas.getContext('2d');
+    ctx2.clearRect(0, 0, canvas.width, canvas.height);
+    const dims = [
+      { key: 'atk', label: '攻', val: apt.atk || 60 },
+      { key: 'spd', label: '速', val: apt.spd || 60 },
+      { key: 'vit', label: '体', val: apt.vit || 60 },
+      { key: 'domain', label: '域', val: apt.domain || 60 },
+      { key: 'luck', label: '运', val: apt.luck || 60 },
+    ];
+    const n = dims.length;
+    // 背景五边形网格
+    for (let ring = 1; ring <= 4; ring++) {
+      const rr = R * ring / 4;
+      ctx2.strokeStyle = ring === 4 ? 'rgba(140,130,180,0.35)' : 'rgba(80,72,120,0.2)';
+      ctx2.lineWidth = 1;
+      ctx2.beginPath();
+      for (let i = 0; i < n; i++) {
+        const a = -Math.PI / 2 + i * Math.PI * 2 / n;
+        const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
+        if (i === 0) ctx2.moveTo(x, y); else ctx2.lineTo(x, y);
+      }
+      ctx2.closePath();
+      ctx2.stroke();
+    }
+    // 轴线
+    ctx2.strokeStyle = 'rgba(80,72,120,0.2)';
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI / 2 + i * Math.PI * 2 / n;
+      ctx2.beginPath();
+      ctx2.moveTo(cx, cy);
+      ctx2.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R);
+      ctx2.stroke();
+    }
+    // 填充多边形
+    ctx2.fillStyle = 'rgba(110,168,255,0.22)';
+    ctx2.strokeStyle = '#6ea8ff';
+    ctx2.lineWidth = 2;
+    ctx2.beginPath();
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI / 2 + i * Math.PI * 2 / n;
+      const v = dims[i].val / 100;
+      const x = cx + Math.cos(a) * R * v, y = cy + Math.sin(a) * R * v;
+      if (i === 0) ctx2.moveTo(x, y); else ctx2.lineTo(x, y);
+    }
+    ctx2.closePath();
+    ctx2.fill();
+    ctx2.stroke();
+    // 顶点 + 数值 + 标签
+    ctx2.font = '10px sans-serif';
+    ctx2.textAlign = 'center';
+    ctx2.textBaseline = 'middle';
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI / 2 + i * Math.PI * 2 / n;
+      const v = dims[i].val / 100;
+      const x = cx + Math.cos(a) * R * v, y = cy + Math.sin(a) * R * v;
+      ctx2.fillStyle = '#6ea8ff';
+      ctx2.beginPath(); ctx2.arc(x, y, 3, 0, Math.PI * 2); ctx2.fill();
+      // 标签
+      const lx = cx + Math.cos(a) * (R + 12), ly = cy + Math.sin(a) * (R + 12);
+      ctx2.fillStyle = '#cfc6ee';
+      ctx2.fillText(dims[i].label, lx, ly);
+      ctx2.fillStyle = '#8d83b8';
+      ctx2.fillText(String(dims[i].val), lx, ly + 11);
+    }
+  }
+
+  function roleBadgeHTML(role) {
+    const def = ROLE_DEFS[role];
+    if (!def) return '';
+    return `<span class="rolebadge">${def.name}</span>`;
+  }
+
+  function renderArchive() {
+    const key = _archiveKey;
+    if (!key) return;
+    const d = SUMMON_DEFS[key];
+    const wrap = $('archivecontent');
+    wrap.innerHTML = '';
+    const isUnion = !!d.union;
+    const hasBase = Save.hasCodex(key);
+    const hasB = Save.hasCodex(key + '_evoB');
+    const isHidden = d.hidden && !hasBase && !hasB;
+
+    // —— 隐藏随从未驯服：??? 剪影 + 神秘提示 ——
+    if (isHidden) {
+      wrap.appendChild(el('div', 'archheader',
+        `<div class="archsilhouette">？？？</div><h2 class="archname">未知随从</h2>`));
+      wrap.appendChild(el('div', 'codextip archtip', '传闻某些战场上游荡着神秘的灵体……驯服后可见完整档案。'));
+      return;
+    }
+
+    // —— 标题区：立绘 + 名称 + 双维标签 ——
+    const header = el('div', 'archheader');
+    const portrait = el('div', 'archportrait');
+    const portraitImg = document.createElement('img');
+    portraitImg.src = spriteURL(d.icon, 64);
+    portraitImg.alt = '';
+    portrait.appendChild(portraitImg);
+    // P3.5 bond≥4 可抚摸：点击立绘出爱心粒子 + 音效
+    const pet = Save.pet(key);
+    const bond = pet.bond || 0;
+    if (bond >= 4) {
+      portrait.classList.add('pettable');
+      portrait.title = '点击抚摸 ❤';
+      portrait.addEventListener('click', () => {
+        Sfx.heal();
+        // 爱心粒子
+        for (let i = 0; i < 5; i++) {
+          const heart = el('span', 'heart-particle', '❤');
+          heart.style.left = (20 + Math.random() * 40) + 'px';
+          heart.style.top = (10 + Math.random() * 20) + 'px';
+          heart.style.animationDelay = (i * 0.1) + 's';
+          portrait.appendChild(heart);
+          setTimeout(() => heart.remove(), 1500);
+        }
+      });
+    }
+    header.appendChild(portrait);
+    const titleBox = el('div', 'archtitlebox');
+    titleBox.appendChild(el('h2', 'archname', d.name));
+    const tagRow = el('div', 'archtags');
+    if (CLAN_DEFS[d.clan]) tagRow.appendChild(el('span', 'scclan', clanBadgeHTML(d.clan)));
+    if (ROLE_DEFS[d.role]) tagRow.appendChild(el('span', 'scclan', roleBadgeHTML(d.role)));
+    titleBox.appendChild(tagRow);
+    header.appendChild(titleBox);
+    wrap.appendChild(header);
+
+    // —— a. 五维资质雷达图 ——
+    if (!isUnion && APTITUDE_DEFS[key]) {
+      const radarBox = el('div', 'archsection');
+      radarBox.appendChild(el('div', 'archsection-title', '📊 五维资质'));
+      const canvas = document.createElement('canvas');
+      canvas.width = 160; canvas.height = 160;
+      canvas.className = 'radar-canvas';
+      radarBox.appendChild(canvas);
+      wrap.appendChild(radarBox);
+      // 延迟绘制（等 DOM 挂载后）
+      setTimeout(() => drawRadarChart(canvas, APTITUDE_DEFS[key]), 0);
+    }
+
+    // —— b. 双维标签徽章（已在标题区显示，此处补定位描述）——
+    if (ROLE_DEFS[d.role]) {
+      wrap.appendChild(el('div', 'codextip', '定位：' + ROLE_DEFS[d.role].name + ' · ' + ROLE_DEFS[d.role].desc));
+    }
+
+    // —— c. 形态收集 ——
+    if (!isUnion) {
+      const formBox = el('div', 'archsection');
+      formBox.appendChild(el('div', 'archsection-title', '🔄 形态收集'));
+      const formRow = el('div', 'codexrow');
+      // 基础形态
+      const baseCell = el('div', 'codexcell unlocked');
+      baseCell.innerHTML = `<img src="${spriteURL(d.icon, 36)}"><div class="cxname">${d.name}</div>`;
+      formRow.appendChild(baseCell);
+      // 进化 A
+      const evoACell = el('div', 'codexcell' + (hasBase ? ' unlocked' : ' locked'));
+      evoACell.innerHTML = hasBase
+        ? `<img src="${spriteURL(d.evoIcon, 36)}"><div class="cxname gold">${d.evoName}</div>`
+        : `<div class="cxq">?</div><div class="cxname">？？？</div>`;
+      formRow.appendChild(evoACell);
+      // 进化 B
+      const evoBCell = el('div', 'codexcell' + (hasB ? ' unlocked' : ' locked'));
+      evoBCell.innerHTML = hasB
+        ? `<img src="${spriteURL(d.evoBIcon, 36)}"><div class="cxname evoB">${d.evoBName}</div>`
+        : `<div class="cxq">?</div><div class="cxname">？？？</div>`;
+      formRow.appendChild(evoBCell);
+      formBox.appendChild(formRow);
+      formBox.appendChild(el('div', 'codextip',
+        (hasBase ? d.evoDesc : '未收集') + (hasB ? ' ｜ B形态：' + d.evoBDesc : '')));
+      wrap.appendChild(formBox);
+    } else {
+      // Union 超随从：形态 1 格 + 配方展示
+      const formBox = el('div', 'archsection');
+      formBox.appendChild(el('div', 'archsection-title', '🔄 合体形态'));
+      const formRow = el('div', 'codexrow');
+      const cell = el('div', 'codexcell unlocked');
+      cell.innerHTML = `<img src="${spriteURL(d.icon, 40)}"><div class="cxname gold">${d.name}</div>`;
+      formRow.appendChild(cell);
+      formBox.appendChild(formRow);
+      // 配方展示
+      const recipe = UNION_RECIPES.find(r => r.result === key);
+      if (recipe) {
+        const dA = SUMMON_DEFS[recipe.a], dB = SUMMON_DEFS[recipe.b];
+        formBox.appendChild(el('div', 'codextip',
+          `配方：${dA.evoName} ✚ ${dB.evoName} → ${d.name}`));
+      }
+      wrap.appendChild(formBox);
+    }
+
+    // —— d. 天赋树 3 分支预览 ——
+    if (!isUnion && TALENT_TREES[key]) {
+      const tree = TALENT_TREES[key];
+      const treeBox = el('div', 'archsection');
+      treeBox.appendChild(el('div', 'archsection-title', '🌳 天赋树'));
+      for (const br of tree.branches) {
+        const brRow = el('div', 'archbranch');
+        brRow.style.borderLeftColor = br.color;
+        brRow.appendChild(el('span', 'archbranch-name', br.name));
+        brRow.appendChild(el('span', 'archbranch-tag', br.tagline));
+        // 层数指示（3 层）
+        let dots = '';
+        for (let t = 0; t < 3; t++) dots += '●';
+        brRow.appendChild(el('span', 'archbranch-dots', dots));
+        treeBox.appendChild(brRow);
+      }
+      wrap.appendChild(treeBox);
+    }
+
+    // —— e. 晋升进度 + 觉醒 5 槽 ——
+    if (!isUnion) {
+      const promoBox = el('div', 'archsection');
+      promoBox.appendChild(el('div', 'archsection-title', '⭐ 晋升与觉醒'));
+      const pLvl = (typeof promoLvl === 'function') ? promoLvl(key) : 1;
+      const pMax = BALANCE.p3.promo.maxLvl;
+      const pet2 = Save.pet(key);
+      // 晋升进度条
+      const promoRow = el('div', 'archpromo');
+      promoRow.appendChild(el('span', 'archpromo-lvl', `Lv${pLvl}/${pMax}`));
+      const barWrap = el('div', 'qbar archpromo-bar');
+      const barFill = el('i', '', '');
+      if (pLvl < pMax) {
+        const nextTh = PROMO_THRESHOLDS[pLvl - 1] || 0;
+        const prevTh = pLvl > 1 ? PROMO_THRESHOLDS[pLvl - 2] : 0;
+        const pct = Math.floor((pet2.promoXp - prevTh) / (nextTh - prevTh) * 100);
+        barFill.style.width = Math.max(0, Math.min(100, pct)) + '%';
+        promoRow.appendChild(el('span', 'archpromo-txt', `${pet2.promoXp || 0}/${nextTh}`));
+      } else {
+        barFill.style.width = '100%';
+        promoRow.appendChild(el('span', 'archpromo-txt', '满级'));
+      }
+      barWrap.appendChild(barFill);
+      promoRow.appendChild(barWrap);
+      promoBox.appendChild(promoRow);
+      // 觉醒 5 槽
+      const awN = (pet2.awakens || []).filter(w => w).length;
+      const aMax = BALANCE.p3.awaken.maxCount;
+      const awRow = el('div', 'archawaken-row');
+      for (let i = 0; i < aMax; i++) {
+        const w = (pet2.awakens || [])[i];
+        const slot = el('div', 'archawaken-slot' + (w ? ' filled' : ''));
+        if (w) {
+          const def = AWAKEN_WORD_DEFS.find(a => a.id === w);
+          slot.textContent = def ? def.name : '?';
+          slot.title = def ? def.desc : '';
+        } else {
+          slot.textContent = '○';
+        }
+        awRow.appendChild(slot);
+      }
+      promoBox.appendChild(awRow);
+      // 觉醒按钮
+      if (pLvl >= pMax && awN < aMax) {
+        const awBtn = el('button', 'bigbtn awakenbtn', '✦ 觉醒（三选一）');
+        awBtn.addEventListener('click', (e) => { e.stopPropagation(); Sfx.click(); showAwakenPick(key); });
+        promoBox.appendChild(awBtn);
+      }
+      wrap.appendChild(promoBox);
+    }
+
+    // —— f. 魂印 2 槽 ——
+    if (!isUnion) {
+      const soulBox = el('div', 'archsection');
+      soulBox.appendChild(el('div', 'archsection-title', '🔮 魂印'));
+      const soulRow = el('div', 'archsoul-row');
+      const pet3 = Save.pet(key);
+      const pLvl2 = (typeof promoLvl === 'function') ? promoLvl(key) : 1;
+      for (let slot = 0; slot < 2; slot++) {
+        const unlocked = (slot === 0 && pLvl2 >= 3) || (slot === 1 && pLvl2 >= 6);
+        const smId = (pet3.soulMarks || [])[slot];
+        const slotEl = el('div', 'archsoul-slot' + (unlocked ? '' : ' locked') + (smId ? ' filled' : ''));
+        if (!unlocked) {
+          slotEl.textContent = '🔒';
+          slotEl.title = slot === 0 ? '晋升 Lv3 解锁' : '晋升 Lv6 解锁';
+        } else if (smId) {
+          const def = SOUL_MARK_DEFS.find(s => s.id === smId);
+          const img = document.createElement('img');
+          img.src = spriteURL(def.icon, 28);
+          img.alt = '';
+          slotEl.appendChild(img);
+          slotEl.appendChild(el('div', 'archsoul-name', def.name));
+          slotEl.title = def.desc;
+        } else {
+          slotEl.textContent = '＋';
+          slotEl.title = '点击镶嵌魂印';
+        }
+        if (unlocked) {
+          slotEl.addEventListener('click', () => { Sfx.click(); showSoulMarkPick(key, slot); });
+        }
+        soulRow.appendChild(slotEl);
+      }
+      soulBox.appendChild(soulRow);
+      wrap.appendChild(soulBox);
+    }
+
+    // —— g. 亲密度爱心条 + 台词 + 小传 ——
+    if (!isUnion) {
+      const bondBox = el('div', 'archsection');
+      bondBox.appendChild(el('div', 'archsection-title', '❤ 亲密度'));
+      const bondBar = el('div', 'archbond-bar');
+      for (let i = 0; i < BOND_MAX; i++) {
+        const heart = el('span', 'bond-heart' + (i < bond ? ' filled' : ''), '❤');
+        bondBar.appendChild(heart);
+      }
+      bondBox.appendChild(bondBar);
+      bondBox.appendChild(el('div', 'codextip', `等级 ${bond}/${BOND_MAX} · 经验 ${pet.bondXp || 0}`));
+      // 1 级解锁专属台词
+      if (bond >= 1 && BOND_QUOTES[key]) {
+        bondBox.appendChild(el('div', 'archquote', '「' + BOND_QUOTES[key] + '」'));
+      } else {
+        bondBox.appendChild(el('div', 'codextip', '亲密度 1 级解锁专属台词'));
+      }
+      // 2 级待机小动画（立绘轻微跳动）
+      if (bond >= 2) {
+        portraitImg.classList.add('bond-idle-anim');
+        bondBox.appendChild(el('div', 'codextip', '✓ 待机小动画已解锁'));
+      }
+      // 3 级图鉴小传第二章
+      if (bond >= 3 && LORE_MORE && LORE_MORE[key]) {
+        bondBox.appendChild(el('div', 'archlore', '📖 ' + LORE_MORE[key]));
+      } else if (bond < 3) {
+        bondBox.appendChild(el('div', 'codextip', '亲密度 3 级解锁小传第二章'));
+      }
+      // 5 级 +2% 全属性
+      if (bond >= 5) {
+        bondBox.appendChild(el('div', 'codextip promo', '✓ 亲密度满级：全属性 +2%'));
+      }
+      wrap.appendChild(bondBox);
+    }
+
+    // —— h. 生涯统计 ——
+    if (!isUnion) {
+      const statBox = el('div', 'archsection');
+      statBox.appendChild(el('div', 'archsection-title', '📈 生涯统计'));
+      const mk = Save.masteryKills(key);
+      const mt = masteryTier(key);
+      const pLvl3 = (typeof promoLvl === 'function') ? promoLvl(key) : 1;
+      const awN2 = (Save.pet(key).awakens || []).filter(w => w).length;
+      statBox.appendChild(el('div', 'codextip mastery',
+        `生涯击杀 ${mk}${mt > 0 ? '（' + MASTERY_TITLES[mt] + '）' : ''} · 晋升 Lv${pLvl3} · 觉醒 ${awN2}/${BALANCE.p3.awaken.maxCount}`));
+      wrap.appendChild(statBox);
+    }
+  }
+
+  return { init, showLevelUp, showChest, showMerchant, updateSummonBar, updateHUD, updateMutationBar, updateBondsPanel, showOver, pauseGame, togglePause, optionInfo, showSkillPick, hideSkillPick, showEvoPick, hideEvoPick, showUnionPick, hideUnionPick, refreshCodex, refreshQuests, renderOverUnlocks, updateStanceBtn, showSacrifice, hideSacrifice, showSoloPick, hideSoloPick, showArcanaPick, hideArcanaPick, updateArcanaBar, showDeathPrompt, showAwakenPick, hideAwakenPick, showArchive, hideArchive, showSoulMarkPick, hideSoulMarkPick };
 })();

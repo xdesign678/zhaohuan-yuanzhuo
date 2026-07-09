@@ -67,6 +67,10 @@ const G = {
   hyper: false, presetHyper: false,
   // P4.3 深渊档：远古宝匣
   ancientChests: [],
+  // P3.3 aw_bond 羁绊共鸣：有加成的系别集合
+  awBondClans: new Set(),
+  // P3.4 魂印全局状态
+  _ultFrac: 0, _soulShieldT: 0, _bondKillMile: 0, _bondSaveT: 0, _bondSaveSet: null,
 };
 
 // 定帧：短暂冻结时间，强化打击感（主循环按此缩放 dt）
@@ -74,6 +78,24 @@ function hitStop(s) { if (s > G.hitstop) G.hitstop = s; }
 
 // ---------- P2.9 奥义卡辅助 ----------
 function hasArcana(id) { return FEATURES.arcana && G.arcana && G.arcana.indexOf(id) >= 0; }
+// P3.4 魂印辅助：是否有任意在场随从持有该魂印
+function anySoulMark(id) {
+  for (const s of G.summons) if (s._soulMarkSet && s._soulMarkSet.has(id)) return true;
+  return false;
+}
+// P3.4 魂印数量统计：在场随从中持有该魂印的个数
+function countSoulMark(id) {
+  let n = 0;
+  for (const s of G.summons) if (s._soulMarkSet && s._soulMarkSet.has(id)) n++;
+  return n;
+}
+// P3.4 sm_evobonus 催化之印：进化所需 pair 被动等级 -1（下限 0，即持有时 pair 等级 0 也可进化）
+function evoPairOk(s) {
+  const reqPair = SUMMON_DEFS[s.key].pair;
+  const pairLvl = plv(reqPair);
+  if (s._soulMarkSet && s._soulMarkSet.has('sm_evobonus')) return pairLvl >= 0; // 持有催化之印，无需被动
+  return pairLvl > 0;
+}
 // 背水一战：生命低于 30% 时全队伤害 ×2
 function arcanaLastStandMul() {
   if (!hasArcana('last_stand') || !G.player) return 1;
@@ -236,7 +258,7 @@ function curseGoldMul() { return 1 + (G.curseLevel || 0) * BALANCE.p4.curse.gold
 function curseXpMul() { return 1 + (G.curseLevel || 0) * BALANCE.p4.curse.xpMulPerLvl; }
 function hyperGoldMul() { return G.hyper ? BALANCE.p4.hyper.goldMul : 1; }
 function hyperXpMul() { return G.hyper ? BALANCE.p4.hyper.xpMul : 1; }
-function goldMul() { return (1 + 0.1 * Save.shopLvl('gold')) * (hasPact('pact_greed') ? 2 : 1) * (hasMutation('greed_curse') ? 1.5 : 1) * G.goldMulV * curseGoldMul() * hyperGoldMul(); }
+function goldMul() { return (1 + 0.1 * Save.shopLvl('gold')) * (hasPact('pact_greed') ? 2 : 1) * (hasMutation('greed_curse') ? 1.5 : 1) * G.goldMulV * curseGoldMul() * hyperGoldMul() * (anySoulMark('sm_gold') ? (1 + BALANCE.p3.souls.goldBonus * countSoulMark('sm_gold')) : 1); }
 function xpMul() { return (1 + 0.05 * Save.shopLvl('xp')) * curseXpMul() * hyperXpMul(); }
 function perfTextLimit(base) { return G.perf && G.perf.reduceText ? Math.max(8, base >> 1) : base; }
 
@@ -458,9 +480,14 @@ function damageEnemy(e, dmg, kx = 0, ky = 0, color = '#fff', src = null) {
   if (clanBondTier('frost') >= 2 && (e.frozen > 0 || (e.bondSlowT || 0) > 0)) mult += BALANCE.bonds.frost.dmgMul - 1;
   // P3.1b 暴击被动：按 G.critChance 概率造成暴击
   let isCrit = false;
-  if (G.critChance > 0 && Math.random() < G.critChance) { mult += BALANCE.passives.crit.dmgMul - 1; isCrit = true; }
+  let _critC = G.critChance;
+  // P3.3 aw_crit 会心觉醒：该随从暴击率 +8%（仅该随从，走同通道）
+  if (src) { const _ss = getSummon(src); if (_ss && _ss._awakenSet.has('aw_crit')) _critC += BALANCE.p3.awaken.critBonus; }
+  if (_critC > 0 && Math.random() < _critC) { mult += BALANCE.passives.crit.dmgMul - 1; isCrit = true; }
   // P3.1b 诅咒水晶被动：精英词缀敌人受到额外伤害
   if (e.elite && e.affixes && e.affixes.length) mult += BALANCE.passives.curse.eliteDmgPerLvl * plv('curse');
+  // P3.4 sm_elite 猎首之印：对精英伤害 +10%（每持有该魂印的随从）
+  if (e.elite && src) { const _ss = getSummon(src); if (_ss && _ss._soulMarkSet && _ss._soulMarkSet.has('sm_elite')) mult += BALANCE.p3.souls.eliteDmgBonus; }
   dmg *= mult;
   // P4.5 护甲轴：先扣护甲减免（腐蚀同时削减 armor 的 50%）
   if (e.armor > 0) {
@@ -505,9 +532,50 @@ function damageEnemy(e, dmg, kx = 0, ky = 0, color = '#fff', src = null) {
       s.gainCXP(v);
       for (const o of G.summons) if (o !== s) o.gainCXP(v * CXP_SHARE);
     }
+    // P3.3 觉醒词条·击杀触发
+    if (e.dead && s && s._awakenSet) {
+      const AW = BALANCE.p3.awaken;
+      // aw_mana 击杀回能：15% 概率给召唤师法术冷却 -1s
+      if (s._awakenSet.has('aw_mana') && Math.random() < AW.manaChance) {
+        G.spellCd = Math.max(0, (G.spellCd || 0) - AW.manaCdRed);
+      }
+      // aw_gold 拾金鼠：5% 概率掉 1 金币（用 dropItem 走正常 coin 拾取通道）
+      if (s._awakenSet.has('aw_gold') && Math.random() < AW.goldChance) {
+        dropItem(e.x, e.y, 'coin', 1);
+      }
+      // aw_heal 生命链接：10% 概率玩家回 1 HP
+      if (s._awakenSet.has('aw_heal') && Math.random() < AW.healChance) {
+        if (G.player && G.player.hp < G.player.maxhp) {
+          G.player.hp = Math.min(G.player.maxhp, G.player.hp + AW.healAmt);
+          pushText(G.player.x, G.player.y - 14, '+' + AW.healAmt, 0.6, 0.6, '#7dff9a', 6);
+        }
+      }
+      // aw_ult 大招蓄能：击杀给全队大招充能 +1（每 3 秒最多 1 次）
+      if (s._awakenSet.has('aw_ult')) {
+        if ((s._awUltCd || 0) <= 0 && G.ultCharge < ULT_KILLS) {
+          G.ultCharge++;
+          s._awUltCd = AW.ultCd;
+        }
+      }
+    }
     // 亡灵羁绊一档：己方击杀有概率生成临时骷髅
     if (e.dead && clanBondTier('undead') >= 1 && Math.random() < BALANCE.bonds.undead.skelChance) {
       spawnBondSkeleton(e.x, e.y);
+    }
+    // P3.4 sm_splash 溅射之印：攻击 10% 概率溅射周围敌人（30% 伤害）
+    if (s && s._soulMarkSet && s._soulMarkSet.has('sm_splash') && !e.dead && Math.random() < BALANCE.p3.souls.splashChance && soulSplashDepth < 2) {
+      const SS = BALANCE.p3.souls;
+      const sd = dmg * SS.splashDmgMul;
+      soulSplashDepth++;
+      Grid.query(e.x, e.y, SS.splashR, e2 => {
+        if (e2 === e || e2.dead || e2.gone) return;
+        damageEnemy(e2, sd, 0, 0, '#ff8c4a', src);
+      });
+      soulSplashDepth--;
+    }
+    // P3.4 sm_cdheal 回能之印：击杀 8% 概率法术冷却 -0.5s
+    if (e.dead && s && s._soulMarkSet && s._soulMarkSet.has('sm_cdheal') && Math.random() < BALANCE.p3.souls.cdHealChance) {
+      G.spellCd = Math.max(0, (G.spellCd || 0) - BALANCE.p3.souls.cdHealAmt);
     }
   }
   // 剧毒蔓延（毒蛙技能）：中毒残血直接毒发
@@ -546,10 +614,17 @@ function dropItem(x, y, type, v) {
 }
 
 let infernalChainDepth = 0;
+let soulSplashDepth = 0;
 function killEnemy(e) {
   e.dead = true;
   G.kills++;
-  if (G.ultCharge < ULT_KILLS) G.ultCharge++;
+  // P3.4 sm_ultcharge 蓄能之印：大招充能速度 +10%（每持有该魂印的随从叠加）
+  if (G.ultCharge < ULT_KILLS) {
+    const ultBonus = countSoulMark('sm_ultcharge') * BALANCE.p3.souls.ultChargeBonus;
+    G._ultFrac = (G._ultFrac || 0) + ultBonus;
+    if (G._ultFrac >= 1) { G.ultCharge++; G._ultFrac -= 1; }
+    G.ultCharge++;
+  }
   // 毒液飞溅（毒蛙技能）：中毒敌人死亡炸出小毒池
   if (e.dotT > 0 && e.dotKind === 'poison') {
     const fs = getSummon('frog');
@@ -626,6 +701,11 @@ function killEnemy(e) {
     dropItem(e.x, e.y, 'chest');
     dropItem(e.x + 20, e.y, 'chicken');
     if (FEATURES.union && Math.random() < BALANCE.p4.boss.evoChestTokenChance) dropItem(e.x - 20, e.y, 'union_token');
+    // P3.4 魂印：Boss 100% 掉 1 枚随机魂印
+    if (typeof SOUL_MARK_IDS !== 'undefined') {
+      const smId = SOUL_MARK_IDS[Math.floor(Math.random() * SOUL_MARK_IDS.length)];
+      dropItem(e.x - 10, e.y, 'soulmark', smId);
+    }
     banner((e.name || nameOf(e.type)) + ' 被击败！');
     G.bossRef = null;
     return;
@@ -643,6 +723,11 @@ function killEnemy(e) {
     dropItem(e.x + 10, e.y, 'chest');
     // P2.5 Union：精英小概率掉落合体符
     if (FEATURES.union && Math.random() < BALANCE.union.eliteDropChance) dropItem(e.x, e.y, 'union_token');
+    // P3.4 魂印：精英 5% 掉 1 枚随机魂印
+    if (typeof SOUL_MARK_IDS !== 'undefined' && Math.random() < BALANCE.p3.souls.eliteDropChance) {
+      const smId = SOUL_MARK_IDS[Math.floor(Math.random() * SOUL_MARK_IDS.length)];
+      dropItem(e.x, e.y, 'soulmark', smId);
+    }
     // P2.9 寻宝直觉奥义卡：额外掉一个宝箱
     if (hasArcana('treasure_sense')) dropItem(e.x - 10, e.y, 'chest');
     // 精英爆炸词缀：死亡时延迟引爆（有预警圈）
@@ -706,6 +791,30 @@ function endRun(win) {
     Save.addMastery(key, G.killStats[key]);
     const after = masteryTier(key);
     if (after > before) G.masteryUps.push(SUMMON_DEFS[key].name + ' 晋升【' + MASTERY_TITLES[after] + '】');
+  }
+  // P3.3 晋升经验结算：击杀 + 存活完局 + 前锋承伤代理
+  G.promoUps = [];
+  const PP = BALANCE.p3.promo;
+  const survived = win || G.time >= 60;   // 存活完局（通关或至少撑 1 分钟）
+  for (const s of G.summons) {
+    if (!SUMMON_DEFS[s.key] || SUMMON_DEFS[s.key].union) continue;
+    const key = s.key;
+    const before = promoLvl(key);
+    // 局内击杀数（已有 addMastery 钩子，同点位调 addPromoXp）
+    const kills = G.killStats[key] || 0;
+    if (kills > 0) Save.addPromoXp(key, kills);
+    // 存活完局 +50
+    if (survived) Save.addPromoXp(key, PP.surviveBonus);
+    // 前锋类承伤代理 +30/局
+    const role = SUMMON_DEFS[key].role;
+    if (role === 'vanguard' && survived) Save.addPromoXp(key, PP.vanguardTank);
+    const after = promoLvl(key);
+    if (after > before) {
+      const d = SUMMON_DEFS[key];
+      G.promoUps.push(d.name + ' 晋升 ' + before + '→' + after + ' 级');
+    }
+    // P3.5 亲密度：出战完局 +10
+    if (survived) Save.addBondXp(key, BALANCE.p3.bond.runBonus);
   }
   // 成就结算（达成即发放永久金币）
   Save.addGoblins(G.goblinKills);
@@ -812,6 +921,15 @@ function damagePlayer(dmg, attacker) {
   p.iframes = 0.6;
   G.shake = 0.18;
   Sfx.hurt();
+  // P3.3 aw_guard 守护本能：玩家受击后该随从 5 秒伤害 +25%
+  for (const s of G.summons) {
+    if (s._awakenSet.has('aw_guard')) s._guardT = BALANCE.p3.awaken.guardDur;
+  }
+  // P3.4 sm_freeze 冰霜之印：玩家受击时 10% 概率冰冻攻击者 1 秒
+  if (attacker && !attacker.dead && !attacker.gone && anySoulMark('sm_freeze') && Math.random() < BALANCE.p3.souls.freezeChance) {
+    attacker.frozen = Math.max(attacker.frozen || 0, BALANCE.p3.souls.freezeDur);
+    G.effects.push({ type: 'spark', x: attacker.x, y: attacker.y, col: '110,231,255', r: 12, t: 0.3, ttl: 0.3 });
+  }
   // 精英吸血词缀：攻击玩家时回复自身生命
   if (attacker && attacker.affixes && attacker.affixes.indexOf('lifesteal') >= 0 && !attacker.dead && !attacker.gone) {
     const heal = Math.min(dmg * 0.5, attacker.maxhp - attacker.hp);
@@ -860,6 +978,20 @@ function masteryTier(key) {
   return t;
 }
 
+// P3.3 晋升等级（1-10）：由 promoXp 累计阈值推算
+function promoLvl(key) {
+  // Union 超随从不走晋升系统
+  if (SUMMON_DEFS[key] && SUMMON_DEFS[key].union) return 1;
+  const pet = Save.pet(key);
+  const xp = pet.promoXp || 0;
+  let lvl = 1;
+  for (let i = 0; i < PROMO_THRESHOLDS.length; i++) {
+    if (xp >= PROMO_THRESHOLDS[i]) lvl = i + 2;
+    else break;
+  }
+  return Math.min(10, lvl); // 晋升等级封顶 10（满级后走觉醒）
+}
+
 // ---------- P2.3 天赋树辅助 ----------
 // 主修分支：3 层中选择最多的分支；平手取第一层（tier 3）选择
 function dominantBranch(s) {
@@ -896,11 +1028,53 @@ class BaseSummon {
     this.sx = {};                       // 已选技能 {3:'id',5:'id',7:'id'}
     this.branchPicks = {};              // 天赋树分支选择 {3:'branchId',5:'branchId',7:'branchId'}
     this.mtier = masteryTier(key);      // 跨局熟练度加成
+    // P3.3 觉醒词条缓存（O(1) 查询，避免热路径反复查 localStorage/数组）
+    this._awakenSet = new Set();
+    // P3.4 魂印缓存（该随从镶嵌的魂印 id 集合）
+    this._soulMarkSet = new Set();
+    // Union 超随从不走资质/晋升/觉醒/魂印系统，跳过 pet 查询避免创建无用记录
+    const _isUnion = SUMMON_DEFS[key] && SUMMON_DEFS[key].union;
+    if (!_isUnion) {
+      try {
+        const pet = Save.pet(key);
+        if (pet.awakens) for (const w of pet.awakens) if (w) this._awakenSet.add(w);
+        if (pet.soulMarks) for (const sm of pet.soulMarks) if (sm) this._soulMarkSet.add(sm);
+        // P3.5 亲密度等级
+        this._bond = pet.bond || 0;
+      } catch (e) {}
+    }
+    // P3.3 晋升等级
+    this._promoLvl = promoLvl(key);
     if (this.mtier >= 2) this.clvl = 2;
     else if (this.mtier === 1) this.cxp = 60;
+    // aw_start 先锋觉醒：开局直接 2 级
+    if (this._awakenSet.has('aw_start') && this.clvl < BALANCE.p3.awaken.startClvl) this.clvl = BALANCE.p3.awaken.startClvl;
   }
+  // P3.2 资质 → 成长曲线乘子：apt(dim) = aptBase + 资质/div（40→0.96、95→1.18）
+  apt(dim) {
+    const ad = APTITUDE_DEFS[this.key];
+    if (!ad) return 1;
+    return BALANCE.p3.apt.base + (ad[dim] || 60) / BALANCE.p3.apt.div;
+  }
+  // P3.3 aw_swift 迅捷血脉：护卫/跟随档移速 +15%
+  swiftMul() {
+    if (this._awakenSet.has('aw_swift') && (G.stance === 'guard' || G.stance === 'follow')) return 1 + BALANCE.p3.awaken.swiftSpdBonus;
+    return 1;
+  }
+  // P3.2/P3.3 范围乘子：资质 domain × 觉醒领域扩张 × 魂印扩域
+  domainMul() {
+    let m = this.apt('domain') * (this._awakenSet.has('aw_area') ? (1 + BALANCE.p3.awaken.areaBonus) : 1);
+    if (this._soulMarkSet && this._soulMarkSet.has('sm_aura')) m *= (1 + BALANCE.p3.souls.auraBonus);
+    return m;
+  }
+  // P3.2 体质乘子：资质 vit（影响有 HP 的随从单位）
+  vitMul() { return this.apt('vit'); }
   cMul() {
     let m = (1 + 0.06 * (this.clvl - 1)) * (this.clvl >= CLVL_MAX ? 1.15 : 1) * (1 + 0.02 * this.mtier) * (this.rDmg || 1) * (1 + (G.sacBonusDmg || 0));
+    // P3.2 资质影响成长曲线：dmg 成长乘 apt('atk')
+    m *= this.apt('atk');
+    // P3.3 晋升等级：每级全属性 +1.5%（10 级满 +15%）
+    m *= 1 + BALANCE.p3.promo.perLvlMul * (this._promoLvl - 1);
     // P2.3 天赋树专精：同分支 3 连点 → 伤害乘区 +masteryBonus
     if (FEATURES.talentTree && isMastery(this)) m *= (1 + BALANCE.talents.masteryBonus);
     // P2.7 献祭引爆：下次攻击伤害倍率（短时间窗口内有效）
@@ -909,10 +1083,16 @@ class BaseSummon {
     if (G.sacBurstT > 0) m *= BALANCE.sacrifice.burstDmgMul;
     // P2.8 独宠之路：单只随从伤害加成
     if (G.soloMul > 0 && G.summons.length === 1) m *= G.soloMul;
+    // P3.3 aw_guard 守护本能：玩家受击后 5 秒伤害 +25%
+    if (this._guardT > 0) m *= (1 + BALANCE.p3.awaken.guardDmgBonus);
+    // P3.5 亲密度 5 级：+2% 全属性
+    if (this._bond >= 5) m *= (1 + BALANCE.p3.bond.maxStatBonus);
     return m;
   }
   cAtk() {
     let a = 1 + 0.04 * (this.clvl - 1);
+    // P3.2 资质影响成长曲线：cAtk 乘 apt('spd')
+    a *= this.apt('spd');
     // P2.6 献祭爆发 b 档：全队攻速加成
     if (G.sacBurstT > 0) a *= BALANCE.sacrifice.burstAtkMul;
     // P2.8 独宠之路：单只随从攻速加成
@@ -920,6 +1100,12 @@ class BaseSummon {
     // P3.1 亡灵牧师灌注：治疗链目标短时攻速提升；大招期间全队生效
     if (this._dcInfuseT > 0) a *= (1 + (this._dcInfuse || 0));
     if (G._dcInfuseUltT > 0) a *= (1 + BALANCE.talents.n.dc_infuse);
+    // P3.3 aw_echo 突袭残影：大招后 3 秒攻速 +20%
+    if (this._echoT > 0) a *= (1 + BALANCE.p3.awaken.echoAtkBonus);
+    // P3.3 aw_rage 濒死狂怒：玩家 HP<30% 时攻速 +30%
+    if (this._awakenSet.has('aw_rage') && G.player && G.player.hp < G.player.maxhp * BALANCE.p3.awaken.rageHpThresh) a *= (1 + BALANCE.p3.awaken.rageAtkBonus);
+    // P3.5 亲密度 5 级：+2% 全属性（含攻速）
+    if (this._bond >= 5) a *= (1 + BALANCE.p3.bond.maxStatBonus);
     return a;
   }
   sk(n) { return this.clvl >= n; }
@@ -1118,15 +1304,34 @@ function clanBondTier(clan) {
 }
 // 风雷系攻速乘区（一档 +15%）
 function stormAtkFactor() {
-  return clanBondTier('storm') >= 1 ? 1 / BALANCE.bonds.storm.atkMul : 1;
+  let f = clanBondTier('storm') >= 1 ? 1 / BALANCE.bonds.storm.atkMul : 1;
+  // P3.3 aw_bond 羁绊共鸣：同系 ≥2 且有 aw_bond 时效果 +10%（乘区反向：cd 乘子需除以加成倍率）
+  if (G.awBondClans && G.awBondClans.has('storm') && clanBondTier('storm') >= 1) f /= (1 + BALANCE.p3.awaken.bondBonus);
+  return f;
+}
+// P3.3 aw_bond 羁绊共鸣加成倍率（供各系别乘区读取）
+function awBondMul(clan) {
+  return (G.awBondClans && G.awBondClans.has(clan)) ? (1 + BALANCE.p3.awaken.bondBonus) : 1;
 }
 function refreshClanBonds() {
   if (!FEATURES.bonds2) { G.clanCounts = {}; G.clanTier = {}; return; }
   const counts = {};
+  // P3.3 aw_bond 羁绊共鸣：有 aw_bond 的随从为自身系别多算 1 只（阶梯需求视作 -0）
+  G.awBondClans = new Set();
+  const awBondActual = {};
   for (const s of G.summons) {
     const c = clanOf(s.key);
     if (!c) continue;
     counts[c] = (counts[c] || 0) + 1;
+    if (s._awakenSet && s._awakenSet.has('aw_bond')) {
+      counts[c] = (counts[c] || 0) + 1;
+      awBondActual[c] = (awBondActual[c] || 0) + 1;
+    }
+  }
+  // 同系 ≥2 只实际随从且有 aw_bond → 效果 +10%（记录到 G.awBondClans 供各乘区读取）
+  for (const c of CLAN_ORDER) {
+    const actual = (counts[c] || 0) - (awBondActual[c] || 0);
+    if (awBondActual[c] && actual >= 2) G.awBondClans.add(c);
   }
   G.clanCounts = counts;
   const tier = {};
@@ -1470,7 +1675,7 @@ class SkeletonSummon extends BaseSummon {
   }
   dmg() { return (this.isB() ? 30 * BALANCE.evoB.skeleton.dmgMul : (this.isA() ? 30 : [8, 8, 12, 16][this.lvl - 1])) * G.dmgMulV * this.cMul() * (this.chargeT > 0 ? 1.5 : 1) * (this.has('sk_giant') ? 1.35 : 1); }
   cd() { return (this.isA() ? 0.5 : (this.lvl >= 4 ? 0.6 : 0.75)) / (G.atkMulV * this.cAtk()); }
-  spd() { return (this.isA() ? 185 : 150) * (this.chargeT > 0 ? 1.8 : 1) * (this.has('sk_charge') ? (1 + BALANCE.talents.n.sk_charge) : 1); }
+  spd() { return (this.isA() ? 185 : 150) * (this.chargeT > 0 ? 1.8 : 1) * (this.has('sk_charge') ? (1 + BALANCE.talents.n.sk_charge) : 1) * this.swiftMul(); }
   update(dt) {
     const p = G.player, n = this.count();
     // 临时骷髅（亡者唤醒）倒计时
@@ -1760,7 +1965,7 @@ class HawkSummon extends BaseSummon {
 
 class TurtleSummon extends BaseSummon {
   constructor() { super('turtle'); this.x = 0; this.y = 0; this.tick = 0; this.thorn = 0; this.freezeCd = 6; this.eroT = 0; this.novaCd = 10; this.init = false; }
-  radius() { return (this.isB() ? 150 * BALANCE.evoB.turtle.radiusMul : (this.isA() ? 150 : [80, 95, 110, 125][this.lvl - 1])) * (this.has('tt_wide') ? 1.2 : 1) * (this.has('tt_glacier') ? (1 + BALANCE.talents.n.tt_glacier) : 1) * (G.stance === 'guard' ? BALANCE.stance.guard.turtleAuraMul : 1) * G.areaMulV; }
+  radius() { return (this.isB() ? 150 * BALANCE.evoB.turtle.radiusMul : (this.isA() ? 150 : [80, 95, 110, 125][this.lvl - 1])) * (this.has('tt_wide') ? 1.2 : 1) * (this.has('tt_glacier') ? (1 + BALANCE.talents.n.tt_glacier) : 1) * (G.stance === 'guard' ? BALANCE.stance.guard.turtleAuraMul : 1) * G.areaMulV * this.domainMul(); }
   slow() { return (this.isB() ? 0.5 : (this.isA() ? 0.5 : 0.35)) + (this.has('tt_deep') ? 0.15 : 0); }
   dmg() { return (this.isA() ? 24 : (this.isB() ? 24 : [10, 12, 16, 20][this.lvl - 1])) * G.dmgMulV * this.cMul(); }
   update(dt) {
@@ -1865,7 +2070,7 @@ class WolfSummon extends BaseSummon {
         const fm = G.followMul || 1;
         const tx = p.x + Math.cos(a) * 38 * fm, ty = p.y + Math.sin(a) * 38 * fm;
         const dx = tx - u.x, dy = ty - u.y, d = Math.hypot(dx, dy) || 1;
-        if (d > 4) { u.x += dx / d * Math.min(220, d * 4) * dt; u.y += dy / d * Math.min(220, d * 4) * dt; u.face = dx > 0 ? 1 : -1; }
+        if (d > 4) { u.x += dx / d * Math.min(220, d * 4) * this.swiftMul() * dt; u.y += dy / d * Math.min(220, d * 4) * this.swiftMul() * dt; u.face = dx > 0 ? 1 : -1; }
         u.cd -= dt;
         if (u.cd <= 0) {
           u.chain = 0;
@@ -2102,12 +2307,12 @@ class OrbitBladeSummon extends BaseSummon {
   }
   radius() {
     if (this.isA() && this.pulseT > 0) {
-      return (46 + Math.sin((1 - this.pulseT / 1.6) * Math.PI) * 70) * G.areaMulV;
+      return (46 + Math.sin((1 - this.pulseT / 1.6) * Math.PI) * 70) * G.areaMulV * this.domainMul();
     }
     if (this.p2T > 0) {
-      return (46 + Math.sin((1 - this.p2T / 1.2) * Math.PI) * 34) * G.areaMulV;
+      return (46 + Math.sin((1 - this.p2T / 1.2) * Math.PI) * 34) * G.areaMulV * this.domainMul();
     }
-    return 46 * G.areaMulV;
+    return 46 * G.areaMulV * this.domainMul();
   }
   hitBlade(bx, by) {
     const p = G.player;
@@ -2215,7 +2420,7 @@ class GolemSummon extends BaseSummon {
   constructor() { super('golem'); this.x = 0; this.y = 0; this.cd = 2; this.init = false; this.squash = 0; this.afterT = 0; }
   dmg() { return (this.isB() ? 45 : (this.isA() ? 45 : [15, 18, 24, 30][this.lvl - 1])) * G.dmgMulV * this.cMul(); }
   slamCd() { return (this.isA() ? 2.6 : (this.isB() ? 2.6 : [4, 3.6, 3.2, 2.8][this.lvl - 1])) / (G.atkMulV * this.cAtk()); }
-  slamR() { return (this.isA() ? 110 : (this.isB() ? 110 : [60, 65, 70, 75][this.lvl - 1])) * (this.has('gl_shield') ? 1.25 : 1); }
+  slamR() { return (this.isA() ? 110 : (this.isB() ? 110 : [60, 65, 70, 75][this.lvl - 1])) * (this.has('gl_shield') ? 1.25 : 1) * this.domainMul(); }
   tauntR() { return (this.isB() ? 160 * BALANCE.evoB.golem.tauntMul : (this.isA() ? 160 : [90, 100, 110, 120][this.lvl - 1])) * (this.has('gl_taunt') ? 1.3 : 1) * (this.has('gl_provoke') ? (1 + BALANCE.talents.n.gl_provoke) : 1); }
   doSlam(mul) {
     const R = this.slamR(), stun = this.isA() ? 1.0 : (this.isB() ? 1.0 : 0.5);
@@ -2256,7 +2461,7 @@ class GolemSummon extends BaseSummon {
     if (tgt && dp < 240) { tx = tgt.x; ty = tgt.y; } else { tx = p.x - 26; ty = p.y - 10; }
     const dx = tx - this.x, dy = ty - this.y, d = Math.hypot(dx, dy) || 1;
     const spdMul = this.isB() ? BALANCE.evoB.golem.spdMul : 1;
-    const spd = (dp > 220 ? 200 : 65) * spdMul;
+    const spd = (dp > 220 ? 200 : 65) * spdMul * this.swiftMul();
     if (d > 10) { this.x += dx / d * spd * dt; this.y += dy / d * spd * dt; }
     G.golemPos = { x: this.x, y: this.y };
     // 嘲讽
@@ -3281,7 +3486,7 @@ class IceGolemSummon extends BaseSummon {
 class WindSongSummon extends BaseSummon {
   constructor() { super('windsong'); this.x = 0; this.y = 0; this.init = false; this.bladeCd = 2; }
   dmg() { return (this.isB() ? 12 * BALANCE.evoB.windsong.dmgMul : (this.isA() ? 12 : [5, 7, 9, 11][this.lvl - 1])) * G.dmgMulV * this.cMul() * (this.has('ws_blade') ? (1 + BALANCE.talents.n.ws_blade) : 1); }
-  radius() { return (this.isA() ? 130 : [70, 80, 95, 110][this.lvl - 1]) * (1 + (this.has('ws_aura') ? BALANCE.talents.n.ws_aura : 0)) * G.areaMulV; }
+  radius() { return (this.isA() ? 130 : [70, 80, 95, 110][this.lvl - 1]) * (1 + (this.has('ws_aura') ? BALANCE.talents.n.ws_aura : 0)) * G.areaMulV * this.domainMul(); }
   evade() {
     if (this.isB()) return BALANCE.evoB.windsong.evadeMul; // B 形态：闪避降为 5%
     return (this.isA() ? 0.25 : 0.15) + (this.has('ws_evade') ? BALANCE.talents.n.ws_evade : 0);
@@ -3349,7 +3554,7 @@ class CorruptBeastSummon extends BaseSummon {
   dmg() { return (this.isB() ? 14 * BALANCE.evoB.corruptbeast.dmgMul : (this.isA() ? 14 : [6, 8, 11, 13][this.lvl - 1])) * G.dmgMulV * this.cMul() * (1 + this.devourCount * 0.02); }
   devourR() { return 70 * (1 + (this.has('cb_devour') ? BALANCE.talents.n.cb_devour : 0)); }
   tauntR() { return (this.isA() ? 130 : 90) * (1 + (this.has('cb_taunt') ? BALANCE.talents.n.cb_taunt : 0)); }
-  maxhp() { return 200 + this.devourCount * (BALANCE.talents.n.cb_hp || 20); }
+  maxhp() { return (200 + this.devourCount * (BALANCE.talents.n.cb_hp || 20)) * this.vitMul(); }
   update(dt) {
     const p = G.player;
     if (!this.init) { this.x = p.x - 18; this.y = p.y + 14; this.init = true; this.hp = this.maxhp(); }
@@ -3500,7 +3705,7 @@ class DeathClericSummon extends BaseSummon {
 class EmberBoundSummon extends BaseSummon {
   constructor() { super('emberbound'); this.x = 0; this.y = 0; this.init = false; this.burnTick = 0; }
   dmg() { return (this.isB() ? 10 * BALANCE.evoB.emberbound.dmgMul : (this.isA() ? 10 : [4, 6, 8, 9][this.lvl - 1])) * G.dmgMulV * this.cMul(); }
-  radius() { return (this.isA() ? 120 : [65, 75, 90, 105][this.lvl - 1]) * (1 + (this.has('eb_aura') ? BALANCE.talents.n.eb_aura : 0)) * G.areaMulV; }
+  radius() { return (this.isA() ? 120 : [65, 75, 90, 105][this.lvl - 1]) * (1 + (this.has('eb_aura') ? BALANCE.talents.n.eb_aura : 0)) * G.areaMulV * this.domainMul(); }
   atkBonus() { return 0.10 + (this.has('eb_atk') ? BALANCE.talents.n.eb_atk : 0); }
   sacBonus() { return 0.30 + (this.has('eb_sac') ? BALANCE.talents.n.eb_sac : 0); }
   update(dt) {
@@ -3667,6 +3872,8 @@ function castUlt() {
     const a = s.anchor();
     G.effects.push({ type: 'holy', x: a.x, y: a.y, t: 0.7, ttl: 0.7 });
     pushText(a.x, a.y - 24, '【' + ULT_DEFS[s.key].name + '】', 1.2, 1.2, '#ffd866', 7);
+    // P3.3 aw_echo 突袭残影：大招后 3 秒攻速 +20%
+    if (s._awakenSet.has('aw_echo')) s._echoT = BALANCE.p3.awaken.echoDur;
   }
 }
 
@@ -4212,6 +4419,8 @@ function startRun(starterKey, stageKey = 'graveyard', endless = false, spellKey 
   G.spawnAcc = 0; G.eliteTimer = ELITE_INTERVAL; G.bossSpawned = false; G.bossRef = null;
   G.eventIdx = 0; G.mileIdx = 0; G.dmgStats = {}; G.killStats = {};
   G.skillQueue = []; G.comboSet = new Set(); G.charmSeen = false; G.masteryUps = [];
+  G.promoUps = [];   // P3.3 晋升升级结算显示
+  G.awBondClans = new Set();   // P3.3 aw_bond 羁绊共鸣
   G.pendingEvos = [];
   // P2.2 系别阶梯羁绊
   G.clanCounts = {}; G.clanTier = {}; G.clanNewT = {}; G.tempSkels = []; G.holyShieldT = 0;
@@ -4261,6 +4470,11 @@ function startRun(starterKey, stageKey = 'graveyard', endless = false, spellKey 
   if (G.stageKey === 'abyss') spawnAncientChests();
   G.camera.x = 0; G.camera.y = 0;
   G.summons.push(new SUMMON_CLASSES[starterKey]());
+  // P3.4/P3.5 魂印与亲密度局内状态初始化
+  G._ultFrac = 0; G._soulShieldT = BALANCE.p3.souls.shieldInterval;
+  G._bondKillMile = 0; G._bondSaveT = 0; G._bondSaveSet = new Set();
+  // P3.4 sm_reroll 灵活之印：开局免费 +1 重选
+  if (anySoulMark('sm_reroll')) G.rerolls += BALANCE.p3.souls.rerollBonus * countSoulMark('sm_reroll');
   Save.unlockStarter(starterKey);
   UI.updateSummonBar();
   Music.start();
@@ -5016,7 +5230,7 @@ function buildOptions() {
   for (const s of G.summons) {
     if (s.lvl < SUMMON_MAX_LV) {
       pool.push({ kind: 'sup', key: s.key, w: 10 * UW });  // P2.10：升级类加权
-    } else if (!s.evolved && plv(SUMMON_DEFS[s.key].pair) > 0 && !G.pendingEvos.some(pe => pe.key === s.key)) {
+    } else if (!s.evolved && evoPairOk(s) && !G.pendingEvos.some(pe => pe.key === s.key)) {
       pool.push({ kind: 'evolve', key: s.key, w: 16 * UW });
     }
   }
@@ -5211,7 +5425,7 @@ function applyChoice(opt) {
 function openChest() {
   const opts = [];
   for (const s of G.summons) {
-    if (s.lvl >= SUMMON_MAX_LV && !s.evolved && plv(SUMMON_DEFS[s.key].pair) > 0 && !G.pendingEvos.some(pe => pe.key === s.key)) {
+    if (s.lvl >= SUMMON_MAX_LV && !s.evolved && evoPairOk(s) && !G.pendingEvos.some(pe => pe.key === s.key)) {
       opts.push({ kind: 'evolve', key: s.key });
       break;
     }
@@ -5413,6 +5627,42 @@ function update(dt) {
     }
   }
 
+  // P3.4 sm_shield 护盾之印：每 30 秒为召唤师充能护盾（每持有该魂印的随从独立计时）
+  if (G._soulShieldT > 0) {
+    G._soulShieldT -= dt;
+    if (G._soulShieldT <= 0) {
+      const n = countSoulMark('sm_shield');
+      if (n > 0) {
+        const amt = BALANCE.p3.souls.shieldAmt * n;
+        p.shield = (p.shield || 0) + amt;
+        pushText(p.x, p.y - 14, '+' + amt + '盾', 0.6, 0.6, '#6ee7ff', 6);
+      }
+      G._soulShieldT = BALANCE.p3.souls.shieldInterval;
+    }
+  }
+  // P3.5 亲密度积累：每 50 杀 +1（在场所有随从）
+  if (G._bondKillMile < Math.floor(G.kills / BALANCE.p3.bond.killStep)) {
+    G._bondKillMile++;
+    for (const s of G.summons) {
+      if (!SUMMON_DEFS[s.key] || SUMMON_DEFS[s.key].union) continue;
+      Save.addBondXp(s.key, BALANCE.p3.bond.killBonus);
+    }
+  }
+  // P3.5 亲密度积累：玩家濒死时随从在场存活 10 秒 +5
+  if (p.hp < p.maxhp * BALANCE.p3.bond.saveHpThresh && p.hp > 0) {
+    G._bondSaveT += dt;
+    if (G._bondSaveT >= BALANCE.p3.bond.saveTime && G._bondSaveSet.size === 0) {
+      for (const s of G.summons) {
+        if (!SUMMON_DEFS[s.key] || SUMMON_DEFS[s.key].union) continue;
+        Save.addBondXp(s.key, BALANCE.p3.bond.saveBonus);
+        G._bondSaveSet.add(s.key);
+      }
+    }
+  } else if (p.hp >= p.maxhp * BALANCE.p3.bond.saveHpThresh) {
+    G._bondSaveT = 0;
+    G._bondSaveSet.clear();
+  }
+
   // 大招（电脑：空格 / J）
   if (Input.keys['Space'] || Input.keys['KeyJ']) castUlt();
   if (Input.keys['ShiftLeft'] || Input.keys['ShiftRight'] || Input.keys['KeyK']) castSpell();
@@ -5480,7 +5730,22 @@ function update(dt) {
   G.revivaCharges = Math.max(0, plv('reviva') - G.revivaUsed);
   // P2.10 运气轴：由被动等级 + 奥义卡 + 商店累积
   G.luck = (G.level || 1) + Object.keys(G.passives).reduce((a, k) => a + plv(k), 0) + G.arcana.length * 2;
+  // P3.2 luck 资质折算：在场随从 luck 资质均值折算 +0~5
+  {
+    let luckSum = 0, luckN = 0;
+    for (const s of G.summons) {
+      const ad = APTITUDE_DEFS[s.key];
+      if (ad) { luckSum += ad.luck; luckN++; }
+    }
+    if (luckN > 0) G.luck += Math.min(BALANCE.p3.luck.max, (luckSum / luckN) * BALANCE.p3.luck.scale);
+  }
   for (const s of G.summons) if (s.key !== 'butterfly') s.update(dt);
+  // P3.3 觉醒词条计时器递减（aw_echo / aw_guard / aw_ult 冷却）
+  for (const s of G.summons) {
+    if (s._echoT > 0) s._echoT -= dt;
+    if (s._guardT > 0) s._guardT -= dt;
+    if (s._awUltCd > 0) s._awUltCd -= dt;
+  }
   // 战斗经验涓流：辅助型召唤物也能慢慢成长
   for (const s of G.summons) s.gainCXP(2 * dt);
   // 羁绊连携检测
@@ -5928,7 +6193,7 @@ function update(dt) {
       it.pull = true;
       it.x += dx / d * 340 * dt; it.y += dy / d * 340 * dt;
     }
-    const pickR = it.type === 'chest' ? 20 : (it.type === 'shrine' || it.type === 'cursedshrine' || it.type === 'union_token') ? 18 : 16;
+    const pickR = it.type === 'chest' ? 20 : (it.type === 'shrine' || it.type === 'cursedshrine' || it.type === 'union_token' || it.type === 'soulmark') ? 18 : 16;
     if (d < pickR) {
       it.got = true;
       if (it.type === 'coin') {
@@ -5970,6 +6235,14 @@ function update(dt) {
         triggerShrine(true);
       } else if (it.type === 'union_token') {
         tryPickupUnionToken();
+      } else if (it.type === 'soulmark') {
+        // P3.4 魂印拾取：加入全局魂印背包
+        const smId = it.v || SOUL_MARK_IDS[0];
+        Save.addSoul(smId);
+        const def = (typeof SOUL_MARK_DEFS !== 'undefined') ? SOUL_MARK_DEFS.find(d => d.id === smId) : null;
+        banner('获得魂印【' + (def ? def.name : smId) + '】', 1);
+        Sfx.chest();
+        G.effects.push({ type: 'holy', x: p.x, y: p.y, t: 0.5, ttl: 0.5 });
       }
     }
   }
@@ -6535,7 +6808,19 @@ function renderFrame(alpha = 1) {
       ctx.strokeStyle = 'rgba(255,216,102,0.5)'; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.arc(it.x, it.y, 8 + Math.sin(G.time * 4) * 1.5, 0, Math.PI * 2); ctx.stroke();
     }
-    if (it.type !== 'union_token') drawSprite(it.type, it.x, it.y + (isShrine ? 0 : bobY), 1);
+    else if (it.type === 'soulmark') {
+      // 魂印：紫色发光印记
+      blob(it.x, it.y, 14 + Math.sin(G.time * 4) * 2, 'rgba(176,138,255,0.22)');
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      blob(it.x, it.y, 6, 'rgba(176,138,255,0.4)');
+      ctx.restore();
+      ctx.strokeStyle = 'rgba(176,138,255,0.5)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(it.x, it.y, 8 + Math.sin(G.time * 4) * 1.5, 0, Math.PI * 2); ctx.stroke();
+    }
+    if (it.type !== 'union_token' && it.type !== 'soulmark') drawSprite(it.type, it.x, it.y + (isShrine ? 0 : bobY), 1);
+    // 魂印用 icon_banner 精灵渲染（紫色描边已由 blob 处理）
+    if (it.type === 'soulmark') drawSprite('icon_banner', it.x, it.y + bobY, 1);
   }
 
   // 隐藏随从神秘灵体（半透明幽灵态 + 柔光）

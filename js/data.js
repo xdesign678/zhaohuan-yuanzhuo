@@ -657,6 +657,43 @@ const BALANCE = {
       corrodeReduction: 0.50,   // 腐蚀效果削减护甲 50%
     },
   },
+  // —— P3.2/P3.3 个体资质 + 晋升 + 觉醒 ——
+  p3: {
+    // 资质 → 成长曲线乘子：apt(dim) = aptBase + 资质值 / aptDiv
+    //   40→0.96、95→1.18；影响成长曲线而非绝对值
+    apt: { base: 0.8, div: 250 },
+    // luck 资质折算：在场随从 luck 资质均值 × luckScale 折算进 G.luck（+0~5）
+    luck: { scale: 0.05, max: 5 },
+    // 晋升等级 1-10
+    promo: {
+      perLvlMul: 0.015,     // 每级全属性 +1.5%（dmg/hp 通用乘子），10 级满 +15%
+      maxLvl: 10,
+      surviveBonus: 50,     // 存活完局 +50 晋升经验
+      vanguardTank: 30,     // 前锋类每局承伤代理 +30 晋升经验
+    },
+    // 觉醒词条
+    awaken: {
+      maxCount: 5,          // 最多觉醒 5 次
+      rerollCost: 200,      // 三选一重选花费
+      echoDur: 3,           // aw_echo：大招后攻速加成持续秒数
+      echoAtkBonus: 0.20,   // aw_echo：攻速 +20%
+      manaChance: 0.15,     // aw_mana：击杀回能概率
+      manaCdRed: 1,         // aw_mana：法术冷却 -1s
+      startClvl: 2,         // aw_start：开局直接 2 级
+      guardDur: 5,          // aw_guard：玩家受击后伤害加成持续秒数
+      guardDmgBonus: 0.25,  // aw_guard：伤害 +25%
+      goldChance: 0.05,     // aw_gold：击杀掉金币概率
+      swiftSpdBonus: 0.15,  // aw_swift：护卫/跟随档移速 +15%
+      rageAtkBonus: 0.30,   // aw_rage：玩家 HP<30% 时攻速 +30%
+      rageHpThresh: 0.30,   // aw_rage：触发血线
+      healChance: 0.10,     // aw_heal：击杀回血概率
+      healAmt: 1,           // aw_heal：玩家回 1 HP
+      critBonus: 0.08,      // aw_crit：该随从暴击率 +8%
+      areaBonus: 0.12,      // aw_area：范围类效果 +12%
+      ultCd: 3,             // aw_ult：大招充能 +1 的冷却秒数
+      bondBonus: 0.10,      // aw_bond：同系≥2只时效果 +10%
+    },
+  },
 };
 
 // ===================== 战斗等级（局内成长，类似道士宝宝） =====================
@@ -1443,6 +1480,66 @@ const MASTERY_TIERS = [100, 400, 1000];
 const MASTERY_TITLES = ['', '老练', '精锐', '传奇'];
 // 加成：T1 开局自带 60 战斗经验；T2 开局直接 2 级；每档伤害 +2%
 
+// ===================== P3.2 个体资质档案（5 维雷达图） =====================
+// 24 只常规随从每只 5 维资质 { atk, spd, vit, domain, luck }，取值 40-95。
+// 按随从定位定基准：前锋 vit 高、射手 atk/spd 高、术法 atk/domain 高、辅助 domain/luck 高、控场 domain 高。
+// Union 超随从不需要资质（合体数值由 powerMul 统一放大）。
+// 资质影响成长曲线而非绝对值：apt(dim) = 0.8 + 资质/250（40→0.96、95→1.18）
+const APTITUDE_DEFS = {
+  // —— 前锋（vanguard）：vit 高，atk/spd 适中 ——
+  skeleton:     { atk: 60, spd: 65, vit: 88, domain: 50, luck: 55 },
+  wolf:         { atk: 72, spd: 82, vit: 70, domain: 48, luck: 60 },
+  golem:        { atk: 55, spd: 42, vit: 95, domain: 58, luck: 45 },
+  flameguard:   { atk: 58, spd: 50, vit: 90, domain: 65, luck: 50 },
+  templar:      { atk: 62, spd: 48, vit: 92, domain: 60, luck: 52 },
+  corruptbeast: { atk: 65, spd: 52, vit: 85, domain: 55, luck: 48 },
+  // —— 射手（ranger）：atk/spd 高，vit 较低 ——
+  firesprite:   { atk: 85, spd: 78, vit: 50, domain: 60, luck: 62 },
+  hawk:         { atk: 82, spd: 90, vit: 45, domain: 55, luck: 58 },
+  queenbee:     { atk: 75, spd: 85, vit: 48, domain: 52, luck: 65 },
+  frostarcher:  { atk: 88, spd: 80, vit: 52, domain: 65, luck: 55 },
+  bonearcher:   { atk: 80, spd: 75, vit: 55, domain: 58, luck: 60 },
+  // —— 术法（caster）：atk/domain 高，vit 较低 ——
+  reaper:       { atk: 85, spd: 70, vit: 52, domain: 78, luck: 55 },
+  pyromancer:   { atk: 82, spd: 65, vit: 48, domain: 88, luck: 50 },
+  stormseer:    { atk: 78, spd: 68, vit: 50, domain: 90, luck: 52 },
+  plaguewitch:  { atk: 70, spd: 62, vit: 55, domain: 85, luck: 58 },
+  lightpriest:  { atk: 65, spd: 60, vit: 58, domain: 82, luck: 68 },
+  // —— 辅助（support）：domain/luck 高，atk 较低 ——
+  turtle:       { atk: 48, spd: 52, vit: 75, domain: 80, luck: 70 },
+  butterfly:    { atk: 52, spd: 60, vit: 65, domain: 78, luck: 82 },
+  windsong:     { atk: 55, spd: 72, vit: 58, domain: 75, luck: 85 },
+  deathcleric:  { atk: 58, spd: 58, vit: 62, domain: 82, luck: 78 },
+  emberbound:   { atk: 60, spd: 55, vit: 68, domain: 80, luck: 72 },
+  // —— 控场（control）：domain 高 ——
+  orbitblade:   { atk: 68, spd: 65, vit: 60, domain: 85, luck: 55 },
+  frog:         { atk: 62, spd: 58, vit: 65, domain: 88, luck: 52 },
+  icegolem:     { atk: 58, spd: 45, vit: 82, domain: 90, luck: 50 },
+};
+
+// ===================== P3.3 晋升等级 1-10 =====================
+// promoXp 累积到对应阈值即晋升 1 级；10 级满后可觉醒。
+// 累计阈值（index 0 = 升到 2 级所需，index 9 = 升到 10 级/满级所需）
+const PROMO_THRESHOLDS = [100, 250, 500, 900, 1500, 2400, 3600, 5200, 7200, 10000];
+
+// ===================== P3.3 觉醒词条池（≥12 条） =====================
+// 晋升满 10 级后可觉醒，最多 5 次。每次三选一（从池里随机 3 条不重复已选）。
+// 每条 = { id, name, desc }；效果是小机制不是大数值，在 game.js 事件钩子里判定。
+const AWAKEN_WORD_DEFS = [
+  { id: 'aw_echo',  name: '突袭残影', desc: '随从大招后 3 秒内攻速 +20%' },
+  { id: 'aw_mana',  name: '击杀回能', desc: '该随从击杀时 15% 概率给召唤师法术冷却 -1s' },
+  { id: 'aw_start', name: '先锋觉醒', desc: '开局该随从直接 2 级（clvl 起始 2）' },
+  { id: 'aw_guard', name: '守护本能', desc: '玩家受击后该随从 5 秒伤害 +25%' },
+  { id: 'aw_gold',  name: '拾金鼠',   desc: '该随从击杀 5% 概率掉 1 金币' },
+  { id: 'aw_swift', name: '迅捷血脉', desc: '护卫/跟随档下移速 +15%' },
+  { id: 'aw_rage',  name: '濒死狂怒', desc: '玩家 HP<30% 时该随从攻速 +30%' },
+  { id: 'aw_heal',  name: '生命链接', desc: '该随从击杀时 10% 概率玩家回 1 HP' },
+  { id: 'aw_crit',  name: '会心觉醒', desc: '该随从暴击率 +8%（仅该随从）' },
+  { id: 'aw_area',  name: '领域扩张', desc: '该随从范围类效果 +12%' },
+  { id: 'aw_ult',   name: '大招蓄能', desc: '该随从击杀给全队大招充能 +1（每 3 秒最多 1 次）' },
+  { id: 'aw_bond',  name: '羁绊共鸣', desc: '该随从在场时，其系别羁绊阶梯需求视作 -0，但同系 ≥2 只时效果 +10%' },
+];
+
 // 初始可选
 const STARTER_KEYS = ['skeleton', 'firesprite', 'wolf'];
 
@@ -2093,3 +2190,124 @@ const MUTATION_DEFS = [
 ];
 const MUTATION_INTERVAL = 120;   // 无尽模式每 120 秒叠加一个变异因子
 const MUTATION_FIRST = 60;       // 进入无尽后首个变异因子延迟（秒）
+
+// ===================== P3.4 魂印系统（打书的去赌博版）=====================
+// 局内 Boss 100% 掉 1 枚随机魂印，精英 5% 掉；局外镶嵌进随从 2 个魂印槽。
+// 全部是永久小特效且透明可预览；替换可逆（退回背包）。
+// icon 复用现有 sprite key；数值集中在 BALANCE.p3.souls。
+const SOUL_MARK_DEFS = [
+  { id: 'sm_splash',   name: '溅射之印', icon: 'icon_banner',  desc: '攻击 10% 概率溅射，对周围敌人造成 30% 伤害' },
+  { id: 'sm_cdheal',   name: '回能之印', icon: 'icon_drum',    desc: '击杀时 8% 概率使召唤师法术冷却 -0.5s' },
+  { id: 'sm_evobonus', name: '催化之印', icon: 'icon_horn',    desc: '进化所需配对被动等级 -1（下限 1 级）' },
+  { id: 'sm_freeze',   name: '冰霜之印', icon: 'icon_magnet',  desc: '玩家受击时 10% 概率冰冻攻击者 1 秒' },
+  { id: 'sm_ultcharge',name: '蓄能之印', icon: 'icon_charm',   desc: '大招充能速度 +10%' },
+  { id: 'sm_shield',   name: '护盾之印', icon: 'icon_amulet',  desc: '每 30 秒为召唤师充能 10 点护盾' },
+  { id: 'sm_gold',     name: '贪金之印', icon: 'coin',         desc: '金币拾取 +5%' },
+  { id: 'sm_reroll',   name: '灵活之印', icon: 'gem',          desc: '开局免费获得 1 次重选' },
+  { id: 'sm_elite',    name: '猎首之印', icon: 'bomb',         desc: '对精英敌人伤害 +10%' },
+  { id: 'sm_aura',     name: '扩域之印', icon: 'icon_boots',   desc: '光环范围 +10%' },
+];
+const SOUL_MARK_IDS = SOUL_MARK_DEFS.map(d => d.id);
+
+// ===================== P3.5 亲密度 5 级 =====================
+// bondXp → bond 等级 0-5；阈值 [30, 90, 200, 400, 700]
+// 奖励逐级：1 专属台词 / 2 待机小动画 / 3 图鉴小传第二章 / 4 可抚摸 / 5 +2% 全属性
+const BOND_THRESHOLDS = [30, 90, 200, 400, 700];
+const BOND_MAX = 5;
+// 亲密度积累量：出战完局 +10、局内每 50 杀 +1、玩家濒死时该随从在场存活 10 秒 +5
+const BOND_RUN_BONUS = 10;
+const BOND_KILL_STEP = 50;
+const BOND_KILL_BONUS = 1;
+const BOND_SAVE_BONUS = 5;
+const BOND_SAVE_HP_THRESH = 0.20;   // HP < 20%
+const BOND_SAVE_TIME = 10;          // 存活 10 秒
+// bond 5 级全属性加成
+const BOND_MAX_STAT_BONUS = 0.02;   // +2% 全属性
+
+// 每随从 1 条专属台词（24 条中文，贴随从性格）
+const BOND_QUOTES = {
+  skeleton:     '骨头虽凉，刀刃却热。主人，今日要砍谁？',
+  firesprite:   '噼啪噼啪……我和你在一起时，火苗都跳得格外欢快呢。',
+  hawk:         '风在耳边呼啸，但你的号令比雷鸣更清晰。',
+  turtle:       '慢慢来，没关系。我会挡在你前面，直到冰化成水。',
+  wolf:         '月圆之夜我才能放纵，但为你，随时都可以狂奔。',
+  butterfly:    '你的伤口由我来弥合，就像晨光弥合黑夜一样自然。',
+  orbitblade:   '飞剑绕你而转，我的心也是。从未偏离。',
+  golem:        '我虽笨重，但你一声令下，地裂山崩也不在话下。',
+  frog:         '咕呱……别嫌弃我的毒，它只伤敌人，不伤你。',
+  reaper:       '我收割亡魂，却唯独舍不得收走你的命数。',
+  queenbee:     '蜂群听我号令，而我听你的。你说往东，我绝不往西。',
+  flameguard:   '火墙是我为你筑的城墙，谁都别想逾越半步。',
+  pyromancer:   '爆炸是门艺术，而你是我最完美的引爆点。',
+  stormseer:    '雷网织遍全场，却织不出一张能网住你目光的网。',
+  frostarcher:  '冰锥可以穿透一切，但遇到你时，它总是忍不住减速。',
+  templar:      '圣光指引我前行，而你指引圣光。我誓死追随。',
+  plaguewitch:  '腐蚀万物是我的本事，唯独你，我舍不得碰坏半分。',
+  bonearcher:   '吞尸越多我越强，但最想吞下的，是与你并肩战斗的时光。',
+  lightpriest:  '你走过的路，我铺满圣光。哪怕黑暗，也有我照亮。',
+  icegolem:     '锁链拉得回敌人，拉不住我奔向你的心。',
+  windsong:     '风之祝福护你周全，而你是我歌声里唯一的旋律。',
+  corruptbeast: '吞噬……成长……全为你。你是我变强的唯一理由。',
+  deathcleric:  '亡灵归我管辖，但你的生命，我用全部力量守护。',
+  emberbound:   '焰缚不是枷锁，是承诺。我以焰魂起誓，永不离弃。',
+};
+
+// bond≥3 解锁的图鉴小传第二章（每随从一句神秘有爱的中文短句）
+const LORE_MORE = {
+  skeleton:     '据说骸骨将军的头盔里，还藏着一枚主人给的铜币，从未掉落。',
+  firesprite:   '火精灵熄灭时会化作一颗余烬，据说只有与它羁绊最深的人才能重新点燃。',
+  hawk:         '雷隼在风暴眼中心筑巢，只为等待那个曾救它一命的人归来。',
+  turtle:       '冰川巨兽的壳上刻满了划痕，每一条都是为主人挡下的致命一击。',
+  wolf:         '影狼的嚎叫在月夜回荡，但只有它的主人知道，那是在说"我在"。',
+  butterfly:    '大天使的羽翼沾满了治愈之光，但偶尔也会为一个人悄悄收起光芒，只是想被看见。',
+  orbitblade:   '飞剑从不疲倦地旋转，就像它们的主人从不疲倦地战斗——为了同一个理由。',
+  golem:        '远古巨像的岩石心脏深处，有一道裂缝，那里埋着一粒主人种下的花种。',
+  frog:         '瘟疫蟾王的毒池之下藏着一汪清泉，只有它信任的人才能找到。',
+  reaper:       '冥府收割者从不为任何人停下镰刀，直到遇见那个让它犹豫的魂魄。',
+  queenbee:     '蜂巢之主的蜂巢深处，有一间只为一个人保留的蜜室，日夜不歇地酿着。',
+  flameguard:   '熔岩壁垒的墙缝里长出了一株火莲，据说那是烈焰守卫为同伴留的信号。',
+  pyromancer:   '爆炎宗师的标记从不失误，因为每一次引爆都精确到了某个人心跳的节拍。',
+  stormseer:    '雷网织者把最温柔的那束电光藏了起来，只有特定时刻才为一个人释放。',
+  frostarcher:  '极地游侠的冰锥在命中目标前总会微微偏转，据说那是它在留情。',
+  templar:      '审判骑士的圣光堡垒里有一面空墙，等着挂上与同伴并肩作战的画像。',
+  plaguewitch:  '疫病之母的腐蚀从不蔓延到一个人身边，那是她给自己留下的唯一净土。',
+  bonearcher:   '白骨神射的箭壶底有一支特殊的箭，羽毛是金的——那是它最珍贵的收藏。',
+  lightpriest:  '圣光先知的轨迹地雷排成了一个字，只有从高处看才能认出——是同伴的名字。',
+  icegolem:     '冰川牵引者的锁链末端有一枚冰花，永不融化，像是一句没说出口的话。',
+  windsong:     '风之圣女的歌声只在无人的夜晚响起，风带去了只有一个人听得懂的旋律。',
+  corruptbeast: '腐化暴君的体内有一个不会被吞噬的角落，那里存着一块干粮——是同伴给的。',
+  deathcleric:  '亡灵牧师的治疗链有一根看不见的丝线，永远连着一个人，无论多远。',
+  emberbound:   '烈焰庇护者的焰甲在熄灭后会留下一丝暖意，像是一个不愿说再见的拥抱。',
+};
+
+// —— 扩展 BALANCE.p3：魂印数值 + 亲密度数值 ——
+BALANCE.p3.souls = {
+  splashChance: 0.10,     // sm_splash 触发概率
+  splashDmgMul: 0.30,     // sm_splash 溅射伤害倍率
+  splashR: 36,            // sm_splash 溅射半径
+  cdHealChance: 0.08,     // sm_cdheal 触发概率
+  cdHealAmt: 0.5,         // sm_cdheal 冷却减少秒数
+  evoBonus: 1,            // sm_evobonus 被动等级减免（下限1）
+  freezeChance: 0.10,     // sm_freeze 触发概率
+  freezeDur: 1.0,         // sm_freeze 冰冻持续秒数
+  ultChargeBonus: 0.10,   // sm_ultcharge 大招充能加成
+  shieldInterval: 30,     // sm_shield 护盾间隔秒数
+  shieldAmt: 10,          // sm_shield 护盾量
+  goldBonus: 0.05,        // sm_gold 金币加成
+  rerollBonus: 1,         // sm_reroll 额外重选次数
+  eliteDmgBonus: 0.10,    // sm_elite 精英伤害加成
+  auraBonus: 0.10,        // sm_aura 光环范围加成
+  bossDropChance: 1.0,    // Boss 掉落魂印概率
+  eliteDropChance: 0.05,  // 精英掉落魂印概率
+};
+BALANCE.p3.bond = {
+  thresholds: BOND_THRESHOLDS,
+  max: BOND_MAX,
+  runBonus: BOND_RUN_BONUS,
+  killStep: BOND_KILL_STEP,
+  killBonus: BOND_KILL_BONUS,
+  saveBonus: BOND_SAVE_BONUS,
+  saveHpThresh: BOND_SAVE_HP_THRESH,
+  saveTime: BOND_SAVE_TIME,
+  maxStatBonus: BOND_MAX_STAT_BONUS,
+};

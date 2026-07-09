@@ -586,3 +586,74 @@ h2 { font-size:24px; font-weight:900; color:#fff; margin-bottom:14px; }
 .codexunionheader { font-size:16px; font-weight:900; color:#ffd866; text-align:center; margin:16px 0 8px; padding:8px 0; border-top:1px solid rgba(255,216,102,.2); border-bottom:1px solid rgba(255,216,102,.2); }
 .codexbox.unionrecipe { border:1px solid rgba(255,216,102,.15); }
 .codexbox.unionrecipe.unlocked { border-color:rgba(255,216,102,.4); box-shadow:0 0 8px rgba(255,216,102,.15); }
+
+/* ---------- P3.2/P3.3 资质晋升 + 觉醒 ---------- */
+.codextip.promo { color:#6ea8ff; }
+.codextip.awaken { color:#b08aff; }
+.awakenbtn { display:block; margin:8px auto 2px; padding:6px 18px; font-size:13px; font-weight:700; border:1px solid #b08aff; background:linear-gradient(180deg,#2a1840,#1a0f2a); color:#d8b0ff; border-radius:8px; cursor:pointer; box-shadow:0 0 10px rgba(176,138,255,.3); }
+.awakenbtn:active { transform:scale(.96); }
+.card.awakencard { border-color:#b08aff; background:linear-gradient(180deg,#2a1840,#1a0f2a); box-shadow:0 0 10px rgba(176,138,255,.2); }
+.card.awakencard .cname { color:#d8b0ff; }
+.card.awakencard .ctag { color:#b08aff; background:rgba(176,138,255,.12); }
+#awakenov .panel { max-width:520px; }
+#awakentitle { color:#d8b0ff; }
+
+/* ---------- P3.4 魂印 ---------- */
+#soulmarkov .panel { max-width:520px; }
+#soulmarktitle { color:#c8a0ff; }
+.card.soulmarkcard { border-color:#b06eff; background:linear-gradient(180deg,#2a1a4a,#160c2a); box-shadow:0 0 10px rgba(176,110,255,.2); }
+.card.soulmarkcard .cname { color:#d8b0ff; }
+.card.soulmarkcard .ctag.soulmarktag { color:#b06eff; background:rgba(176,110,255,.15); }
+.card.soulmarkcard.equipped { border-color:#6ea8ff; }
+.card.soulmarkcard.equipped .ctag.soulmarktag { background:#6ea8ff; color:#0d0b14; }
+
+/* ---------- P3.6 随从档案馆 ---------- */
+#archiveov .panel { max-width:480px; }
+.archive-panel { padding:12px 8px; }
+#archivecontent { text-align:center; }
+.archheader { display:flex; align-items:center; gap:12px; margin-bottom:12px; justify-content:center; }
+.archportrait { position:relative; width:72px; height:72px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.archportrait img { width:64px; height:64px; image-rendering:pixelated; }
+.archportrait.pettable { cursor:pointer; }
+.archportrait.pettable:active { transform:scale(.95); }
+.archportrait.pettable::after { content:'❤'; position:absolute; bottom:-2px; right:-2px; font-size:14px; color:#ff6a8a; text-shadow:0 0 4px rgba(255,100,140,.6); }
+.heart-particle { position:absolute; font-size:16px; color:#ff6a8a; pointer-events:none; animation:heartfloat 1.4s ease-out forwards; }
+@keyframes heartfloat { 0% { opacity:1; transform:translateY(0) scale(.6); } 100% { opacity:0; transform:translateY(-40px) scale(1.2); } }
+.archtitlebox { text-align:left; }
+.archname { font-size:20px; font-weight:900; color:#fff; }
+.archtags { display:flex; gap:6px; margin-top:4px; flex-wrap:wrap; }
+.rolebadge { font-size:10px; font-weight:700; color:#ffd866; border:1px solid #ffd866; border-radius:4px; padding:1px 6px; }
+.archsilhouette { font-size:48px; font-weight:900; color:#554d7d; text-align:center; padding:20px; }
+.archtip { margin:16px 0; }
+.archsection { background:rgba(255,255,255,.04); border-radius:10px; padding:10px 12px; margin-bottom:10px; text-align:left; }
+.archsection-title { font-size:14px; font-weight:800; color:#cfc6ee; margin-bottom:8px; text-align:center; }
+.radar-canvas { display:block; margin:0 auto; image-rendering:pixelated; }
+.archbranch { display:flex; align-items:center; gap:8px; padding:4px 0 4px 8px; border-left:3px solid #554d7d; margin-bottom:4px; }
+.archbranch-name { font-size:13px; font-weight:700; color:#fff; }
+.archbranch-tag { font-size:11px; color:#aaa0cf; flex:1; }
+.archbranch-dots { font-size:12px; color:#ffd866; letter-spacing:2px; }
+.archpromo { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+.archpromo-lvl { font-size:14px; font-weight:800; color:#6ea8ff; white-space:nowrap; }
+.archpromo-bar { flex:1; }
+.archpromo-txt { font-size:11px; color:#776e9e; white-space:nowrap; }
+.archawaken-row { display:flex; gap:6px; justify-content:center; }
+.archawaken-slot { width:44px; min-height:44px; border:1px dashed #4a4170; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:10px; color:#776e9e; text-align:center; padding:2px; line-height:1.3; }
+.archawaken-slot.filled { border:1px solid #b08aff; background:rgba(176,138,255,.12); color:#d8b0ff; font-weight:700; }
+.archsoul-row { display:flex; gap:8px; justify-content:center; }
+.archsoul-slot { width:80px; min-height:56px; border:1px dashed #4a4170; border-radius:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:18px; color:#776e9e; cursor:pointer; padding:4px; }
+.archsoul-slot img { width:28px; height:28px; image-rendering:pixelated; }
+.archsoul-slot.filled { border:1px solid #b06eff; background:rgba(176,110,255,.12); color:#d8b0ff; }
+.archsoul-slot.locked { cursor:default; opacity:.5; }
+.archsoul-name { font-size:9px; color:#d8b0ff; margin-top:2px; text-align:center; line-height:1.2; }
+.archsoul-slot:active { transform:scale(.95); }
+.archbond-bar { display:flex; gap:4px; justify-content:center; margin-bottom:4px; }
+.bond-heart { font-size:20px; color:#3a3358; }
+.bond-heart.filled { color:#ff6a8a; text-shadow:0 0 6px rgba(255,100,140,.4); }
+.archquote { font-size:13px; color:#ffd6ee; font-style:italic; margin:6px 0; line-height:1.6; padding:4px 0; }
+.archlore { font-size:12px; color:#c8b0e8; line-height:1.7; margin:6px 0; padding:4px 0; border-top:1px solid rgba(200,176,232,.15); }
+.codexbox.archivable { cursor:pointer; transition:border-color .15s; }
+.codexbox.archivable:hover { border-color:#8d7fff; }
+.codexbox.archivable:active { transform:scale(.99); }
+/* P3.5 bond≥2 待机小动画（立绘轻微跳动） */
+.bond-idle-anim { animation:bondIdle 2.5s ease-in-out infinite; }
+@keyframes bondIdle { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-3px); } }
