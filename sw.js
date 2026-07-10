@@ -1,10 +1,10 @@
 // 缓存优先、后台静默更新：弱网也能秒开，新版本在后台拉取、下次启动生效
-const CACHE = 'ss-v7';
+const CACHE = 'ss-v8';
 const ASSETS = [
   './', './index.html', './style.css', './manifest.json',
   './icon-192.png', './icon-512.png',
   './js/sprites.js', './js/audio.js', './js/data.js', './js/save.js',
-  './js/input.js', './js/game.js', './js/ui.js', './js/main.js',
+  './js/unlocks.js', './js/input.js', './js/game.js', './js/ui.js', './js/main.js',
 ];
 
 self.addEventListener('install', e => {

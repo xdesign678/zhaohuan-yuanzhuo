@@ -99,7 +99,8 @@ html, body {
 /* ---------- 覆盖层 ---------- */
 .overlay {
   position:fixed; inset:0; z-index:10; display:flex; align-items:center; justify-content:center;
-  background:rgba(6,4,12,.82); backdrop-filter:blur(2px);
+  background:radial-gradient(ellipse at 50% 38%, rgba(24,16,44,.78), rgba(4,2,10,.90));
+  backdrop-filter:blur(4px);
   padding:calc(env(safe-area-inset-top,0px) + 10px) 10px calc(env(safe-area-inset-bottom,0px) + 10px);
 }
 .panel { width:100%; max-width:420px; max-height:100%; overflow-y:auto; text-align:center; padding:10px 4px; }
@@ -747,3 +748,63 @@ h2 { font-size:24px; font-weight:900; color:#fff; margin-bottom:14px; }
 .stat-icon { font-size:20px; flex-shrink:0; }
 .stat-label { font-size:14px; color:#cfc6ee; flex:1; }
 .stat-value { font-size:16px; font-weight:800; color:#ffd866; flex-shrink:0; }
+
+/* ===================== 画质提升：UI 皮肤打磨 ===================== */
+
+/* 主标题：金色渐变字 */
+.title {
+  background:linear-gradient(180deg, #fff2c0 0%, #ffd866 45%, #e09a2a 100%);
+  -webkit-background-clip:text; background-clip:text;
+  -webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 14px rgba(255,190,60,.4)) drop-shadow(0 3px 0 rgba(107,68,0,.8));
+  text-shadow:none;
+}
+
+/* 卡片质感：过渡 + 顶部高光 + 桌面悬浮反馈 */
+.card, .scard, .stagecard, .spellcard, .menubtn, .bigbtn, .iconbtn {
+  transition:transform .12s ease, border-color .15s ease, box-shadow .2s ease;
+}
+.card { position:relative; overflow:hidden; box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 3px 8px rgba(0,0,0,.35); }
+@media (hover:hover) {
+  .card:hover { transform:translateY(-2px); border-color:#8d7fff; box-shadow:inset 0 1px 0 rgba(255,255,255,.09), 0 6px 16px rgba(0,0,0,.5), 0 0 12px rgba(141,127,255,.25); }
+  .card.gold:hover, .card.rarity-legendary:hover { box-shadow:inset 0 1px 0 rgba(255,255,255,.09), 0 6px 16px rgba(0,0,0,.5), 0 0 18px rgba(255,200,80,.45); }
+  .menubtn:hover, .bigbtn:hover { border-color:#8d7fff; }
+  .stagecard:hover:not(.locked):not(.gated), .scard:hover:not(.locked):not(.gated), .spellcard:hover:not(.gated) { transform:translateY(-2px); border-color:#8d7fff; }
+}
+
+/* 高稀有卡片：流光扫过 */
+.card.gold::after, .card.rarity-epic::after, .card.rarity-legendary::after, .card.evocard::after, .card.unioncard::after {
+  content:''; position:absolute; top:0; bottom:0; left:-70%; width:45%;
+  background:linear-gradient(105deg, transparent, rgba(255,255,255,.14), transparent);
+  transform:skewX(-18deg); pointer-events:none;
+  animation:cardsheen 3.2s ease-in-out infinite;
+}
+.card.rarity-legendary::after, .card.unioncard::after { animation-duration:2.2s; background:linear-gradient(105deg, transparent, rgba(255,235,180,.2), transparent); }
+@keyframes cardsheen {
+  0%, 55% { left:-70%; }
+  85%, 100% { left:130%; }
+}
+
+/* 面板滚动条 */
+.panel::-webkit-scrollbar { width:6px; }
+.panel::-webkit-scrollbar-track { background:transparent; }
+.panel::-webkit-scrollbar-thumb { background:#3c3560; border-radius:3px; }
+.panel::-webkit-scrollbar-thumb:hover { background:#554d7d; }
+
+/* HUD 细节：计时器呼吸光、经验条流光 */
+#timer { text-shadow:0 2px 3px #000, 0 0 12px rgba(255,255,255,.18); }
+#xpfill {
+  background:linear-gradient(90deg,#3aa0ff,#6ee7ff 60%,#b5f3ff);
+  box-shadow:0 0 8px rgba(110,231,255,.5);
+  position:relative; overflow:hidden;
+}
+#xpfill::after {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(105deg, transparent 30%, rgba(255,255,255,.25) 50%, transparent 70%);
+  background-size:200% 100%;
+  animation:xpsheen 2.4s linear infinite;
+}
+@keyframes xpsheen { from { background-position:200% 0; } to { background-position:-100% 0; } }
+
+/* 图标按钮玻璃质感 */
+.iconbtn { backdrop-filter:blur(3px); box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 2px 6px rgba(0,0,0,.4); }

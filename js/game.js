@@ -7020,25 +7020,28 @@ function drawCachedFloatingText(txt, x, y, color, size) {
   ctx.drawImage(cached.img, (x - cached.w / 2) | 0, (y - cached.baseline) | 0, cached.w, cached.h);
 }
 
-function drawSpriteCache(cached, x, y, flip, alpha) {
+// sy：纵向挤压拉伸（脚底锚定），用于走路弹跳/受击压扁/呼吸感
+function drawSpriteCache(cached, x, y, flip, alpha, sy = 1) {
   const ix = x | 0, iy = y | 0;
   if (alpha < 1) ctx.globalAlpha = alpha;
+  const h = sy === 1 ? cached.h : cached.h * sy;
+  const dy = sy === 1 ? (cached.dy | 0) : ((cached.dy + cached.h - h) | 0);
   if (flip) {
     ctx.save();
     ctx.translate(ix, iy);
     ctx.scale(-1, 1);
-    ctx.drawImage(cached.img, cached.dx | 0, cached.dy | 0, cached.w, cached.h);
+    ctx.drawImage(cached.img, cached.dx | 0, dy, cached.w, h);
     ctx.restore();
   } else {
-    ctx.drawImage(cached.img, (ix + cached.dx) | 0, (iy + cached.dy) | 0, cached.w, cached.h);
+    ctx.drawImage(cached.img, (ix + cached.dx) | 0, iy + dy, cached.w, h);
   }
   if (alpha < 1) ctx.globalAlpha = 1;
 }
 
-function drawSprite(name, x, y, scale = 1, flip = false, alpha = 1, white = false) {
+function drawSprite(name, x, y, scale = 1, flip = false, alpha = 1, white = false, sy = 1) {
   const cached = buildSpriteSizeCache(name, scale, white ? 'white' : 'normal');
   if (!cached) return;
-  drawSpriteCache(cached, x, y, flip, alpha);
+  drawSpriteCache(cached, x, y, flip, alpha, sy);
 }
 // 友方绘制：带荧绿描边，和敌人一眼区分
 function drawAlly(name, x, y, scale = 1, flip = false, alpha = 1) {
@@ -7046,23 +7049,27 @@ function drawAlly(name, x, y, scale = 1, flip = false, alpha = 1) {
   const img = buildSpriteSizeCache(name, scale, 'normal');
   if (!img) return;
   const outline = buildSpriteSizeCache(name, scale, 'outline');
+  // 轻微呼吸（相位取 x 坐标，避免全场同步呼吸）
+  const sy = 1 + Math.sin(G.time * 3 + x * 0.08) * 0.035;
   if (flip) {
     ctx.save();
     const ix = x | 0, iy = y | 0;
     ctx.translate(ix, iy);
     ctx.scale(-1, 1);
     if (outline) {
+      const oh = outline.h * sy;
       ctx.globalAlpha = alpha * 0.8;
-      ctx.drawImage(outline.img, outline.dx | 0, outline.dy | 0, outline.w, outline.h);
+      ctx.drawImage(outline.img, outline.dx | 0, (outline.dy + outline.h - oh) | 0, outline.w, oh);
     }
+    const ih = img.h * sy;
     ctx.globalAlpha = alpha;
-    ctx.drawImage(img.img, img.dx | 0, img.dy | 0, img.w, img.h);
+    ctx.drawImage(img.img, img.dx | 0, (img.dy + img.h - ih) | 0, img.w, ih);
     ctx.restore();
     ctx.globalAlpha = 1;
     return;
   }
-  if (outline) drawSpriteCache(outline, x, y, false, alpha * 0.8);
-  drawSpriteCache(img, x, y, false, alpha);
+  if (outline) drawSpriteCache(outline, x, y, false, alpha * 0.8, sy);
+  drawSpriteCache(img, x, y, false, alpha, sy);
   // P5.6 彩蛋2：彩虹描边效果（作弊码激活后一局生效）
   if (G.rainbowFx) {
     const hue = (G.time * 120 + (x + y) * 0.5) % 360;
@@ -7122,15 +7129,199 @@ function shadow(x, y, r) {
   ctx.drawImage(ShadowTex, (x - r) | 0, (y + 3 - r * 0.45) | 0, r * 2, r * 0.9);
 }
 
+// ===================== 画质增强：柔光/装饰/光照/暗角 =====================
+// 坐标确定性哈希（地面变体与装饰物摆放，不随帧变化）
+function tileHash(i, j) {
+  let h = Math.imul(i, 374761393) + Math.imul(j, 668265263) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return (h ^ (h >>> 16)) >>> 0;
+}
+
+// 预烘焙径向柔光贴图（按颜色缓存），代替实心圆光晕，观感更柔性能更好
+const GlowTexCache = Object.create(null);
+function glowTex(rgb) {
+  let t = GlowTexCache[rgb];
+  if (t) return t;
+  const S = 96;
+  const c = document.createElement('canvas');
+  c.width = S; c.height = S;
+  const x = c.getContext('2d');
+  const g = x.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+  g.addColorStop(0, `rgba(${rgb},0.85)`);
+  g.addColorStop(0.35, `rgba(${rgb},0.38)`);
+  g.addColorStop(1, `rgba(${rgb},0)`);
+  x.fillStyle = g;
+  x.fillRect(0, 0, S, S);
+  t = GlowTexCache[rgb] = c;
+  return t;
+}
+// 柔光绘制：rgb 形如 '255,216,102'，alpha 控制整体强度
+function glow(x, y, r, rgb, alpha = 1) {
+  const t = glowTex(rgb);
+  const prev = ctx.globalCompositeOperation;
+  ctx.globalCompositeOperation = 'lighter';
+  if (alpha < 1) ctx.globalAlpha = alpha;
+  ctx.drawImage(t, (x - r) | 0, (y - r) | 0, r * 2, r * 2);
+  if (alpha < 1) ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = prev;
+}
+
+// 地面装饰物层：按 64px 网格哈希摆放主题小物件（草/花/石/蘑菇/骨/水晶）
+function drawGroundDecor(cx, cy, hw, hh) {
+  if (!DecorSprites || !DecorSprites.length) return;
+  if (G.perf.stage >= 3) return;
+  const C = 64;
+  const x0 = Math.floor((cx - hw) / C), x1 = Math.floor((cx + hw) / C);
+  const y0 = Math.floor((cy - hh) / C), y1 = Math.floor((cy + hh) / C);
+  const n = DecorSprites.length;
+  for (let i = x0; i <= x1; i++) for (let j = y0; j <= y1; j++) {
+    const h = tileHash(i * 3 + 17, j * 5 + 31);
+    if ((h & 7) > 2) continue;
+    const spr = DecorSprites[(h >>> 4) % n];
+    const ox = 8 + ((h >>> 8) % 48), oy = 8 + ((h >>> 16) % 48);
+    ctx.drawImage(spr, i * C + ox, j * C + oy);
+  }
+}
+
+// 暗角贴图（随尺寸重建）
+let VignetteTex = null, VignetteW = 0, VignetteH = 0;
+function drawVignette() {
+  if (!VignetteTex || VignetteW !== VW || VignetteH !== VH) {
+    VignetteW = VW; VignetteH = VH;
+    const c = document.createElement('canvas');
+    const s = 0.25;
+    c.width = Math.max(2, (VW * s) | 0); c.height = Math.max(2, (VH * s) | 0);
+    const x = c.getContext('2d');
+    const g = x.createRadialGradient(c.width / 2, c.height / 2, Math.min(c.width, c.height) * 0.50,
+      c.width / 2, c.height / 2, Math.max(c.width, c.height) * 0.74);
+    g.addColorStop(0, 'rgba(0,0,0,0)');
+    g.addColorStop(1, 'rgba(0,0,0,0.30)');
+    x.fillStyle = g;
+    x.fillRect(0, 0, c.width, c.height);
+    VignetteTex = c;
+  }
+  const smooth = ctx.imageSmoothingEnabled;
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(VignetteTex, 0, 0, VW, VH);
+  ctx.imageSmoothingEnabled = smooth;
+}
+
+// 光洞贴图：径向白->透明，配合 destination-out 在黑暗层上挖光圈
+let LightHoleTex = null;
+function lightHoleTex() {
+  if (LightHoleTex) return LightHoleTex;
+  const S = 128;
+  const c = document.createElement('canvas');
+  c.width = S; c.height = S;
+  const x = c.getContext('2d');
+  const g = x.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+  g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(0.5, 'rgba(255,255,255,0.7)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = g;
+  x.fillRect(0, 0, S, S);
+  LightHoleTex = c;
+  return c;
+}
+
+// 动态光照层：全场压暗 + 光源处挖洞，局内随时间渐进入夜
+let LightCanvas = null, LightCtx = null;
+const LIGHT_SCALE = 0.25; // 低分辨率光照层，放大绘制自然形成柔边
+function atmosphereDarkness() {
+  const T = GroundTheme || {};
+  const base = T.nightBase || 0.10, gain = T.nightGain || 0.15;
+  const k = Math.min(1, (G.time || 0) / 720); // 12 分钟渐进入夜
+  return Math.min(0.4, base + gain * k);
+}
+function renderAtmosphere() {
+  const T = GroundTheme || {};
+  const stage = G.perf.stage || 0;
+  // 主题色调层（soft-light 全屏一笔，低端档跳过）
+  if (stage < 2 && T.grade) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'soft-light';
+    ctx.globalAlpha = 0.22;
+    ctx.fillStyle = T.grade;
+    ctx.fillRect(0, 0, VW, VH);
+    ctx.restore();
+  }
+  // 光照层（最低档只保留暗角）
+  if (stage < 3) {
+    const lw = Math.max(2, (VW * LIGHT_SCALE) | 0), lh = Math.max(2, (VH * LIGHT_SCALE) | 0);
+    if (!LightCanvas || LightCanvas.width !== lw || LightCanvas.height !== lh) {
+      LightCanvas = document.createElement('canvas');
+      LightCanvas.width = lw; LightCanvas.height = lh;
+      LightCtx = LightCanvas.getContext('2d');
+    }
+    const lx = LightCtx;
+    const dark = atmosphereDarkness();
+    lx.globalCompositeOperation = 'source-over';
+    lx.globalAlpha = 1;
+    lx.clearRect(0, 0, lw, lh);
+    lx.fillStyle = T.night || '#04081a';
+    lx.globalAlpha = dark;
+    lx.fillRect(0, 0, lw, lh);
+    lx.globalAlpha = 1;
+    // 挖光洞：世界坐标 -> 光照层坐标
+    lx.globalCompositeOperation = 'destination-out';
+    const z = G.camera.zoom, ccx = G.camera.x, ccy = G.camera.y;
+    const hole = lightHoleTex();
+    const s = LIGHT_SCALE;
+    const punch = (wx, wy, wr, strength) => {
+      const px = ((wx - ccx) * z + VW / 2) * s, py = ((wy - ccy) * z + VH / 2) * s;
+      const pr = wr * z * s;
+      if (px < -pr || px > lw + pr || py < -pr || py > lh + pr) return;
+      if (strength !== undefined && strength < 1) lx.globalAlpha = strength;
+      lx.drawImage(hole, px - pr, py - pr, pr * 2, pr * 2);
+      if (strength !== undefined && strength < 1) lx.globalAlpha = 1;
+    };
+    const p = G.player;
+    if (p) punch(p.x, p.y, 130 + Math.sin(G.time * 1.7) * 4);
+    if (G.terrains) for (const t of G.terrains) {
+      if (t.type === 'lava') punch(t.x, t.y, t.r * 2.0, 0.9);
+      else if (t.type === 'portal' || t.type === 'voidrift') punch(t.x, t.y, t.r * 1.8, 0.7);
+    }
+    const maxSmall = stage >= 2 ? 12 : 40;
+    let n = 0;
+    if (G.flames) for (const f of G.flames) { if (n++ > maxSmall) break; punch(f.x, f.y, 26, 0.55); }
+    if (n <= maxSmall && G.projectiles) for (const pr of G.projectiles) {
+      if (pr.kind === 'frost' || pr.kind === 'rock') continue;
+      if (n++ > maxSmall) break;
+      punch(pr.x, pr.y, 20, 0.45);
+    }
+    if (G.effects) for (const fx of G.effects) {
+      if (fx.type === 'boom') punch(fx.x, fx.y, fx.r * 1.6, 0.9);
+      else if (fx.type === 'bolt' || fx.type === 'holy' || fx.type === 'pillar') punch(fx.x, fx.y, 60, 0.8);
+    }
+    if (G.items) for (const it of G.items) {
+      if (it.type === 'chest' || it.type === 'shrine' || it.type === 'cursedshrine') punch(it.x, it.y, 34, 0.5);
+    }
+    if (G.merchant) punch(G.merchant.x, G.merchant.y, 44, 0.6);
+    lx.globalCompositeOperation = 'source-over';
+    const smooth = ctx.imageSmoothingEnabled;
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(LightCanvas, 0, 0, VW, VH);
+    // 玩家暖色光池：低透明度加色，营造"提灯赶路"氛围（随入夜渐强）
+    if (p) {
+      const px = (p.x - ccx) * z + VW / 2, py = (p.y - ccy) * z + VH / 2;
+      const pr = 150 * z;
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 0.05 + dark * 0.18;
+      ctx.drawImage(glowTex('255,190,110'), px - pr, py - pr, pr * 2, pr * 2);
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+    }
+    ctx.imageSmoothingEnabled = smooth;
+  }
+  drawVignette();
+}
+
 // P4.1 死神程序化绘制：镰刀 + 斗篷剪影 + 发光描边
 function drawReaper(rp) {
   const x = rp.x, y = rp.y + Math.sin(rp.bob) * 2;
   const r = rp.r;
   // 发光底
-  ctx.save();
-  ctx.globalCompositeOperation = 'lighter';
-  blob(x, y, r + 8, 'rgba(180,60,200,0.12)');
-  ctx.restore();
+  glow(x, y, r + 12, '180,60,200', 0.5);
   shadow(x, y, r * 0.9);
   // 斗篷剪影：深紫色椭圆 + 底部波浪
   ctx.fillStyle = '#3a1a4a';
@@ -7180,6 +7371,7 @@ function renderTerrain() {
     const r = t.r, tt = G.time + t.bob;
     if (t.type === 'lava') {
       const pulse = 0.85 + Math.sin(tt * 3) * 0.15;
+      glow(t.x, t.y, r * 1.5, '255,110,30', 0.35 * pulse);
       blob(t.x, t.y, r, `rgba(180,50,20,${0.5 * pulse})`);
       blob(t.x, t.y, r * 0.72, `rgba(255,110,40,${0.55 * pulse})`);
       blob(t.x, t.y, r * 0.4, `rgba(255,180,60,${0.45 * pulse})`);
@@ -7308,18 +7500,25 @@ function renderFrame(alpha = 1) {
   const cx = G.camera.x + sx, cy = G.camera.y + sy;
   ctx.setTransform(DPR * z, 0, 0, DPR * z, DPR * (VW / 2 - cx * z), DPR * (VH / 2 - cy * z));
 
-  // 地面
+  // 地面（坐标哈希挑选变体贴图，打破平铺重复感）
   if (GroundTile) {
     const T = 160;
     const hw = VW / z / 2, hh = VH / z / 2;
     const x0 = Math.floor((cx - hw) / T), x1 = Math.floor((cx + hw) / T);
     const y0 = Math.floor((cy - hh) / T), y1 = Math.floor((cy + hh) / T);
+    const nv = GroundTiles.length || 1;
     for (let i = x0; i <= x1; i++) for (let j = y0; j <= y1; j++) {
-      ctx.drawImage(GroundTile, i * T, j * T);
+      ctx.drawImage(GroundTiles[tileHash(i, j) % nv] || GroundTile, i * T, j * T);
     }
+    drawGroundDecor(cx, cy, hw, hh);
   }
 
-  if (G.state === 'menu') { drawJoystick(); return; }
+  if (G.state === 'menu') {
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    drawVignette();
+    drawJoystick();
+    return;
+  }
 
   const p = G.player;
 
@@ -7352,12 +7551,12 @@ function renderFrame(alpha = 1) {
   for (const it of G.items) {
     const bobY = Math.sin(G.time * 4 + it.bob) * 2;
     const isShrine = it.type === 'shrine' || it.type === 'cursedshrine';
-    if (it.type === 'chest') blob(it.x, it.y, 12, 'rgba(255,216,102,0.18)');
-    else if (it.type === 'shrine') blob(it.x, it.y, 14 + Math.sin(G.time * 3) * 2, 'rgba(110,231,255,0.16)');
-    else if (it.type === 'cursedshrine') blob(it.x, it.y, 14 + Math.sin(G.time * 3) * 2, 'rgba(255,95,160,0.18)');
+    if (it.type === 'chest') glow(it.x, it.y, 16, '255,216,102', 0.4);
+    else if (it.type === 'shrine') glow(it.x, it.y, 18 + Math.sin(G.time * 3) * 2, '110,231,255', 0.4);
+    else if (it.type === 'cursedshrine') glow(it.x, it.y, 18 + Math.sin(G.time * 3) * 2, '255,95,160', 0.4);
     else if (it.type === 'union_token') {
       // 合体符：金色发光宝石
-      blob(it.x, it.y, 14 + Math.sin(G.time * 4) * 2, 'rgba(255,216,102,0.2)');
+      glow(it.x, it.y, 18 + Math.sin(G.time * 4) * 2, '255,216,102', 0.45);
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
       blob(it.x, it.y, 6, 'rgba(255,216,102,0.4)');
@@ -7367,7 +7566,7 @@ function renderFrame(alpha = 1) {
     }
     else if (it.type === 'soulmark') {
       // 魂印：紫色发光印记
-      blob(it.x, it.y, 14 + Math.sin(G.time * 4) * 2, 'rgba(176,138,255,0.22)');
+      glow(it.x, it.y, 18 + Math.sin(G.time * 4) * 2, '176,138,255', 0.45);
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
       blob(it.x, it.y, 6, 'rgba(176,138,255,0.4)');
@@ -7377,7 +7576,7 @@ function renderFrame(alpha = 1) {
     }
     else if (it.type === 'goldeneggs') {
       // P5.1 金蛋：金色发光蛋形
-      blob(it.x, it.y, 16 + Math.sin(G.time * 5) * 3, 'rgba(255,216,102,0.25)');
+      glow(it.x, it.y, 20 + Math.sin(G.time * 5) * 3, '255,216,102', 0.5);
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
       blob(it.x, it.y, 8, 'rgba(255,200,80,0.5)');
@@ -7402,7 +7601,7 @@ function renderFrame(alpha = 1) {
   if (G.tameSpirit) {
     const ts = G.tameSpirit;
     const tbob = Math.sin(G.time * 2.5 + ts.bob) * 2.5;
-    blob(ts.x, ts.y, 16 + Math.sin(G.time * 2) * 3, 'rgba(180,160,255,0.14)');
+    glow(ts.x, ts.y, 20 + Math.sin(G.time * 2) * 3, '180,160,255', 0.4);
     ctx.save();
     ctx.globalAlpha = 0.55 + Math.sin(G.time * 3) * 0.15;
     drawAlly(ts.key, ts.x, ts.y + tbob, 1, false);
@@ -7418,7 +7617,7 @@ function renderFrame(alpha = 1) {
     for (const ch of G.ancientChests) {
       if (ch.opened) continue;
       const cbob = Math.sin(G.time * 3 + ch.bob) * 2;
-      blob(ch.x, ch.y, 18 + Math.sin(G.time * 2) * 3, 'rgba(180,140,255,0.16)');
+      glow(ch.x, ch.y, 24 + Math.sin(G.time * 2) * 3, '180,140,255', 0.4);
       shadow(ch.x, ch.y, 10);
       drawSprite('chest', ch.x, ch.y + cbob, 1.3);
       ctx.strokeStyle = 'rgba(200,160,255,0.6)'; ctx.lineWidth = 1.5;
@@ -7435,7 +7634,7 @@ function renderFrame(alpha = 1) {
     const m = G.merchant;
     const mbob = Math.sin(G.time * 3 + m.bob) * 1.5;
     // 光晕（吸引玩家靠近）
-    blob(m.x, m.y, 16 + Math.sin(G.time * 2.5) * 2, 'rgba(255,216,102,0.16)');
+    glow(m.x, m.y, 22 + Math.sin(G.time * 2.5) * 2, '255,216,102', 0.4);
     shadow(m.x, m.y, 7);
     drawSprite('merchant', m.x, m.y + mbob, 1);
     // 头顶金币标记
@@ -7501,7 +7700,11 @@ function renderFrame(alpha = 1) {
     if (e.boss && e.enraged) blob(e.x, e.y, e.r + 4, 'rgba(255,40,20,0.2)');
     const sc = e.mini ? 2.2 : e.elite ? 1.5 : 1;
     const al = e.ghost ? 0.75 : 1;
-    drawSprite(e.def.sprite, e.x + jx, e.y + Math.sin(e.bob) * 1.2, sc, e.face < 0, al, e.jit > 0.05);
+    // 程序化动画：受击压扁 / Boss呼吸 / 小怪走路弹跳
+    const esy = e.jit > 0.05 ? 0.86
+      : (e.boss || e.mini) ? 1 + Math.sin(G.time * 2.2 + e.bob) * 0.035
+      : 1 + Math.sin(e.bob * 2) * 0.05;
+    drawSprite(e.def.sprite, e.x + jx, e.y + Math.sin(e.bob) * 1.2, sc, e.face < 0, al, e.jit > 0.05, esy);
     // P4.5 护甲轴：有护甲的敌人画淡蓝描边示意
     if (e.armor > 0) {
       ctx.strokeStyle = `rgba(150,200,255,${0.4 + e.armor * 0.8})`;
@@ -7616,7 +7819,9 @@ function renderFrame(alpha = 1) {
   // 玩家（受击时闪烁）
   if (!(p.iframes > 0 && ((G.time * 12) | 0) % 2 === 0)) {
     shadow(p.x, p.y, 6);
-    drawSprite('player', p.x, p.y + (p.moving ? Math.sin(G.time * 12) * 1 : 0), 1, p.face < 0);
+    // 移动时步伐弹跳，静止时轻微呼吸
+    const psy = p.moving ? 1 + Math.sin(G.time * 12) * 0.06 : 1 + Math.sin(G.time * 2) * 0.02;
+    drawSprite('player', p.x, p.y + (p.moving ? Math.sin(G.time * 12) * 1 : 0), 1, p.face < 0, 1, false, psy);
   }
   // 玩家血条
   ctx.fillStyle = '#300';
@@ -7646,18 +7851,22 @@ function renderFrame(alpha = 1) {
       blob(pr.x, pr.y, 4, '#bfe6ff');
       blob(pr.x, pr.y, 2.5, '#dff5ff');
     } else {
+      if (!G.perf.reduceParticles) glow(pr.x, pr.y, 9, '255,140,26', 0.5);
       blob(pr.x, pr.y, 3.5, '#ff8c1a');
       blob(pr.x, pr.y, 2, '#ffd23f');
     }
   }
   // 敌方弹丸
   for (const pr of G.eprojectiles) {
-    blob(pr.x, pr.y, pr.r + 1.5, 'rgba(180,60,200,0.35)');
+    if (!G.perf.reduceParticles) glow(pr.x, pr.y, pr.r + 6, '200,80,220', 0.5);
+    else blob(pr.x, pr.y, pr.r + 1.5, 'rgba(180,60,200,0.35)');
     blob(pr.x, pr.y, pr.r, '#c84ad0');
     blob(pr.x, pr.y, pr.r * 0.5, '#ffd0ff');
   }
   for (const f of G.flames) {
-    blob(f.x, f.y, 4.5 * (f.t / f.ttl) + 1.5, `rgba(255,${120 + (135 * f.t / f.ttl) | 0},40,${0.8 * f.t / f.ttl})`);
+    const fk = f.t / f.ttl;
+    if (!G.perf.reduceParticles) glow(f.x, f.y, 10 * fk + 3, '255,120,30', 0.45 * fk);
+    blob(f.x, f.y, 4.5 * fk + 1.5, `rgba(255,${120 + (135 * fk) | 0},40,${0.8 * fk})`);
   }
 
   // 特效
@@ -7692,7 +7901,14 @@ function renderFrame(alpha = 1) {
       ctx.arc(fx.x, fx.y, 8, fx.a - 0.7, fx.a + 0.7);
       ctx.stroke();
     } else if (fx.type === 'boom') {
-      blob(fx.x, fx.y, fx.r * (1 - k), `rgba(255,140,26,${k * 0.5})`);
+      // 爆炸：柔光火球 + 扩散冲击波环 + 升腾烟尘
+      const er = fx.r * (1 - k);
+      glow(fx.x, fx.y, fx.r * 0.9 * (0.6 + k * 0.4), '255,140,40', k * 0.8);
+      blob(fx.x, fx.y, er * 0.55, `rgba(255,220,140,${k * 0.7})`);
+      ctx.strokeStyle = `rgba(255,190,90,${k * 0.8})`;
+      ctx.lineWidth = 1.5 + k * 1.5;
+      ctx.beginPath(); ctx.arc(fx.x, fx.y, er, 0, Math.PI * 2); ctx.stroke();
+      blob(fx.x, fx.y - (1 - k) * fx.r * 0.5, fx.r * 0.3 * (1.2 - k), `rgba(70,60,58,${k * 0.35})`);
     } else if (fx.type === 'freeze') {
       ctx.strokeStyle = `rgba(160,220,255,${k})`;
       ctx.lineWidth = 3;
@@ -7744,7 +7960,10 @@ function renderFrame(alpha = 1) {
     } else if (fx.type === 'soul') {
       blob(fx.x, fx.y - (1 - k) * 16, 2.5, `rgba(190,140,255,${k * 0.8})`);
     } else if (fx.type === 'holy') {
-      blob(fx.x, fx.y, 60 * (1 - k) + 10, `rgba(255,246,200,${k * 0.5})`);
+      glow(fx.x, fx.y, 60 * (1 - k) + 10, '255,240,180', k * 0.7);
+      ctx.strokeStyle = `rgba(255,246,200,${k * 0.5})`;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(fx.x, fx.y, (60 * (1 - k) + 10) * 0.8, 0, Math.PI * 2); ctx.stroke();
     } else if (fx.type === 'quake') {
       ctx.strokeStyle = `rgba(180,150,110,${k})`;
       ctx.lineWidth = 3;
@@ -7789,6 +8008,8 @@ function renderFrame(alpha = 1) {
 
   // 屏幕空间 UI
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  // 氛围后处理：主题色调 + 动态光照层 + 暗角（在世界层之上、HUD 指示之下）
+  renderAtmosphere();
   // P4.3 深渊远古宝匣：屏幕边缘箭头指向最近的未开宝匣
   if (G.ancientChests && G.ancientChests.length) {
     const unopened = G.ancientChests.filter(ch => !ch.opened);

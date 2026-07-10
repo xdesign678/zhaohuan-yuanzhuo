@@ -1822,26 +1822,39 @@ function spriteURL(name, px) {
 }
 
 // 地面贴图：按关卡主题生成（吸血鬼幸存者风格的暗色平铺地面）
+// night/nightBase/nightGain：光照层暗度参数；grade：全屏色调（soft-light 叠加）
 const GROUND_THEMES = {
-  forest: { bg:'#11160d', base:'#222e1b', spots:['#1d2817','#283621'], blades:'#33452a', dots:['#cfd0a8','#a8c8d8'], stem:'#3a4a2e' },
-  lava:   { bg:'#160c09', base:'#2e1b14', spots:['#241310','#3a2218'], blades:'#4a2c1e', dots:['#ff9040','#ffd23f'], stem:'#552e1a' },
-  ice:    { bg:'#0a0f17', base:'#1b2433', spots:['#141c29','#222e42'], blades:'#2e4055', dots:['#dff2ff','#9fd8ff'], stem:'#3a4a60' },
-  swamp:  { bg:'#0a120a', base:'#18241a', spots:['#122016','#1e3024'], blades:'#2e4a30', dots:['#9aff5a','#c8d86a'], stem:'#3a5a2e' },
-  desert: { bg:'#171008', base:'#2e2412', spots:['#241c0e','#3a2e18'], blades:'#4a3a1e', dots:['#ffd23f','#e0b860'], stem:'#5a4424' },
-  void:   { bg:'#0c0814', base:'#1a1230', spots:['#140c24','#241840'], blades:'#3a2a55', dots:['#ff6ee7','#9f6eff'], stem:'#4a2e70' },
+  forest: { bg:'#11160d', base:'#222e1b', spots:['#1d2817','#283621'], blades:'#33452a', dots:['#cfd0a8','#a8c8d8'], stem:'#3a4a2e',
+            night:'#040a14', nightBase:0.08, nightGain:0.16, grade:'#8fcf7a' },
+  lava:   { bg:'#160c09', base:'#2e1b14', spots:['#241310','#3a2218'], blades:'#4a2c1e', dots:['#ff9040','#ffd23f'], stem:'#552e1a',
+            night:'#140502', nightBase:0.10, nightGain:0.12, grade:'#ffa060' },
+  ice:    { bg:'#0a0f17', base:'#1b2433', spots:['#141c29','#222e42'], blades:'#2e4055', dots:['#dff2ff','#9fd8ff'], stem:'#3a4a60',
+            night:'#020814', nightBase:0.09, nightGain:0.15, grade:'#8fb8ff' },
+  swamp:  { bg:'#0a120a', base:'#18241a', spots:['#122016','#1e3024'], blades:'#2e4a30', dots:['#9aff5a','#c8d86a'], stem:'#3a5a2e',
+            night:'#020c06', nightBase:0.10, nightGain:0.15, grade:'#90d888' },
+  desert: { bg:'#171008', base:'#2e2412', spots:['#241c0e','#3a2e18'], blades:'#4a3a1e', dots:['#ffd23f','#e0b860'], stem:'#5a4424',
+            night:'#100a02', nightBase:0.06, nightGain:0.13, grade:'#ffd898' },
+  void:   { bg:'#0c0814', base:'#1a1230', spots:['#140c24','#241840'], blades:'#3a2a55', dots:['#ff6ee7','#9f6eff'], stem:'#4a2e70',
+            night:'#060210', nightBase:0.14, nightGain:0.14, grade:'#bf9aff' },
 };
 let GroundTile = null;
+let GroundTiles = [];
 let GroundBg = '#11160d';
-function buildGround(theme = 'forest') {
-  const T = GROUND_THEMES[theme] || GROUND_THEMES.forest;
-  GroundBg = T.bg;
+let GroundTheme = GROUND_THEMES.forest;
+let DecorSprites = [];
+function buildGroundVariant(T, seed0, tone) {
   const S = 160;
   const c = document.createElement('canvas');
   c.width = S; c.height = S;
   const x = c.getContext('2d');
   x.fillStyle = T.base;
   x.fillRect(0, 0, S, S);
-  let seed = 12345;
+  // 变体明暗微差：打破大面积平铺的重复感
+  if (tone) {
+    x.fillStyle = tone;
+    x.fillRect(0, 0, S, S);
+  }
+  let seed = seed0;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   for (let i = 0; i < 130; i++) {
     x.fillStyle = T.spots[rnd() < 0.5 ? 0 : 1];
@@ -1860,5 +1873,78 @@ function buildGround(theme = 'forest') {
     x.fillStyle = T.stem;
     x.fillRect(px, py + 2, 1, 2);
   }
-  GroundTile = c;
+  return c;
+}
+// 主题装饰物小精灵：草丛/花/石堆/蘑菇/白骨/水晶（不参与碰撞，纯点缀）
+function buildDecorSprites(T) {
+  const out = [];
+  const mk = (w, h, draw) => {
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    draw(c.getContext('2d'));
+    out.push(c);
+  };
+  // 草丛
+  mk(9, 7, x => {
+    x.fillStyle = T.blades;
+    x.fillRect(1, 2, 1, 5); x.fillRect(3, 0, 1, 7); x.fillRect(5, 1, 1, 6); x.fillRect(7, 3, 1, 4);
+    x.fillStyle = T.stem;
+    x.fillRect(2, 4, 1, 3); x.fillRect(6, 4, 1, 3);
+  });
+  // 小花两朵
+  mk(10, 8, x => {
+    x.fillStyle = T.stem;
+    x.fillRect(2, 4, 1, 4); x.fillRect(7, 3, 1, 5);
+    x.fillStyle = T.dots[0];
+    x.fillRect(1, 2, 3, 2);
+    x.fillStyle = T.dots[1];
+    x.fillRect(6, 1, 3, 2);
+  });
+  // 石堆
+  mk(10, 6, x => {
+    x.fillStyle = '#565662';
+    x.fillRect(1, 2, 4, 4); x.fillRect(5, 3, 4, 3);
+    x.fillStyle = '#6e6e7c';
+    x.fillRect(2, 2, 2, 2); x.fillRect(6, 3, 2, 1);
+    x.fillStyle = '#3c3c48';
+    x.fillRect(1, 5, 8, 1);
+  });
+  // 发光蘑菇（帽色取主题亮点色）
+  mk(7, 8, x => {
+    x.fillStyle = T.stem;
+    x.fillRect(3, 4, 1, 4);
+    x.fillStyle = T.dots[1];
+    x.fillRect(1, 2, 5, 2); x.fillRect(2, 1, 3, 1);
+    x.fillStyle = 'rgba(255,255,255,0.7)';
+    x.fillRect(2, 2, 1, 1);
+  });
+  // 白骨
+  mk(10, 5, x => {
+    x.fillStyle = '#c8c8ba';
+    x.fillRect(1, 2, 8, 1);
+    x.fillRect(0, 1, 2, 3); x.fillRect(8, 1, 2, 3);
+  });
+  // 水晶簇
+  mk(8, 8, x => {
+    x.fillStyle = T.dots[1];
+    x.fillRect(2, 1, 2, 6); x.fillRect(5, 3, 2, 4);
+    x.fillStyle = 'rgba(255,255,255,0.65)';
+    x.fillRect(2, 1, 1, 3); x.fillRect(5, 3, 1, 2);
+    x.fillStyle = T.stem;
+    x.fillRect(1, 6, 7, 1);
+  });
+  return out;
+}
+function buildGround(theme = 'forest') {
+  const T = GROUND_THEMES[theme] || GROUND_THEMES.forest;
+  GroundBg = T.bg;
+  GroundTheme = T;
+  GroundTiles = [
+    buildGroundVariant(T, 12345, null),
+    buildGroundVariant(T, 67891, 'rgba(0,0,0,0.04)'),
+    buildGroundVariant(T, 24680, 'rgba(255,255,255,0.015)'),
+    buildGroundVariant(T, 13579, 'rgba(0,0,0,0.07)'),
+  ];
+  GroundTile = GroundTiles[0];
+  DecorSprites = buildDecorSprites(T);
 }
