@@ -7290,8 +7290,9 @@ function renderAtmosphere() {
       punch(pr.x, pr.y, 20, 0.45);
     }
     if (G.effects) for (const fx of G.effects) {
-      if (fx.type === 'boom') punch(fx.x, fx.y, fx.r * 1.6, 0.9);
-      else if (fx.type === 'bolt' || fx.type === 'holy' || fx.type === 'pillar') punch(fx.x, fx.y, 60, 0.8);
+      if (n > maxSmall) break;
+      if (fx.type === 'boom') { n++; punch(fx.x, fx.y, fx.r * 1.6, 0.9); }
+      else if (fx.type === 'bolt' || fx.type === 'holy' || fx.type === 'pillar') { n++; punch(fx.x, fx.y, 60, 0.8); }
     }
     if (G.items) for (const it of G.items) {
       if (it.type === 'chest' || it.type === 'shrine' || it.type === 'cursedshrine') punch(it.x, it.y, 34, 0.5);
