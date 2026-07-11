@@ -1,0 +1,6 @@
+command: Python jsonschema Draft202012Validator against the committed schema
+PASS assets/illustrated-outline/manifest.v2.json
+PASS assets/illustrated-outline/packs/reference-prototype.v2.json
+verdict: PASS
+
+This supplements the project-specific semantic validator; it proves the actual JSON Schema accepts both production documents.

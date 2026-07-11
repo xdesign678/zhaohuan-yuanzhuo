@@ -1,0 +1,67 @@
+{
+  "$schema": "manifest.v2.schema.json",
+  "kind": "index",
+  "version": 2,
+  "releaseStatus": "g1-contract-only",
+  "defaultArtMode": "pixel",
+  "skin": "illustrated-outline",
+  "packOrder": ["shared", "graveyard", "lava", "ice", "swamp", "desert", "void", "abyss"],
+  "packs": [
+    {
+      "id": "shared",
+      "stage": "shared",
+      "status": "reference",
+      "src": "packs/reference-prototype.v2.json",
+      "preload": false
+    },
+    {
+      "id": "graveyard",
+      "stage": "graveyard",
+      "status": "planned",
+      "src": null,
+      "preload": false
+    },
+    {
+      "id": "lava",
+      "stage": "lava",
+      "status": "planned",
+      "src": null,
+      "preload": false
+    },
+    {
+      "id": "ice",
+      "stage": "ice",
+      "status": "planned",
+      "src": null,
+      "preload": false
+    },
+    {
+      "id": "swamp",
+      "stage": "swamp",
+      "status": "planned",
+      "src": null,
+      "preload": false
+    },
+    {
+      "id": "desert",
+      "stage": "desert",
+      "status": "planned",
+      "src": null,
+      "preload": false
+    },
+    {
+      "id": "void",
+      "stage": "void",
+      "status": "planned",
+      "src": null,
+      "preload": false
+    },
+    {
+      "id": "abyss",
+      "stage": "abyss",
+      "status": "planned",
+      "src": null,
+      "preload": false
+    }
+  ]
+}

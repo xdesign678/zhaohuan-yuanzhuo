@@ -1,0 +1,20 @@
+command: node --test tests/illustrated-manifest.test.mjs
+exit: 0
+tests: 8
+pass: 8
+fail: 0
+duration_ms: 234.008118
+
+Passed contracts:
+- all required Manifest v2 fields
+- valid index and reference pack
+- missing required fields rejected
+- duplicate sequence and discontinuous frames rejected
+- unknown atlas, atlas overflow, and invalid eventFrame rejected
+- invalid fallback endpoint, endpoint-not-last, self-loop, and unknown pixel key rejected
+- 30 summons, 43 enemies, and 7 stages synchronized
+- reference prototype excluded from G2 production coverage
+
+verdict: PASS
+final rerun after fallback-chain hardening: PASS
+final rerun after adding missing-field fixtures for productionReady and sourceFrame: PASS

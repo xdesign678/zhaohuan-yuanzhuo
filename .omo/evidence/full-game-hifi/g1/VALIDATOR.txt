@@ -1,0 +1,8 @@
+command: node scripts/validate-illustrated-manifest.mjs
+exit: 0
+schema: PASS
+index: PASS
+pack: PASS
+catalog: PASS
+errors: 0
+verdict: PASS

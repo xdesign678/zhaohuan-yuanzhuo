@@ -1,0 +1,11 @@
+G1 tracked diff check:
+- js/game.js: unchanged
+- js/data.js: unchanged
+- js/sprites.js: unchanged
+- js/ui.js: unchanged
+- js/main.js: unchanged
+- index.html: unchanged since G0 commit
+- sw.js: unchanged
+
+G1 only adds production design contract, illustrated asset contract, deterministic import/validation tooling, tests, and evidence.
+verdict: PASS

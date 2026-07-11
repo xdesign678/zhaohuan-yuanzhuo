@@ -1,0 +1,8 @@
+command: node --test tests/illustrated-manifest.test.mjs
+exit: 1
+failure: ERR_MODULE_NOT_FOUND
+missing: /root/zhaohuan/scripts/validate-illustrated-manifest.mjs
+tests: 1
+pass: 0
+fail: 1
+verdict: RED confirmed before implementation

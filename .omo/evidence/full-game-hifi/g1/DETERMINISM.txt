@@ -1,0 +1,7 @@
+command: run scripts/import-hifi-demo-manifest-v2.mjs twice and compare all output hashes
+result: PASS
+
+c2d7e85668a99549075936ea73d58862b93cd98d8d37cc7bcf23965571c7b583  packs/reference-prototype.v2.json
+ef45c4e27a7415b5bb18548a7d61bab3899c03c5fdf5da148d511e9655d37aaf  atlases/reference/floors-atlas.webp
+ca107de3953ae18a46d69156058615070b612f90805cfc2a6bf334549fc355b1  atlases/reference/props-atlas.webp
+04605e57cf3379a21d63b33a37bb70edd1b9f66e6689b3de7513ee32434960d5  atlases/reference/units-atlas.webp

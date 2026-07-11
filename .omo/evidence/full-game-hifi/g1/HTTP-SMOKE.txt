@@ -1,0 +1,10 @@
+isolated server: python3 -m http.server 43119 --bind 127.0.0.1 --directory /root/zhaohuan
+root: HTTP 200, 10165 bytes
+manifest.v2.json: HTTP 200, 1340 bytes
+manifest.v2.schema.json: HTTP 200, 7956 bytes
+catalog.v2.json: HTTP 200, 2163 bytes
+reference-prototype.v2.json: HTTP 200, 21435 bytes
+units-atlas.webp: HTTP 200, 104950 bytes
+props-atlas.webp: HTTP 200, 139538 bytes
+floors-atlas.webp: HTTP 200, 171306 bytes
+verdict: PASS

@@ -1,0 +1,983 @@
+{
+  "$schema": "../manifest.v2.schema.json",
+  "kind": "pack",
+  "version": 2,
+  "releaseStatus": "reference-prototype",
+  "pack": {
+    "id": "shared",
+    "stage": "shared",
+    "revision": "474f975810d3d1b39b553fb5319593b03f9938921624373162d30dac9af7bc54"
+  },
+  "source": {
+    "manifest": "docs/combat-art-demos/illustrated-outline-hifi/assets/runtime/manifest.json",
+    "visualContract": "docs/assets/art-direction-selection/01-illustrated-outline.webp",
+    "note": "G1 schema proof only. Single-pose reference frames do not count toward G2 production coverage."
+  },
+  "atlases": {
+    "reference-units-high": {
+      "src": "atlases/reference/units-atlas.webp",
+      "width": 1024,
+      "height": 768,
+      "bytes": 104950,
+      "sha256": "04605e57cf3379a21d63b33a37bb70edd1b9f66e6689b3de7513ee32434960d5",
+      "format": "webp",
+      "qualityTier": "high"
+    },
+    "reference-props-high": {
+      "src": "atlases/reference/props-atlas.webp",
+      "width": 1280,
+      "height": 640,
+      "bytes": 139538,
+      "sha256": "ca107de3953ae18a46d69156058615070b612f90805cfc2a6bf334549fc355b1",
+      "format": "webp",
+      "qualityTier": "high"
+    },
+    "reference-floors-high": {
+      "src": "atlases/reference/floors-atlas.webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 171306,
+      "sha256": "ef45c4e27a7415b5bb18548a7d61bab3899c03c5fdf5da148d511e9655d37aaf",
+      "format": "webp",
+      "qualityTier": "high"
+    }
+  },
+  "animations": [
+    {
+      "entity": "player:default",
+      "skin": "reference",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "player"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": false,
+      "sourceFrame": "summoner",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "hitbox": {
+            "x": 0.28,
+            "y": 0.12,
+            "width": 0.44,
+            "height": 0.84
+          },
+          "atlas": "reference-units-high",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "summon:firesprite",
+      "skin": "reference",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "firesprite"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": false,
+      "sourceFrame": "fire-fox",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "hitbox": {
+            "x": 0.28,
+            "y": 0.12,
+            "width": 0.44,
+            "height": 0.84
+          },
+          "atlas": "reference-units-high",
+          "rect": {
+            "x": 256,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "summon:golem",
+      "skin": "reference",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "golem"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": false,
+      "sourceFrame": "stone-golem",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "hitbox": {
+            "x": 0.28,
+            "y": 0.12,
+            "width": 0.44,
+            "height": 0.84
+          },
+          "atlas": "reference-units-high",
+          "rect": {
+            "x": 512,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "summon:skeleton",
+      "skin": "reference",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "skeleton"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": false,
+      "sourceFrame": "spectral-knight",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "hitbox": {
+            "x": 0.28,
+            "y": 0.12,
+            "width": 0.44,
+            "height": 0.84
+          },
+          "atlas": "reference-units-high",
+          "rect": {
+            "x": 768,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:zombie",
+      "skin": "reference-spear",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "zombie"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": false,
+      "sourceFrame": "raider-spear",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "hitbox": {
+            "x": 0.28,
+            "y": 0.12,
+            "width": 0.44,
+            "height": 0.84
+          },
+          "atlas": "reference-units-high",
+          "rect": {
+            "x": 0,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:archer",
+      "skin": "reference-hood",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "archer"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": false,
+      "sourceFrame": "raider-hood",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "hitbox": {
+            "x": 0.28,
+            "y": 0.12,
+            "width": 0.44,
+            "height": 0.84
+          },
+          "atlas": "reference-units-high",
+          "rect": {
+            "x": 256,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:splitter",
+      "skin": "reference-bones",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "splitter"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": false,
+      "sourceFrame": "raider-bones",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "hitbox": {
+            "x": 0.28,
+            "y": 0.12,
+            "width": 0.44,
+            "height": 0.84
+          },
+          "atlas": "reference-units-high",
+          "rect": {
+            "x": 512,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:brute",
+      "skin": "reference-claw",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "brute"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": false,
+      "sourceFrame": "raider-claw",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "hitbox": {
+            "x": 0.28,
+            "y": 0.12,
+            "width": 0.44,
+            "height": 0.84
+          },
+          "atlas": "reference-units-high",
+          "rect": {
+            "x": 768,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:bat",
+      "skin": "reference-scout",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "bat"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": false,
+      "sourceFrame": "raider-scout",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "hitbox": {
+            "x": 0.28,
+            "y": 0.12,
+            "width": 0.44,
+            "height": 0.84
+          },
+          "atlas": "reference-units-high",
+          "rect": {
+            "x": 0,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:demon",
+      "skin": "reference-cultist",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "demon"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": false,
+      "sourceFrame": "raider-cultist",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "hitbox": {
+            "x": 0.28,
+            "y": 0.12,
+            "width": 0.44,
+            "height": 0.84
+          },
+          "atlas": "reference-units-high",
+          "rect": {
+            "x": 256,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:zombie",
+      "skin": "reference-elite",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "zombie"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": false,
+      "sourceFrame": "raider-elite",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "hitbox": {
+            "x": 0.28,
+            "y": 0.12,
+            "width": 0.44,
+            "height": 0.84
+          },
+          "atlas": "reference-units-high",
+          "rect": {
+            "x": 512,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:boss",
+      "skin": "reference-boss",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "boss"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": false,
+      "sourceFrame": "antler-boss",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "hitbox": {
+            "x": 0.16,
+            "y": 0.05,
+            "width": 0.68,
+            "height": 0.9
+          },
+          "atlas": "reference-units-high",
+          "rect": {
+            "x": 768,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "prop:dead_tree",
+      "skin": "reference",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "decor:tree"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": false,
+      "sourceFrame": "dead-tree",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "hitbox": {
+            "x": 0.12,
+            "y": 0.08,
+            "width": 0.76,
+            "height": 0.9
+          },
+          "atlas": "reference-props-high",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 320,
+            "height": 320
+          }
+        }
+      ]
+    },
+    {
+      "entity": "pickup:shrine",
+      "skin": "reference",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "shrine"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": false,
+      "sourceFrame": "teal-shrine",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "hitbox": {
+            "x": 0.12,
+            "y": 0.08,
+            "width": 0.76,
+            "height": 0.9
+          },
+          "atlas": "reference-props-high",
+          "rect": {
+            "x": 320,
+            "y": 0,
+            "width": 320,
+            "height": 320
+          }
+        }
+      ]
+    },
+    {
+      "entity": "terrain:tombstone",
+      "skin": "reference",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "tombstone"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": false,
+      "sourceFrame": "gravestones",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "hitbox": {
+            "x": 0.12,
+            "y": 0.08,
+            "width": 0.76,
+            "height": 0.9
+          },
+          "atlas": "reference-props-high",
+          "rect": {
+            "x": 640,
+            "y": 0,
+            "width": 320,
+            "height": 320
+          }
+        }
+      ]
+    },
+    {
+      "entity": "terrain:rock",
+      "skin": "reference",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "terrain:rock"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": false,
+      "sourceFrame": "rock-cluster",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "hitbox": {
+            "x": 0.12,
+            "y": 0.08,
+            "width": 0.76,
+            "height": 0.9
+          },
+          "atlas": "reference-props-high",
+          "rect": {
+            "x": 960,
+            "y": 0,
+            "width": 320,
+            "height": 320
+          }
+        }
+      ]
+    },
+    {
+      "entity": "prop:amber_crystal",
+      "skin": "reference",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "decor:crystal"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": false,
+      "sourceFrame": "amber-crystals",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "hitbox": {
+            "x": 0.12,
+            "y": 0.08,
+            "width": 0.76,
+            "height": 0.9
+          },
+          "atlas": "reference-props-high",
+          "rect": {
+            "x": 0,
+            "y": 320,
+            "width": 320,
+            "height": 320
+          }
+        }
+      ]
+    },
+    {
+      "entity": "prop:ruined_pillar",
+      "skin": "reference",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "decor:pillar"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": false,
+      "sourceFrame": "ruined-pillars",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "hitbox": {
+            "x": 0.12,
+            "y": 0.08,
+            "width": 0.76,
+            "height": 0.9
+          },
+          "atlas": "reference-props-high",
+          "rect": {
+            "x": 320,
+            "y": 320,
+            "width": 320,
+            "height": 320
+          }
+        }
+      ]
+    },
+    {
+      "entity": "prop:thorn_bush",
+      "skin": "reference",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "decor:bush"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": false,
+      "sourceFrame": "thorn-bush",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "hitbox": {
+            "x": 0.12,
+            "y": 0.08,
+            "width": 0.76,
+            "height": 0.9
+          },
+          "atlas": "reference-props-high",
+          "rect": {
+            "x": 640,
+            "y": 320,
+            "width": 320,
+            "height": 320
+          }
+        }
+      ]
+    },
+    {
+      "entity": "prop:stone_arch",
+      "skin": "reference",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "decor:arch"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": false,
+      "sourceFrame": "stone-arch",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "hitbox": {
+            "x": 0.12,
+            "y": 0.08,
+            "width": 0.76,
+            "height": 0.9
+          },
+          "atlas": "reference-props-high",
+          "rect": {
+            "x": 960,
+            "y": 320,
+            "width": 320,
+            "height": 320
+          }
+        }
+      ]
+    },
+    {
+      "entity": "floor:graveyard",
+      "skin": "reference-0",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "ground:forest"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": false,
+      "sourceFrame": "floor-0",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "hitbox": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1
+          },
+          "atlas": "reference-floors-high",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 512,
+            "height": 512
+          }
+        }
+      ]
+    },
+    {
+      "entity": "floor:graveyard",
+      "skin": "reference-1",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "ground:forest"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": false,
+      "sourceFrame": "floor-1",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "hitbox": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1
+          },
+          "atlas": "reference-floors-high",
+          "rect": {
+            "x": 512,
+            "y": 0,
+            "width": 512,
+            "height": 512
+          }
+        }
+      ]
+    },
+    {
+      "entity": "floor:graveyard",
+      "skin": "reference-2",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "ground:forest"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": false,
+      "sourceFrame": "floor-2",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "hitbox": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1
+          },
+          "atlas": "reference-floors-high",
+          "rect": {
+            "x": 0,
+            "y": 512,
+            "width": 512,
+            "height": 512
+          }
+        }
+      ]
+    },
+    {
+      "entity": "floor:graveyard",
+      "skin": "reference-3",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "ground:forest"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": false,
+      "sourceFrame": "floor-3",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "hitbox": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1
+          },
+          "atlas": "reference-floors-high",
+          "rect": {
+            "x": 512,
+            "y": 512,
+            "width": 512,
+            "height": 512
+          }
+        }
+      ]
+    }
+  ]
+}

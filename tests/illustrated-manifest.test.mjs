@@ -1,0 +1,139 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+import {
+  extractRuntimeCatalog,
+  validateCatalog,
+  validateIndex,
+  validatePack,
+  validateSchemaContract,
+} from '../scripts/validate-illustrated-manifest.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const ASSET_ROOT = path.join(ROOT, 'assets/illustrated-outline');
+
+function readJson(relativePath) {
+  return JSON.parse(fs.readFileSync(path.join(ROOT, relativePath), 'utf8'));
+}
+
+function clone(value) {
+  return structuredClone(value);
+}
+
+function assertRejected(result, pattern) {
+  assert.equal(result.ok, false);
+  assert.match(result.errors.join('\n'), pattern);
+}
+
+test('Manifest v2 schema declares every required visual-contract field', () => {
+  const schema = readJson('assets/illustrated-outline/manifest.v2.schema.json');
+  assert.deepEqual(validateSchemaContract(schema), { ok: true, errors: [] });
+});
+
+test('production index and reference pack pass deterministic validation', () => {
+  const index = readJson('assets/illustrated-outline/manifest.v2.json');
+  const pack = readJson('assets/illustrated-outline/packs/reference-prototype.v2.json');
+  assert.deepEqual(validateIndex(index, ASSET_ROOT), { ok: true, errors: [] });
+  assert.deepEqual(validatePack(pack, ASSET_ROOT), { ok: true, errors: [] });
+});
+
+test('Manifest v2 rejects every missing required field', () => {
+  const source = readJson('assets/illustrated-outline/packs/reference-prototype.v2.json');
+  for (const field of [
+    'entity',
+    'skin',
+    'action',
+    'direction',
+    'eventFrame',
+    'fallback',
+    'qualityTier',
+    'productionReady',
+    'sourceFrame',
+    'frames',
+  ]) {
+    const pack = clone(source);
+    delete pack.animations[0][field];
+    assertRejected(validatePack(pack, ASSET_ROOT), new RegExp(`animations\\[0\\].*${field}`));
+  }
+  for (const field of ['frame', 'duration', 'anchor', 'hitbox', 'atlas', 'rect']) {
+    const pack = clone(source);
+    delete pack.animations[0].frames[0][field];
+    assertRejected(validatePack(pack, ASSET_ROOT), new RegExp(`frames\\[0\\].*${field}`));
+  }
+});
+
+test('Manifest v2 rejects duplicate sequence keys and discontinuous frames', () => {
+  const source = readJson('assets/illustrated-outline/packs/reference-prototype.v2.json');
+  const duplicate = clone(source);
+  duplicate.animations.push(clone(duplicate.animations[0]));
+  assertRejected(validatePack(duplicate, ASSET_ROOT), /duplicate sequence key/);
+
+  const discontinuous = clone(source);
+  discontinuous.animations[0].frames.push({
+    ...clone(discontinuous.animations[0].frames[0]),
+    frame: 2,
+  });
+  assertRejected(validatePack(discontinuous, ASSET_ROOT), /continuous from 0/);
+});
+
+test('Manifest v2 rejects unknown atlases, atlas overflow, and bad event frames', () => {
+  const source = readJson('assets/illustrated-outline/packs/reference-prototype.v2.json');
+
+  const unknownAtlas = clone(source);
+  unknownAtlas.animations[0].frames[0].atlas = 'missing-atlas';
+  assertRejected(validatePack(unknownAtlas, ASSET_ROOT), /unknown atlas/);
+
+  const overflow = clone(source);
+  overflow.animations[0].frames[0].rect.x = 999999;
+  assertRejected(validatePack(overflow, ASSET_ROOT), /atlas bounds/);
+
+  const badEvent = clone(source);
+  badEvent.animations[0].eventFrame = { attack: 9 };
+  assertRejected(validatePack(badEvent, ASSET_ROOT), /eventFrame.*missing frame/);
+});
+
+test('Manifest v2 rejects fallback chains without a valid pixel or canvas endpoint', () => {
+  const source = readJson('assets/illustrated-outline/packs/reference-prototype.v2.json');
+  const noEndpoint = clone(source);
+  noEndpoint.animations[0].fallback = [{ action: 'idle', direction: 'none', qualityTier: 'low' }];
+  assertRejected(validatePack(noEndpoint, ASSET_ROOT), /fallback endpoint/);
+
+  const badPixel = clone(source);
+  badPixel.animations[0].fallback = [{ renderer: 'pixel', key: 'not-a-real-pixel-sprite' }];
+  assertRejected(validatePack(badPixel, ASSET_ROOT), /unknown pixel fallback/);
+
+  const endpointNotLast = clone(source);
+  endpointNotLast.animations[0].fallback = [
+    { renderer: 'pixel', key: 'player' },
+    { action: 'idle', direction: 'none', qualityTier: 'low' },
+  ];
+  assertRejected(validatePack(endpointNotLast, ASSET_ROOT), /fallback chain must end/);
+
+  const selfLoop = clone(source);
+  selfLoop.animations[0].fallback = [
+    { skin: 'reference', action: 'idle', direction: 'none', qualityTier: 'high' },
+    { renderer: 'pixel', key: 'player' },
+  ];
+  assertRejected(validatePack(selfLoop, ASSET_ROOT), /fallback self-loop/);
+});
+
+test('catalog remains synchronized with formal runtime entity keys', () => {
+  const catalog = readJson('assets/illustrated-outline/catalog.v2.json');
+  const runtime = extractRuntimeCatalog(ROOT);
+  assert.equal(runtime.summons.length, 30);
+  assert.equal(runtime.enemies.length, 43);
+  assert.equal(runtime.stages.length, 7);
+  assert.deepEqual(validateCatalog(catalog, runtime), { ok: true, errors: [] });
+});
+
+test('G1 only imports reference-prototype idle frames and does not claim G2 coverage', () => {
+  const index = readJson('assets/illustrated-outline/manifest.v2.json');
+  const pack = readJson('assets/illustrated-outline/packs/reference-prototype.v2.json');
+  assert.equal(index.releaseStatus, 'g1-contract-only');
+  assert.equal(pack.releaseStatus, 'reference-prototype');
+  assert.ok(pack.animations.every((animation) => animation.action === 'idle'));
+  assert.ok(pack.animations.every((animation) => animation.productionReady === false));
+});
