@@ -1,0 +1,232 @@
+{
+  "version": 1,
+  "generatedWith": "built-in image generation plus deterministic chroma-key/grid processor",
+  "sourceSheets": [
+    "characters-2x2.png",
+    "enemies-4x2.png",
+    "props-4x2.png",
+    "floors-2x2.png"
+  ],
+  "atlases": [
+    "units-atlas.webp",
+    "props-atlas.webp",
+    "floors-atlas.webp"
+  ],
+  "categories": {
+    "heroesAndSummons": 4,
+    "enemies": 8,
+    "props": 8,
+    "floorTiles": 4
+  },
+  "totalFrames": 24,
+  "frames": {
+    "summoner": {
+      "atlas": "units-atlas.webp",
+      "x": 0,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "anchorX": 0.5,
+      "anchorY": 1
+    },
+    "fire-fox": {
+      "atlas": "units-atlas.webp",
+      "x": 256,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "anchorX": 0.5,
+      "anchorY": 1
+    },
+    "stone-golem": {
+      "atlas": "units-atlas.webp",
+      "x": 512,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "anchorX": 0.5,
+      "anchorY": 1
+    },
+    "spectral-knight": {
+      "atlas": "units-atlas.webp",
+      "x": 768,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "anchorX": 0.5,
+      "anchorY": 1
+    },
+    "raider-spear": {
+      "atlas": "units-atlas.webp",
+      "x": 0,
+      "y": 256,
+      "width": 256,
+      "height": 256,
+      "anchorX": 0.5,
+      "anchorY": 1
+    },
+    "raider-hood": {
+      "atlas": "units-atlas.webp",
+      "x": 256,
+      "y": 256,
+      "width": 256,
+      "height": 256,
+      "anchorX": 0.5,
+      "anchorY": 1
+    },
+    "raider-bones": {
+      "atlas": "units-atlas.webp",
+      "x": 512,
+      "y": 256,
+      "width": 256,
+      "height": 256,
+      "anchorX": 0.5,
+      "anchorY": 1
+    },
+    "raider-claw": {
+      "atlas": "units-atlas.webp",
+      "x": 768,
+      "y": 256,
+      "width": 256,
+      "height": 256,
+      "anchorX": 0.5,
+      "anchorY": 1
+    },
+    "raider-scout": {
+      "atlas": "units-atlas.webp",
+      "x": 0,
+      "y": 512,
+      "width": 256,
+      "height": 256,
+      "anchorX": 0.5,
+      "anchorY": 1
+    },
+    "raider-cultist": {
+      "atlas": "units-atlas.webp",
+      "x": 256,
+      "y": 512,
+      "width": 256,
+      "height": 256,
+      "anchorX": 0.5,
+      "anchorY": 1
+    },
+    "raider-elite": {
+      "atlas": "units-atlas.webp",
+      "x": 512,
+      "y": 512,
+      "width": 256,
+      "height": 256,
+      "anchorX": 0.5,
+      "anchorY": 1
+    },
+    "antler-boss": {
+      "atlas": "units-atlas.webp",
+      "x": 768,
+      "y": 512,
+      "width": 256,
+      "height": 256,
+      "anchorX": 0.5,
+      "anchorY": 1
+    },
+    "dead-tree": {
+      "atlas": "props-atlas.webp",
+      "x": 0,
+      "y": 0,
+      "width": 320,
+      "height": 320,
+      "anchorX": 0.5,
+      "anchorY": 1
+    },
+    "teal-shrine": {
+      "atlas": "props-atlas.webp",
+      "x": 320,
+      "y": 0,
+      "width": 320,
+      "height": 320,
+      "anchorX": 0.5,
+      "anchorY": 1
+    },
+    "gravestones": {
+      "atlas": "props-atlas.webp",
+      "x": 640,
+      "y": 0,
+      "width": 320,
+      "height": 320,
+      "anchorX": 0.5,
+      "anchorY": 1
+    },
+    "rock-cluster": {
+      "atlas": "props-atlas.webp",
+      "x": 960,
+      "y": 0,
+      "width": 320,
+      "height": 320,
+      "anchorX": 0.5,
+      "anchorY": 1
+    },
+    "amber-crystals": {
+      "atlas": "props-atlas.webp",
+      "x": 0,
+      "y": 320,
+      "width": 320,
+      "height": 320,
+      "anchorX": 0.5,
+      "anchorY": 1
+    },
+    "ruined-pillars": {
+      "atlas": "props-atlas.webp",
+      "x": 320,
+      "y": 320,
+      "width": 320,
+      "height": 320,
+      "anchorX": 0.5,
+      "anchorY": 1
+    },
+    "thorn-bush": {
+      "atlas": "props-atlas.webp",
+      "x": 640,
+      "y": 320,
+      "width": 320,
+      "height": 320,
+      "anchorX": 0.5,
+      "anchorY": 1
+    },
+    "stone-arch": {
+      "atlas": "props-atlas.webp",
+      "x": 960,
+      "y": 320,
+      "width": 320,
+      "height": 320,
+      "anchorX": 0.5,
+      "anchorY": 1
+    },
+    "floor-0": {
+      "atlas": "floors-atlas.webp",
+      "x": 0,
+      "y": 0,
+      "width": 512,
+      "height": 512
+    },
+    "floor-1": {
+      "atlas": "floors-atlas.webp",
+      "x": 512,
+      "y": 0,
+      "width": 512,
+      "height": 512
+    },
+    "floor-2": {
+      "atlas": "floors-atlas.webp",
+      "x": 0,
+      "y": 512,
+      "width": 512,
+      "height": 512
+    },
+    "floor-3": {
+      "atlas": "floors-atlas.webp",
+      "x": 512,
+      "y": 512,
+      "width": 512,
+      "height": 512
+    }
+  }
+}

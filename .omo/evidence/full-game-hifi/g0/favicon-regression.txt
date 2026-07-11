@@ -1,0 +1,21 @@
+Initial full Chromium capture:
+  FAIL 404 http://127.0.0.1:5177/favicon.ico
+
+Red Playwright assertion before standard icon declaration:
+  exit=1
+  MISSING link[rel~="icon"] causes browser fallback /favicon.ico request
+
+Feature-branch repair:
+  index.html declares icon-192.png as rel=icon
+  favicon.ico deterministically generated from existing icon-192.png at 64, 32, and 16 px
+
+Toggle evidence:
+  full browser capture before default file: HTTP 404
+  full browser capture after default file: zero HTTP errors
+
+Final Playwright assertion:
+  exit=0
+  failures=[]
+  faviconHref=icon-192.png
+
+verdict: PASS

@@ -1,0 +1,11 @@
+command: node .omo/evidence/full-game-hifi/g0/capture-baseline.cjs
+pixel 390x844: captured, playing, errors=0
+pixel 768x900: captured, playing, errors=0
+pixel 1280x900: captured, playing, errors=0
+hifi-demo 390x844: captured, atlas loaded, errors=0
+hifi-demo 768x900: captured, atlas loaded, errors=0
+hifi-demo 1280x900: captured, atlas loaded, errors=0
+performance bench=400: completed for 60s
+verdict: PASS
+
+Note: the 390x844 pixel screenshot was recaptured once with the same browser flow after visual inspection found a transient partially drawn frame. The retained image is the clean recapture; see mobile-recapture.json.

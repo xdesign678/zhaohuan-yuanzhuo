@@ -1,0 +1,13 @@
+command: for f in js/*.js; do node --check "$f" || exit 1; done
+PASS js/audio.js
+PASS js/battle-render-comparison.js
+PASS js/bench.js
+PASS js/data.js
+PASS js/game.js
+PASS js/input.js
+PASS js/main.js
+PASS js/save.js
+PASS js/sprites.js
+PASS js/ui.js
+PASS js/unlocks.js
+verdict: PASS (11/11)

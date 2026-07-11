@@ -1,0 +1,7 @@
+command: paseo provider models codex --thinking --json
+provider: codex
+required_model_id: gpt-5.6-sol
+allowed_thinking_ids: high, xhigh
+forbidden_for_this_goal: max, ultra
+result: required model and both allowed thinking IDs are available
+verdict: PASS

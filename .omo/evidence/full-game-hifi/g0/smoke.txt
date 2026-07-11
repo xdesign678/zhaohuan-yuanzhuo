@@ -1,0 +1,6 @@
+services.yaml canonical dev port: 5177
+existing server owner: python3 PID 2635589, cwd /root/zhaohuan, started 2026-07-09; preserved without restart
+existing canonical server: HTTP 200, 10165 bytes
+isolated equivalent smoke: python3 -m http.server 5178 --directory /root/zhaohuan
+isolated equivalent result: HTTP 200, 10165 bytes
+verdict: PASS

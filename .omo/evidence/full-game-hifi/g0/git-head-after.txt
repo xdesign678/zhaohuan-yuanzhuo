@@ -1,0 +1,5 @@
+branch feat/illustrated-outline-hifi
+head 5429f1808afd545d6c2a70c58ee28edd8d8925b5
+tag pixel-v1-baseline-20260712
+tag_target 5429f1808afd545d6c2a70c58ee28edd8d8925b5
+verdict PASS

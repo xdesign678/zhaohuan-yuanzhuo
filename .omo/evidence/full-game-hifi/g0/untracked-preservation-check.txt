@@ -1,0 +1,4 @@
+command: comm -23 untracked-before.txt current-untracked-sorted
+missing_original_untracked_files: 0
+output: (empty)
+verdict: PASS

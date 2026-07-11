@@ -1,0 +1,16 @@
+{
+  "command": "node .omo/evidence/full-game-hifi/g0/capture-baseline.cjs --quick-network",
+  "viewport": [390, 844],
+  "state": "playing",
+  "stage": "graveyard",
+  "enemies": 1,
+  "summons": 1,
+  "canvas": [390, 844],
+  "errors": {
+    "consoleErrors": [],
+    "exceptions": [],
+    "networkErrors": [],
+    "httpErrors": []
+  },
+  "visualInspection": "PASS"
+}

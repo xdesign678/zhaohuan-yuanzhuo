@@ -1,0 +1,164 @@
+{
+  "generatedAt": "2026-07-11T22:07:13.536Z",
+  "baseUrl": "http://127.0.0.1:5177",
+  "pixel": [
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": {
+        "viewport": [
+          390,
+          844
+        ],
+        "artQuery": "pixel",
+        "state": "playing",
+        "stage": "graveyard",
+        "enemies": 2,
+        "summons": 1,
+        "canvas": [
+          390,
+          844
+        ],
+        "title": "召唤幸存者"
+      },
+      "errors": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "networkErrors": [],
+        "httpErrors": []
+      }
+    },
+    {
+      "viewport": {
+        "width": 768,
+        "height": 900
+      },
+      "state": {
+        "viewport": [
+          768,
+          900
+        ],
+        "artQuery": "pixel",
+        "state": "playing",
+        "stage": "graveyard",
+        "enemies": 0,
+        "summons": 1,
+        "canvas": [
+          768,
+          900
+        ],
+        "title": "召唤幸存者"
+      },
+      "errors": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "networkErrors": [],
+        "httpErrors": []
+      }
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "state": {
+        "viewport": [
+          1280,
+          900
+        ],
+        "artQuery": "pixel",
+        "state": "playing",
+        "stage": "graveyard",
+        "enemies": 2,
+        "summons": 1,
+        "canvas": [
+          1280,
+          900
+        ],
+        "title": "召唤幸存者"
+      },
+      "errors": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "networkErrors": [],
+        "httpErrors": []
+      }
+    }
+  ],
+  "hifiDemo": [
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": {
+        "viewport": [
+          390,
+          844
+        ],
+        "status": "高保真图集已加载，战斗运行中",
+        "canvas": [
+          360,
+          223
+        ],
+        "title": "荒庭召唤录 · 高保真图集战斗切片"
+      },
+      "errors": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "networkErrors": [],
+        "httpErrors": []
+      }
+    },
+    {
+      "viewport": {
+        "width": 768,
+        "height": 900
+      },
+      "state": {
+        "viewport": [
+          768,
+          900
+        ],
+        "status": "高保真图集已加载，战斗运行中",
+        "canvas": [
+          713,
+          443
+        ],
+        "title": "荒庭召唤录 · 高保真图集战斗切片"
+      },
+      "errors": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "networkErrors": [],
+        "httpErrors": []
+      }
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "state": {
+        "viewport": [
+          1280,
+          900
+        ],
+        "status": "高保真图集已加载，战斗运行中",
+        "canvas": [
+          1000,
+          622
+        ],
+        "title": "荒庭召唤录 · 高保真图集战斗切片"
+      },
+      "errors": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "networkErrors": [],
+        "httpErrors": []
+      }
+    }
+  ]
+}
