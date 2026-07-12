@@ -99,6 +99,7 @@ const G = {
 };
 
 let artAnimId = 0;
+const PLAYER_CAST_PRESENTATION_DURATION = 6 * 0.14;
 function illustratedAnimationState(target, action) {
   if (!target || typeof target !== 'object') return { animKey: null, actionStart: null };
   if (!target._artAnimKey) target._artAnimKey = 'art-' + (++artAnimId);
@@ -183,6 +184,7 @@ function castSpell() {
   if (G.state !== 'playing') return;
   if (G.spellCd > 0 && G.spellCharges <= 0) return;
   const p = G.player;
+  p._artCastUntil = G.time + PLAYER_CAST_PRESENTATION_DURATION;
   G.spellCharges--;
   if (G.spellCharges <= 0) {
     G.spellCd = G.spellMax * G.cdrV * (hasMutation('spell_lock') ? 2 : 1);   // P3.1b 冷却缩减被动 + P5.3 法术封印翻倍
@@ -1956,7 +1958,8 @@ class SkeletonSummon extends BaseSummon {
       const dx = tx - u.x, dy = ty - u.y, d = Math.hypot(dx, dy) || 1;
       if (dx !== 0) u.face = dx > 0 ? 1 : -1;
       const stop = tgt ? tgt.r + 8 : 2;
-      if (d > stop) { u.x += dx / d * spd * dt; u.y += dy / d * spd * dt; }
+      u.moving = d > stop;
+      if (u.moving) { u.x += dx / d * spd * dt; u.y += dy / d * spd * dt; }
       // 白骨投掷：定期扔骨刀
       if (this.has('sk_bone')) {
         u.bcd = (u.bcd === undefined ? rand(0.5, 3) : u.bcd) - dt;
@@ -2011,7 +2014,7 @@ class SkeletonSummon extends BaseSummon {
     const sc = (this.has('sk_giant') ? 1.18 : 1) * (this.isB() ? BALANCE.evoB.skeleton.sizeMul : 1);
     for (const u of this.units) {
       if (this.chargeT > 0) blob(u.x, u.y + 2, 9, 'rgba(255,60,60,0.25)');
-      const action = u.cd > Math.max(0, this.cd() - 0.18) ? 'attack' : 'move';
+      const action = u.cd > Math.max(0, this.cd() - 0.18) ? 'attack' : (u.moving ? 'move' : 'idle');
       drawAlly(img, u.x, u.y, sc, u.face < 0, u.tmp ? 0.8 : 1, action, null, u);
     }
   }
@@ -2108,7 +2111,7 @@ class FireSpriteSummon extends BaseSummon {
   draw() {
     const img = this.isB() ? 'flameember' : (this.isA() ? 'flamedemon' : 'firesprite');
     for (const u of this.units) {
-      const action = u.cd > Math.max(0, this.cd() - 0.18) ? 'attack' : 'idle';
+      const action = u.cd > Math.max(0, this.cd() - 0.18) ? 'attack' : 'move';
       drawAlly(img, u.x, u.y + Math.sin(G.time * 5 + u.a) * 2, 1, false, 1, action, null, u);
     }
   }
@@ -7932,7 +7935,9 @@ function renderFrame(alpha = 1) {
     shadow(p.x, p.y, 6);
     // 移动时步伐弹跳，静止时轻微呼吸
     const psy = p.moving ? 1 + Math.sin(G.time * 12) * 0.06 : 1 + Math.sin(G.time * 2) * 0.02;
-    const playerAction = p.iframes > 0 ? 'hit' : (p.moving ? 'move' : 'idle');
+    const playerAction = p.iframes > 0
+      ? 'hit'
+      : (G.time < (p._artCastUntil || 0) ? 'cast' : (p.moving ? 'move' : 'idle'));
     drawSprite('player', p.x, p.y + (p.moving ? Math.sin(G.time * 12) * 1 : 0), 1, p.face < 0, 1, false, psy, 'player:default', playerAction, null, p);
   }
   // 玩家血条

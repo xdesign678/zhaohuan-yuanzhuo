@@ -142,10 +142,10 @@ test('reference pack stays non-production while only graveyard is marked ready',
   assert.ok(index.packs.filter((entry) => !['shared', 'graveyard'].includes(entry.id)).every((entry) => entry.status === 'planned'));
 });
 
-test('graveyard production pack contains 127 sequences and full summon coverage with safe fallbacks', () => {
+test('graveyard production pack retains at least 127 sequences and full summon coverage with safe fallbacks', () => {
   const pack = readJson('assets/illustrated-outline/packs/graveyard.v2.json');
   assert.equal(pack.releaseStatus, 'production');
-  assert.equal(pack.animations.length, 127);
+  assert.ok(pack.animations.length >= 127);
   assert.equal(new Set(pack.animations.filter((animation) => animation.entity.startsWith('summon:'))
     .map((animation) => animation.entity)).size, 30);
   assert.ok(pack.animations.every((animation) => animation.productionReady));

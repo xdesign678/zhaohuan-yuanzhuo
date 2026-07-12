@@ -1,0 +1,903 @@
+{
+  "version": 1,
+  "stage": "graveyard",
+  "normalizedSheetSize": [
+    1024,
+    1024
+  ],
+  "cellSize": [
+    256,
+    256
+  ],
+  "chromaProcessor": "auto-border-soft-matte-despill-edge-contract-1",
+  "sheets": [
+    {
+      "id": "player-default-sheet-a",
+      "grid": [
+        4,
+        4
+      ],
+      "source": "assets/illustrated-outline/source-sheets/graveyard/player-default-sheet-a-4x4.png",
+      "sourceSha256": "e4b614cc70c54fc83d77b2b2831b48dd88c03bbde6b8c3c4f1ea39e636c22486",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "majorComponentCount": 16,
+      "ignoredSmallComponentCount": 3,
+      "anchorDrift": {
+        "enabled": true,
+        "tolerancePx": 4,
+        "coordinateSpace": "runtime-cell",
+        "groups": [
+          {
+            "entity": "player:default",
+            "action": "move",
+            "maxDriftX": 0.8579839357225723,
+            "maxDriftY": 0,
+            "sourceMaxDriftX": 42.20635708964494,
+            "sourceMaxDriftY": 11
+          },
+          {
+            "entity": "player:default",
+            "action": "idle",
+            "maxDriftX": 0.25702917771877765,
+            "maxDriftY": 0,
+            "sourceMaxDriftX": 21.200000000000045,
+            "sourceMaxDriftY": 0
+          },
+          {
+            "entity": "player:default",
+            "action": "cast",
+            "maxDriftX": 0.6583432931874711,
+            "maxDriftY": 0,
+            "sourceMaxDriftX": 39.5,
+            "sourceMaxDriftY": 17
+          },
+          {
+            "entity": "player:default",
+            "action": "hit",
+            "maxDriftX": 0.3867104183757988,
+            "maxDriftY": 0,
+            "sourceMaxDriftX": 12.199999999999932,
+            "sourceMaxDriftY": 5
+          }
+        ]
+      },
+      "cells": [
+        {
+          "id": "player:default:move:0",
+          "entity": "player:default",
+          "action": "move",
+          "frame": 0,
+          "row": 0,
+          "column": 0,
+          "file": "frames/player-default/move-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 162,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 136,
+            "y": 248,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 104.24000000000001,
+              "y": 240
+            },
+            "translation": {
+              "x": 24,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.24,
+              "y": 240
+            }
+          },
+          "sourceComponent": 3,
+          "sourceBounds": {
+            "x": 83,
+            "y": 41,
+            "width": 150,
+            "height": 207
+          }
+        },
+        {
+          "id": "player:default:move:1",
+          "entity": "player:default",
+          "action": "move",
+          "frame": 1,
+          "row": 0,
+          "column": 1,
+          "file": "frames/player-default/move-1.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 172,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 128.39999999999998,
+            "y": 245,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 103.08205128205125,
+              "y": 240
+            },
+            "translation": {
+              "x": 25,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.08205128205125,
+              "y": 240
+            }
+          },
+          "sourceComponent": 4,
+          "sourceBounds": {
+            "x": 329,
+            "y": 42,
+            "width": 156,
+            "height": 203
+          }
+        },
+        {
+          "id": "player:default:move:2",
+          "entity": "player:default",
+          "action": "move",
+          "frame": 2,
+          "row": 0,
+          "column": 2,
+          "file": "frames/player-default/move-2.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 158,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 114.89999999999998,
+            "y": 246,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 105.85850340136052,
+              "y": 240
+            },
+            "translation": {
+              "x": 22,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 127.85850340136052,
+              "y": 240
+            }
+          },
+          "sourceComponent": 2,
+          "sourceBounds": {
+            "x": 574,
+            "y": 37,
+            "width": 147,
+            "height": 209
+          }
+        },
+        {
+          "id": "player:default:move:3",
+          "entity": "player:default",
+          "action": "move",
+          "frame": 3,
+          "row": 0,
+          "column": 3,
+          "file": "frames/player-default/move-3.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 162,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 93.79364291035506,
+            "y": 247,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 111.36973955214066,
+              "y": 240
+            },
+            "translation": {
+              "x": 17,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.36973955214066,
+              "y": 240
+            }
+          },
+          "sourceComponent": 1,
+          "sourceBounds": {
+            "x": 801,
+            "y": 36,
+            "width": 153,
+            "height": 211
+          }
+        },
+        {
+          "id": "player:default:move:4",
+          "entity": "player:default",
+          "action": "move",
+          "frame": 4,
+          "row": 1,
+          "column": 0,
+          "file": "frames/player-default/move-4.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 181,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 125.26479514415782,
+            "y": 242,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 104.51175561641809,
+              "y": 240
+            },
+            "translation": {
+              "x": 23,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 127.51175561641809,
+              "y": 240
+            }
+          },
+          "sourceComponent": 12,
+          "sourceBounds": {
+            "x": 65,
+            "y": 295,
+            "width": 164,
+            "height": 203
+          }
+        },
+        {
+          "id": "player:default:move:5",
+          "entity": "player:default",
+          "action": "move",
+          "frame": 5,
+          "row": 1,
+          "column": 1,
+          "file": "frames/player-default/move-5.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 190,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 116.19951314508279,
+            "y": 237,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 100.35273950638161,
+              "y": 240
+            },
+            "translation": {
+              "x": 28,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.35273950638162,
+              "y": 240
+            }
+          },
+          "sourceComponent": 14,
+          "sourceBounds": {
+            "x": 313,
+            "y": 296,
+            "width": 167,
+            "height": 197
+          }
+        },
+        {
+          "id": "player:default:idle:0",
+          "entity": "player:default",
+          "action": "idle",
+          "frame": 0,
+          "row": 1,
+          "column": 2,
+          "file": "frames/player-default/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 155,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 103.70000000000005,
+            "y": 247,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 104.12758620689661,
+              "y": 240
+            },
+            "translation": {
+              "x": 24,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.1275862068966,
+              "y": 240
+            }
+          },
+          "sourceComponent": 11,
+          "sourceBounds": {
+            "x": 566,
+            "y": 294,
+            "width": 145,
+            "height": 209
+          }
+        },
+        {
+          "id": "player:default:idle:1",
+          "entity": "player:default",
+          "action": "idle",
+          "frame": 1,
+          "row": 1,
+          "column": 3,
+          "file": "frames/player-default/idle-1.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 154,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 82.5,
+            "y": 247,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 105.38461538461539,
+              "y": 240
+            },
+            "translation": {
+              "x": 23,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.3846153846154,
+              "y": 240
+            }
+          },
+          "sourceComponent": 13,
+          "sourceBounds": {
+            "x": 800,
+            "y": 295,
+            "width": 143,
+            "height": 208
+          }
+        },
+        {
+          "id": "player:default:cast:0",
+          "entity": "player:default",
+          "action": "cast",
+          "frame": 0,
+          "row": 2,
+          "column": 0,
+          "file": "frames/player-default/cast-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 169,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 121.3,
+            "y": 225,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 103.65364238410595,
+              "y": 240
+            },
+            "translation": {
+              "x": 24,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 127.65364238410595,
+              "y": 240
+            }
+          },
+          "sourceComponent": 19,
+          "sourceBounds": {
+            "x": 68,
+            "y": 537,
+            "width": 151,
+            "height": 200
+          }
+        },
+        {
+          "id": "player:default:cast:1",
+          "entity": "player:default",
+          "action": "cast",
+          "frame": 1,
+          "row": 2,
+          "column": 1,
+          "file": "frames/player-default/cast-1.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 174,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 109.80000000000001,
+            "y": 226,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 108.13032258064517,
+              "y": 240
+            },
+            "translation": {
+              "x": 20,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.13032258064516,
+              "y": 240
+            }
+          },
+          "sourceComponent": 22,
+          "sourceBounds": {
+            "x": 306,
+            "y": 539,
+            "width": 155,
+            "height": 199
+          }
+        },
+        {
+          "id": "player:default:cast:2",
+          "entity": "player:default",
+          "action": "cast",
+          "frame": 2,
+          "row": 2,
+          "column": 2,
+          "file": "frames/player-default/cast-2.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 164,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 99,
+            "y": 225,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 102.16438356164383,
+              "y": 240
+            },
+            "translation": {
+              "x": 26,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.16438356164383,
+              "y": 240
+            }
+          },
+          "sourceComponent": 20,
+          "sourceBounds": {
+            "x": 561,
+            "y": 538,
+            "width": 146,
+            "height": 199
+          }
+        },
+        {
+          "id": "player:default:cast:3",
+          "entity": "player:default",
+          "action": "cast",
+          "frame": 3,
+          "row": 2,
+          "column": 3,
+          "file": "frames/player-default/cast-3.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 164,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 83.5,
+            "y": 226,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 104.97260273972603,
+              "y": 240
+            },
+            "translation": {
+              "x": 23,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 127.97260273972603,
+              "y": 240
+            }
+          },
+          "sourceComponent": 21,
+          "sourceBounds": {
+            "x": 799,
+            "y": 538,
+            "width": 146,
+            "height": 200
+          }
+        },
+        {
+          "id": "player:default:cast:4",
+          "entity": "player:default",
+          "action": "cast",
+          "frame": 4,
+          "row": 3,
+          "column": 0,
+          "file": "frames/player-default/cast-4.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 165,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 123,
+            "y": 209,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 104.76712328767124,
+              "y": 240
+            },
+            "translation": {
+              "x": 23,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 127.76712328767124,
+              "y": 240
+            }
+          },
+          "sourceComponent": 35,
+          "sourceBounds": {
+            "x": 71,
+            "y": 779,
+            "width": 146,
+            "height": 198
+          }
+        },
+        {
+          "id": "player:default:cast:5",
+          "entity": "player:default",
+          "action": "cast",
+          "frame": 5,
+          "row": 3,
+          "column": 1,
+          "file": "frames/player-default/cast-5.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 167,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 114.19999999999999,
+            "y": 212,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 103.50604026845636,
+              "y": 240
+            },
+            "translation": {
+              "x": 24,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 127.50604026845636,
+              "y": 240
+            }
+          },
+          "sourceComponent": 36,
+          "sourceBounds": {
+            "x": 318,
+            "y": 780,
+            "width": 149,
+            "height": 200
+          }
+        },
+        {
+          "id": "player:default:hit:0",
+          "entity": "player:default",
+          "action": "hit",
+          "frame": 0,
+          "row": 3,
+          "column": 2,
+          "file": "frames/player-default/hit-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 182,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 95.39999999999998,
+            "y": 208,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 102.70314465408802,
+              "y": 240
+            },
+            "translation": {
+              "x": 25,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 127.70314465408802,
+              "y": 240
+            }
+          },
+          "sourceComponent": 37,
+          "sourceBounds": {
+            "x": 550,
+            "y": 780,
+            "width": 159,
+            "height": 196
+          }
+        },
+        {
+          "id": "player:default:hit:1",
+          "entity": "player:default",
+          "action": "hit",
+          "frame": 1,
+          "row": 3,
+          "column": 3,
+          "file": "frames/player-default/hit-1.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 152,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 83.20000000000005,
+            "y": 213,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 105.08985507246382,
+              "y": 240
+            },
+            "translation": {
+              "x": 23,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.08985507246382,
+              "y": 240
+            }
+          },
+          "sourceComponent": 34,
+          "sourceBounds": {
+            "x": 803,
+            "y": 778,
+            "width": 138,
+            "height": 203
+          }
+        }
+      ]
+    }
+  ]
+}

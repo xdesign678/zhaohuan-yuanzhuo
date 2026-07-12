@@ -1,0 +1,175 @@
+{
+  "verdict": "PASS",
+  "viewport": {
+    "width": 768,
+    "height": 900
+  },
+  "packCheck": {
+    "skeleton": {
+      "attack": {
+        "count": 6,
+        "durations": [
+          70,
+          70,
+          70,
+          70,
+          70,
+          70
+        ],
+        "eventFrame": {
+          "impact": 3
+        }
+      },
+      "death": {
+        "count": 6,
+        "durations": [
+          100,
+          100,
+          100,
+          100,
+          100,
+          150
+        ],
+        "eventFrame": {
+          "complete": 5
+        }
+      },
+      "hit": {
+        "count": 2,
+        "durations": [
+          120,
+          120
+        ],
+        "eventFrame": {
+          "impact": 1
+        }
+      },
+      "idle": {
+        "count": 4,
+        "durations": [
+          200,
+          200,
+          200,
+          200
+        ],
+        "eventFrame": {}
+      },
+      "move": {
+        "count": 6,
+        "durations": [
+          100,
+          100,
+          100,
+          100,
+          100,
+          100
+        ],
+        "eventFrame": {}
+      },
+      "phase": {
+        "count": 4,
+        "durations": [
+          300,
+          420,
+          220,
+          220
+        ],
+        "eventFrame": {
+          "change": 3
+        }
+      },
+      "spawn": {
+        "count": 4,
+        "durations": [
+          140,
+          140,
+          140,
+          140
+        ],
+        "eventFrame": {}
+      }
+    },
+    "totalAnimations": 131
+  },
+  "explicitFrameDigests": {
+    "death": {
+      "drawn": true,
+      "uniqueFrames": 6
+    },
+    "spawn": {
+      "drawn": true,
+      "uniqueFrames": 4
+    },
+    "phase": {
+      "drawn": true,
+      "uniqueFrames": 4
+    }
+  },
+  "spawnedDeath": true,
+  "runtime": {
+    "state": "playing",
+    "unitCount": 1,
+    "art": {
+      "mode": "illustrated",
+      "state": "ready",
+      "stage": "graveyard",
+      "error": null,
+      "requestedUrls": [
+        "assets/illustrated-outline/manifest.v2.json",
+        "assets/illustrated-outline/packs/graveyard.v2.json",
+        "assets/illustrated-outline/runtime/graveyard/atlases/heroes-actions.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/player-default-sheet-a.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/player-default-sheet-b.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/summon-skeleton-sheet-a.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/summon-skeleton-sheet-b.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/enemies-a-actions.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/enemies-b-actions.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/enemies-c-actions.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/death-actions.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/drops.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/boss-specials.webp",
+        "assets/illustrated-outline/atlases/reference/props-atlas.webp",
+        "assets/illustrated-outline/atlases/reference/floors-atlas.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-a.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-b.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-c.webp"
+      ],
+      "sequenceCount": 131,
+      "atlasCount": 16,
+      "cache": {
+        "entries": 43,
+        "hits": 2514,
+        "misses": 43,
+        "evictions": 0
+      },
+      "decorCount": 3,
+      "missingSequences": [],
+      "unmappedSprites": []
+    },
+    "overlays": {
+      "menu": true,
+      "levelup": true,
+      "arcana": true
+    },
+    "cacheHitRate": 0.9831834180680485
+  },
+  "diagnostics": {
+    "console": [],
+    "page": [],
+    "network": []
+  },
+  "assertions": {
+    "packFrames": true,
+    "durations": true,
+    "events": true,
+    "explicitFramesDrawn": true,
+    "battlefieldDeathSpawned": true,
+    "summonExists": true,
+    "stillPlaying": true,
+    "overlaysHidden": true,
+    "cacheBounded": true,
+    "noSkeletonMissingSequence": true,
+    "noErrors": true
+  },
+  "screenshot": ".omo/evidence/full-game-hifi/g2-maturity/stage2/summon-skeleton-sheet-b/game-death-768x900.png"
+}

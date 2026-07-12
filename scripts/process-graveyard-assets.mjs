@@ -12,6 +12,11 @@ const SAFE_CONTENT = 224;
 const CELL_SIZE = 256;
 const COMPONENT_MIN_AREA = 1_000;
 const ANCHOR_DRIFT_TOLERANCE = 4;
+const ALIGNMENT_TRANSLATION_LIMIT = 32;
+const ALIGNMENT_SAFE_BORDER = 4;
+const FOOT_BAND_START = 0.72;
+const FOOT_X_INSET = 0.15;
+const FOOT_ALIGNED_ACTIONS = new Set(['idle', 'move', 'attack', 'hit', 'cast', 'spawn', 'telegraph', 'phase']);
 const BUILD_ENV = Object.freeze({
   ...process.env,
   LC_ALL: 'C',
@@ -63,6 +68,32 @@ function parseComponents(output) {
     components.push({ id, width, height, x, y, centroidX, centroidY, area, color });
   }
   return components;
+}
+
+function measureFootpoint(mask, component, descriptor, sheet, tempRoot) {
+  const sourceCellWidth = 1024 / sheet.grid[0];
+  const sourceCellHeight = 1024 / sheet.grid[1];
+  const cellLeft = descriptor.column * sourceCellWidth;
+  const cellTop = descriptor.row * sourceCellHeight;
+  const cropX = Math.floor(cellLeft + sourceCellWidth * FOOT_X_INSET);
+  const cropRight = Math.ceil(cellLeft + sourceCellWidth * (1 - FOOT_X_INSET));
+  const cropY = Math.floor(component.y + component.height * FOOT_BAND_START);
+  const cropBottom = Math.ceil(component.y + component.height);
+  const width = Math.max(1, cropRight - cropX);
+  const height = Math.max(1, cropBottom - cropY);
+  const footMask = path.join(tempRoot, `${sheet.id}-${component.id}-foot.png`);
+  run('convert', [mask, '-crop', `${width}x${height}+${cropX}+${cropY}`, '+repage', footMask]);
+  const verbose = run('convert', [footMask, '-define', 'connected-components:verbose=true',
+    '-connected-components', '8', 'null:']);
+  const foreground = parseComponents(verbose).filter((item) => item.color > 0 && item.area >= 4);
+  if (foreground.length === 0) fail(`${sheet.id}/${descriptor.id} has no measurable foot pixels`);
+  const area = foreground.reduce((sum, item) => sum + item.area, 0);
+  const centroidX = foreground.reduce((sum, item) => sum + item.centroidX * item.area, 0) / area;
+  return {
+    x: (cropX + centroidX - cellLeft) * CELL_SIZE / sourceCellWidth,
+    y: (component.y + component.height - cellTop) * CELL_SIZE / sourceCellHeight,
+    method: 'lower-central-28pct-area-centroid',
+  };
 }
 
 function cellDescriptors(sheet) {
@@ -162,26 +193,90 @@ function processSheet(sheet, options, tempRoot) {
       && Math.floor(component.centroidY / sourceCellHeight) === descriptor.row);
     if (matches.length !== 1) fail(`${sheet.id}/${descriptor.id} expected one major component, found ${matches.length}`);
     const component = matches[0];
-    const footpoint = {
-      x: (component.x + component.width / 2 - descriptor.column * sourceCellWidth) * CELL_SIZE / sourceCellWidth,
-      y: (component.y + component.height - descriptor.row * sourceCellHeight) * CELL_SIZE / sourceCellHeight,
-    };
     const mask = path.join(tempRoot, `${sheet.id}-${component.id}-mask.png`);
     const selectedAlpha = path.join(tempRoot, `${sheet.id}-${component.id}-alpha.png`);
     const isolated = path.join(tempRoot, `${sheet.id}-${component.id}-isolated.png`);
     const trimmed = path.join(tempRoot, `${sheet.id}-${component.id}-trimmed.png`);
     run('convert', [binary, '-define', `connected-components:keep=${component.id}`,
       '-connected-components', '8', '-threshold', '0', mask]);
+    const layoutAlignment = Object.hasOwn(sheet, 'layout');
+    const standingCharacter = /^(player|summon|enemy):/.test(descriptor.entity)
+      && FOOT_ALIGNED_ACTIONS.has(descriptor.action);
+    const footpoint = layoutAlignment && standingCharacter
+      ? measureFootpoint(mask, component, descriptor, sheet, tempRoot)
+      : {
+          x: (component.x + component.width / 2 - descriptor.column * sourceCellWidth)
+            * CELL_SIZE / sourceCellWidth,
+          y: (component.y + component.height - descriptor.row * sourceCellHeight)
+            * CELL_SIZE / sourceCellHeight,
+          method: descriptor.action === 'death'
+            ? 'collapsed-silhouette-bottom-center'
+            : 'component-bottom-center',
+        };
     run('convert', [alpha, mask, '-compose', 'Multiply', '-composite', selectedAlpha]);
     run('convert', [normalized, selectedAlpha, '-alpha', 'off', '-compose', 'CopyOpacity', '-composite', isolated]);
-    run('convert', [isolated, '-trim', '+repage', '-resize', `${SAFE_CONTENT}x${SAFE_CONTENT}`, trimmed]);
+    if (layoutAlignment) {
+      const scale = Math.min(CELL_SIZE / sourceCellWidth, CELL_SIZE / sourceCellHeight);
+      const width = Math.max(1, Math.round(component.width * scale));
+      const height = Math.max(1, Math.round(component.height * scale));
+      run('convert', [isolated, '-trim', '+repage', '-resize', `${width}x${height}!`, trimmed]);
+    } else {
+      run('convert', [isolated, '-trim', '+repage', '-resize', `${SAFE_CONTENT}x${SAFE_CONTENT}`, trimmed]);
+    }
     const [contentWidth, contentHeight] = imageSize(trimmed);
 
     const relativeFile = path.join('frames', safeName(descriptor.entity), `${descriptor.action}-${descriptor.frame}.png`);
     const destination = path.join(options.outputRoot, relativeFile);
     fs.mkdirSync(path.dirname(destination), { recursive: true });
-    run('convert', ['-size', `${CELL_SIZE}x${CELL_SIZE}`, 'xc:none', trimmed,
-      '-gravity', 'South', '-geometry', '+0+16', '-composite', destination]);
+    let alignment;
+    if (layoutAlignment) {
+      const componentLeft = (component.x - descriptor.column * sourceCellWidth)
+        * CELL_SIZE / sourceCellWidth;
+      const componentTop = (component.y - descriptor.row * sourceCellHeight)
+        * CELL_SIZE / sourceCellHeight;
+      const componentWidth = component.width * CELL_SIZE / sourceCellWidth;
+      const componentHeight = component.height * CELL_SIZE / sourceCellHeight;
+      const normalizedFootX = (footpoint.x - componentLeft) / componentWidth;
+      const normalizedFootY = (footpoint.y - componentTop) / componentHeight;
+      const baseX = Math.round((CELL_SIZE - contentWidth) / 2);
+      const baseY = CELL_SIZE - 16 - contentHeight;
+      const preAlignmentFootpoint = {
+        x: baseX + normalizedFootX * contentWidth,
+        y: baseY + normalizedFootY * contentHeight,
+      };
+      const translation = {
+        x: Math.round(CELL_SIZE / 2 - preAlignmentFootpoint.x),
+        y: Math.round(CELL_SIZE - 16 - preAlignmentFootpoint.y),
+      };
+      if (Math.abs(translation.x) > ALIGNMENT_TRANSLATION_LIMIT
+        || Math.abs(translation.y) > ALIGNMENT_TRANSLATION_LIMIT) {
+        fail(`${sheet.id}/${descriptor.id} alignment translation x=${translation.x}px y=${translation.y}px exceeds safe limit ${ALIGNMENT_TRANSLATION_LIMIT}px`);
+      }
+      const placement = { x: baseX + translation.x, y: baseY + translation.y };
+      if (placement.x < ALIGNMENT_SAFE_BORDER || placement.y < ALIGNMENT_SAFE_BORDER
+        || placement.x + contentWidth > CELL_SIZE - ALIGNMENT_SAFE_BORDER
+        || placement.y + contentHeight > CELL_SIZE - ALIGNMENT_SAFE_BORDER) {
+        fail(`${sheet.id}/${descriptor.id} aligned content would cross the ${ALIGNMENT_SAFE_BORDER}px safe border`);
+      }
+      run('convert', ['-size', `${CELL_SIZE}x${CELL_SIZE}`, 'xc:none', trimmed,
+        '-geometry', `+${placement.x}+${placement.y}`, '-composite', destination]);
+      alignment = {
+        enabled: true,
+        method: footpoint.method,
+        scaleMode: 'sheet-cell-preserving',
+        translationLimitPx: ALIGNMENT_TRANSLATION_LIMIT,
+        safeBorderPx: ALIGNMENT_SAFE_BORDER,
+        preAlignmentFootpoint,
+        translation,
+        alignedFootpoint: {
+          x: preAlignmentFootpoint.x + translation.x,
+          y: preAlignmentFootpoint.y + translation.y,
+        },
+      };
+    } else {
+      run('convert', ['-size', `${CELL_SIZE}x${CELL_SIZE}`, 'xc:none', trimmed,
+        '-gravity', 'South', '-geometry', '+0+16', '-composite', destination]);
+    }
     return {
       ...descriptor,
       file: relativeFile.split(path.sep).join('/'),
@@ -189,6 +284,7 @@ function processSheet(sheet, options, tempRoot) {
       content: { width: contentWidth, height: contentHeight },
       anchor: { x: 0.5, y: 0.9375 },
       sourceFootpoint: { ...footpoint, coordinateSpace: 'runtime-cell' },
+      ...(alignment ? { alignment } : {}),
       sourceComponent: component.id,
       sourceBounds: { x: component.x, y: component.y, width: component.width, height: component.height },
     };
@@ -206,12 +302,16 @@ function processSheet(sheet, options, tempRoot) {
     const groups = [];
     for (const group of grouped.values()) {
       if (group.length < 2) continue;
-      const x = group.map((cell) => cell.sourceFootpoint.x);
-      const y = group.map((cell) => cell.sourceFootpoint.y);
+      const x = group.map((cell) => cell.alignment.alignedFootpoint.x);
+      const y = group.map((cell) => cell.alignment.alignedFootpoint.y);
+      const sourceX = group.map((cell) => cell.sourceFootpoint.x);
+      const sourceY = group.map((cell) => cell.sourceFootpoint.y);
       const maxDriftX = Math.max(...x) - Math.min(...x);
       const maxDriftY = Math.max(...y) - Math.min(...y);
       const [{ entity, action }] = group;
-      groups.push({ entity, action, maxDriftX, maxDriftY });
+      groups.push({ entity, action, maxDriftX, maxDriftY,
+        sourceMaxDriftX: Math.max(...sourceX) - Math.min(...sourceX),
+        sourceMaxDriftY: Math.max(...sourceY) - Math.min(...sourceY) });
       if (maxDriftX > ANCHOR_DRIFT_TOLERANCE || maxDriftY > ANCHOR_DRIFT_TOLERANCE) {
         fail(`${sheet.id}/${entity}/${action} anchor drift x=${maxDriftX}px y=${maxDriftY}px exceeds tolerance ${ANCHOR_DRIFT_TOLERANCE}px`);
       }
@@ -222,6 +322,7 @@ function processSheet(sheet, options, tempRoot) {
 
   return {
     id: sheet.id,
+    layoutMode: Object.hasOwn(sheet, 'layout') ? 'explicit' : 'legacy',
     grid: sheet.grid,
     source: path.posix.join('assets/illustrated-outline/source-sheets/graveyard', sheet.file),
     sourceSha256: sha256(source),
@@ -245,16 +346,32 @@ for (const sheet of selected) cellDescriptors(sheet);
 fs.mkdirSync(options.outputRoot, { recursive: true });
 const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'graveyard-pipeline-'));
 try {
+  const reportPath = path.join(options.outputRoot, 'pipeline-report.json');
+  const processedSheets = selected.map((sheet) => processSheet(sheet, options, tempRoot));
+  let reportSheets = processedSheets;
+  if (options.sheets.length && fs.existsSync(reportPath)) {
+    const previous = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
+    const processedById = new Map(processedSheets.map((sheet) => [sheet.id, sheet]));
+    const previousById = new Map((previous.sheets ?? []).map((sheet) => [sheet.id, sheet]));
+    reportSheets = manifest.sheets.flatMap((sheet) => {
+      const entry = processedById.get(sheet.id) ?? previousById.get(sheet.id);
+      return entry ? [{
+        ...entry,
+        grid: entry.grid ?? sheet.grid,
+        layoutMode: entry.layoutMode ?? (Object.hasOwn(sheet, 'layout') ? 'explicit' : 'legacy'),
+      }] : [];
+    });
+  }
   const report = {
     version: 1,
     stage: 'graveyard',
     normalizedSheetSize: [1024, 1024],
     cellSize: [CELL_SIZE, CELL_SIZE],
     chromaProcessor: 'auto-border-soft-matte-despill-edge-contract-1',
-    sheets: selected.map((sheet) => processSheet(sheet, options, tempRoot)),
+    sheets: reportSheets,
   };
-  fs.writeFileSync(path.join(options.outputRoot, 'pipeline-report.json'), `${JSON.stringify(report, null, 2)}\n`);
-  console.log(`Processed ${report.sheets.length} graveyard source sheet(s) into ${options.outputRoot}`);
+  fs.writeFileSync(reportPath, `${JSON.stringify(report, null, 2)}\n`);
+  console.log(`Processed ${processedSheets.length} graveyard source sheet(s); report contains ${report.sheets.length} sheet(s)`);
 } finally {
   fs.rmSync(tempRoot, { recursive: true, force: true });
 }

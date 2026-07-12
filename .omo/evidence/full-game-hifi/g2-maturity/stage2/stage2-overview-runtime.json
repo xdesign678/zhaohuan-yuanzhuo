@@ -1,0 +1,263 @@
+{
+  "verdict": "PASS",
+  "results": [
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "screenshot": ".omo/evidence/full-game-hifi/g2-maturity/stage2/stage2-overview-390x844.png",
+      "runtime": {
+        "state": "playing",
+        "playerAction": "idle",
+        "summons": [
+          {
+            "unitCount": 1,
+            "actions": [
+              "move"
+            ]
+          },
+          {
+            "unitCount": 1,
+            "actions": [
+              "move"
+            ]
+          },
+          {
+            "unitCount": 1,
+            "actions": [
+              "move"
+            ]
+          }
+        ],
+        "art": {
+          "mode": "illustrated",
+          "state": "ready",
+          "stage": "graveyard",
+          "error": null,
+          "requestedUrls": [
+            "assets/illustrated-outline/manifest.v2.json",
+            "assets/illustrated-outline/packs/graveyard.v2.json",
+            "assets/illustrated-outline/runtime/graveyard/atlases/heroes-actions.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/player-default-sheet-a.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/player-default-sheet-b.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summon-skeleton-sheet-a.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summon-skeleton-sheet-b.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summon-firesprite-sheet-a.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summon-firesprite-sheet-b.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summon-wolf-sheet-a.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summon-wolf-sheet-b.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemies-a-actions.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemies-b-actions.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemies-c-actions.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/death-actions.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/drops.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/boss-specials.webp",
+            "assets/illustrated-outline/atlases/reference/props-atlas.webp",
+            "assets/illustrated-outline/atlases/reference/floors-atlas.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-a.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-b.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-c.webp"
+          ],
+          "sequenceCount": 135,
+          "atlasCount": 20,
+          "cache": {
+            "entries": 50,
+            "hits": 5045,
+            "misses": 50,
+            "evictions": 0
+          },
+          "decorCount": 6,
+          "missingSequences": [],
+          "unmappedSprites": []
+        }
+      },
+      "diagnostics": {
+        "console": [],
+        "page": [],
+        "network": []
+      },
+      "assertions": {
+        "playing": true,
+        "threeSummons": true,
+        "illustratedReady": true,
+        "cacheBounded": true,
+        "noMissingCore": true,
+        "noErrors": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "viewport": {
+        "width": 768,
+        "height": 900
+      },
+      "screenshot": ".omo/evidence/full-game-hifi/g2-maturity/stage2/stage2-overview-768x900.png",
+      "runtime": {
+        "state": "playing",
+        "playerAction": "idle",
+        "summons": [
+          {
+            "unitCount": 1,
+            "actions": [
+              "move"
+            ]
+          },
+          {
+            "unitCount": 1,
+            "actions": [
+              "move"
+            ]
+          },
+          {
+            "unitCount": 1,
+            "actions": [
+              "move"
+            ]
+          }
+        ],
+        "art": {
+          "mode": "illustrated",
+          "state": "ready",
+          "stage": "graveyard",
+          "error": null,
+          "requestedUrls": [
+            "assets/illustrated-outline/manifest.v2.json",
+            "assets/illustrated-outline/packs/graveyard.v2.json",
+            "assets/illustrated-outline/runtime/graveyard/atlases/heroes-actions.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/player-default-sheet-a.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/player-default-sheet-b.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summon-skeleton-sheet-a.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summon-skeleton-sheet-b.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summon-firesprite-sheet-a.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summon-firesprite-sheet-b.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summon-wolf-sheet-a.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summon-wolf-sheet-b.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemies-a-actions.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemies-b-actions.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemies-c-actions.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/death-actions.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/drops.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/boss-specials.webp",
+            "assets/illustrated-outline/atlases/reference/props-atlas.webp",
+            "assets/illustrated-outline/atlases/reference/floors-atlas.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-a.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-b.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-c.webp"
+          ],
+          "sequenceCount": 135,
+          "atlasCount": 20,
+          "cache": {
+            "entries": 48,
+            "hits": 4456,
+            "misses": 48,
+            "evictions": 0
+          },
+          "decorCount": 3,
+          "missingSequences": [],
+          "unmappedSprites": []
+        }
+      },
+      "diagnostics": {
+        "console": [],
+        "page": [],
+        "network": []
+      },
+      "assertions": {
+        "playing": true,
+        "threeSummons": true,
+        "illustratedReady": true,
+        "cacheBounded": true,
+        "noMissingCore": true,
+        "noErrors": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "screenshot": ".omo/evidence/full-game-hifi/g2-maturity/stage2/stage2-overview-1280x900.png",
+      "runtime": {
+        "state": "playing",
+        "playerAction": "idle",
+        "summons": [
+          {
+            "unitCount": 1,
+            "actions": [
+              "move"
+            ]
+          },
+          {
+            "unitCount": 1,
+            "actions": [
+              "move"
+            ]
+          },
+          {
+            "unitCount": 1,
+            "actions": [
+              "attack"
+            ]
+          }
+        ],
+        "art": {
+          "mode": "illustrated",
+          "state": "ready",
+          "stage": "graveyard",
+          "error": null,
+          "requestedUrls": [
+            "assets/illustrated-outline/manifest.v2.json",
+            "assets/illustrated-outline/packs/graveyard.v2.json",
+            "assets/illustrated-outline/runtime/graveyard/atlases/heroes-actions.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/player-default-sheet-a.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/player-default-sheet-b.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summon-skeleton-sheet-a.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summon-skeleton-sheet-b.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summon-firesprite-sheet-a.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summon-firesprite-sheet-b.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summon-wolf-sheet-a.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summon-wolf-sheet-b.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemies-a-actions.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemies-b-actions.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemies-c-actions.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/death-actions.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/drops.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/boss-specials.webp",
+            "assets/illustrated-outline/atlases/reference/props-atlas.webp",
+            "assets/illustrated-outline/atlases/reference/floors-atlas.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-a.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-b.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-c.webp"
+          ],
+          "sequenceCount": 135,
+          "atlasCount": 20,
+          "cache": {
+            "entries": 52,
+            "hits": 3800,
+            "misses": 52,
+            "evictions": 0
+          },
+          "decorCount": 5,
+          "missingSequences": [],
+          "unmappedSprites": []
+        }
+      },
+      "diagnostics": {
+        "console": [],
+        "page": [],
+        "network": []
+      },
+      "assertions": {
+        "playing": true,
+        "threeSummons": true,
+        "illustratedReady": true,
+        "cacheBounded": true,
+        "noMissingCore": true,
+        "noErrors": true
+      },
+      "verdict": "PASS"
+    }
+  ]
+}

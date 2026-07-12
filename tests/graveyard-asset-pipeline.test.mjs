@@ -18,10 +18,16 @@ function expectSuccess(result) {
 }
 
 function createSheet(file, bounds) {
-  const draws = bounds.map(({ row, column, x = 140, y = 120, bottom = 380 }) => {
+  const draws = bounds.flatMap(({ row, column, x = 140, y = 120, bottom = 380, asymmetric = false }) => {
     const left = column * 512 + x;
     const top = row * 512 + y;
-    return `rectangle ${left},${top} ${left + 220},${row * 512 + bottom}`;
+    if (asymmetric) {
+      return [
+        `rectangle ${left},${top} ${left + 220},${top + 140}`,
+        `rectangle ${left},${top + 140} ${left + 28},${row * 512 + bottom}`,
+      ];
+    }
+    return [`rectangle ${left},${top} ${left + 220},${row * 512 + bottom}`];
   });
   expectSuccess(invoke('convert', [
     '-size', '1024x1024', 'xc:#ff00ff', '-fill', '#00aa66', '-draw', draws.join(' '), file,
@@ -73,12 +79,14 @@ test('explicit layout drives 2x2 processing, multi-frame atlas rects, and fx can
   // Then: runtime cells stay 256px, atlas placement follows coordinates, and drift is auditable.
   const report = JSON.parse(fs.readFileSync(path.join(fixture.runtimeRoot, 'pipeline-report.json'), 'utf8'));
   assert.deepEqual(report.sheets[0].grid, [2, 2]);
-  assert.deepEqual(report.sheets[0].anchorDrift, {
-    enabled: true,
-    tolerancePx: 4,
-    coordinateSpace: 'runtime-cell',
-    groups: [{ entity: 'fx:soulfire', action: 'idle', maxDriftX: 0, maxDriftY: 4 }],
-  });
+  assert.equal(report.sheets[0].layoutMode, 'explicit');
+  const [drift] = report.sheets[0].anchorDrift.groups;
+  assert.deepEqual({ entity: drift.entity, action: drift.action },
+    { entity: 'fx:soulfire', action: 'idle' });
+  assert.ok(drift.maxDriftX <= 1);
+  assert.equal(drift.maxDriftY, 0);
+  assert.equal(drift.sourceMaxDriftX, 0);
+  assert.equal(drift.sourceMaxDriftY, 4);
   assert.equal(report.sheets[0].cells.length, 4);
   for (const cell of report.sheets[0].cells) {
     assert.deepEqual(cell.canvas, [256, 256]);
@@ -97,6 +105,8 @@ test('explicit layout drives 2x2 processing, multi-frame atlas rects, and fx can
     { x: 0, y: 256, width: 256, height: 256 },
     { x: 256, y: 0, width: 256, height: 256 },
   ]);
+  assert.ok(animation.frames.every((frame) => frame.visualRect.x > frame.rect.x));
+  assert.ok(animation.frames.every((frame) => frame.visualRect.y > frame.rect.y));
   assert.deepEqual(animation.fallback, [{ renderer: 'canvas', key: 'fx:soulfire' }]);
   assert.equal(pack.pack.stage, 'graveyard');
   const schema = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/illustrated-outline/manifest.v2.schema.json'), 'utf8'));
@@ -104,7 +114,64 @@ test('explicit layout drives 2x2 processing, multi-frame atlas rects, and fx can
   assert.ok(endpoint.properties.renderer.enum.includes('canvas'));
 });
 
-test('explicit layout rejects anchor drift above four runtime pixels', () => {
+test('explicit animation frames replace matching legacy single-frame actions', () => {
+  // Given: one legacy sheet and one explicit sheet both provide enemy:bat/move frame zero.
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'graveyard-precedence-test-'));
+  const sourceRoot = path.join(root, 'source');
+  const runtimeRoot = path.join(root, 'runtime');
+  fs.mkdirSync(sourceRoot, { recursive: true });
+  const legacy = {
+    id: 'legacy', file: 'legacy.png', grid: [2, 2],
+    columns: ['enemy:bat', 'player:default'], rows: ['move', 'attack'],
+  };
+  const explicit = {
+    id: 'explicit', file: 'explicit.png', grid: [2, 2], layout: [
+      { row: 0, column: 0, entity: 'enemy:bat', action: 'move', frame: 0 },
+      { row: 0, column: 1, entity: 'enemy:bat', action: 'move', frame: 1 },
+      { row: 1, column: 0, entity: 'player:default', action: 'cast', frame: 0 },
+      { row: 1, column: 1, entity: 'player:default', action: 'cast', frame: 1 },
+    ],
+  };
+  fs.writeFileSync(path.join(sourceRoot, 'source-manifest.json'),
+    `${JSON.stringify({ sheets: [legacy, explicit] }, null, 2)}\n`);
+  const bounds = [
+    { row: 0, column: 0 }, { row: 0, column: 1 },
+    { row: 1, column: 0 }, { row: 1, column: 1 },
+  ];
+  createSheet(path.join(sourceRoot, legacy.file), bounds);
+  createSheet(path.join(sourceRoot, explicit.file), bounds);
+  expectSuccess(invoke(process.execPath, [
+    PROCESSOR, '--source-root', sourceRoot, '--output-root', runtimeRoot, '--sheet', 'legacy',
+  ]));
+  expectSuccess(invoke(process.execPath, [
+    PROCESSOR, '--source-root', sourceRoot, '--output-root', runtimeRoot, '--sheet', 'explicit',
+  ]));
+  const mergedReport = JSON.parse(fs.readFileSync(path.join(runtimeRoot, 'pipeline-report.json'), 'utf8'));
+  assert.deepEqual(mergedReport.sheets.map((sheet) => sheet.id), ['legacy', 'explicit']);
+  const packPath = path.join(root, 'graveyard.v2.json');
+  expectSuccess(invoke(process.execPath, [
+    BUILDER, '--asset-root', root, '--runtime-root', runtimeRoot, '--pack-out', packPath,
+  ]));
+
+  // When: the pack builder groups the matching animation key.
+  const pack = JSON.parse(fs.readFileSync(packPath, 'utf8'));
+  const move = pack.animations.find((animation) =>
+    animation.entity === 'enemy:bat' && animation.action === 'move');
+
+  // Then: only the two explicit frames remain; the legacy frame zero is not duplicated.
+  assert.equal(move.frames.length, 2);
+  assert.deepEqual(move.frames.map((frame) => frame.duration), [100, 100]);
+  assert.match(move.sourceFrame, /^explicit:/);
+  assert.doesNotMatch(move.sourceFrame, /legacy:/);
+  assert.equal(pack.animations.some((animation) =>
+    animation.entity === 'player:default' && animation.action === 'attack'), false);
+  const cast = pack.animations.find((animation) =>
+    animation.entity === 'player:default' && animation.action === 'cast');
+  assert.deepEqual(cast.frames.map((frame) => frame.duration), [140, 140]);
+  assert.deepEqual(cast.eventFrame, { release: 1 });
+});
+
+test('explicit layout safely aligns source anchor drift above four runtime pixels', () => {
   // Given: two frames of one action whose observable footpoints differ by five runtime pixels.
   const layout = [
     { row: 0, column: 0, entity: 'enemy:bat', action: 'move', frame: 0 },
@@ -117,12 +184,67 @@ test('explicit layout rejects anchor drift above four runtime pixels', () => {
     layout.map((cell, index) => ({ ...cell, x: index === 1 ? 150 : 140 })),
   );
 
-  // When: the real processor checks the explicit animation group.
+  // When: the real processor detects the lower foot band and aligns the explicit animation group.
   const result = processFixture(fixture, 'drift-sheet');
 
-  // Then: the CLI fails closed and identifies the sheet, group, drift, and tolerance.
+  // Then: source drift remains auditable while aligned runtime drift satisfies the four-pixel contract.
+  expectSuccess(result);
+  const report = JSON.parse(fs.readFileSync(path.join(fixture.runtimeRoot, 'pipeline-report.json'), 'utf8'));
+  const [drift] = report.sheets[0].anchorDrift.groups;
+  assert.equal(drift.sourceMaxDriftX, 5);
+  assert.ok(drift.maxDriftX <= 1);
+  assert.equal(drift.maxDriftY, 0);
+  for (const cell of report.sheets[0].cells.filter((item) => item.entity === 'enemy:bat')) {
+    assert.equal(cell.alignment.enabled, true);
+    assert.ok(Math.abs(cell.alignment.translation.x) <= 32);
+    assert.ok(Math.abs(cell.alignment.translation.y) <= 32);
+  }
+});
+
+test('explicit layout rejects alignment that exceeds the safe translation limit', () => {
+  // Given: one generated frame whose foot mass is far from its connected silhouette center.
+  const layout = [
+    { row: 0, column: 0, entity: 'enemy:bat', action: 'move', frame: 0 },
+    { row: 0, column: 1, entity: 'enemy:bat', action: 'move', frame: 1 },
+    { row: 1, column: 0, entity: 'prop:stone', action: 'idle', frame: 0 },
+    { row: 1, column: 1, entity: 'prop:urn', action: 'idle', frame: 0 },
+  ];
+  const fixture = createFixture(
+    { id: 'unsafe-alignment', file: 'unsafe-alignment.png', grid: [2, 2], layout },
+    layout.map((cell, index) => ({ ...cell, asymmetric: index === 0 })),
+  );
+
+  // When: the real processor attempts to register the frame.
+  const result = processFixture(fixture, 'unsafe-alignment');
+
+  // Then: it fails closed instead of hiding a bad generated cell with a large translation.
   assert.notEqual(result.status, 0);
-  assert.match(`${result.stderr}\n${result.stdout}`, /drift-sheet.*enemy:bat.*move.*drift.*tolerance.*4/i);
+  assert.match(`${result.stderr}\n${result.stdout}`, /unsafe-alignment.*translation.*safe limit 32/i);
+});
+
+test('explicit death frames use collapsed-silhouette alignment instead of standing foot detection', () => {
+  // Given: two highly asymmetric collapsed death silhouettes that have no stable standing foot region.
+  const layout = [
+    { row: 0, column: 0, entity: 'player:default', action: 'death', frame: 0 },
+    { row: 0, column: 1, entity: 'player:default', action: 'death', frame: 1 },
+    { row: 1, column: 0, entity: 'prop:stone', action: 'idle', frame: 0 },
+    { row: 1, column: 1, entity: 'prop:urn', action: 'idle', frame: 0 },
+  ];
+  const fixture = createFixture(
+    { id: 'collapsed-death', file: 'collapsed-death.png', grid: [2, 2], layout },
+    layout.map((cell, index) => ({ ...cell, asymmetric: index < 2 })),
+  );
+
+  // When: the real processor aligns the generated death frames.
+  expectSuccess(processFixture(fixture, 'collapsed-death'));
+  const report = JSON.parse(fs.readFileSync(path.join(fixture.runtimeRoot, 'pipeline-report.json'), 'utf8'));
+
+  // Then: death uses its compact silhouette root while ordinary props remain generic bottom-center assets.
+  const death = report.sheets[0].cells.filter((cell) => cell.action === 'death');
+  assert.ok(death.every((cell) => cell.alignment.method === 'collapsed-silhouette-bottom-center'));
+  assert.ok(death.every((cell) => cell.alignment.scaleMode === 'sheet-cell-preserving'));
+  assert.ok(death.every((cell) => Math.max(cell.content.width, cell.content.height) < 160));
+  assert.ok(death.every((cell) => Math.abs(cell.alignment.translation.x) <= 1));
 });
 
 test('explicit layout rejects malformed or incomplete cell mappings', async (t) => {

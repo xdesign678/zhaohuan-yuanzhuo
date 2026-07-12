@@ -1,0 +1,154 @@
+{
+  "verdict": "PASS",
+  "viewport": {
+    "width": 768,
+    "height": 900
+  },
+  "packCheck": {
+    "player": {
+      "cast": {
+        "count": 6,
+        "durations": [
+          140,
+          140,
+          140,
+          140,
+          140,
+          140
+        ],
+        "eventFrame": {
+          "release": 3
+        }
+      },
+      "death": {
+        "count": 1,
+        "durations": [
+          500
+        ],
+        "eventFrame": {
+          "complete": 0
+        }
+      },
+      "hit": {
+        "count": 2,
+        "durations": [
+          120,
+          120
+        ],
+        "eventFrame": {
+          "impact": 1
+        }
+      },
+      "idle": {
+        "count": 2,
+        "durations": [
+          200,
+          200
+        ],
+        "eventFrame": {}
+      },
+      "move": {
+        "count": 6,
+        "durations": [
+          100,
+          100,
+          100,
+          100,
+          100,
+          100
+        ],
+        "eventFrame": {}
+      }
+    },
+    "hasLegacyAttack": false,
+    "totalAnimations": 127
+  },
+  "explicitFrameDigests": {
+    "move": {
+      "drawn": true,
+      "uniqueFrames": 6
+    },
+    "cast": {
+      "drawn": true,
+      "uniqueFrames": 6
+    },
+    "hit": {
+      "drawn": true,
+      "uniqueFrames": 2
+    }
+  },
+  "transitions": {
+    "moveStart": 0.41666666666666663,
+    "moveStable": true,
+    "castStart": 0.8166666666666675,
+    "castStable": true,
+    "hitObserved": {
+      "action": "hit",
+      "start": 1.7666666666666653
+    }
+  },
+  "runtime": {
+    "action": "idle",
+    "state": "playing",
+    "time": 2.0999999999999974,
+    "art": {
+      "mode": "illustrated",
+      "state": "ready",
+      "stage": "graveyard",
+      "error": null,
+      "requestedUrls": [
+        "assets/illustrated-outline/manifest.v2.json",
+        "assets/illustrated-outline/packs/graveyard.v2.json",
+        "assets/illustrated-outline/runtime/graveyard/atlases/heroes-actions.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/player-default-sheet-a.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/enemies-a-actions.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/enemies-b-actions.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/enemies-c-actions.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/death-actions.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/drops.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/boss-specials.webp",
+        "assets/illustrated-outline/atlases/reference/props-atlas.webp",
+        "assets/illustrated-outline/atlases/reference/floors-atlas.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-a.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-b.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-c.webp"
+      ],
+      "sequenceCount": 127,
+      "atlasCount": 13,
+      "cache": {
+        "entries": 44,
+        "hits": 3378,
+        "misses": 44,
+        "evictions": 0
+      },
+      "decorCount": 4,
+      "missingSequences": [],
+      "unmappedSprites": []
+    },
+    "overlays": {
+      "menu": true,
+      "levelup": true,
+      "arcana": true
+    },
+    "cacheHitRate": 0.9871420222092344
+  },
+  "diagnostics": {
+    "console": [],
+    "page": [],
+    "network": []
+  },
+  "assertions": {
+    "packFrames": true,
+    "durations": true,
+    "noLegacyAttack": true,
+    "explicitFramesDrawn": true,
+    "realMove": true,
+    "realCast": true,
+    "realHit": true,
+    "overlaysHidden": true,
+    "cacheBounded": true,
+    "noPlayerMissingSequence": true,
+    "noErrors": true
+  },
+  "screenshot": "/root/zhaohuan/.omo/evidence/full-game-hifi/g2-maturity/stage2/player-default-sheet-a/game-cast-768x900.png"
+}

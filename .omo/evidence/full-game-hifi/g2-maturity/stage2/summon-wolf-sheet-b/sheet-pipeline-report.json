@@ -1,0 +1,920 @@
+{
+  "version": 1,
+  "stage": "graveyard",
+  "normalizedSheetSize": [
+    1024,
+    1024
+  ],
+  "cellSize": [
+    256,
+    256
+  ],
+  "chromaProcessor": "auto-border-soft-matte-despill-edge-contract-1",
+  "sheets": [
+    {
+      "id": "summon-wolf-sheet-b",
+      "layoutMode": "explicit",
+      "grid": [
+        4,
+        4
+      ],
+      "source": "assets/illustrated-outline/source-sheets/graveyard/summon-wolf-sheet-b-4x4.png",
+      "sourceSha256": "549228932f60e29bc0fbdb8e1de5c6a37f0b34cbc1ddad3b070ca2162db3ba3d",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "majorComponentCount": 16,
+      "ignoredSmallComponentCount": 112,
+      "anchorDrift": {
+        "enabled": true,
+        "tolerancePx": 4,
+        "coordinateSpace": "runtime-cell",
+        "groups": [
+          {
+            "entity": "summon:wolf",
+            "action": "death",
+            "maxDriftX": 0.5,
+            "maxDriftY": 0,
+            "sourceMaxDriftX": 32,
+            "sourceMaxDriftY": 16
+          },
+          {
+            "entity": "summon:wolf",
+            "action": "idle",
+            "maxDriftX": 0.19113347347058607,
+            "maxDriftY": 0,
+            "sourceMaxDriftX": 0.19113347347058607,
+            "sourceMaxDriftY": 1
+          },
+          {
+            "entity": "summon:wolf",
+            "action": "spawn",
+            "maxDriftX": 0.8000000000000114,
+            "maxDriftY": 0,
+            "sourceMaxDriftX": 26.200000000000003,
+            "sourceMaxDriftY": 7
+          },
+          {
+            "entity": "summon:wolf",
+            "action": "phase",
+            "maxDriftX": 0.29999999999998295,
+            "maxDriftY": 0,
+            "sourceMaxDriftX": 25.1575768156425,
+            "sourceMaxDriftY": 3
+          }
+        ]
+      },
+      "cells": [
+        {
+          "id": "summon:wolf:death:0",
+          "entity": "summon:wolf",
+          "action": "death",
+          "frame": 0,
+          "row": 0,
+          "column": 0,
+          "file": "frames/summon-wolf/death-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 161,
+            "height": 120
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 129.5,
+            "y": 238,
+            "method": "collapsed-silhouette-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "collapsed-silhouette-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128.5,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.5,
+              "y": 240
+            }
+          },
+          "sourceComponent": 7,
+          "sourceBounds": {
+            "x": 49,
+            "y": 118,
+            "width": 161,
+            "height": 120
+          }
+        },
+        {
+          "id": "summon:wolf:death:1",
+          "entity": "summon:wolf",
+          "action": "death",
+          "frame": 1,
+          "row": 0,
+          "column": 1,
+          "file": "frames/summon-wolf/death-1.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 184,
+            "height": 100
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 121,
+            "y": 234,
+            "method": "collapsed-silhouette-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "collapsed-silhouette-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 11,
+          "sourceBounds": {
+            "x": 285,
+            "y": 134,
+            "width": 184,
+            "height": 100
+          }
+        },
+        {
+          "id": "summon:wolf:death:2",
+          "entity": "summon:wolf",
+          "action": "death",
+          "frame": 2,
+          "row": 0,
+          "column": 2,
+          "file": "frames/summon-wolf/death-2.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 184,
+            "height": 113
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 115,
+            "y": 223,
+            "method": "collapsed-silhouette-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "collapsed-silhouette-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 3,
+          "sourceBounds": {
+            "x": 535,
+            "y": 110,
+            "width": 184,
+            "height": 113
+          }
+        },
+        {
+          "id": "summon:wolf:death:3",
+          "entity": "summon:wolf",
+          "action": "death",
+          "frame": 3,
+          "row": 0,
+          "column": 3,
+          "file": "frames/summon-wolf/death-3.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 191,
+            "height": 73
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 101.5,
+            "y": 236,
+            "method": "collapsed-silhouette-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "collapsed-silhouette-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128.5,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.5,
+              "y": 240
+            }
+          },
+          "sourceComponent": 21,
+          "sourceBounds": {
+            "x": 774,
+            "y": 163,
+            "width": 191,
+            "height": 73
+          }
+        },
+        {
+          "id": "summon:wolf:death:4",
+          "entity": "summon:wolf",
+          "action": "death",
+          "frame": 4,
+          "row": 1,
+          "column": 0,
+          "file": "frames/summon-wolf/death-4.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 179,
+            "height": 58
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 133.5,
+            "y": 224,
+            "method": "collapsed-silhouette-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "collapsed-silhouette-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128.5,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.5,
+              "y": 240
+            }
+          },
+          "sourceComponent": 36,
+          "sourceBounds": {
+            "x": 44,
+            "y": 422,
+            "width": 179,
+            "height": 58
+          }
+        },
+        {
+          "id": "summon:wolf:death:5",
+          "entity": "summon:wolf",
+          "action": "death",
+          "frame": 5,
+          "row": 1,
+          "column": 1,
+          "file": "frames/summon-wolf/death-5.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 159,
+            "height": 30
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 112.5,
+            "y": 222,
+            "method": "collapsed-silhouette-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "collapsed-silhouette-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128.5,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.5,
+              "y": 240
+            }
+          },
+          "sourceComponent": 41,
+          "sourceBounds": {
+            "x": 289,
+            "y": 448,
+            "width": 159,
+            "height": 30
+          }
+        },
+        {
+          "id": "summon:wolf:idle:2",
+          "entity": "summon:wolf",
+          "action": "idle",
+          "frame": 2,
+          "row": 1,
+          "column": 2,
+          "file": "frames/summon-wolf/idle-2.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 156,
+            "height": 137
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 99.02695909314934,
+            "y": 208,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 125.02695909314934,
+              "y": 240
+            },
+            "translation": {
+              "x": 3,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.02695909314934,
+              "y": 240
+            }
+          },
+          "sourceComponent": 27,
+          "sourceBounds": {
+            "x": 536,
+            "y": 327,
+            "width": 156,
+            "height": 137
+          }
+        },
+        {
+          "id": "summon:wolf:idle:3",
+          "entity": "summon:wolf",
+          "action": "idle",
+          "frame": 3,
+          "row": 1,
+          "column": 3,
+          "file": "frames/summon-wolf/idle-3.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 168,
+            "height": 137
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 99.21809256661993,
+            "y": 209,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 129.21809256661993,
+              "y": 240
+            },
+            "translation": {
+              "x": -1,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.21809256661993,
+              "y": 240
+            }
+          },
+          "sourceComponent": 28,
+          "sourceBounds": {
+            "x": 782,
+            "y": 328,
+            "width": 168,
+            "height": 137
+          }
+        },
+        {
+          "id": "summon:wolf:spawn:0",
+          "entity": "summon:wolf",
+          "action": "spawn",
+          "frame": 0,
+          "row": 2,
+          "column": 0,
+          "file": "frames/summon-wolf/spawn-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 153,
+            "height": 47
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 127.7,
+            "y": 182,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 132.7,
+              "y": 240
+            },
+            "translation": {
+              "x": -5,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 127.69999999999999,
+              "y": 240
+            }
+          },
+          "sourceComponent": 62,
+          "sourceBounds": {
+            "x": 47,
+            "y": 647,
+            "width": 153,
+            "height": 47
+          }
+        },
+        {
+          "id": "summon:wolf:spawn:1",
+          "entity": "summon:wolf",
+          "action": "spawn",
+          "frame": 1,
+          "row": 2,
+          "column": 1,
+          "file": "frames/summon-wolf/spawn-1.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 153,
+            "height": 90
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 119.89999999999998,
+            "y": 183,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 130.89999999999998,
+              "y": 240
+            },
+            "translation": {
+              "x": -3,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 127.89999999999998,
+              "y": 240
+            }
+          },
+          "sourceComponent": 50,
+          "sourceBounds": {
+            "x": 297,
+            "y": 605,
+            "width": 153,
+            "height": 90
+          }
+        },
+        {
+          "id": "summon:wolf:spawn:2",
+          "entity": "summon:wolf",
+          "action": "spawn",
+          "frame": 2,
+          "row": 2,
+          "column": 2,
+          "file": "frames/summon-wolf/spawn-2.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 161,
+            "height": 109
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 101.5,
+            "y": 182,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 124.5,
+              "y": 240
+            },
+            "translation": {
+              "x": 4,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.5,
+              "y": 240
+            }
+          },
+          "sourceComponent": 49,
+          "sourceBounds": {
+            "x": 537,
+            "y": 585,
+            "width": 161,
+            "height": 109
+          }
+        },
+        {
+          "id": "summon:wolf:spawn:3",
+          "entity": "summon:wolf",
+          "action": "spawn",
+          "frame": 3,
+          "row": 2,
+          "column": 3,
+          "file": "frames/summon-wolf/spawn-3.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 162,
+            "height": 112
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 101.87867154174285,
+            "y": 176,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 144.87867154174285,
+              "y": 240
+            },
+            "translation": {
+              "x": -17,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 127.87867154174285,
+              "y": 240
+            }
+          },
+          "sourceComponent": 48,
+          "sourceBounds": {
+            "x": 772,
+            "y": 576,
+            "width": 162,
+            "height": 112
+          }
+        },
+        {
+          "id": "summon:wolf:phase:0",
+          "entity": "summon:wolf",
+          "action": "phase",
+          "frame": 0,
+          "row": 3,
+          "column": 0,
+          "file": "frames/summon-wolf/phase-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 188,
+            "height": 120
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 134.1,
+            "y": 171,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 130.1,
+              "y": 240
+            },
+            "translation": {
+              "x": -2,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.1,
+              "y": 240
+            }
+          },
+          "sourceComponent": 98,
+          "sourceBounds": {
+            "x": 38,
+            "y": 819,
+            "width": 188,
+            "height": 120
+          }
+        },
+        {
+          "id": "summon:wolf:phase:1",
+          "entity": "summon:wolf",
+          "action": "phase",
+          "frame": 1,
+          "row": 3,
+          "column": 1,
+          "file": "frames/summon-wolf/phase-1.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 170,
+            "height": 147
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 121.80000000000001,
+            "y": 170,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 131.8,
+              "y": 240
+            },
+            "translation": {
+              "x": -4,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 127.80000000000001,
+              "y": 240
+            }
+          },
+          "sourceComponent": 90,
+          "sourceBounds": {
+            "x": 289,
+            "y": 791,
+            "width": 170,
+            "height": 147
+          }
+        },
+        {
+          "id": "summon:wolf:phase:2",
+          "entity": "summon:wolf",
+          "action": "phase",
+          "frame": 2,
+          "row": 3,
+          "column": 2,
+          "file": "frames/summon-wolf/phase-2.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 170,
+            "height": 146
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 111.88099082568806,
+            "y": 168,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 130.88099082568806,
+              "y": 240
+            },
+            "translation": {
+              "x": -3,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 127.88099082568806,
+              "y": 240
+            }
+          },
+          "sourceComponent": 89,
+          "sourceBounds": {
+            "x": 536,
+            "y": 790,
+            "width": 170,
+            "height": 146
+          }
+        },
+        {
+          "id": "summon:wolf:phase:3",
+          "entity": "summon:wolf",
+          "action": "phase",
+          "frame": 3,
+          "row": 3,
+          "column": 3,
+          "file": "frames/summon-wolf/phase-3.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 185,
+            "height": 162
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 108.9424231843575,
+            "y": 170,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 142.9424231843575,
+              "y": 240
+            },
+            "translation": {
+              "x": -15,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 127.9424231843575,
+              "y": 240
+            }
+          },
+          "sourceComponent": 87,
+          "sourceBounds": {
+            "x": 770,
+            "y": 776,
+            "width": 185,
+            "height": 162
+          }
+        }
+      ]
+    }
+  ]
+}

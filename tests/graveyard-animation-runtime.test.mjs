@@ -56,3 +56,35 @@ test('startRun resets the presentation id counter without persisting animation f
   assert.match(startRun, /artAnimId\s*=\s*0/);
   assert.doesNotMatch(startRun, /Save\.[A-Za-z]+\([^\n]*(?:_artAnimKey|_actionName|_actionStart)/);
 });
+
+test('successful player spell cast selects the six-frame presentation action without changing gameplay timing', () => {
+  // Given: the real spell and player-render integration slices.
+  const castSpell = sourceBetween(GAME_SOURCE, 'function castSpell()', 'function curStage()');
+  const playerRender = sourceBetween(GAME_SOURCE, '// 玩家（受击时闪烁）', '// 玩家血条');
+
+  // When/Then: the spell records only an in-memory visual deadline and render prioritizes hit, cast, move, idle.
+  assert.match(GAME_SOURCE, /const PLAYER_CAST_PRESENTATION_DURATION\s*=\s*6\s*\*\s*0\.14/);
+  assert.match(castSpell, /p\._artCastUntil\s*=\s*G\.time\s*\+\s*PLAYER_CAST_PRESENTATION_DURATION/);
+  assert.match(playerRender, /p\.iframes\s*>\s*0[\s\S]*?_artCastUntil[\s\S]*?p\.moving[\s\S]*?'idle'/);
+  assert.doesNotMatch(castSpell, /(?:spellCd\s*=|damageEnemy\([^\n]*)[^\n]*PLAYER_CAST_PRESENTATION_DURATION/);
+});
+
+test('skeleton presentation selects attack, move, and idle from existing combat state', () => {
+  // Given: the real skeleton summon implementation.
+  const skeleton = sourceBetween(GAME_SOURCE, 'class SkeletonSummon', 'class FireSpriteSummon');
+
+  // When/Then: update records movement without changing its threshold, and draw keeps attack priority.
+  assert.match(skeleton, /u\.moving\s*=\s*d\s*>\s*stop/);
+  assert.match(skeleton, /if\s*\(u\.moving\)\s*\{\s*u\.x\s*\+=/);
+  assert.match(skeleton, /const action\s*=\s*u\.cd[\s\S]*?\?\s*'attack'\s*:\s*\(u\.moving\s*\?\s*'move'\s*:\s*'idle'\)/);
+  assert.doesNotMatch(skeleton, /u\.moving\s*\?[^;]*(?:damageEnemy|u\.cd\s*=)/);
+});
+
+test('fire sprite presentation uses movement between real projectile attacks', () => {
+  // Given: the real fire sprite summon implementation, whose units continuously orbit the player.
+  const fireSprite = sourceBetween(GAME_SOURCE, 'class FireSpriteSummon', 'class HawkSummon');
+
+  // When/Then: the existing cooldown window drives attack, with orbit motion shown as move otherwise.
+  assert.match(fireSprite, /const action\s*=\s*u\.cd[\s\S]*?\?\s*'attack'\s*:\s*'move'/);
+  assert.doesNotMatch(fireSprite, /const action\s*=\s*u\.cd[\s\S]*?\?\s*'attack'\s*:\s*'idle'/);
+});

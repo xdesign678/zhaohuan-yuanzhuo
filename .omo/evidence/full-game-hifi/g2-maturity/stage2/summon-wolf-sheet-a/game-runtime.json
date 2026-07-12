@@ -1,0 +1,170 @@
+{
+  "verdict": "PASS",
+  "viewport": {
+    "width": 768,
+    "height": 900
+  },
+  "packCheck": {
+    "wolf": {
+      "attack": {
+        "count": 6,
+        "durations": [
+          70,
+          70,
+          70,
+          70,
+          70,
+          70
+        ],
+        "eventFrame": {
+          "impact": 3
+        }
+      },
+      "death": {
+        "count": 1,
+        "durations": [
+          500
+        ],
+        "eventFrame": {
+          "complete": 0
+        }
+      },
+      "hit": {
+        "count": 2,
+        "durations": [
+          120,
+          120
+        ],
+        "eventFrame": {
+          "impact": 1
+        }
+      },
+      "idle": {
+        "count": 2,
+        "durations": [
+          200,
+          200
+        ],
+        "eventFrame": {}
+      },
+      "move": {
+        "count": 6,
+        "durations": [
+          100,
+          100,
+          100,
+          100,
+          100,
+          100
+        ],
+        "eventFrame": {}
+      }
+    },
+    "totalAnimations": 133
+  },
+  "explicitFrameDigests": {
+    "move": {
+      "drawn": true,
+      "uniqueFrames": 6
+    },
+    "idle": {
+      "drawn": true,
+      "uniqueFrames": 2
+    },
+    "attack": {
+      "drawn": true,
+      "uniqueFrames": 6
+    },
+    "hit": {
+      "drawn": true,
+      "uniqueFrames": 2
+    }
+  },
+  "runtime": {
+    "state": "playing",
+    "actions": [
+      {
+        "action": "move",
+        "time": 0.5333333333333333,
+        "start": 0.016666666666666666
+      },
+      {
+        "action": "attack",
+        "time": 1.3000000000000003,
+        "start": 1.3000000000000003
+      },
+      {
+        "action": "hit",
+        "time": 1.7999999999999985,
+        "start": 1.7999999999999985
+      }
+    ],
+    "unitCount": 1,
+    "art": {
+      "mode": "illustrated",
+      "state": "ready",
+      "stage": "graveyard",
+      "error": null,
+      "requestedUrls": [
+        "assets/illustrated-outline/manifest.v2.json",
+        "assets/illustrated-outline/packs/graveyard.v2.json",
+        "assets/illustrated-outline/runtime/graveyard/atlases/heroes-actions.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/player-default-sheet-a.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/player-default-sheet-b.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/summon-skeleton-sheet-a.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/summon-skeleton-sheet-b.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/summon-firesprite-sheet-a.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/summon-firesprite-sheet-b.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/summon-wolf-sheet-a.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/enemies-a-actions.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/enemies-b-actions.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/enemies-c-actions.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/death-actions.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/drops.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/boss-specials.webp",
+        "assets/illustrated-outline/atlases/reference/props-atlas.webp",
+        "assets/illustrated-outline/atlases/reference/floors-atlas.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-a.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-b.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-c.webp"
+      ],
+      "sequenceCount": 133,
+      "atlasCount": 19,
+      "cache": {
+        "entries": 45,
+        "hits": 2507,
+        "misses": 45,
+        "evictions": 0
+      },
+      "decorCount": 3,
+      "missingSequences": [],
+      "unmappedSprites": []
+    },
+    "overlays": {
+      "menu": true,
+      "levelup": true,
+      "arcana": true
+    },
+    "cacheHitRate": 0.9823667711598746
+  },
+  "diagnostics": {
+    "console": [],
+    "page": [],
+    "network": []
+  },
+  "assertions": {
+    "packFrames": true,
+    "durations": true,
+    "attackEvent": true,
+    "explicitFramesDrawn": true,
+    "realMove": true,
+    "realAttack": true,
+    "summonExists": true,
+    "stillPlaying": true,
+    "overlaysHidden": true,
+    "cacheBounded": true,
+    "noWolfMissingSequence": true,
+    "noErrors": true
+  },
+  "screenshot": ".omo/evidence/full-game-hifi/g2-maturity/stage2/summon-wolf-sheet-a/game-attack-768x900.png"
+}

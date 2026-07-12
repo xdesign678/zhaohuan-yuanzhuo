@@ -1,0 +1,183 @@
+{
+  "verdict": "PASS",
+  "viewport": {
+    "width": 768,
+    "height": 900
+  },
+  "packCheck": {
+    "player": {
+      "cast": {
+        "count": 6,
+        "durations": [
+          140,
+          140,
+          140,
+          140,
+          140,
+          140
+        ],
+        "eventFrame": {
+          "release": 3
+        }
+      },
+      "death": {
+        "count": 6,
+        "durations": [
+          100,
+          100,
+          100,
+          100,
+          100,
+          150
+        ],
+        "eventFrame": {
+          "complete": 5
+        }
+      },
+      "hit": {
+        "count": 2,
+        "durations": [
+          120,
+          120
+        ],
+        "eventFrame": {
+          "impact": 1
+        }
+      },
+      "idle": {
+        "count": 4,
+        "durations": [
+          200,
+          200,
+          200,
+          200
+        ],
+        "eventFrame": {}
+      },
+      "move": {
+        "count": 6,
+        "durations": [
+          100,
+          100,
+          100,
+          100,
+          100,
+          100
+        ],
+        "eventFrame": {}
+      },
+      "phase": {
+        "count": 4,
+        "durations": [
+          300,
+          420,
+          220,
+          220
+        ],
+        "eventFrame": {
+          "change": 3
+        }
+      },
+      "telegraph": {
+        "count": 4,
+        "durations": [
+          140,
+          140,
+          140,
+          140
+        ],
+        "eventFrame": {
+          "ready": 3
+        }
+      }
+    },
+    "totalAnimations": 129
+  },
+  "explicitFrameDigests": {
+    "idle": {
+      "drawn": true,
+      "uniqueFrames": 4,
+      "fingerprints": [
+        "26218:1582736463",
+        "26142:194555602",
+        "27118:4244551066",
+        "26742:3019350719"
+      ]
+    },
+    "death": {
+      "drawn": true,
+      "uniqueFrames": 6,
+      "fingerprints": [
+        "30130:3758814617",
+        "30158:2505827250",
+        "29722:1294405104",
+        "21242:2329294115",
+        "21306:3214564669",
+        "20594:1498978953"
+      ]
+    }
+  },
+  "spawned": true,
+  "runtime": {
+    "state": "playing",
+    "time": 1.6666666666666656,
+    "art": {
+      "mode": "illustrated",
+      "state": "ready",
+      "stage": "graveyard",
+      "error": null,
+      "requestedUrls": [
+        "assets/illustrated-outline/manifest.v2.json",
+        "assets/illustrated-outline/packs/graveyard.v2.json",
+        "assets/illustrated-outline/runtime/graveyard/atlases/heroes-actions.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/player-default-sheet-a.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/player-default-sheet-b.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/enemies-a-actions.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/enemies-b-actions.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/enemies-c-actions.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/death-actions.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/drops.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/boss-specials.webp",
+        "assets/illustrated-outline/atlases/reference/props-atlas.webp",
+        "assets/illustrated-outline/atlases/reference/floors-atlas.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-a.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-b.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-c.webp"
+      ],
+      "sequenceCount": 129,
+      "atlasCount": 14,
+      "cache": {
+        "entries": 30,
+        "hits": 2433,
+        "misses": 30,
+        "evictions": 0
+      },
+      "decorCount": 3,
+      "missingSequences": [],
+      "unmappedSprites": []
+    },
+    "overlays": {
+      "menu": true,
+      "levelup": true,
+      "arcana": true
+    },
+    "cacheHitRate": 0.9878197320341048
+  },
+  "diagnostics": {
+    "console": [],
+    "page": [],
+    "network": []
+  },
+  "assertions": {
+    "packFrames": true,
+    "durations": true,
+    "explicitFramesDrawn": true,
+    "battlefieldDeathSpawned": true,
+    "stillPlaying": true,
+    "overlaysHidden": true,
+    "cacheBounded": true,
+    "noPlayerMissingSequence": true,
+    "noErrors": true
+  },
+  "screenshot": "/root/zhaohuan/.omo/evidence/full-game-hifi/g2-maturity/stage2/player-default-sheet-b/game-death-768x900.png"
+}

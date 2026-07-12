@@ -74,6 +74,12 @@ function hitbox(entity) {
 function duration(action, frame, frameCount) {
   const single = { idle: 1000, move: 160, attack: 220, hit: 180, death: 500 };
   if (frameCount === 1) return single[action] ?? 240;
+  if (action === 'move') return 100;
+  if (action === 'idle') return 200;
+  if (action === 'attack') return 70;
+  if (action === 'hit') return 120;
+  if (action === 'cast' || action === 'telegraph' || action === 'spawn') return 140;
+  if (action === 'death') return frame === frameCount - 1 ? 150 : 100;
   const paired = {
     telegraph: [260, 300],
     cast: [180, 180],
@@ -86,8 +92,9 @@ function duration(action, frame, frameCount) {
 
 function eventFrame(action, frameCount) {
   const last = frameCount - 1;
-  if (action === 'attack' || action === 'hit') return { impact: last };
-  if (action === 'cast') return { release: last };
+  if (action === 'attack') return { impact: Math.min(3, last) };
+  if (action === 'hit') return { impact: last };
+  if (action === 'cast') return { release: Math.min(3, last) };
   if (action === 'telegraph') return { ready: last };
   if (action === 'phase') return { change: last };
   if (action === 'death') return { complete: last };
@@ -105,12 +112,15 @@ function buildAtlases(report, options, tempRoot) {
     const atlasId = `graveyard-${sheet.id}`;
     const png = path.join(tempRoot, `${sheet.id}.png`);
     const webp = path.join(atlasRoot, `${sheet.id}.webp`);
-    const frames = [...sheet.cells]
-      .sort((left, right) => left.row - right.row || left.column - right.column)
-      .map((cell) => path.join(options.runtimeRoot, cell.file));
-    run('montage', [...frames, '-tile', `${columns}x${rows}`, '-geometry', '256x256+0+0',
-      '-background', 'none', png]);
-    run('convert', [png, '-define', 'webp:lossless=true', webp]);
+    const rebuild = sheet.layoutMode === 'explicit' || !fs.existsSync(webp);
+    if (rebuild) {
+      const frames = [...sheet.cells]
+        .sort((left, right) => left.row - right.row || left.column - right.column)
+        .map((cell) => path.join(options.runtimeRoot, cell.file));
+      run('montage', [...frames, '-tile', `${columns}x${rows}`, '-geometry', '256x256+0+0',
+        '-background', 'none', png]);
+      run('convert', [png, '-define', 'webp:lossless=true', webp]);
+    }
     const bytes = fs.readFileSync(webp);
     atlases[atlasId] = {
       src: relativeAssetPath(options.assetRoot, webp),
@@ -131,10 +141,22 @@ function buildAtlases(report, options, tempRoot) {
 }
 
 function buildAnimations(report) {
+  const explicitSheetIds = new Set(report.sheets
+    .filter((sheet) => sheet.layoutMode === 'explicit')
+    .map((sheet) => sheet.id));
+  const explicitAnimationKeys = new Set(report.sheets
+    .filter((sheet) => explicitSheetIds.has(sheet.id))
+    .flatMap((sheet) => sheet.cells.map((cell) => `${cell.entity}|${cell.action}`)));
+  const suppressedLegacyKeys = new Set();
+  if (explicitAnimationKeys.has('player:default|cast')) {
+    suppressedLegacyKeys.add('player:default|attack');
+  }
   const groups = new Map();
   for (const sheet of report.sheets) {
     for (const cell of sheet.cells) {
       const key = `${cell.entity}|${cell.action}`;
+      if (explicitAnimationKeys.has(key) && !explicitSheetIds.has(sheet.id)) continue;
+      if (suppressedLegacyKeys.has(key) && !explicitSheetIds.has(sheet.id)) continue;
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(cell);
     }
@@ -195,14 +217,58 @@ function addEnvironment(atlases, animations) {
   return animations.concat(floor, props);
 }
 
+function preserveSupplementalPack(previousPack, atlases, animations) {
+  if (!previousPack?.atlases || !Array.isArray(previousPack.animations)) return;
+  const supplementalAtlases = new Set(Object.keys(previousPack.atlases)
+    .filter((id) => id.startsWith('summons-mobile-')));
+  for (const id of supplementalAtlases) atlases[id] = previousPack.atlases[id];
+  const generatedKeys = new Set(animations.map((animation) => `${animation.entity}|${animation.action}`));
+  for (const animation of previousPack.animations) {
+    if (!animation.frames.some((frame) => supplementalAtlases.has(frame.atlas))) continue;
+    const key = `${animation.entity}|${animation.action}`;
+    if (!generatedKeys.has(key)) {
+      animations.push(animation);
+      generatedKeys.add(key);
+    }
+  }
+}
+
+function addVisualRects(atlases, animations, options) {
+  for (const animation of animations) {
+    for (const frame of animation.frames) {
+      const atlas = atlases[frame.atlas];
+      if (!atlas) continue;
+      const source = path.join(options.assetRoot, atlas.src);
+      if (!fs.existsSync(source)) continue;
+      const rect = frame.rect;
+      const geometry = run('convert', [source,
+        '-crop', `${rect.width}x${rect.height}+${rect.x}+${rect.y}`,
+        '+repage', '-trim', '-format', '%X %Y %w %h', 'info:']);
+      const [offsetX, offsetY, width, height] = geometry.split(/\s+/).map(Number);
+      if (![offsetX, offsetY, width, height].every(Number.isFinite) || width <= 0 || height <= 0) continue;
+      frame.visualRect = { x: rect.x + offsetX, y: rect.y + offsetY, width, height };
+    }
+  }
+}
+
 const options = parseArgs(process.argv.slice(2));
 const reportPath = path.join(options.runtimeRoot, 'pipeline-report.json');
 if (!fs.existsSync(reportPath)) fail(`Missing pipeline report: ${reportPath}`);
 const report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
+const previousPack = fs.existsSync(options.packOut)
+  ? JSON.parse(fs.readFileSync(options.packOut, 'utf8'))
+  : null;
 const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'graveyard-atlases-'));
 try {
   const atlases = buildAtlases(report, options, tempRoot);
   const animations = addEnvironment(atlases, buildAnimations(report));
+  preserveSupplementalPack(previousPack, atlases, animations);
+  addVisualRects(atlases, animations, options);
+  animations.sort((left, right) => {
+    const leftKey = `${left.entity}:${left.action}`;
+    const rightKey = `${right.entity}:${right.action}`;
+    return leftKey < rightKey ? -1 : leftKey > rightKey ? 1 : 0;
+  });
   const revision = sha256(JSON.stringify({ atlases, animations }));
   const pack = {
     $schema: '../manifest.v2.schema.json',

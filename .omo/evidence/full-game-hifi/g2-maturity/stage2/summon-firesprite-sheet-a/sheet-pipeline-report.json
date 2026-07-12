@@ -1,0 +1,920 @@
+{
+  "version": 1,
+  "stage": "graveyard",
+  "normalizedSheetSize": [
+    1024,
+    1024
+  ],
+  "cellSize": [
+    256,
+    256
+  ],
+  "chromaProcessor": "auto-border-soft-matte-despill-edge-contract-1",
+  "sheets": [
+    {
+      "id": "summon-firesprite-sheet-a",
+      "layoutMode": "explicit",
+      "grid": [
+        4,
+        4
+      ],
+      "source": "assets/illustrated-outline/source-sheets/graveyard/summon-firesprite-sheet-a-4x4.png",
+      "sourceSha256": "fb671060255f85a0c1719c4bbbf423e4ae96d2addb31ca055233a2144bd3b9c7",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "majorComponentCount": 16,
+      "ignoredSmallComponentCount": 45,
+      "anchorDrift": {
+        "enabled": true,
+        "tolerancePx": 4,
+        "coordinateSpace": "runtime-cell",
+        "groups": [
+          {
+            "entity": "summon:firesprite",
+            "action": "move",
+            "maxDriftX": 0.5000000000000284,
+            "maxDriftY": 0,
+            "sourceMaxDriftX": 67.74621513944223,
+            "sourceMaxDriftY": 25
+          },
+          {
+            "entity": "summon:firesprite",
+            "action": "idle",
+            "maxDriftX": 0,
+            "maxDriftY": 0,
+            "sourceMaxDriftX": 27,
+            "sourceMaxDriftY": 1
+          },
+          {
+            "entity": "summon:firesprite",
+            "action": "attack",
+            "maxDriftX": 0.700000000000017,
+            "maxDriftY": 0,
+            "sourceMaxDriftX": 24.299999999999983,
+            "sourceMaxDriftY": 32
+          },
+          {
+            "entity": "summon:firesprite",
+            "action": "hit",
+            "maxDriftX": 0.2999999999999545,
+            "maxDriftY": 0,
+            "sourceMaxDriftX": 13.700000000000045,
+            "sourceMaxDriftY": 0
+          }
+        ]
+      },
+      "cells": [
+        {
+          "id": "summon:firesprite:move:0",
+          "entity": "summon:firesprite",
+          "action": "move",
+          "frame": 0,
+          "row": 0,
+          "column": 0,
+          "file": "frames/summon-firesprite/move-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 182,
+            "height": 139
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 174.6,
+            "y": 225,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 156.6,
+              "y": 240
+            },
+            "translation": {
+              "x": -29,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 127.6,
+              "y": 240
+            }
+          },
+          "sourceComponent": 1,
+          "sourceBounds": {
+            "x": 55,
+            "y": 86,
+            "width": 182,
+            "height": 139
+          }
+        },
+        {
+          "id": "summon:firesprite:move:1",
+          "entity": "summon:firesprite",
+          "action": "move",
+          "frame": 1,
+          "row": 0,
+          "column": 1,
+          "file": "frames/summon-firesprite/move-1.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 181,
+            "height": 129
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 159.77275803722506,
+            "y": 223,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 153.77275803722506,
+              "y": 240
+            },
+            "translation": {
+              "x": -26,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 127.77275803722506,
+              "y": 240
+            }
+          },
+          "sourceComponent": 4,
+          "sourceBounds": {
+            "x": 300,
+            "y": 94,
+            "width": 181,
+            "height": 129
+          }
+        },
+        {
+          "id": "summon:firesprite:move:2",
+          "entity": "summon:firesprite",
+          "action": "move",
+          "frame": 2,
+          "row": 0,
+          "column": 2,
+          "file": "frames/summon-firesprite/move-2.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 171,
+            "height": 130
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 130.93633351739368,
+            "y": 222,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 145.93633351739368,
+              "y": 240
+            },
+            "translation": {
+              "x": -18,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 127.93633351739368,
+              "y": 240
+            }
+          },
+          "sourceComponent": 3,
+          "sourceBounds": {
+            "x": 540,
+            "y": 92,
+            "width": 171,
+            "height": 130
+          }
+        },
+        {
+          "id": "summon:firesprite:move:3",
+          "entity": "summon:firesprite",
+          "action": "move",
+          "frame": 3,
+          "row": 0,
+          "column": 3,
+          "file": "frames/summon-firesprite/move-3.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 164,
+            "height": 109
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 106.85378486055777,
+            "y": 226,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 138.85378486055777,
+              "y": 240
+            },
+            "translation": {
+              "x": -11,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 127.85378486055777,
+              "y": 240
+            }
+          },
+          "sourceComponent": 8,
+          "sourceBounds": {
+            "x": 782,
+            "y": 117,
+            "width": 164,
+            "height": 109
+          }
+        },
+        {
+          "id": "summon:firesprite:move:4",
+          "entity": "summon:firesprite",
+          "action": "move",
+          "frame": 4,
+          "row": 1,
+          "column": 0,
+          "file": "frames/summon-firesprite/move-4.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 175,
+            "height": 128
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 164.1,
+            "y": 201,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 150.10000000000002,
+              "y": 240
+            },
+            "translation": {
+              "x": -22,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.10000000000002,
+              "y": 240
+            }
+          },
+          "sourceComponent": 19,
+          "sourceBounds": {
+            "x": 55,
+            "y": 329,
+            "width": 175,
+            "height": 128
+          }
+        },
+        {
+          "id": "summon:firesprite:move:5",
+          "entity": "summon:firesprite",
+          "action": "move",
+          "frame": 5,
+          "row": 1,
+          "column": 1,
+          "file": "frames/summon-firesprite/move-5.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 170,
+            "height": 133
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 142,
+            "y": 204,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 150,
+              "y": 240
+            },
+            "translation": {
+              "x": -22,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 18,
+          "sourceBounds": {
+            "x": 291,
+            "y": 327,
+            "width": 170,
+            "height": 133
+          }
+        },
+        {
+          "id": "summon:firesprite:idle:0",
+          "entity": "summon:firesprite",
+          "action": "idle",
+          "frame": 0,
+          "row": 1,
+          "column": 2,
+          "file": "frames/summon-firesprite/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 151,
+            "height": 142
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 125,
+            "y": 202,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 143,
+              "y": 240
+            },
+            "translation": {
+              "x": -15,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 16,
+          "sourceBounds": {
+            "x": 547,
+            "y": 316,
+            "width": 151,
+            "height": 142
+          }
+        },
+        {
+          "id": "summon:firesprite:idle:1",
+          "entity": "summon:firesprite",
+          "action": "idle",
+          "frame": 1,
+          "row": 1,
+          "column": 3,
+          "file": "frames/summon-firesprite/idle-1.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 149,
+            "height": 138
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 98,
+            "y": 203,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 138,
+              "y": 240
+            },
+            "translation": {
+              "x": -10,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 17,
+          "sourceBounds": {
+            "x": 782,
+            "y": 321,
+            "width": 149,
+            "height": 138
+          }
+        },
+        {
+          "id": "summon:firesprite:attack:0",
+          "entity": "summon:firesprite",
+          "action": "attack",
+          "frame": 0,
+          "row": 2,
+          "column": 0,
+          "file": "frames/summon-firesprite/attack-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 165,
+            "height": 120
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 153.1,
+            "y": 178,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 143.10000000000002,
+              "y": 240
+            },
+            "translation": {
+              "x": -15,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.10000000000002,
+              "y": 240
+            }
+          },
+          "sourceComponent": 31,
+          "sourceBounds": {
+            "x": 56,
+            "y": 570,
+            "width": 165,
+            "height": 120
+          }
+        },
+        {
+          "id": "summon:firesprite:attack:1",
+          "entity": "summon:firesprite",
+          "action": "attack",
+          "frame": 1,
+          "row": 2,
+          "column": 1,
+          "file": "frames/summon-firesprite/attack-1.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 163,
+            "height": 126
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 136.10000000000002,
+            "y": 180,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 143.10000000000002,
+              "y": 240
+            },
+            "translation": {
+              "x": -15,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.10000000000002,
+              "y": 240
+            }
+          },
+          "sourceComponent": 29,
+          "sourceBounds": {
+            "x": 296,
+            "y": 566,
+            "width": 163,
+            "height": 126
+          }
+        },
+        {
+          "id": "summon:firesprite:attack:2",
+          "entity": "summon:firesprite",
+          "action": "attack",
+          "frame": 2,
+          "row": 2,
+          "column": 2,
+          "file": "frames/summon-firesprite/attack-2.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 182,
+            "height": 121
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 129.10000000000002,
+            "y": 182,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 141.10000000000002,
+              "y": 240
+            },
+            "translation": {
+              "x": -13,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.10000000000002,
+              "y": 240
+            }
+          },
+          "sourceComponent": 32,
+          "sourceBounds": {
+            "x": 537,
+            "y": 573,
+            "width": 182,
+            "height": 121
+          }
+        },
+        {
+          "id": "summon:firesprite:attack:3",
+          "entity": "summon:firesprite",
+          "action": "attack",
+          "frame": 3,
+          "row": 2,
+          "column": 3,
+          "file": "frames/summon-firesprite/attack-3.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 206,
+            "height": 121
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 130.8022030117122,
+            "y": 187,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 147.8022030117122,
+              "y": 240
+            },
+            "translation": {
+              "x": -20,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 127.80220301171221,
+              "y": 240
+            }
+          },
+          "sourceComponent": 33,
+          "sourceBounds": {
+            "x": 776,
+            "y": 578,
+            "width": 206,
+            "height": 121
+          }
+        },
+        {
+          "id": "summon:firesprite:attack:4",
+          "entity": "summon:firesprite",
+          "action": "attack",
+          "frame": 4,
+          "row": 3,
+          "column": 0,
+          "file": "frames/summon-firesprite/attack-4.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 180,
+            "height": 134
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 153.4,
+            "y": 155,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 138.4,
+              "y": 240
+            },
+            "translation": {
+              "x": -10,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.4,
+              "y": 240
+            }
+          },
+          "sourceComponent": 52,
+          "sourceBounds": {
+            "x": 53,
+            "y": 789,
+            "width": 180,
+            "height": 134
+          }
+        },
+        {
+          "id": "summon:firesprite:attack:5",
+          "entity": "summon:firesprite",
+          "action": "attack",
+          "frame": 5,
+          "row": 3,
+          "column": 1,
+          "file": "frames/summon-firesprite/attack-5.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 153,
+            "height": 144
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 131.7,
+            "y": 157,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 141.7,
+              "y": 240
+            },
+            "translation": {
+              "x": -14,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 127.69999999999999,
+              "y": 240
+            }
+          },
+          "sourceComponent": 50,
+          "sourceBounds": {
+            "x": 298,
+            "y": 781,
+            "width": 153,
+            "height": 144
+          }
+        },
+        {
+          "id": "summon:firesprite:hit:0",
+          "entity": "summon:firesprite",
+          "action": "hit",
+          "frame": 0,
+          "row": 3,
+          "column": 2,
+          "file": "frames/summon-firesprite/hit-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 165,
+            "height": 119
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 118.10000000000002,
+            "y": 157,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 145.10000000000002,
+              "y": 240
+            },
+            "translation": {
+              "x": -17,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.10000000000002,
+              "y": 240
+            }
+          },
+          "sourceComponent": 58,
+          "sourceBounds": {
+            "x": 531,
+            "y": 806,
+            "width": 165,
+            "height": 119
+          }
+        },
+        {
+          "id": "summon:firesprite:hit:1",
+          "entity": "summon:firesprite",
+          "action": "hit",
+          "frame": 1,
+          "row": 3,
+          "column": 3,
+          "file": "frames/summon-firesprite/hit-1.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 140,
+            "height": 110
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 104.39999999999998,
+            "y": 157,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 137.39999999999998,
+              "y": 240
+            },
+            "translation": {
+              "x": -9,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.39999999999998,
+              "y": 240
+            }
+          },
+          "sourceComponent": 62,
+          "sourceBounds": {
+            "x": 793,
+            "y": 815,
+            "width": 140,
+            "height": 110
+          }
+        }
+      ]
+    }
+  ]
+}
