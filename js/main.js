@@ -88,6 +88,7 @@ function resize() {
   G.camera.zoom = Math.min(VW, VH) / 320;
   if (ctx) ctx.imageSmoothingEnabled = false;
   if (typeof clearSpriteSizeCache === 'function') clearSpriteSizeCache();
+  if (typeof IllustratedFrameCache !== 'undefined') IllustratedFrameCache.clear();
   FrameLoop.menuDrawn = false;
 }
 

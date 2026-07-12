@@ -9,19 +9,22 @@ const SOURCE = fs.readFileSync(path.join(ROOT, 'js/art-frame-cache.js'), 'utf8')
 
 function loadCache() {
   let rasterizations = 0;
+  class FakeOffscreenCanvas {
+    constructor(width, height) {
+      this.width = width;
+      this.height = height;
+    }
+
+    getContext() {
+      return {
+        imageSmoothingEnabled: false,
+        imageSmoothingQuality: 'low',
+        drawImage() { rasterizations += 1; },
+      };
+    }
+  }
   const context = {
-    document: {
-      createElement() {
-        return {
-          width: 0, height: 0,
-          getContext: () => ({
-            imageSmoothingEnabled: false,
-            imageSmoothingQuality: 'low',
-            drawImage() { rasterizations += 1; },
-          }),
-        };
-      },
-    },
+    OffscreenCanvas: FakeOffscreenCanvas,
   };
   context.window = context;
   vm.runInNewContext(SOURCE, context);

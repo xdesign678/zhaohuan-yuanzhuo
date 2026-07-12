@@ -2,6 +2,22 @@
 const UI = (() => {
   const $ = id => document.getElementById(id);
   let lastHud = '';
+  const pixelSpriteURL = window.spriteURL;
+  const illustratedSummonIcons = new Map();
+  for (const [key, definition] of Object.entries(SUMMON_DEFS)) {
+    for (const icon of [key, definition.icon, definition.evoIcon, definition.evoBIcon]) {
+      if (icon) illustratedSummonIcons.set(icon, key);
+    }
+  }
+
+  function spriteURL(name, px) {
+    const illustratedKey = document.documentElement.dataset.artMode === 'illustrated'
+      ? illustratedSummonIcons.get(name)
+      : null;
+    return illustratedKey
+      ? `assets/illustrated-outline/runtime/graveyard/ui/summons/${illustratedKey}.webp`
+      : pixelSpriteURL(name, px);
+  }
 
   const SUMMON_COLORS = {
     skeleton: '#e8e8d8', firesprite: '#ff8c1a', hawk: '#6ea8ff', turtle: '#4f8fd8',
@@ -505,6 +521,7 @@ const UI = (() => {
       }
       const img = document.createElement('img');
       img.src = spriteURL(s.isB() ? d.evoBIcon : (s.evolved ? d.evoIcon : d.icon), 24);
+      img.alt = '';
       ic.appendChild(img);
       ic.appendChild(el('span', 'slv', s.evolved ? (s.evoForm === 'b' ? 'B★' : '★') : 'L' + s.lvl));
       ic.appendChild(el('span', 'cxlv' + (s.clvl >= CLVL_MAX ? ' max' : ''), s.clvl));

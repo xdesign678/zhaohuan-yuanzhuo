@@ -6,18 +6,25 @@ import vm from 'node:vm';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const SOURCE = fs.readFileSync(path.join(ROOT, 'js/art-renderer.js'), 'utf8');
+const CACHE_SOURCE = fs.readFileSync(path.join(ROOT, 'js/art-frame-cache.js'), 'utf8');
 
-function fixturePack() {
+function fixturePack(floorRect = { x: 0, y: 0, width: 512, height: 512 }) {
   return {
     releaseStatus: 'production',
     pack: { stage: 'graveyard' },
     atlases: {
       'graveyard-test': { src: 'runtime/graveyard/atlases/test.webp' },
     },
-    animations: [{
-      entity: 'player:default', action: 'idle', productionReady: true,
-      frames: [{ frame: 0, duration: 1000, anchor: { x: 0.5, y: 0.9375 }, atlas: 'graveyard-test', rect: { x: 0, y: 0, width: 256, height: 256 } }],
-    }],
+    animations: [
+      {
+        entity: 'player:default', action: 'idle', productionReady: true,
+        frames: [{ frame: 0, duration: 1000, anchor: { x: 0.5, y: 0.9375 }, atlas: 'graveyard-test', rect: { x: 0, y: 0, width: 256, height: 256 } }],
+      },
+      {
+        entity: 'floor:graveyard', action: 'idle', productionReady: true,
+        frames: [{ frame: 0, duration: 1000, atlas: 'graveyard-test', rect: floorRect }],
+      },
+    ],
   };
 }
 
@@ -36,15 +43,57 @@ function loadRenderer(search, fetchImpl, options = {}) {
     CustomEvent: class CustomEvent { constructor(type, init) { this.type = type; this.detail = init.detail; } },
     dispatchEvent() {},
     document: options.document,
-    IllustratedFrameCache: options.frameCache,
+    OffscreenCanvas: options.OffscreenCanvas,
     fetch: async (url) => {
       requests.push(url);
       return fetchImpl(url);
     },
   };
   context.window = context;
+  if (options.realFrameCache) vm.runInNewContext(CACHE_SOURCE, context);
+  else context.IllustratedFrameCache = options.frameCache;
   vm.runInNewContext(SOURCE, context);
-  return { renderer: context.IllustratedArt, requests };
+  return { renderer: context.IllustratedArt, frameCache: context.IllustratedFrameCache, requests };
+}
+
+async function drawFloorScenario({ transformScale, sourceRect, logicalSize, cacheAvailable }) {
+  const cacheCanvases = [];
+  class RecordingOffscreenCanvas {
+    constructor(width, height) {
+      this.width = width;
+      this.height = height;
+      cacheCanvases.push(this);
+    }
+
+    getContext() {
+      return {
+        imageSmoothingEnabled: false,
+        imageSmoothingQuality: 'low',
+        drawImage() {},
+      };
+    }
+  }
+  const pack = fixturePack(sourceRect);
+  const { renderer, frameCache } = loadRenderer('?art=illustrated', (url) => ({
+    ok: true,
+    json: async () => url.endsWith('manifest.v2.json')
+      ? { packs: [{ id: 'graveyard', status: 'ready', src: 'packs/graveyard.v2.json' }] }
+      : pack,
+  }), {
+    realFrameCache: true,
+    OffscreenCanvas: cacheAvailable ? RecordingOffscreenCanvas : undefined,
+  });
+  assert.equal(await renderer.start(), true);
+
+  const drawCalls = [];
+  const ctx = {
+    imageSmoothingEnabled: false,
+    save() {}, restore() {},
+    drawImage(...args) { drawCalls.push(args); },
+    getTransform() { return { a: transformScale, b: 0, c: 0, d: transformScale }; },
+  };
+  assert.equal(renderer.drawFloor({ ctx, stage: 'graveyard', variant: 0, x: 11, y: 22, size: logicalSize }), true);
+  return { cacheCanvases, drawCalls, frameCache };
 }
 
 test('pixel mode performs no illustrated asset requests', async () => {
@@ -109,8 +158,89 @@ test('illustrated renderer requests the final physical footprint from getTransfo
   };
   assert.equal(renderer.draw({ ctx, entity: 'player:default', action: 'idle', stage: 'graveyard', x: 10, y: 20 }), true);
   assert.equal(cacheRequests.length, 1);
-  assert.equal(cacheRequests[0][3], 124);
-  assert.equal(cacheRequests[0][4], 88);
+  assert.equal(cacheRequests[0][3], 107);
+  assert.equal(cacheRequests[0][4], 76);
+});
+
+test('illustrated renderer bypasses raster cache when OffscreenCanvas is unavailable', async () => {
+  const pack = fixturePack();
+  let canvasAllocations = 0;
+  let rasterizations = 0;
+  const document = {
+    createElement() {
+      canvasAllocations += 1;
+      return {
+        width: 0,
+        height: 0,
+        getContext: () => ({
+          imageSmoothingEnabled: false,
+          imageSmoothingQuality: 'low',
+          drawImage() { rasterizations += 1; },
+        }),
+      };
+    },
+  };
+  const { renderer, frameCache } = loadRenderer('?art=illustrated', (url) => ({
+    ok: true,
+    json: async () => url.endsWith('manifest.v2.json')
+      ? { packs: [{ id: 'graveyard', status: 'ready', src: 'packs/graveyard.v2.json' }] }
+      : pack,
+  }), { document, realFrameCache: true });
+  assert.equal(await renderer.start(), true);
+
+  const drawCalls = [];
+  const ctx = {
+    imageSmoothingEnabled: false,
+    save() {}, restore() {}, translate() {}, scale() {},
+    drawImage(...args) { drawCalls.push(args); },
+    getTransform() { return { a: 2.8125, b: 0, c: 0, d: 2.8125 }; },
+    globalAlpha: 1,
+  };
+  assert.equal(renderer.draw({ ctx, entity: 'player:default', action: 'idle', stage: 'graveyard', x: 10, y: 20 }), true);
+
+  assert.equal(canvasAllocations, 0);
+  assert.equal(rasterizations, 0);
+  assert.deepEqual({ ...frameCache.stats() }, { entries: 0, hits: 0, misses: 1, evictions: 0 });
+  assert.equal(drawCalls.length, 1);
+  assert.equal(drawCalls[0].length, 9);
+});
+
+test('illustrated floor cache uses physical pixels but preserves logical destination size', async () => {
+  const transformScale = 2.8125;
+  const logicalSize = 160;
+  const sourceRect = { x: 0, y: 0, width: 512, height: 512 };
+  const result = await drawFloorScenario({ transformScale, sourceRect, logicalSize, cacheAvailable: true });
+  const minimumPhysicalSize = Math.ceil(logicalSize * transformScale);
+  const [cacheCanvas] = result.cacheCanvases;
+
+  assert.equal(result.cacheCanvases.length, 1);
+  assert.ok(cacheCanvas.width >= minimumPhysicalSize);
+  assert.ok(cacheCanvas.height >= minimumPhysicalSize);
+  assert.ok(cacheCanvas.width <= sourceRect.width);
+  assert.ok(cacheCanvas.height <= sourceRect.height);
+  assert.equal(cacheCanvas.width % 8, 0);
+  assert.equal(cacheCanvas.height % 8, 0);
+  assert.equal(cacheCanvas.width, 456);
+  assert.equal(cacheCanvas.height, 456);
+  assert.deepEqual({ ...result.frameCache.stats() }, { entries: 1, hits: 0, misses: 1, evictions: 0 });
+  assert.equal(result.drawCalls.length, 1);
+  assert.equal(result.drawCalls[0].length, 5);
+  assert.equal(result.drawCalls[0][0], cacheCanvas);
+  assert.deepEqual(result.drawCalls[0].slice(1), [11, 22, 160, 160]);
+});
+
+test('illustrated floor atlas fallback preserves logical destination size', async () => {
+  const transformScale = 2.8125;
+  const logicalSize = 160;
+  const sourceRect = { x: 0, y: 0, width: 512, height: 512 };
+  const result = await drawFloorScenario({ transformScale, sourceRect, logicalSize, cacheAvailable: false });
+
+  assert.deepEqual(result.cacheCanvases, []);
+  assert.deepEqual({ ...result.frameCache.stats() }, { entries: 0, hits: 0, misses: 1, evictions: 0 });
+  assert.equal(result.drawCalls.length, 1);
+  assert.equal(result.drawCalls[0].length, 9);
+  assert.deepEqual(result.drawCalls[0].slice(1, 5), [sourceRect.x, sourceRect.y, sourceRect.width, sourceRect.height]);
+  assert.deepEqual(result.drawCalls[0].slice(5), [11, 22, 160, 160]);
 });
 
 test('illustrated renderer publishes DOM loading before ready and failed after error', async () => {
@@ -156,7 +286,7 @@ test('illustrated renderer publishes DOM loading before ready and failed after e
   );
 });
 
-test('illustrated renderer safely draws the atlas when getTransform is missing', async () => {
+test('illustrated renderer safely draws the atlas when getTransform is missing or throws', async () => {
   const pack = fixturePack();
   const { renderer } = loadRenderer('?art=illustrated', (url) => ({
     ok: true,
@@ -171,16 +301,19 @@ test('illustrated renderer safely draws the atlas when getTransform is missing',
   });
   assert.equal(await renderer.start(), true);
 
-  const drawCalls = [];
-  const ctx = {
-    imageSmoothingEnabled: false,
-    save() {}, restore() {}, translate() {}, scale() {},
-    drawImage(...args) { drawCalls.push(args); },
-    globalAlpha: 1,
-  };
-  assert.doesNotThrow(() => {
-    assert.equal(renderer.draw({ ctx, entity: 'player:default', action: 'idle', stage: 'graveyard', x: 10, y: 20 }), true);
-  });
-  assert.equal(drawCalls.length, 1);
-  assert.equal(drawCalls[0].length, 9);
+  for (const getTransform of [undefined, () => { throw new Error('transform failed'); }]) {
+    const drawCalls = [];
+    const ctx = {
+      imageSmoothingEnabled: false,
+      save() {}, restore() {}, translate() {}, scale() {},
+      drawImage(...args) { drawCalls.push(args); },
+      getTransform,
+      globalAlpha: 1,
+    };
+    assert.doesNotThrow(() => {
+      assert.equal(renderer.draw({ ctx, entity: 'player:default', action: 'idle', stage: 'graveyard', x: 10, y: 20 }), true);
+    });
+    assert.equal(drawCalls.length, 1);
+    assert.equal(drawCalls[0].length, 9);
+  }
 });

@@ -1,29 +1,59 @@
 // 将大图集格一次性降采样为运行时尺寸，避免战斗帧内重复缩放。
 (function (global) {
   'use strict';
+  const MAX_ENTRIES = 256;
   const cache = new Map();
+  let hits = 0;
+  let misses = 0;
+  let evictions = 0;
 
   function makeCanvas(width, height) {
-    if (typeof global.OffscreenCanvas === 'function') return new global.OffscreenCanvas(width, height);
-    if (!global.document?.createElement) return null;
-    const canvas = global.document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
-    return canvas;
+    if (typeof global.OffscreenCanvas !== 'function') return null;
+    return new global.OffscreenCanvas(width, height);
   }
 
   function get(key, image, rect, width, height) {
-    if (cache.has(key)) return cache.get(key);
-    const canvas = makeCanvas(Math.max(1, Math.ceil(width)), Math.max(1, Math.ceil(height)));
-    if (!canvas) return null;
-    const ctx = canvas.getContext('2d', { alpha: true });
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(image, rect.x, rect.y, rect.width, rect.height, 0, 0, canvas.width, canvas.height);
-    cache.set(key, canvas);
-    return canvas;
+    const targetWidth = Math.min(rect.width, Math.max(1, Math.ceil(width / 8) * 8));
+    const targetHeight = Math.min(rect.height, Math.max(1, Math.ceil(height / 8) * 8));
+    const sizedKey = `${key}|${targetWidth}x${targetHeight}`;
+    if (cache.has(sizedKey)) {
+      const cached = cache.get(sizedKey);
+      cache.delete(sizedKey);
+      cache.set(sizedKey, cached);
+      hits += 1;
+      return cached;
+    }
+
+    misses += 1;
+    try {
+      const canvas = makeCanvas(targetWidth, targetHeight);
+      if (!canvas) return null;
+      const ctx = canvas.getContext('2d', { alpha: true });
+      if (!ctx) return null;
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(image, rect.x, rect.y, rect.width, rect.height, 0, 0, canvas.width, canvas.height);
+      cache.set(sizedKey, canvas);
+      if (cache.size > MAX_ENTRIES) {
+        cache.delete(cache.keys().next().value);
+        evictions += 1;
+      }
+      return canvas;
+    } catch (_) {
+      return null;
+    }
   }
 
-  function clear() { cache.clear(); }
-  global.IllustratedFrameCache = Object.freeze({ get, clear });
+  function clear() {
+    cache.clear();
+    hits = 0;
+    misses = 0;
+    evictions = 0;
+  }
+
+  function stats() {
+    return Object.freeze({ entries: cache.size, hits, misses, evictions });
+  }
+
+  global.IllustratedFrameCache = Object.freeze({ get, clear, stats });
 })(window);

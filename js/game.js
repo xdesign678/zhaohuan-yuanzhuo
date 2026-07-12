@@ -302,6 +302,10 @@ function castSpell() {
   }
 }
 function curStage() { return STAGE_DEFS[G.stageKey] || STAGE_DEFS.graveyard; }
+function illustratedReady() {
+  const root = document.documentElement;
+  return root.dataset.artMode === 'illustrated' && root.dataset.artState === 'ready';
+}
 
 function plv(key) { return G.passives[key] || 0; }
 function rand(a, b) { return a + Math.random() * (b - a); }
@@ -320,6 +324,7 @@ function hyperXpMul() { return G.hyper ? BALANCE.p4.hyper.xpMul : 1; }
 function goldMul() { return (1 + 0.1 * Save.shopLvl('gold')) * (hasPact('pact_greed') ? 2 : 1) * (hasMutation('greed_curse') ? 1.5 : 1) * (hasMutation('inflation') ? 0.5 : 1) * G.goldMulV * curseGoldMul() * hyperGoldMul() * (anySoulMark('sm_gold') ? (1 + BALANCE.p3.souls.goldBonus * countSoulMark('sm_gold')) : 1); }
 function xpMul() { return (1 + 0.05 * Save.shopLvl('xp')) * curseXpMul() * hyperXpMul(); }
 function perfTextLimit(base) {
+  if (illustratedReady()) return Math.min(12, base);
   // P6.5：按敌人数量分级降飘字（叠加 PerfScaler 的帧时降级）
   const ec = G.enemies.length;
   const RD = BALANCE.p6 ? BALANCE.p6.readability : null;
@@ -591,7 +596,10 @@ function damageEnemy(e, dmg, kx = 0, ky = 0, color = '#fff', src = null) {
     const km = (e.elite && e.affixes && e.affixes.indexOf('magnet') >= 0) ? 0.3 : 1;
     e.kbx += kx * km; e.kby += ky * km;
   }
-  pushText(e.x + rand(-4, 4), e.y - e.r - 4, isCrit ? Math.round(dmg) + '!' : Math.round(dmg), 0.6, 0.6, isCrit ? '#ffd866' : color, isCrit ? 8 : (dmg >= 25 ? 7 : 5.5));
+  if (!illustratedReady() || isCrit) {
+    pushText(e.x + rand(-4, 4), e.y - e.r - 4, isCrit ? Math.round(dmg) + '!' : Math.round(dmg), 0.6, 0.6,
+      isCrit ? '#ffd866' : color, illustratedReady() ? 6.5 : (isCrit ? 8 : (dmg >= 25 ? 7 : 5.5)));
+  }
   // P6.1：暴击反馈堆叠（hitstop 30ms + shake 0.08）
   if (isCrit && BALANCE.p6) {
     hitStop(BALANCE.p6.hitstop.crit);
@@ -699,7 +707,8 @@ let infernalChainDepth = 0;
 let soulSplashDepth = 0;
 function killEnemy(e) {
   if (typeof IllustratedArt !== 'undefined') {
-    IllustratedArt.spawnDeath({ entity: 'enemy:' + e.type, stage: G.stageKey, x: e.x, y: e.y,
+    const entity = IllustratedArt.entityForSprite(e.def.sprite) || ('enemy:' + e.type);
+    IllustratedArt.spawnDeath({ entity, stage: G.stageKey, x: e.x, y: e.y,
       scale: e.mini ? 2.2 : e.elite ? 1.5 : 1, flip: e.face < 0, time: G.time });
   }
   e.dead = true;
@@ -7069,10 +7078,23 @@ function drawRainbowAllyMark(x, y, r) {
   ctx.stroke();
   ctx.globalAlpha = 1;
 }
+let illustratedSummonAliases = null;
+function illustratedSummonEntity(name) {
+  if (!illustratedSummonAliases) {
+    illustratedSummonAliases = new Map();
+    for (const [key, definition] of Object.entries(SUMMON_DEFS)) {
+      illustratedSummonAliases.set(key, key);
+      if (definition.evoIcon) illustratedSummonAliases.set(definition.evoIcon, key);
+      if (definition.evoBIcon) illustratedSummonAliases.set(definition.evoBIcon, key);
+    }
+  }
+  const key = illustratedSummonAliases.get(name);
+  return key ? `summon:${key}` : null;
+}
 function drawAlly(name, x, y, scale = 1, flip = false, alpha = 1, action = 'idle', artFrame = null) {
   scale *= (G._curSoloMul || 1); // P2.8 独宠体型放大
   if (typeof IllustratedArt !== 'undefined') {
-    const entity = IllustratedArt.entityForSprite(name);
+    const entity = illustratedSummonEntity(name) || IllustratedArt.entityForSprite(name);
     if (entity && IllustratedArt.draw({ ctx, entity, action, frame: artFrame, stage: G.stageKey, x, y, scale, flip, alpha, sy: 1 })) {
       drawRainbowAllyMark(x, y, 17 * scale);
       return;
@@ -7118,6 +7140,7 @@ function friendMark(x, y, r) {
 }
 // 召唤物头顶战斗等级
 function drawSummonLevelAt(s, x, y, max) {
+  if (illustratedReady()) return;
   const artTop = typeof IllustratedArt !== 'undefined'
     ? IllustratedArt.topOffset('summon:' + s.key, s._soloSizeMul || 1, G.stageKey)
     : 0;
@@ -7195,6 +7218,9 @@ function glow(x, y, r, rgb, alpha = 1) {
 
 // 地面装饰物层：按 64px 网格哈希摆放主题小物件（草/花/石/蘑菇/骨/水晶）
 function drawGroundDecor(cx, cy, hw, hh) {
+  if (typeof IllustratedArt !== 'undefined' && IllustratedArt.drawDecor({
+    ctx, stage: G.stageKey, cx, cy, hw, hh, layer: 'back',
+  })) return;
   if (!DecorSprites || !DecorSprites.length) return;
   if (G.perf.stage >= 3) return;
   const C = 64;
@@ -7263,11 +7289,13 @@ function atmosphereDarkness() {
 function renderAtmosphere() {
   const T = GroundTheme || {};
   const stage = G.perf.stage || 0;
+  const artStatus = typeof IllustratedArt !== 'undefined' ? IllustratedArt.status() : null;
+  const illustratedGraveyard = G.stageKey === 'graveyard' && artStatus?.mode === 'illustrated' && artStatus.state === 'ready';
   // 主题色调层（soft-light 全屏一笔，低端档跳过）
   if (stage < 2 && T.grade) {
     ctx.save();
     ctx.globalCompositeOperation = 'soft-light';
-    ctx.globalAlpha = 0.22;
+    ctx.globalAlpha = illustratedGraveyard ? 0.16 : 0.22;
     ctx.fillStyle = T.grade;
     ctx.fillRect(0, 0, VW, VH);
     ctx.restore();
@@ -7281,7 +7309,7 @@ function renderAtmosphere() {
       LightCtx = LightCanvas.getContext('2d');
     }
     const lx = LightCtx;
-    const dark = atmosphereDarkness();
+    const dark = atmosphereDarkness() * (illustratedGraveyard ? 0.86 : 1);
     lx.globalCompositeOperation = 'source-over';
     lx.globalAlpha = 1;
     lx.clearRect(0, 0, lw, lh);
@@ -7341,7 +7369,22 @@ function renderAtmosphere() {
     }
     ctx.imageSmoothingEnabled = smooth;
   }
-  drawVignette();
+  if (illustratedGraveyard) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = 'rgba(77,78,49,0.08)';
+    ctx.fillRect(0, 0, VW, VH);
+    const focus = ctx.createRadialGradient(VW * 0.5, VH * 0.48, Math.min(VW, VH) * 0.16,
+      VW * 0.5, VH * 0.48, Math.max(VW, VH) * 0.62);
+    focus.addColorStop(0, 'rgba(4,6,4,0)');
+    focus.addColorStop(0.58, 'rgba(4,6,4,0.04)');
+    focus.addColorStop(1, 'rgba(4,6,4,0.32)');
+    ctx.fillStyle = focus;
+    ctx.fillRect(0, 0, VW, VH);
+    ctx.globalAlpha = 0.88;
+    drawVignette();
+    ctx.restore();
+  } else drawVignette();
 }
 
 // P4.1 死神程序化绘制：镰刀 + 斗篷剪影 + 发光描边
@@ -7545,12 +7588,13 @@ function renderFrame(alpha = 1) {
   let sx = 0, sy = 0;
   if (G.shake > 0) { sx = rand(-3, 3); sy = rand(-3, 3); }
   const cx = G.camera.x + sx, cy = G.camera.y + sy;
+  const worldHalfWidth = VW / z / 2, worldHalfHeight = VH / z / 2;
   ctx.setTransform(DPR * z, 0, 0, DPR * z, DPR * (VW / 2 - cx * z), DPR * (VH / 2 - cy * z));
 
   // 地面（坐标哈希挑选变体贴图，打破平铺重复感）
   if (GroundTile) {
     const T = 160;
-    const hw = VW / z / 2, hh = VH / z / 2;
+    const hw = worldHalfWidth, hh = worldHalfHeight;
     const x0 = Math.floor((cx - hw) / T), x1 = Math.floor((cx + hw) / T);
     const y0 = Math.floor((cy - hh) / T), y1 = Math.floor((cy + hh) / T);
     const nv = GroundTiles.length || 1;
@@ -7582,9 +7626,10 @@ function renderFrame(alpha = 1) {
   // 地面池（绿=毒池 / 橙=裂地带）
   for (const pl of G.pools) {
     const a = Math.min(1, pl.t / 0.6);
+    const artAlpha = illustratedReady() ? 0.24 : 1;
     const org = pl.hue === 'orange';
-    blob(pl.x, pl.y, pl.r, org ? `rgba(230,130,40,${0.14 * a})` : `rgba(110,200,60,${0.14 * a})`);
-    ctx.strokeStyle = org ? `rgba(255,170,80,${0.3 * a})` : `rgba(140,230,90,${0.3 * a})`;
+    blob(pl.x, pl.y, pl.r, org ? `rgba(230,130,40,${0.14 * a * artAlpha})` : `rgba(110,200,60,${0.14 * a * artAlpha})`);
+    ctx.strokeStyle = org ? `rgba(255,170,80,${0.3 * a * artAlpha})` : `rgba(140,230,90,${0.3 * a * artAlpha})`;
     ctx.lineWidth = 1;
     ctx.beginPath(); ctx.arc(pl.x, pl.y, pl.r, 0, Math.PI * 2); ctx.stroke();
     const bx = pl.x + Math.sin(G.time * 3 + pl.r) * pl.r * 0.4;
@@ -7764,9 +7809,12 @@ function renderFrame(alpha = 1) {
       : (e.boss || e.mini) ? 1 + Math.sin(G.time * 2.2 + e.bob) * 0.035
       : 1 + Math.sin(e.bob * 2) * 0.05;
     const [artAction, artFrame] = enemyIllustratedPose(e, p);
-    drawSprite(e.def.sprite, e.x + jx, e.y + Math.sin(e.bob) * 1.2, sc, e.face < 0, al, e.jit > 0.05, esy, 'enemy:' + e.type, artAction, artFrame);
+    const illustratedEnemyEntity = typeof IllustratedArt !== 'undefined'
+      ? (IllustratedArt.entityForSprite(e.def.sprite) || ('enemy:' + e.type))
+      : ('enemy:' + e.type);
+    drawSprite(e.def.sprite, e.x + jx, e.y + Math.sin(e.bob) * 1.2, sc, e.face < 0, al, e.jit > 0.05, esy, illustratedEnemyEntity, artAction, artFrame);
     const illustratedTop = typeof IllustratedArt !== 'undefined'
-      ? IllustratedArt.topOffset('enemy:' + e.type, sc, G.stageKey)
+      ? IllustratedArt.topOffset(illustratedEnemyEntity, sc, G.stageKey)
       : 0;
     const overhead = Math.max(e.r * 2.4, illustratedTop ? illustratedTop + 3 : 0);
     // P4.5 护甲轴：有护甲的敌人画淡蓝描边示意
@@ -7902,6 +7950,10 @@ function renderFrame(alpha = 1) {
     ctx.fillStyle = '#7de4ff';
     ctx.fillRect(p.x - 10, playerBarY - 2.5, 20 * Math.min(1, p.shield / 25), 1.5);
   }
+
+  if (typeof IllustratedArt !== 'undefined') IllustratedArt.drawDecor({
+    ctx, stage: G.stageKey, cx, cy, hw: worldHalfWidth, hh: worldHalfHeight, layer: 'front',
+  });
 
   // 投射物 & 火焰
   for (const pr of G.projectiles) {
@@ -8069,7 +8121,9 @@ function renderFrame(alpha = 1) {
 
   // 飘字
   ctx.textAlign = 'center';
-  for (const t of G.texts) {
+  const textStart = illustratedReady() ? Math.max(0, G.texts.length - 2) : 0;
+  for (let textIndex = textStart; textIndex < G.texts.length; textIndex++) {
+    const t = G.texts[textIndex];
     ctx.globalAlpha = Math.min(1, t.t / t.ttl * 2);
     if (!drawDamageText(t.txt, t.x, t.y, t.color, t.size)) drawCachedFloatingText(t.txt, t.x, t.y, t.color, t.size);
   }
@@ -8120,7 +8174,8 @@ function renderFrame(alpha = 1) {
   // 炸弹白闪
   for (const fx of G.effects) {
     if (fx.type === 'flash') {
-      ctx.fillStyle = `rgba(255,255,240,${(fx.t / fx.ttl) * 0.55})`;
+      const flashAlpha = (fx.t / fx.ttl) * (illustratedReady() ? 0.12 : 0.55);
+      ctx.fillStyle = `rgba(255,255,240,${flashAlpha})`;
       ctx.fillRect(0, 0, VW, VH);
     }
   }

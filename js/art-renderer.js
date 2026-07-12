@@ -15,6 +15,17 @@
   let error = null;
   let packStage = null;
   let startPromise = null;
+  let decorCount = 0;
+  const missingSequences = new Set();
+  const unmappedSprites = new Set();
+
+  const decorEntities = Object.freeze([
+    'prop:dead_tree',
+    'prop:amber_crystal',
+    'prop:ruined_pillar',
+    'prop:thorn_bush',
+    'prop:stone_arch',
+  ]);
 
   const spriteEntities = Object.freeze({
     player: 'player:default',
@@ -31,6 +42,7 @@
     archer: 'enemy:archer',
     bomber: 'enemy:bomber',
     splitter: 'enemy:splitter',
+    splitling: 'enemy:splitling',
     boss: 'enemy:boss',
     tombstone: 'terrain:tombstone',
     shrine: 'pickup:shrine',
@@ -44,22 +56,22 @@
   });
 
   const baseSizes = Object.freeze({
-    'player:default': 44,
-    'summon:skeleton': 40,
-    'summon:firesprite': 40,
-    'summon:wolf': 42,
-    'enemy:bat': 27,
-    'enemy:zombie': 34,
-    'enemy:slime': 31,
-    'enemy:ghost': 34,
-    'enemy:brute': 48,
-    'enemy:demon': 38,
-    'enemy:goblin': 31,
-    'enemy:archer': 36,
-    'enemy:bomber': 36,
-    'enemy:splitter': 38,
-    'enemy:splitling': 23,
-    'enemy:boss': 72,
+    'player:default': 38,
+    'summon:skeleton': 34,
+    'summon:firesprite': 34,
+    'summon:wolf': 36,
+    'enemy:bat': 21,
+    'enemy:zombie': 27,
+    'enemy:slime': 24,
+    'enemy:ghost': 26,
+    'enemy:brute': 36,
+    'enemy:demon': 30,
+    'enemy:goblin': 25,
+    'enemy:archer': 29,
+    'enemy:bomber': 29,
+    'enemy:splitter': 30,
+    'enemy:splitling': 19,
+    'enemy:boss': 66,
     'terrain:tombstone': 48,
     'pickup:shrine': 52,
     'pickup:gem': 24,
@@ -70,9 +82,19 @@
     'pickup:soulmark': 31,
     'pickup:bomb': 29,
     'pickup:magnet': 29,
+    'prop:dead_tree': 82,
+    'prop:amber_crystal': 48,
+    'prop:ruined_pillar': 64,
+    'prop:thorn_bush': 46,
+    'prop:stone_arch': 92,
   });
 
   function notify() {
+    const root = global.document?.documentElement;
+    if (root?.dataset) {
+      root.dataset.artMode = mode;
+      root.dataset.artState = state;
+    }
     if (typeof global.dispatchEvent !== 'function' || typeof global.CustomEvent !== 'function') return;
     global.dispatchEvent(new global.CustomEvent('illustrated-art-status', { detail: status() }));
   }
@@ -145,11 +167,21 @@
       requestedUrls: requestedUrls.slice(),
       sequenceCount: sequences.size,
       atlasCount: images.size,
+      cache: typeof frameCache?.stats === 'function' ? frameCache.stats() : null,
+      decorCount,
+      missingSequences: Array.from(missingSequences),
+      unmappedSprites: Array.from(unmappedSprites),
     };
   }
 
   function entityForSprite(name) {
-    return spriteEntities[name] || null;
+    if (spriteEntities[name]) return spriteEntities[name];
+    const variantBase = typeof name === 'string' ? name.replace(/_[a-z]$/, '') : '';
+    if (spriteEntities[variantBase]) return spriteEntities[variantBase];
+    const summon = `summon:${name}`;
+    if (sequences.has(`${summon}|idle`)) return summon;
+    unmappedSprites.add(name);
+    return null;
   }
 
   function pickFrame(sequence, requestedFrame) {
@@ -164,29 +196,90 @@
     return sequence.frames.at(-1);
   }
 
+  function singleFrameMotion(options, sequence) {
+    if (sequence.frames.length !== 1 || !options.entity.startsWith('summon:')) {
+      return { bob: 0, rotate: 0, scaleX: 1, scaleY: 1 };
+    }
+    const now = (global.performance?.now?.() || 0) / 1000;
+    let seed = 0;
+    for (let index = 0; index < options.entity.length; index += 1) seed += options.entity.charCodeAt(index) * (index + 1);
+    const phase = seed * 0.017 + (options.x || 0) * 0.013;
+    const flying = /hawk|butterfly|bee|windsong|storm|firesprite/.test(options.entity);
+    let bob = Math.sin(now * (flying ? 4.8 : 3.1) + phase) * (flying ? 1.35 : 0.48);
+    let rotate = Math.sin(now * 2.4 + phase) * (flying ? 0.025 : 0.012);
+    let scaleX = 1 + Math.sin(now * 3.1 + phase) * 0.012;
+    let scaleY = 1 - Math.sin(now * 3.1 + phase) * 0.018;
+    if (options.action === 'move') {
+      bob += Math.abs(Math.sin(now * 7.2 + phase)) * 0.8;
+      rotate += Math.sin(now * 7.2 + phase) * 0.02;
+    } else if (options.action === 'attack') {
+      const recoil = Math.max(0, Math.sin(now * 10 + phase));
+      rotate -= recoil * 0.045;
+      scaleX += recoil * 0.035;
+      scaleY -= recoil * 0.04;
+    } else if (options.action === 'hit') {
+      rotate += Math.sin(now * 22 + phase) * 0.035;
+      scaleX += 0.025;
+      scaleY -= 0.035;
+    }
+    return { bob, rotate, scaleX, scaleY };
+  }
+
+  function cacheFrame(ctx, request) {
+    if (typeof ctx.getTransform !== 'function' || typeof frameCache?.get !== 'function') return null;
+    try {
+      const transform = ctx.getTransform();
+      const values = [transform?.a, transform?.b, transform?.c, transform?.d];
+      if (!values.every(Number.isFinite)) return null;
+      const scaleX = Math.hypot(transform.a, transform.b);
+      const scaleY = Math.hypot(transform.c, transform.d);
+      if (!(scaleX > 0) || !(scaleY > 0)) return null;
+      const physicalWidth = Math.ceil(request.logicalWidth * scaleX);
+      const physicalHeight = Math.ceil(request.logicalHeight * scaleY);
+      return frameCache.get(request.key, request.image, request.rect, physicalWidth, physicalHeight);
+    } catch (_) {
+      return null;
+    }
+  }
+
   function draw(options) {
     if (state !== 'ready' || !options?.ctx || options.stage !== packStage) return false;
-    const sequence = sequences.get(`${options.entity}|${options.action}`);
-    if (!sequence) return false;
+    const sequence = sequences.get(`${options.entity}|${options.action}`) || sequences.get(`${options.entity}|idle`);
+    if (!sequence) {
+      missingSequences.add(`${options.entity}|${options.action}`);
+      return false;
+    }
     const frame = pickFrame(sequence, options.frame);
     const image = images.get(frame.atlas);
     if (!image) return false;
 
     const ctx = options.ctx;
-    const baseSize = baseSizes[options.entity] || 30;
+    const baseSize = baseSizes[options.entity]
+      || (options.entity.startsWith('summon:union_') ? 42 : options.entity.startsWith('summon:') ? 35 : 30);
     const size = baseSize * (options.scale ?? 1);
-    const height = size * (options.sy ?? 1);
-    const anchor = frame.anchor || { x: 0.5, y: 1 };
-    const dx = -size * anchor.x;
-    const dy = -height * anchor.y;
+    const rect = frame.visualRect || frame.rect;
+    const visualScale = size / Math.max(rect.width, rect.height);
+    const width = rect.width * visualScale;
+    const height = rect.height * visualScale * (options.sy ?? 1);
+    const dx = -width * 0.5;
+    const dy = -height;
+    const cached = cacheFrame(ctx, {
+      key: `${options.entity}|${options.action}|${frame.atlas}|${frame.frame}`,
+      image,
+      rect,
+      logicalWidth: width,
+      logicalHeight: height,
+    });
     ctx.save();
-    ctx.translate(options.x, options.y);
+    const motion = singleFrameMotion(options, sequence);
+    ctx.translate(options.x, options.y + motion.bob);
     if (options.flip) ctx.scale(-1, 1);
+    if (motion.rotate && typeof ctx.rotate === 'function') ctx.rotate(options.flip ? -motion.rotate : motion.rotate);
+    if ((motion.scaleX !== 1 || motion.scaleY !== 1) && typeof ctx.scale === 'function') ctx.scale(motion.scaleX, motion.scaleY);
     ctx.globalAlpha = options.alpha ?? 1;
     ctx.imageSmoothingEnabled = true;
-    const cached = frameCache?.get(`${options.entity}|${options.action}|${frame.frame}`, image, frame.rect, baseSize, baseSize);
-    if (cached) ctx.drawImage(cached, dx, dy, size, height);
-    else ctx.drawImage(image, frame.rect.x, frame.rect.y, frame.rect.width, frame.rect.height, dx, dy, size, height);
+    if (cached) ctx.drawImage(cached, dx, dy, width, height);
+    else ctx.drawImage(image, rect.x, rect.y, rect.width, rect.height, dx, dy, width, height);
     ctx.restore();
     return true;
   }
@@ -199,18 +292,57 @@
     const image = images.get(frame.atlas);
     if (!image) return false;
     const ctx = options.ctx;
+    const cached = cacheFrame(ctx, {
+      key: `floor|${frame.atlas}|${frame.frame}`,
+      image,
+      rect: frame.visualRect || frame.rect,
+      logicalWidth: options.size,
+      logicalHeight: options.size,
+    });
     ctx.save();
     ctx.imageSmoothingEnabled = true;
-    const cached = frameCache?.get(`floor|${frame.atlas}|${frame.frame}|${options.size}`, image, frame.rect, options.size, options.size);
-    if (cached) ctx.drawImage(cached, options.x, options.y);
+    if (cached) ctx.drawImage(cached, options.x, options.y, options.size, options.size);
     else ctx.drawImage(image, frame.rect.x, frame.rect.y, frame.rect.width, frame.rect.height, options.x, options.y, options.size, options.size);
     ctx.restore();
     return true;
   }
 
+  function decorHash(x, y) {
+    let value = Math.imul(x ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(y ^ 0xc2b2ae35, 0x27d4eb2f);
+    value ^= value >>> 16;
+    return value >>> 0;
+  }
+
+  function drawDecor(options) {
+    if (state !== 'ready' || options?.stage !== packStage || !options.ctx) return false;
+    const cell = 192;
+    const x0 = Math.floor((options.cx - options.hw) / cell);
+    const x1 = Math.floor((options.cx + options.hw) / cell);
+    const y0 = Math.floor((options.cy - options.hh) / cell);
+    const y1 = Math.floor((options.cy + options.hh) / cell);
+    let visibleCount = 0;
+    for (let x = x0; x <= x1; x += 1) for (let y = y0; y <= y1; y += 1) {
+      const hash = decorHash(x, y);
+      if ((hash & 3) === 0) continue;
+      const entity = decorEntities[(hash >>> 3) % decorEntities.length];
+      const offsetX = 28 + ((hash >>> 8) % 136);
+      const offsetY = 34 + ((hash >>> 16) % 124);
+      const scale = 0.82 + ((hash >>> 24) % 4) * 0.08;
+      const worldY = y * cell + offsetY;
+      visibleCount += 1;
+      if (options.layer === 'back' && worldY > options.cy) continue;
+      if (options.layer === 'front' && worldY <= options.cy) continue;
+      draw({ ctx: options.ctx, entity, action: 'idle', frame: 0, stage: options.stage,
+        x: x * cell + offsetX, y: worldY, scale, flip: !!(hash & 4), alpha: 0.96, sy: 1 });
+    }
+    decorCount = visibleCount;
+    return visibleCount > 0;
+  }
+
   function topOffset(entity, scale = 1, stage = packStage) {
     if (state !== 'ready' || stage !== packStage) return 0;
-    return (baseSizes[entity] || 0) * scale * 0.94;
+    const size = baseSizes[entity] || (entity.startsWith('summon:union_') ? 42 : entity.startsWith('summon:') ? 35 : 0);
+    return size * scale * 0.94;
   }
 
   function spawnDeath(options) {
@@ -242,5 +374,6 @@
     deathEffects.length = write;
   }
 
-  global.IllustratedArt = Object.freeze({ mode, start, status, draw, drawFloor, topOffset, spawnDeath, drawDeaths, entityForSprite });
+  notify();
+  global.IllustratedArt = Object.freeze({ mode, start, status, draw, drawFloor, drawDecor, topOffset, spawnDeath, drawDeaths, entityForSprite });
 })(window);
