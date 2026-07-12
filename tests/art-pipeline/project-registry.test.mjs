@@ -32,6 +32,15 @@ function shardConfig(shard, overrides = {}) {
       atlasId,
       sourceCell: overrides.sourceCell ?? { sheet: `${shard}-sheet`, row: 0, column: 0 },
       outputPath: overrides.frameOutput ?? `frames/${shard}/idle-0.png`,
+      anchor: { x: 0.5, y: 0.9375 },
+      events: [],
+      components: [{
+        id: 'primary',
+        role: 'primary',
+        bounds: { x: 16, y: 16, width: 224, height: 224 },
+      }],
+      gameplayProfile: `${shard}.v2#${shard}:unit|illustrated-outline|idle|none|high`,
+      actionStrategy: 'single-frame',
     }],
   };
 }
@@ -97,6 +106,15 @@ test('Given a registry entry whose config declares another shard, when loaded, t
   fs.writeFileSync(registryPath, JSON.stringify(registry));
 
   assert.throws(() => loadProjectRegistry(registryPath), /config shard mismatch.*bosses.*enemies/i);
+});
+
+test('Given a configured shard outside requiredShards, when loaded, then the exact shard set fails closed', (t) => {
+  const registryPath = writeFixture(t);
+  const registry = JSON.parse(fs.readFileSync(registryPath, 'utf8'));
+  registry.requiredShards = ['graveyard'];
+  fs.writeFileSync(registryPath, JSON.stringify(registry));
+
+  assert.throws(() => loadProjectRegistry(registryPath), /configured shard is not required.*enemies/i);
 });
 
 for (const [label, overrides, pattern] of [

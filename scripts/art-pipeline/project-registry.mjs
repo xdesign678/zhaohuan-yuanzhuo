@@ -90,6 +90,9 @@ export function validateProjectRegistry(value) {
   for (const shard of [...requiredSeen].sort()) {
     if (!configuredSeen.has(shard)) fail('REQUIRED_SHARD_MISSING', `Required shard has no config path: ${shard}`);
   }
+  for (const shard of [...configuredSeen].sort()) {
+    if (!requiredSeen.has(shard)) fail('UNEXPECTED_SHARD', `Configured shard is not required by this project: ${shard}`);
+  }
   return Object.freeze({
     $schema: value.$schema.normalize('NFKC').trim(),
     version: 1,
