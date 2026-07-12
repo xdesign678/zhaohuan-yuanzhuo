@@ -15,7 +15,7 @@
         "$schema": { "type": "string" },
         "kind": { "const": "index" },
         "version": { "const": 2 },
-        "releaseStatus": { "enum": ["g1-contract-only", "production"] },
+        "releaseStatus": { "enum": ["g1-contract-only", "in-production", "production"] },
         "defaultArtMode": { "const": "pixel" },
         "skin": { "const": "illustrated-outline" },
         "packOrder": {

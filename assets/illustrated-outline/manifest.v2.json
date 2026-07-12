@@ -2,7 +2,7 @@
   "$schema": "manifest.v2.schema.json",
   "kind": "index",
   "version": 2,
-  "releaseStatus": "g1-contract-only",
+  "releaseStatus": "in-production",
   "defaultArtMode": "pixel",
   "skin": "illustrated-outline",
   "packOrder": ["shared", "graveyard", "lava", "ice", "swamp", "desert", "void", "abyss"],
@@ -17,8 +17,8 @@
     {
       "id": "graveyard",
       "stage": "graveyard",
-      "status": "planned",
-      "src": null,
+      "status": "ready",
+      "src": "packs/graveyard.v2.json",
       "preload": false
     },
     {

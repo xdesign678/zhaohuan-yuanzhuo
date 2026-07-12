@@ -1,0 +1,2794 @@
+{
+  "version": 1,
+  "stage": "graveyard",
+  "normalizedSheetSize": [
+    1024,
+    1024
+  ],
+  "cellSize": [
+    256,
+    256
+  ],
+  "chromaProcessor": "auto-border-soft-matte-despill-edge-contract-1",
+  "sheets": [
+    {
+      "id": "heroes-actions",
+      "source": "assets/illustrated-outline/source-sheets/graveyard/heroes-actions-4x4.png",
+      "sourceSha256": "ca566a5c7288142f4412c18b2aa83d57bb8af92316c4cd49e261c384badfb098",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "majorComponentCount": 16,
+      "ignoredSmallComponentCount": 12,
+      "cells": [
+        {
+          "id": "player:default:idle",
+          "entity": "player:default",
+          "action": "idle",
+          "frame": 0,
+          "row": 0,
+          "column": 0,
+          "file": "frames/player-default/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 180,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 1,
+          "sourceBounds": {
+            "x": 89,
+            "y": 51,
+            "width": 153,
+            "height": 190
+          }
+        },
+        {
+          "id": "summon:skeleton:idle",
+          "entity": "summon:skeleton",
+          "action": "idle",
+          "frame": 0,
+          "row": 0,
+          "column": 1,
+          "file": "frames/summon-skeleton/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 200,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 2,
+          "sourceBounds": {
+            "x": 304,
+            "y": 55,
+            "width": 165,
+            "height": 185
+          }
+        },
+        {
+          "id": "summon:firesprite:idle",
+          "entity": "summon:firesprite",
+          "action": "idle",
+          "frame": 0,
+          "row": 0,
+          "column": 2,
+          "file": "frames/summon-firesprite/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 196,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 4,
+          "sourceBounds": {
+            "x": 576,
+            "y": 101,
+            "width": 126,
+            "height": 144
+          }
+        },
+        {
+          "id": "summon:wolf:idle",
+          "entity": "summon:wolf",
+          "action": "idle",
+          "frame": 0,
+          "row": 0,
+          "column": 3,
+          "file": "frames/summon-wolf/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 191
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 5,
+          "sourceBounds": {
+            "x": 799,
+            "y": 121,
+            "width": 142,
+            "height": 121
+          }
+        },
+        {
+          "id": "player:default:move",
+          "entity": "player:default",
+          "action": "move",
+          "frame": 0,
+          "row": 1,
+          "column": 0,
+          "file": "frames/player-default/move-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 221,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 9,
+          "sourceBounds": {
+            "x": 78,
+            "y": 291,
+            "width": 165,
+            "height": 167
+          }
+        },
+        {
+          "id": "summon:skeleton:move",
+          "entity": "summon:skeleton",
+          "action": "move",
+          "frame": 0,
+          "row": 1,
+          "column": 1,
+          "file": "frames/summon-skeleton/move-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 219,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 10,
+          "sourceBounds": {
+            "x": 302,
+            "y": 293,
+            "width": 165,
+            "height": 169
+          }
+        },
+        {
+          "id": "summon:firesprite:move",
+          "entity": "summon:firesprite",
+          "action": "move",
+          "frame": 0,
+          "row": 1,
+          "column": 2,
+          "file": "frames/summon-firesprite/move-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 193
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 12,
+          "sourceBounds": {
+            "x": 568,
+            "y": 320,
+            "width": 154,
+            "height": 133
+          }
+        },
+        {
+          "id": "summon:wolf:move",
+          "entity": "summon:wolf",
+          "action": "move",
+          "frame": 0,
+          "row": 1,
+          "column": 3,
+          "file": "frames/summon-wolf/move-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 156
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 13,
+          "sourceBounds": {
+            "x": 792,
+            "y": 341,
+            "width": 161,
+            "height": 112
+          }
+        },
+        {
+          "id": "player:default:attack",
+          "entity": "player:default",
+          "action": "attack",
+          "frame": 0,
+          "row": 2,
+          "column": 0,
+          "file": "frames/player-default/attack-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 203,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 21,
+          "sourceBounds": {
+            "x": 61,
+            "y": 501,
+            "width": 179,
+            "height": 198
+          }
+        },
+        {
+          "id": "summon:skeleton:attack",
+          "entity": "summon:skeleton",
+          "action": "attack",
+          "frame": 0,
+          "row": 2,
+          "column": 1,
+          "file": "frames/summon-skeleton/attack-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 204
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 22,
+          "sourceBounds": {
+            "x": 291,
+            "y": 524,
+            "width": 180,
+            "height": 164
+          }
+        },
+        {
+          "id": "summon:firesprite:attack",
+          "entity": "summon:firesprite",
+          "action": "attack",
+          "frame": 0,
+          "row": 2,
+          "column": 2,
+          "file": "frames/summon-firesprite/attack-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 173
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 25,
+          "sourceBounds": {
+            "x": 577,
+            "y": 559,
+            "width": 167,
+            "height": 129
+          }
+        },
+        {
+          "id": "summon:wolf:attack",
+          "entity": "summon:wolf",
+          "action": "attack",
+          "frame": 0,
+          "row": 2,
+          "column": 3,
+          "file": "frames/summon-wolf/attack-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 148
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 26,
+          "sourceBounds": {
+            "x": 787,
+            "y": 564,
+            "width": 166,
+            "height": 110
+          }
+        },
+        {
+          "id": "player:default:hit",
+          "entity": "player:default",
+          "action": "hit",
+          "frame": 0,
+          "row": 3,
+          "column": 0,
+          "file": "frames/player-default/hit-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 221
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 29,
+          "sourceBounds": {
+            "x": 43,
+            "y": 755,
+            "width": 176,
+            "height": 174
+          }
+        },
+        {
+          "id": "summon:skeleton:hit",
+          "entity": "summon:skeleton",
+          "action": "hit",
+          "frame": 0,
+          "row": 3,
+          "column": 1,
+          "file": "frames/summon-skeleton/hit-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 185
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 30,
+          "sourceBounds": {
+            "x": 284,
+            "y": 764,
+            "width": 194,
+            "height": 160
+          }
+        },
+        {
+          "id": "summon:firesprite:hit",
+          "entity": "summon:firesprite",
+          "action": "hit",
+          "frame": 0,
+          "row": 3,
+          "column": 2,
+          "file": "frames/summon-firesprite/hit-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 170
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 35,
+          "sourceBounds": {
+            "x": 572,
+            "y": 786,
+            "width": 165,
+            "height": 125
+          }
+        },
+        {
+          "id": "summon:wolf:hit",
+          "entity": "summon:wolf",
+          "action": "hit",
+          "frame": 0,
+          "row": 3,
+          "column": 3,
+          "file": "frames/summon-wolf/hit-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 172
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 36,
+          "sourceBounds": {
+            "x": 797,
+            "y": 787,
+            "width": 171,
+            "height": 131
+          }
+        }
+      ]
+    },
+    {
+      "id": "enemies-a-actions",
+      "source": "assets/illustrated-outline/source-sheets/graveyard/enemies-a-actions-4x4.png",
+      "sourceSha256": "4ac9542573136850b4182f3d865ee6e7ff99149b07f7a97b7716ee1ecc216f3e",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "majorComponentCount": 16,
+      "ignoredSmallComponentCount": 19,
+      "cells": [
+        {
+          "id": "enemy:bat:idle",
+          "entity": "enemy:bat",
+          "action": "idle",
+          "frame": 0,
+          "row": 0,
+          "column": 0,
+          "file": "frames/enemy-bat/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 119
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 3,
+          "sourceBounds": {
+            "x": 58,
+            "y": 98,
+            "width": 188,
+            "height": 100
+          }
+        },
+        {
+          "id": "enemy:zombie:idle",
+          "entity": "enemy:zombie",
+          "action": "idle",
+          "frame": 0,
+          "row": 0,
+          "column": 1,
+          "file": "frames/enemy-zombie/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 198,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 2,
+          "sourceBounds": {
+            "x": 330,
+            "y": 67,
+            "width": 151,
+            "height": 171
+          }
+        },
+        {
+          "id": "enemy:slime:idle",
+          "entity": "enemy:slime",
+          "action": "idle",
+          "frame": 0,
+          "row": 0,
+          "column": 2,
+          "file": "frames/enemy-slime/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 140
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 4,
+          "sourceBounds": {
+            "x": 559,
+            "y": 137,
+            "width": 160,
+            "height": 100
+          }
+        },
+        {
+          "id": "enemy:ghost:idle",
+          "entity": "enemy:ghost",
+          "action": "idle",
+          "frame": 0,
+          "row": 0,
+          "column": 3,
+          "file": "frames/enemy-ghost/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 167,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 1,
+          "sourceBounds": {
+            "x": 826,
+            "y": 57,
+            "width": 136,
+            "height": 182
+          }
+        },
+        {
+          "id": "enemy:bat:move",
+          "entity": "enemy:bat",
+          "action": "move",
+          "frame": 0,
+          "row": 1,
+          "column": 0,
+          "file": "frames/enemy-bat/move-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 158
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 10,
+          "sourceBounds": {
+            "x": 69,
+            "y": 322,
+            "width": 147,
+            "height": 104
+          }
+        },
+        {
+          "id": "enemy:zombie:move",
+          "entity": "enemy:zombie",
+          "action": "move",
+          "frame": 0,
+          "row": 1,
+          "column": 1,
+          "file": "frames/enemy-zombie/move-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 209
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 8,
+          "sourceBounds": {
+            "x": 313,
+            "y": 287,
+            "width": 179,
+            "height": 167
+          }
+        },
+        {
+          "id": "enemy:slime:move",
+          "entity": "enemy:slime",
+          "action": "move",
+          "frame": 0,
+          "row": 1,
+          "column": 2,
+          "file": "frames/enemy-slime/move-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 100
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 12,
+          "sourceBounds": {
+            "x": 527,
+            "y": 352,
+            "width": 222,
+            "height": 99
+          }
+        },
+        {
+          "id": "enemy:ghost:move",
+          "entity": "enemy:ghost",
+          "action": "move",
+          "frame": 0,
+          "row": 1,
+          "column": 3,
+          "file": "frames/enemy-ghost/move-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 164
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 9,
+          "sourceBounds": {
+            "x": 793,
+            "y": 310,
+            "width": 188,
+            "height": 138
+          }
+        },
+        {
+          "id": "enemy:bat:attack",
+          "entity": "enemy:bat",
+          "action": "attack",
+          "frame": 0,
+          "row": 2,
+          "column": 0,
+          "file": "frames/enemy-bat/attack-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 207
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 20,
+          "sourceBounds": {
+            "x": 64,
+            "y": 533,
+            "width": 135,
+            "height": 125
+          }
+        },
+        {
+          "id": "enemy:zombie:attack",
+          "entity": "enemy:zombie",
+          "action": "attack",
+          "frame": 0,
+          "row": 2,
+          "column": 1,
+          "file": "frames/enemy-zombie/attack-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 218
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 19,
+          "sourceBounds": {
+            "x": 302,
+            "y": 505,
+            "width": 190,
+            "height": 185
+          }
+        },
+        {
+          "id": "enemy:slime:attack",
+          "entity": "enemy:slime",
+          "action": "attack",
+          "frame": 0,
+          "row": 2,
+          "column": 2,
+          "file": "frames/enemy-slime/attack-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 104
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 23,
+          "sourceBounds": {
+            "x": 517,
+            "y": 563,
+            "width": 247,
+            "height": 115
+          }
+        },
+        {
+          "id": "enemy:ghost:attack",
+          "entity": "enemy:ghost",
+          "action": "attack",
+          "frame": 0,
+          "row": 2,
+          "column": 3,
+          "file": "frames/enemy-ghost/attack-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 178
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 21,
+          "sourceBounds": {
+            "x": 792,
+            "y": 535,
+            "width": 184,
+            "height": 146
+          }
+        },
+        {
+          "id": "enemy:bat:hit",
+          "entity": "enemy:bat",
+          "action": "hit",
+          "frame": 0,
+          "row": 3,
+          "column": 0,
+          "file": "frames/enemy-bat/hit-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 183,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 30,
+          "sourceBounds": {
+            "x": 81,
+            "y": 759,
+            "width": 104,
+            "height": 127
+          }
+        },
+        {
+          "id": "enemy:zombie:hit",
+          "entity": "enemy:zombie",
+          "action": "hit",
+          "frame": 0,
+          "row": 3,
+          "column": 1,
+          "file": "frames/enemy-zombie/hit-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 216,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 31,
+          "sourceBounds": {
+            "x": 303,
+            "y": 761,
+            "width": 162,
+            "height": 168
+          }
+        },
+        {
+          "id": "enemy:slime:hit",
+          "entity": "enemy:slime",
+          "action": "hit",
+          "frame": 0,
+          "row": 3,
+          "column": 2,
+          "file": "frames/enemy-slime/hit-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 147
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 35,
+          "sourceBounds": {
+            "x": 543,
+            "y": 813,
+            "width": 163,
+            "height": 107
+          }
+        },
+        {
+          "id": "enemy:ghost:hit",
+          "entity": "enemy:ghost",
+          "action": "hit",
+          "frame": 0,
+          "row": 3,
+          "column": 3,
+          "file": "frames/enemy-ghost/hit-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 212,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 33,
+          "sourceBounds": {
+            "x": 781,
+            "y": 773,
+            "width": 140,
+            "height": 148
+          }
+        }
+      ]
+    },
+    {
+      "id": "enemies-b-actions",
+      "source": "assets/illustrated-outline/source-sheets/graveyard/enemies-b-actions-4x4.png",
+      "sourceSha256": "bc61e234d633e2e77acc855491e33dd5b76d7c02bd165da7ddab534db06fb4b4",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "majorComponentCount": 16,
+      "ignoredSmallComponentCount": 5,
+      "cells": [
+        {
+          "id": "enemy:brute:idle",
+          "entity": "enemy:brute",
+          "action": "idle",
+          "frame": 0,
+          "row": 0,
+          "column": 0,
+          "file": "frames/enemy-brute/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 219
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 1,
+          "sourceBounds": {
+            "x": 49,
+            "y": 42,
+            "width": 174,
+            "height": 170
+          }
+        },
+        {
+          "id": "enemy:demon:idle",
+          "entity": "enemy:demon",
+          "action": "idle",
+          "frame": 0,
+          "row": 0,
+          "column": 1,
+          "file": "frames/enemy-demon/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 180,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 3,
+          "sourceBounds": {
+            "x": 322,
+            "y": 54,
+            "width": 127,
+            "height": 158
+          }
+        },
+        {
+          "id": "enemy:goblin:idle",
+          "entity": "enemy:goblin",
+          "action": "idle",
+          "frame": 0,
+          "row": 0,
+          "column": 2,
+          "file": "frames/enemy-goblin/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 200,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 5,
+          "sourceBounds": {
+            "x": 583,
+            "y": 85,
+            "width": 108,
+            "height": 121
+          }
+        },
+        {
+          "id": "enemy:archer:idle",
+          "entity": "enemy:archer",
+          "action": "idle",
+          "frame": 0,
+          "row": 0,
+          "column": 3,
+          "file": "frames/enemy-archer/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 175,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 2,
+          "sourceBounds": {
+            "x": 824,
+            "y": 46,
+            "width": 130,
+            "height": 166
+          }
+        },
+        {
+          "id": "enemy:brute:move",
+          "entity": "enemy:brute",
+          "action": "move",
+          "frame": 0,
+          "row": 1,
+          "column": 0,
+          "file": "frames/enemy-brute/move-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 205
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 12,
+          "sourceBounds": {
+            "x": 56,
+            "y": 265,
+            "width": 190,
+            "height": 174
+          }
+        },
+        {
+          "id": "enemy:demon:move",
+          "entity": "enemy:demon",
+          "action": "move",
+          "frame": 0,
+          "row": 1,
+          "column": 1,
+          "file": "frames/enemy-demon/move-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 153
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 14,
+          "sourceBounds": {
+            "x": 288,
+            "y": 297,
+            "width": 193,
+            "height": 132
+          }
+        },
+        {
+          "id": "enemy:goblin:move",
+          "entity": "enemy:goblin",
+          "action": "move",
+          "frame": 0,
+          "row": 1,
+          "column": 2,
+          "file": "frames/enemy-goblin/move-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 208,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 15,
+          "sourceBounds": {
+            "x": 589,
+            "y": 310,
+            "width": 114,
+            "height": 123
+          }
+        },
+        {
+          "id": "enemy:archer:move",
+          "entity": "enemy:archer",
+          "action": "move",
+          "frame": 0,
+          "row": 1,
+          "column": 3,
+          "file": "frames/enemy-archer/move-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 167,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 13,
+          "sourceBounds": {
+            "x": 829,
+            "y": 272,
+            "width": 123,
+            "height": 165
+          }
+        },
+        {
+          "id": "enemy:brute:attack",
+          "entity": "enemy:brute",
+          "action": "attack",
+          "frame": 0,
+          "row": 2,
+          "column": 0,
+          "file": "frames/enemy-brute/attack-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 211,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 19,
+          "sourceBounds": {
+            "x": 44,
+            "y": 475,
+            "width": 178,
+            "height": 189
+          }
+        },
+        {
+          "id": "enemy:demon:attack",
+          "entity": "enemy:demon",
+          "action": "attack",
+          "frame": 0,
+          "row": 2,
+          "column": 1,
+          "file": "frames/enemy-demon/attack-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 152
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 21,
+          "sourceBounds": {
+            "x": 286,
+            "y": 518,
+            "width": 211,
+            "height": 143
+          }
+        },
+        {
+          "id": "enemy:goblin:attack",
+          "entity": "enemy:goblin",
+          "action": "attack",
+          "frame": 0,
+          "row": 2,
+          "column": 2,
+          "file": "frames/enemy-goblin/attack-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 151
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 23,
+          "sourceBounds": {
+            "x": 569,
+            "y": 544,
+            "width": 159,
+            "height": 107
+          }
+        },
+        {
+          "id": "enemy:archer:attack",
+          "entity": "enemy:archer",
+          "action": "attack",
+          "frame": 0,
+          "row": 2,
+          "column": 3,
+          "file": "frames/enemy-archer/attack-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 203,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 20,
+          "sourceBounds": {
+            "x": 806,
+            "y": 492,
+            "width": 157,
+            "height": 173
+          }
+        },
+        {
+          "id": "enemy:brute:hit",
+          "entity": "enemy:brute",
+          "action": "hit",
+          "frame": 0,
+          "row": 3,
+          "column": 0,
+          "file": "frames/enemy-brute/hit-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 220,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 26,
+          "sourceBounds": {
+            "x": 49,
+            "y": 731,
+            "width": 176,
+            "height": 179
+          }
+        },
+        {
+          "id": "enemy:demon:hit",
+          "entity": "enemy:demon",
+          "action": "hit",
+          "frame": 0,
+          "row": 3,
+          "column": 1,
+          "file": "frames/enemy-demon/hit-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 199
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 28,
+          "sourceBounds": {
+            "x": 289,
+            "y": 750,
+            "width": 172,
+            "height": 153
+          }
+        },
+        {
+          "id": "enemy:goblin:hit",
+          "entity": "enemy:goblin",
+          "action": "hit",
+          "frame": 0,
+          "row": 3,
+          "column": 2,
+          "file": "frames/enemy-goblin/hit-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 211
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 32,
+          "sourceBounds": {
+            "x": 552,
+            "y": 772,
+            "width": 134,
+            "height": 126
+          }
+        },
+        {
+          "id": "enemy:archer:hit",
+          "entity": "enemy:archer",
+          "action": "hit",
+          "frame": 0,
+          "row": 3,
+          "column": 3,
+          "file": "frames/enemy-archer/hit-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 188,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 29,
+          "sourceBounds": {
+            "x": 823,
+            "y": 750,
+            "width": 139,
+            "height": 166
+          }
+        }
+      ]
+    },
+    {
+      "id": "enemies-c-actions",
+      "source": "assets/illustrated-outline/source-sheets/graveyard/enemies-c-actions-4x4.png",
+      "sourceSha256": "f58b83beee35ccb90c2d1686f4b397a467f23613881fb5f855e023b5315eb767",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "majorComponentCount": 16,
+      "ignoredSmallComponentCount": 19,
+      "cells": [
+        {
+          "id": "enemy:bomber:idle",
+          "entity": "enemy:bomber",
+          "action": "idle",
+          "frame": 0,
+          "row": 0,
+          "column": 0,
+          "file": "frames/enemy-bomber/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 206,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 3,
+          "sourceBounds": {
+            "x": 49,
+            "y": 101,
+            "width": 124,
+            "height": 135
+          }
+        },
+        {
+          "id": "enemy:splitter:idle",
+          "entity": "enemy:splitter",
+          "action": "idle",
+          "frame": 0,
+          "row": 0,
+          "column": 1,
+          "file": "frames/enemy-splitter/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 204
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 2,
+          "sourceBounds": {
+            "x": 264,
+            "y": 90,
+            "width": 160,
+            "height": 146
+          }
+        },
+        {
+          "id": "enemy:splitling:idle",
+          "entity": "enemy:splitling",
+          "action": "idle",
+          "frame": 0,
+          "row": 0,
+          "column": 2,
+          "file": "frames/enemy-splitling/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 172,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 7,
+          "sourceBounds": {
+            "x": 532,
+            "y": 135,
+            "width": 76,
+            "height": 99
+          }
+        },
+        {
+          "id": "enemy:boss:idle",
+          "entity": "enemy:boss",
+          "action": "idle",
+          "frame": 0,
+          "row": 0,
+          "column": 3,
+          "file": "frames/enemy-boss/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 193
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 1,
+          "sourceBounds": {
+            "x": 731,
+            "y": 23,
+            "width": 253,
+            "height": 218
+          }
+        },
+        {
+          "id": "enemy:bomber:move",
+          "entity": "enemy:bomber",
+          "action": "move",
+          "frame": 0,
+          "row": 1,
+          "column": 0,
+          "file": "frames/enemy-bomber/move-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 205,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 10,
+          "sourceBounds": {
+            "x": 67,
+            "y": 312,
+            "width": 120,
+            "height": 131
+          }
+        },
+        {
+          "id": "enemy:splitter:move",
+          "entity": "enemy:splitter",
+          "action": "move",
+          "frame": 0,
+          "row": 1,
+          "column": 1,
+          "file": "frames/enemy-splitter/move-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 141
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 12,
+          "sourceBounds": {
+            "x": 269,
+            "y": 323,
+            "width": 192,
+            "height": 121
+          }
+        },
+        {
+          "id": "enemy:splitling:move",
+          "entity": "enemy:splitling",
+          "action": "move",
+          "frame": 0,
+          "row": 1,
+          "column": 2,
+          "file": "frames/enemy-splitling/move-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 167
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 15,
+          "sourceBounds": {
+            "x": 541,
+            "y": 335,
+            "width": 125,
+            "height": 93
+          }
+        },
+        {
+          "id": "enemy:boss:move",
+          "entity": "enemy:boss",
+          "action": "move",
+          "frame": 0,
+          "row": 1,
+          "column": 3,
+          "file": "frames/enemy-boss/move-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 162
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 8,
+          "sourceBounds": {
+            "x": 739,
+            "y": 255,
+            "width": 268,
+            "height": 194
+          }
+        },
+        {
+          "id": "enemy:bomber:attack",
+          "entity": "enemy:bomber",
+          "action": "attack",
+          "frame": 0,
+          "row": 2,
+          "column": 0,
+          "file": "frames/enemy-bomber/attack-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 212
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 21,
+          "sourceBounds": {
+            "x": 54,
+            "y": 526,
+            "width": 132,
+            "height": 125
+          }
+        },
+        {
+          "id": "enemy:splitter:attack",
+          "entity": "enemy:splitter",
+          "action": "attack",
+          "frame": 0,
+          "row": 2,
+          "column": 1,
+          "file": "frames/enemy-splitter/attack-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 106
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 27,
+          "sourceBounds": {
+            "x": 256,
+            "y": 553,
+            "width": 231,
+            "height": 109
+          }
+        },
+        {
+          "id": "enemy:splitling:attack",
+          "entity": "enemy:splitling",
+          "action": "attack",
+          "frame": 0,
+          "row": 2,
+          "column": 2,
+          "file": "frames/enemy-splitling/attack-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 202
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 28,
+          "sourceBounds": {
+            "x": 559,
+            "y": 558,
+            "width": 100,
+            "height": 90
+          }
+        },
+        {
+          "id": "enemy:boss:attack",
+          "entity": "enemy:boss",
+          "action": "attack",
+          "frame": 0,
+          "row": 2,
+          "column": 3,
+          "file": "frames/enemy-boss/attack-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 145
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 20,
+          "sourceBounds": {
+            "x": 726,
+            "y": 469,
+            "width": 285,
+            "height": 184
+          }
+        },
+        {
+          "id": "enemy:bomber:hit",
+          "entity": "enemy:bomber",
+          "action": "hit",
+          "frame": 0,
+          "row": 3,
+          "column": 0,
+          "file": "frames/enemy-bomber/hit-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 217,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 34,
+          "sourceBounds": {
+            "x": 48,
+            "y": 730,
+            "width": 146,
+            "height": 151
+          }
+        },
+        {
+          "id": "enemy:splitter:hit",
+          "entity": "enemy:splitter",
+          "action": "hit",
+          "frame": 0,
+          "row": 3,
+          "column": 1,
+          "file": "frames/enemy-splitter/hit-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 189
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 37,
+          "sourceBounds": {
+            "x": 287,
+            "y": 755,
+            "width": 155,
+            "height": 131
+          }
+        },
+        {
+          "id": "enemy:splitling:hit",
+          "entity": "enemy:splitling",
+          "action": "hit",
+          "frame": 0,
+          "row": 3,
+          "column": 2,
+          "file": "frames/enemy-splitling/hit-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 221
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 39,
+          "sourceBounds": {
+            "x": 549,
+            "y": 793,
+            "width": 87,
+            "height": 86
+          }
+        },
+        {
+          "id": "enemy:boss:hit",
+          "entity": "enemy:boss",
+          "action": "hit",
+          "frame": 0,
+          "row": 3,
+          "column": 3,
+          "file": "frames/enemy-boss/hit-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 189
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 33,
+          "sourceBounds": {
+            "x": 731,
+            "y": 677,
+            "width": 257,
+            "height": 217
+          }
+        }
+      ]
+    },
+    {
+      "id": "death-actions",
+      "source": "assets/illustrated-outline/source-sheets/graveyard/death-actions-4x4.png",
+      "sourceSha256": "f6487f90024761f393786d2c7aa3eeb80419046611aba8c6176bcf4acb32cf45",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "majorComponentCount": 16,
+      "ignoredSmallComponentCount": 9,
+      "cells": [
+        {
+          "id": "player:default:death",
+          "entity": "player:default",
+          "action": "death",
+          "frame": 0,
+          "row": 0,
+          "column": 0,
+          "file": "frames/player-default/death-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 145
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 1,
+          "sourceBounds": {
+            "x": 27,
+            "y": 101,
+            "width": 208,
+            "height": 135
+          }
+        },
+        {
+          "id": "summon:skeleton:death",
+          "entity": "summon:skeleton",
+          "action": "death",
+          "frame": 0,
+          "row": 0,
+          "column": 1,
+          "file": "frames/summon-skeleton/death-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 131
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 3,
+          "sourceBounds": {
+            "x": 280,
+            "y": 118,
+            "width": 211,
+            "height": 123
+          }
+        },
+        {
+          "id": "summon:firesprite:death",
+          "entity": "summon:firesprite",
+          "action": "death",
+          "frame": 0,
+          "row": 0,
+          "column": 2,
+          "file": "frames/summon-firesprite/death-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 139
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 4,
+          "sourceBounds": {
+            "x": 543,
+            "y": 126,
+            "width": 179,
+            "height": 111
+          }
+        },
+        {
+          "id": "summon:wolf:death",
+          "entity": "summon:wolf",
+          "action": "death",
+          "frame": 0,
+          "row": 0,
+          "column": 3,
+          "file": "frames/summon-wolf/death-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 108
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 5,
+          "sourceBounds": {
+            "x": 779,
+            "y": 137,
+            "width": 212,
+            "height": 102
+          }
+        },
+        {
+          "id": "enemy:bat:death",
+          "entity": "enemy:bat",
+          "action": "death",
+          "frame": 0,
+          "row": 1,
+          "column": 0,
+          "file": "frames/enemy-bat/death-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 102
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 12,
+          "sourceBounds": {
+            "x": 27,
+            "y": 360,
+            "width": 185,
+            "height": 84
+          }
+        },
+        {
+          "id": "enemy:zombie:death",
+          "entity": "enemy:zombie",
+          "action": "death",
+          "frame": 0,
+          "row": 1,
+          "column": 1,
+          "file": "frames/enemy-zombie/death-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 148
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 10,
+          "sourceBounds": {
+            "x": 274,
+            "y": 326,
+            "width": 213,
+            "height": 141
+          }
+        },
+        {
+          "id": "enemy:slime:death",
+          "entity": "enemy:slime",
+          "action": "death",
+          "frame": 0,
+          "row": 1,
+          "column": 2,
+          "file": "frames/enemy-slime/death-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 93
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 13,
+          "sourceBounds": {
+            "x": 532,
+            "y": 362,
+            "width": 199,
+            "height": 83
+          }
+        },
+        {
+          "id": "enemy:ghost:death",
+          "entity": "enemy:ghost",
+          "action": "death",
+          "frame": 0,
+          "row": 1,
+          "column": 3,
+          "file": "frames/enemy-ghost/death-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 114
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 11,
+          "sourceBounds": {
+            "x": 775,
+            "y": 355,
+            "width": 213,
+            "height": 108
+          }
+        },
+        {
+          "id": "enemy:brute:death",
+          "entity": "enemy:brute",
+          "action": "death",
+          "frame": 0,
+          "row": 2,
+          "column": 0,
+          "file": "frames/enemy-brute/death-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 148
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 16,
+          "sourceBounds": {
+            "x": 22,
+            "y": 540,
+            "width": 225,
+            "height": 149
+          }
+        },
+        {
+          "id": "enemy:demon:death",
+          "entity": "enemy:demon",
+          "action": "death",
+          "frame": 0,
+          "row": 2,
+          "column": 1,
+          "file": "frames/enemy-demon/death-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 106
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 17,
+          "sourceBounds": {
+            "x": 278,
+            "y": 568,
+            "width": 240,
+            "height": 114
+          }
+        },
+        {
+          "id": "enemy:goblin:death",
+          "entity": "enemy:goblin",
+          "action": "death",
+          "frame": 0,
+          "row": 2,
+          "column": 2,
+          "file": "frames/enemy-goblin/death-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 132
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 19,
+          "sourceBounds": {
+            "x": 554,
+            "y": 595,
+            "width": 153,
+            "height": 90
+          }
+        },
+        {
+          "id": "enemy:archer:death",
+          "entity": "enemy:archer",
+          "action": "death",
+          "frame": 0,
+          "row": 2,
+          "column": 3,
+          "file": "frames/enemy-archer/death-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 122
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 18,
+          "sourceBounds": {
+            "x": 762,
+            "y": 586,
+            "width": 206,
+            "height": 112
+          }
+        },
+        {
+          "id": "enemy:bomber:death",
+          "entity": "enemy:bomber",
+          "action": "death",
+          "frame": 0,
+          "row": 3,
+          "column": 0,
+          "file": "frames/enemy-bomber/death-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 181
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 24,
+          "sourceBounds": {
+            "x": 42,
+            "y": 797,
+            "width": 172,
+            "height": 139
+          }
+        },
+        {
+          "id": "enemy:splitter:death",
+          "entity": "enemy:splitter",
+          "action": "death",
+          "frame": 0,
+          "row": 3,
+          "column": 1,
+          "file": "frames/enemy-splitter/death-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 123
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 26,
+          "sourceBounds": {
+            "x": 279,
+            "y": 826,
+            "width": 202,
+            "height": 111
+          }
+        },
+        {
+          "id": "enemy:splitling:death",
+          "entity": "enemy:splitling",
+          "action": "death",
+          "frame": 0,
+          "row": 3,
+          "column": 2,
+          "file": "frames/enemy-splitling/death-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 136
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 27,
+          "sourceBounds": {
+            "x": 539,
+            "y": 855,
+            "width": 119,
+            "height": 72
+          }
+        },
+        {
+          "id": "enemy:boss:death",
+          "entity": "enemy:boss",
+          "action": "death",
+          "frame": 0,
+          "row": 3,
+          "column": 3,
+          "file": "frames/enemy-boss/death-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 165
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 23,
+          "sourceBounds": {
+            "x": 705,
+            "y": 731,
+            "width": 290,
+            "height": 213
+          }
+        }
+      ]
+    },
+    {
+      "id": "drops",
+      "source": "assets/illustrated-outline/source-sheets/graveyard/drops-4x2.png",
+      "sourceSha256": "2f35bc84641b5c5831a635f7248ecbdb7f0f05fc57cc144770ad8a27249213e7",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "majorComponentCount": 8,
+      "ignoredSmallComponentCount": 0,
+      "cells": [
+        {
+          "id": "pickup:gem:idle",
+          "entity": "pickup:gem",
+          "action": "idle",
+          "frame": 0,
+          "row": 0,
+          "column": 0,
+          "file": "frames/pickup-gem/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 112,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 1,
+          "sourceBounds": {
+            "x": 77,
+            "y": 176,
+            "width": 123,
+            "height": 247
+          }
+        },
+        {
+          "id": "pickup:coin:idle",
+          "entity": "pickup:coin",
+          "action": "idle",
+          "frame": 0,
+          "row": 0,
+          "column": 1,
+          "file": "frames/pickup-coin/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 159,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 3,
+          "sourceBounds": {
+            "x": 310,
+            "y": 205,
+            "width": 150,
+            "height": 211
+          }
+        },
+        {
+          "id": "pickup:chest:idle",
+          "entity": "pickup:chest",
+          "action": "idle",
+          "frame": 0,
+          "row": 0,
+          "column": 2,
+          "file": "frames/pickup-chest/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 210,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 4,
+          "sourceBounds": {
+            "x": 529,
+            "y": 206,
+            "width": 209,
+            "height": 223
+          }
+        },
+        {
+          "id": "pickup:chicken:idle",
+          "entity": "pickup:chicken",
+          "action": "idle",
+          "frame": 0,
+          "row": 0,
+          "column": 3,
+          "file": "frames/pickup-chicken/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 183,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 2,
+          "sourceBounds": {
+            "x": 797,
+            "y": 204,
+            "width": 176,
+            "height": 215
+          }
+        },
+        {
+          "id": "pickup:union_token:idle",
+          "entity": "pickup:union_token",
+          "action": "idle",
+          "frame": 0,
+          "row": 1,
+          "column": 0,
+          "file": "frames/pickup-union_token/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 176,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 7,
+          "sourceBounds": {
+            "x": 65,
+            "y": 605,
+            "width": 163,
+            "height": 207
+          }
+        },
+        {
+          "id": "pickup:soulmark:idle",
+          "entity": "pickup:soulmark",
+          "action": "idle",
+          "frame": 0,
+          "row": 1,
+          "column": 1,
+          "file": "frames/pickup-soulmark/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 122,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 5,
+          "sourceBounds": {
+            "x": 317,
+            "y": 585,
+            "width": 129,
+            "height": 237
+          }
+        },
+        {
+          "id": "pickup:bomb:idle",
+          "entity": "pickup:bomb",
+          "action": "idle",
+          "frame": 0,
+          "row": 1,
+          "column": 2,
+          "file": "frames/pickup-bomb/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 159,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 6,
+          "sourceBounds": {
+            "x": 532,
+            "y": 585,
+            "width": 165,
+            "height": 232
+          }
+        },
+        {
+          "id": "pickup:magnet:idle",
+          "entity": "pickup:magnet",
+          "action": "idle",
+          "frame": 0,
+          "row": 1,
+          "column": 3,
+          "file": "frames/pickup-magnet/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 199,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 8,
+          "sourceBounds": {
+            "x": 774,
+            "y": 610,
+            "width": 187,
+            "height": 210
+          }
+        }
+      ]
+    },
+    {
+      "id": "boss-specials",
+      "source": "assets/illustrated-outline/source-sheets/graveyard/boss-specials-4x2.png",
+      "sourceSha256": "0a0bff64e286d94d7a0a4d7c948624c14f68f0053e3ef22e024e23247ed03199",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "majorComponentCount": 8,
+      "ignoredSmallComponentCount": 3,
+      "cells": [
+        {
+          "id": "enemy:boss:telegraph:0",
+          "entity": "enemy:boss",
+          "action": "telegraph",
+          "frame": 0,
+          "row": 0,
+          "column": 0,
+          "file": "frames/enemy-boss/telegraph-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 198,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 3,
+          "sourceBounds": {
+            "x": 51,
+            "y": 164,
+            "width": 215,
+            "height": 243
+          }
+        },
+        {
+          "id": "enemy:boss:telegraph:1",
+          "entity": "enemy:boss",
+          "action": "telegraph",
+          "frame": 1,
+          "row": 0,
+          "column": 1,
+          "file": "frames/enemy-boss/telegraph-1.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 202,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 1,
+          "sourceBounds": {
+            "x": 270,
+            "y": 151,
+            "width": 226,
+            "height": 251
+          }
+        },
+        {
+          "id": "enemy:boss:cast:0",
+          "entity": "enemy:boss",
+          "action": "cast",
+          "frame": 0,
+          "row": 0,
+          "column": 2,
+          "file": "frames/enemy-boss/cast-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 191,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 2,
+          "sourceBounds": {
+            "x": 528,
+            "y": 158,
+            "width": 217,
+            "height": 254
+          }
+        },
+        {
+          "id": "enemy:boss:cast:1",
+          "entity": "enemy:boss",
+          "action": "cast",
+          "frame": 1,
+          "row": 0,
+          "column": 3,
+          "file": "frames/enemy-boss/cast-1.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 217,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 4,
+          "sourceBounds": {
+            "x": 766,
+            "y": 173,
+            "width": 226,
+            "height": 233
+          }
+        },
+        {
+          "id": "enemy:boss:phase:0",
+          "entity": "enemy:boss",
+          "action": "phase",
+          "frame": 0,
+          "row": 1,
+          "column": 0,
+          "file": "frames/enemy-boss/phase-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 149,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 12,
+          "sourceBounds": {
+            "x": 36,
+            "y": 572,
+            "width": 176,
+            "height": 264
+          }
+        },
+        {
+          "id": "enemy:boss:phase:1",
+          "entity": "enemy:boss",
+          "action": "phase",
+          "frame": 1,
+          "row": 1,
+          "column": 1,
+          "file": "frames/enemy-boss/phase-1.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 151,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 13,
+          "sourceBounds": {
+            "x": 265,
+            "y": 574,
+            "width": 179,
+            "height": 265
+          }
+        },
+        {
+          "id": "enemy:boss:attack:1",
+          "entity": "enemy:boss",
+          "action": "attack",
+          "frame": 1,
+          "row": 1,
+          "column": 2,
+          "file": "frames/enemy-boss/attack-1.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 198
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 14,
+          "sourceBounds": {
+            "x": 454,
+            "y": 579,
+            "width": 278,
+            "height": 246
+          }
+        },
+        {
+          "id": "enemy:boss:death:1",
+          "entity": "enemy:boss",
+          "action": "death",
+          "frame": 1,
+          "row": 1,
+          "column": 3,
+          "file": "frames/enemy-boss/death-1.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 169
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceComponent": 15,
+          "sourceBounds": {
+            "x": 734,
+            "y": 652,
+            "width": 248,
+            "height": 187
+          }
+        }
+      ]
+    }
+  ]
+}

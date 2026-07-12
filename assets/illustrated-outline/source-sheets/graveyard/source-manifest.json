@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "stage": "graveyard",
+  "chromaKey": "#ff00ff",
+  "rawSheetPolicy": {
+    "shape": "square",
+    "minimumSize": [1024, 1024],
+    "gridMustDivideAfterNormalization": true,
+    "preserveOriginal": true
+  },
+  "normalizedSheetSize": [1024, 1024],
+  "cellSize": [256, 256],
+  "camera": "top-down oblique 3/4",
+  "lighting": "upper-left key light",
+  "visualContract": "docs/assets/art-direction-selection/01-illustrated-outline.webp",
+  "sheets": [
+    {
+      "id": "heroes-actions",
+      "file": "heroes-actions-4x4.png",
+      "rawSize": [1254, 1254],
+      "sha256": "ca566a5c7288142f4412c18b2aa83d57bb8af92316c4cd49e261c384badfb098",
+      "qa": "pass-source-grid-and-border",
+      "grid": [4, 4],
+      "columns": ["player:default", "summon:skeleton", "summon:firesprite", "summon:wolf"],
+      "rows": ["idle", "move", "attack", "hit"]
+    },
+    {
+      "id": "enemies-a-actions",
+      "file": "enemies-a-actions-4x4.png",
+      "rawSize": [1254, 1254],
+      "sha256": "4ac9542573136850b4182f3d865ee6e7ff99149b07f7a97b7716ee1ecc216f3e",
+      "qa": "pass-source-components-and-border",
+      "grid": [4, 4],
+      "columns": ["enemy:bat", "enemy:zombie", "enemy:slime", "enemy:ghost"],
+      "rows": ["idle", "move", "attack", "hit"]
+    },
+    {
+      "id": "enemies-b-actions",
+      "file": "enemies-b-actions-4x4.png",
+      "rawSize": [1254, 1254],
+      "sha256": "bc61e234d633e2e77acc855491e33dd5b76d7c02bd165da7ddab534db06fb4b4",
+      "qa": "pass-runtime-extraction",
+      "grid": [4, 4],
+      "columns": ["enemy:brute", "enemy:demon", "enemy:goblin", "enemy:archer"],
+      "rows": ["idle", "move", "attack", "hit"]
+    },
+    {
+      "id": "enemies-c-actions",
+      "file": "enemies-c-actions-4x4.png",
+      "rawSize": [1254, 1254],
+      "sha256": "f58b83beee35ccb90c2d1686f4b397a467f23613881fb5f855e023b5315eb767",
+      "qa": "pass-runtime-extraction",
+      "grid": [4, 4],
+      "columns": ["enemy:bomber", "enemy:splitter", "enemy:splitling", "enemy:boss"],
+      "rows": ["idle", "move", "attack", "hit"]
+    },
+    {
+      "id": "death-actions",
+      "file": "death-actions-4x4.png",
+      "rawSize": [1254, 1254],
+      "sha256": "f6487f90024761f393786d2c7aa3eeb80419046611aba8c6176bcf4acb32cf45",
+      "qa": "pass-runtime-extraction",
+      "grid": [4, 4],
+      "cellsRowMajor": [
+        "player:default",
+        "summon:skeleton",
+        "summon:firesprite",
+        "summon:wolf",
+        "enemy:bat",
+        "enemy:zombie",
+        "enemy:slime",
+        "enemy:ghost",
+        "enemy:brute",
+        "enemy:demon",
+        "enemy:goblin",
+        "enemy:archer",
+        "enemy:bomber",
+        "enemy:splitter",
+        "enemy:splitling",
+        "enemy:boss"
+      ],
+      "action": "death"
+    },
+    {
+      "id": "drops",
+      "file": "drops-4x2.png",
+      "rawSize": [1254, 1254],
+      "sha256": "2f35bc84641b5c5831a635f7248ecbdb7f0f05fc57cc144770ad8a27249213e7",
+      "qa": "pass-runtime-extraction",
+      "grid": [4, 2],
+      "cellsRowMajor": [
+        "pickup:gem",
+        "pickup:coin",
+        "pickup:chest",
+        "pickup:chicken",
+        "pickup:union_token",
+        "pickup:soulmark",
+        "pickup:bomb",
+        "pickup:magnet"
+      ],
+      "action": "idle"
+    },
+    {
+      "id": "boss-specials",
+      "file": "boss-specials-4x2.png",
+      "rawSize": [1254, 1254],
+      "sha256": "0a0bff64e286d94d7a0a4d7c948624c14f68f0053e3ef22e024e23247ed03199",
+      "qa": "pass-runtime-extraction",
+      "grid": [4, 2],
+      "cellsRowMajor": [
+        "telegraph-0",
+        "telegraph-1",
+        "cast-0",
+        "cast-1",
+        "phase-0",
+        "phase-1",
+        "attack-1",
+        "death-1"
+      ],
+      "entity": "enemy:boss"
+    }
+  ],
+  "existingOpaqueEnvironment": {
+    "floorAtlas": "assets/illustrated-outline/atlases/reference/floors-atlas.webp",
+    "propsAtlas": "assets/illustrated-outline/atlases/reference/props-atlas.webp",
+    "status": "reference until G2 visual QA"
+  },
+  "productionClaims": {
+    "otherStages": false,
+    "allSummons": false,
+    "allEvolutions": false
+  }
+}

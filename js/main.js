@@ -165,6 +165,7 @@ window.addEventListener('load', () => {
   ctx = canvas.getContext('2d', { alpha: false, desynchronized: true }) || canvas.getContext('2d');
   buildSprites();
   buildGround();
+  if (typeof IllustratedArt !== 'undefined') IllustratedArt.start();
   Input.init(canvas);
   UI.init();
   resize();

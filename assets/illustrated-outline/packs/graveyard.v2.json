@@ -1,0 +1,4271 @@
+{
+  "$schema": "../manifest.v2.schema.json",
+  "kind": "pack",
+  "version": 2,
+  "releaseStatus": "production",
+  "pack": {
+    "id": "graveyard",
+    "stage": "graveyard",
+    "revision": "d79c30660249b0618f0a1840430aecdff1af6ee0c7755daee928c2b7195744b3"
+  },
+  "source": {
+    "manifest": "assets/illustrated-outline/source-sheets/graveyard/source-manifest.json",
+    "visualContract": "docs/assets/art-direction-selection/01-illustrated-outline.webp",
+    "note": "G2 graveyard production entity pack; gameplay timing remains owned by the pixel-era simulation."
+  },
+  "atlases": {
+    "graveyard-heroes-actions": {
+      "src": "runtime/graveyard/atlases/heroes-actions.webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 642218,
+      "sha256": "9222261a95dcfa752610ee2a38b86104804d9f2262fa683264f6a0d263067e16",
+      "format": "webp",
+      "qualityTier": "high"
+    },
+    "graveyard-enemies-a-actions": {
+      "src": "runtime/graveyard/atlases/enemies-a-actions.webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 624242,
+      "sha256": "67ea351d6916ce43218291436dd99f478cf3efd84756cb8635efe00f2cb7a849",
+      "format": "webp",
+      "qualityTier": "high"
+    },
+    "graveyard-enemies-b-actions": {
+      "src": "runtime/graveyard/atlases/enemies-b-actions.webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 691674,
+      "sha256": "0179b22750c0cd077975573741b7eb48d26418364b104476cab966d5962b48b9",
+      "format": "webp",
+      "qualityTier": "high"
+    },
+    "graveyard-enemies-c-actions": {
+      "src": "runtime/graveyard/atlases/enemies-c-actions.webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 655650,
+      "sha256": "ba6468131aedc89b6bf0226a5c60a2b4d2ff7b13b2a24e06be62873c07456558",
+      "format": "webp",
+      "qualityTier": "high"
+    },
+    "graveyard-death-actions": {
+      "src": "runtime/graveyard/atlases/death-actions.webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 553756,
+      "sha256": "e7efd245034a4176f2d4e52a4fba2402bfacb570b56b99b261db95373051e1c5",
+      "format": "webp",
+      "qualityTier": "high"
+    },
+    "graveyard-drops": {
+      "src": "runtime/graveyard/atlases/drops.webp",
+      "width": 1024,
+      "height": 512,
+      "bytes": 349682,
+      "sha256": "563119f556e3fd911f03839b6d0374feb40d96742486e6dccc126c355040c8c7",
+      "format": "webp",
+      "qualityTier": "high"
+    },
+    "graveyard-boss-specials": {
+      "src": "runtime/graveyard/atlases/boss-specials.webp",
+      "width": 1024,
+      "height": 512,
+      "bytes": 393962,
+      "sha256": "e6767c9ad8aca717476992a8b4ac7b49d0c3ad6b49d405b5dadb937a76371472",
+      "format": "webp",
+      "qualityTier": "high"
+    },
+    "reference-props-high": {
+      "src": "atlases/reference/props-atlas.webp",
+      "width": 1280,
+      "height": 640,
+      "bytes": 139538,
+      "sha256": "ca107de3953ae18a46d69156058615070b612f90805cfc2a6bf334549fc355b1",
+      "format": "webp",
+      "qualityTier": "high"
+    },
+    "reference-floors-high": {
+      "src": "atlases/reference/floors-atlas.webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 171306,
+      "sha256": "ef45c4e27a7415b5bb18548a7d61bab3899c03c5fdf5da148d511e9655d37aaf",
+      "format": "webp",
+      "qualityTier": "high"
+    }
+  },
+  "animations": [
+    {
+      "entity": "enemy:archer",
+      "skin": "illustrated-outline",
+      "action": "attack",
+      "direction": "none",
+      "eventFrame": {
+        "impact": 0
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "archer"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-b-actions:r3c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 220,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-enemies-b-actions",
+          "rect": {
+            "x": 768,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:archer",
+      "skin": "illustrated-outline",
+      "action": "death",
+      "direction": "none",
+      "eventFrame": {
+        "complete": 0
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "archer"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "death-actions:r3c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 500,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-death-actions",
+          "rect": {
+            "x": 768,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:archer",
+      "skin": "illustrated-outline",
+      "action": "hit",
+      "direction": "none",
+      "eventFrame": {
+        "impact": 0
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "archer"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-b-actions:r4c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 180,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-enemies-b-actions",
+          "rect": {
+            "x": 768,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:archer",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "archer"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-b-actions:r1c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-enemies-b-actions",
+          "rect": {
+            "x": 768,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:archer",
+      "skin": "illustrated-outline",
+      "action": "move",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "archer"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-b-actions:r2c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 160,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-enemies-b-actions",
+          "rect": {
+            "x": 768,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:bat",
+      "skin": "illustrated-outline",
+      "action": "attack",
+      "direction": "none",
+      "eventFrame": {
+        "impact": 0
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "bat"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-a-actions:r3c1",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 220,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-enemies-a-actions",
+          "rect": {
+            "x": 0,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:bat",
+      "skin": "illustrated-outline",
+      "action": "death",
+      "direction": "none",
+      "eventFrame": {
+        "complete": 0
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "bat"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "death-actions:r2c1",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 500,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-death-actions",
+          "rect": {
+            "x": 0,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:bat",
+      "skin": "illustrated-outline",
+      "action": "hit",
+      "direction": "none",
+      "eventFrame": {
+        "impact": 0
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "bat"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-a-actions:r4c1",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 180,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-enemies-a-actions",
+          "rect": {
+            "x": 0,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:bat",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "bat"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-a-actions:r1c1",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-enemies-a-actions",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:bat",
+      "skin": "illustrated-outline",
+      "action": "move",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "bat"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-a-actions:r2c1",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 160,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-enemies-a-actions",
+          "rect": {
+            "x": 0,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:bomber",
+      "skin": "illustrated-outline",
+      "action": "attack",
+      "direction": "none",
+      "eventFrame": {
+        "impact": 0
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "bomber"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-c-actions:r3c1",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 220,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-enemies-c-actions",
+          "rect": {
+            "x": 0,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:bomber",
+      "skin": "illustrated-outline",
+      "action": "death",
+      "direction": "none",
+      "eventFrame": {
+        "complete": 0
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "bomber"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "death-actions:r4c1",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 500,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-death-actions",
+          "rect": {
+            "x": 0,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:bomber",
+      "skin": "illustrated-outline",
+      "action": "hit",
+      "direction": "none",
+      "eventFrame": {
+        "impact": 0
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "bomber"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-c-actions:r4c1",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 180,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-enemies-c-actions",
+          "rect": {
+            "x": 0,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:bomber",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "bomber"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-c-actions:r1c1",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-enemies-c-actions",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:bomber",
+      "skin": "illustrated-outline",
+      "action": "move",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "bomber"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-c-actions:r2c1",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 160,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-enemies-c-actions",
+          "rect": {
+            "x": 0,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:boss",
+      "skin": "illustrated-outline",
+      "action": "attack",
+      "direction": "none",
+      "eventFrame": {
+        "impact": 1
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "boss"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-c-actions:r3c4,boss-specials:r2c3",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 120,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.15,
+            "y": 0.08,
+            "width": 0.7,
+            "height": 0.84
+          },
+          "atlas": "graveyard-enemies-c-actions",
+          "rect": {
+            "x": 768,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          }
+        },
+        {
+          "frame": 1,
+          "duration": 160,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.15,
+            "y": 0.08,
+            "width": 0.7,
+            "height": 0.84
+          },
+          "atlas": "graveyard-boss-specials",
+          "rect": {
+            "x": 512,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:boss",
+      "skin": "illustrated-outline",
+      "action": "cast",
+      "direction": "none",
+      "eventFrame": {
+        "release": 1
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "boss"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "boss-specials:r1c3,boss-specials:r1c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 180,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.15,
+            "y": 0.08,
+            "width": 0.7,
+            "height": 0.84
+          },
+          "atlas": "graveyard-boss-specials",
+          "rect": {
+            "x": 512,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          }
+        },
+        {
+          "frame": 1,
+          "duration": 180,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.15,
+            "y": 0.08,
+            "width": 0.7,
+            "height": 0.84
+          },
+          "atlas": "graveyard-boss-specials",
+          "rect": {
+            "x": 768,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:boss",
+      "skin": "illustrated-outline",
+      "action": "death",
+      "direction": "none",
+      "eventFrame": {
+        "complete": 1
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "boss"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "death-actions:r4c4,boss-specials:r2c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 220,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.15,
+            "y": 0.08,
+            "width": 0.7,
+            "height": 0.84
+          },
+          "atlas": "graveyard-death-actions",
+          "rect": {
+            "x": 768,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          }
+        },
+        {
+          "frame": 1,
+          "duration": 500,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.15,
+            "y": 0.08,
+            "width": 0.7,
+            "height": 0.84
+          },
+          "atlas": "graveyard-boss-specials",
+          "rect": {
+            "x": 768,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:boss",
+      "skin": "illustrated-outline",
+      "action": "hit",
+      "direction": "none",
+      "eventFrame": {
+        "impact": 0
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "boss"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-c-actions:r4c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 180,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.15,
+            "y": 0.08,
+            "width": 0.7,
+            "height": 0.84
+          },
+          "atlas": "graveyard-enemies-c-actions",
+          "rect": {
+            "x": 768,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:boss",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "boss"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-c-actions:r1c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.15,
+            "y": 0.08,
+            "width": 0.7,
+            "height": 0.84
+          },
+          "atlas": "graveyard-enemies-c-actions",
+          "rect": {
+            "x": 768,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:boss",
+      "skin": "illustrated-outline",
+      "action": "move",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "boss"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-c-actions:r2c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 160,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.15,
+            "y": 0.08,
+            "width": 0.7,
+            "height": 0.84
+          },
+          "atlas": "graveyard-enemies-c-actions",
+          "rect": {
+            "x": 768,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:boss",
+      "skin": "illustrated-outline",
+      "action": "phase",
+      "direction": "none",
+      "eventFrame": {
+        "change": 1
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "boss"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "boss-specials:r2c1,boss-specials:r2c2",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 300,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.15,
+            "y": 0.08,
+            "width": 0.7,
+            "height": 0.84
+          },
+          "atlas": "graveyard-boss-specials",
+          "rect": {
+            "x": 0,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          }
+        },
+        {
+          "frame": 1,
+          "duration": 420,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.15,
+            "y": 0.08,
+            "width": 0.7,
+            "height": 0.84
+          },
+          "atlas": "graveyard-boss-specials",
+          "rect": {
+            "x": 256,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:boss",
+      "skin": "illustrated-outline",
+      "action": "telegraph",
+      "direction": "none",
+      "eventFrame": {
+        "ready": 1
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "boss"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "boss-specials:r1c1,boss-specials:r1c2",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 260,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.15,
+            "y": 0.08,
+            "width": 0.7,
+            "height": 0.84
+          },
+          "atlas": "graveyard-boss-specials",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          }
+        },
+        {
+          "frame": 1,
+          "duration": 300,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.15,
+            "y": 0.08,
+            "width": 0.7,
+            "height": 0.84
+          },
+          "atlas": "graveyard-boss-specials",
+          "rect": {
+            "x": 256,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:brute",
+      "skin": "illustrated-outline",
+      "action": "attack",
+      "direction": "none",
+      "eventFrame": {
+        "impact": 0
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "brute"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-b-actions:r3c1",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 220,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-enemies-b-actions",
+          "rect": {
+            "x": 0,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:brute",
+      "skin": "illustrated-outline",
+      "action": "death",
+      "direction": "none",
+      "eventFrame": {
+        "complete": 0
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "brute"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "death-actions:r3c1",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 500,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-death-actions",
+          "rect": {
+            "x": 0,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:brute",
+      "skin": "illustrated-outline",
+      "action": "hit",
+      "direction": "none",
+      "eventFrame": {
+        "impact": 0
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "brute"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-b-actions:r4c1",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 180,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-enemies-b-actions",
+          "rect": {
+            "x": 0,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:brute",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "brute"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-b-actions:r1c1",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-enemies-b-actions",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:brute",
+      "skin": "illustrated-outline",
+      "action": "move",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "brute"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-b-actions:r2c1",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 160,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-enemies-b-actions",
+          "rect": {
+            "x": 0,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:demon",
+      "skin": "illustrated-outline",
+      "action": "attack",
+      "direction": "none",
+      "eventFrame": {
+        "impact": 0
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "demon"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-b-actions:r3c2",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 220,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-enemies-b-actions",
+          "rect": {
+            "x": 256,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:demon",
+      "skin": "illustrated-outline",
+      "action": "death",
+      "direction": "none",
+      "eventFrame": {
+        "complete": 0
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "demon"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "death-actions:r3c2",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 500,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-death-actions",
+          "rect": {
+            "x": 256,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:demon",
+      "skin": "illustrated-outline",
+      "action": "hit",
+      "direction": "none",
+      "eventFrame": {
+        "impact": 0
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "demon"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-b-actions:r4c2",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 180,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-enemies-b-actions",
+          "rect": {
+            "x": 256,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:demon",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "demon"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-b-actions:r1c2",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-enemies-b-actions",
+          "rect": {
+            "x": 256,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:demon",
+      "skin": "illustrated-outline",
+      "action": "move",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "demon"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-b-actions:r2c2",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 160,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-enemies-b-actions",
+          "rect": {
+            "x": 256,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:ghost",
+      "skin": "illustrated-outline",
+      "action": "attack",
+      "direction": "none",
+      "eventFrame": {
+        "impact": 0
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "ghost"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-a-actions:r3c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 220,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-enemies-a-actions",
+          "rect": {
+            "x": 768,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:ghost",
+      "skin": "illustrated-outline",
+      "action": "death",
+      "direction": "none",
+      "eventFrame": {
+        "complete": 0
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "ghost"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "death-actions:r2c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 500,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-death-actions",
+          "rect": {
+            "x": 768,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:ghost",
+      "skin": "illustrated-outline",
+      "action": "hit",
+      "direction": "none",
+      "eventFrame": {
+        "impact": 0
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "ghost"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-a-actions:r4c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 180,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-enemies-a-actions",
+          "rect": {
+            "x": 768,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:ghost",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "ghost"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-a-actions:r1c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-enemies-a-actions",
+          "rect": {
+            "x": 768,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:ghost",
+      "skin": "illustrated-outline",
+      "action": "move",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "ghost"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-a-actions:r2c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 160,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-enemies-a-actions",
+          "rect": {
+            "x": 768,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:goblin",
+      "skin": "illustrated-outline",
+      "action": "attack",
+      "direction": "none",
+      "eventFrame": {
+        "impact": 0
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "goblin"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-b-actions:r3c3",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 220,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-enemies-b-actions",
+          "rect": {
+            "x": 512,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:goblin",
+      "skin": "illustrated-outline",
+      "action": "death",
+      "direction": "none",
+      "eventFrame": {
+        "complete": 0
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "goblin"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "death-actions:r3c3",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 500,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-death-actions",
+          "rect": {
+            "x": 512,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:goblin",
+      "skin": "illustrated-outline",
+      "action": "hit",
+      "direction": "none",
+      "eventFrame": {
+        "impact": 0
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "goblin"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-b-actions:r4c3",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 180,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-enemies-b-actions",
+          "rect": {
+            "x": 512,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:goblin",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "goblin"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-b-actions:r1c3",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-enemies-b-actions",
+          "rect": {
+            "x": 512,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:goblin",
+      "skin": "illustrated-outline",
+      "action": "move",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "goblin"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-b-actions:r2c3",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 160,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-enemies-b-actions",
+          "rect": {
+            "x": 512,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:slime",
+      "skin": "illustrated-outline",
+      "action": "attack",
+      "direction": "none",
+      "eventFrame": {
+        "impact": 0
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "slime"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-a-actions:r3c3",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 220,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-enemies-a-actions",
+          "rect": {
+            "x": 512,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:slime",
+      "skin": "illustrated-outline",
+      "action": "death",
+      "direction": "none",
+      "eventFrame": {
+        "complete": 0
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "slime"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "death-actions:r2c3",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 500,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-death-actions",
+          "rect": {
+            "x": 512,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:slime",
+      "skin": "illustrated-outline",
+      "action": "hit",
+      "direction": "none",
+      "eventFrame": {
+        "impact": 0
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "slime"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-a-actions:r4c3",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 180,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-enemies-a-actions",
+          "rect": {
+            "x": 512,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:slime",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "slime"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-a-actions:r1c3",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-enemies-a-actions",
+          "rect": {
+            "x": 512,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:slime",
+      "skin": "illustrated-outline",
+      "action": "move",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "slime"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-a-actions:r2c3",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 160,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-enemies-a-actions",
+          "rect": {
+            "x": 512,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:splitling",
+      "skin": "illustrated-outline",
+      "action": "attack",
+      "direction": "none",
+      "eventFrame": {
+        "impact": 0
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "slime"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-c-actions:r3c3",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 220,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-enemies-c-actions",
+          "rect": {
+            "x": 512,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:splitling",
+      "skin": "illustrated-outline",
+      "action": "death",
+      "direction": "none",
+      "eventFrame": {
+        "complete": 0
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "slime"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "death-actions:r4c3",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 500,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-death-actions",
+          "rect": {
+            "x": 512,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:splitling",
+      "skin": "illustrated-outline",
+      "action": "hit",
+      "direction": "none",
+      "eventFrame": {
+        "impact": 0
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "slime"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-c-actions:r4c3",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 180,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-enemies-c-actions",
+          "rect": {
+            "x": 512,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:splitling",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "slime"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-c-actions:r1c3",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-enemies-c-actions",
+          "rect": {
+            "x": 512,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:splitling",
+      "skin": "illustrated-outline",
+      "action": "move",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "slime"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-c-actions:r2c3",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 160,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-enemies-c-actions",
+          "rect": {
+            "x": 512,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:splitter",
+      "skin": "illustrated-outline",
+      "action": "attack",
+      "direction": "none",
+      "eventFrame": {
+        "impact": 0
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "splitter"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-c-actions:r3c2",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 220,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-enemies-c-actions",
+          "rect": {
+            "x": 256,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:splitter",
+      "skin": "illustrated-outline",
+      "action": "death",
+      "direction": "none",
+      "eventFrame": {
+        "complete": 0
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "splitter"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "death-actions:r4c2",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 500,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-death-actions",
+          "rect": {
+            "x": 256,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:splitter",
+      "skin": "illustrated-outline",
+      "action": "hit",
+      "direction": "none",
+      "eventFrame": {
+        "impact": 0
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "splitter"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-c-actions:r4c2",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 180,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-enemies-c-actions",
+          "rect": {
+            "x": 256,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:splitter",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "splitter"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-c-actions:r1c2",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-enemies-c-actions",
+          "rect": {
+            "x": 256,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:splitter",
+      "skin": "illustrated-outline",
+      "action": "move",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "splitter"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-c-actions:r2c2",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 160,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-enemies-c-actions",
+          "rect": {
+            "x": 256,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:zombie",
+      "skin": "illustrated-outline",
+      "action": "attack",
+      "direction": "none",
+      "eventFrame": {
+        "impact": 0
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "zombie"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-a-actions:r3c2",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 220,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-enemies-a-actions",
+          "rect": {
+            "x": 256,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:zombie",
+      "skin": "illustrated-outline",
+      "action": "death",
+      "direction": "none",
+      "eventFrame": {
+        "complete": 0
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "zombie"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "death-actions:r2c2",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 500,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-death-actions",
+          "rect": {
+            "x": 256,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:zombie",
+      "skin": "illustrated-outline",
+      "action": "hit",
+      "direction": "none",
+      "eventFrame": {
+        "impact": 0
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "zombie"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-a-actions:r4c2",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 180,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-enemies-a-actions",
+          "rect": {
+            "x": 256,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:zombie",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "zombie"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-a-actions:r1c2",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-enemies-a-actions",
+          "rect": {
+            "x": 256,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "enemy:zombie",
+      "skin": "illustrated-outline",
+      "action": "move",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "zombie"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "enemies-a-actions:r2c2",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 160,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-enemies-a-actions",
+          "rect": {
+            "x": 256,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "pickup:bomb",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "bomb"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "drops:r2c3",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-drops",
+          "rect": {
+            "x": 512,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "pickup:chest",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "chest"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "drops:r1c3",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-drops",
+          "rect": {
+            "x": 512,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "pickup:chicken",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "chicken"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "drops:r1c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-drops",
+          "rect": {
+            "x": 768,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "pickup:coin",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "coin"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "drops:r1c2",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-drops",
+          "rect": {
+            "x": 256,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "pickup:gem",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "gem"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "drops:r1c1",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-drops",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "pickup:magnet",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "icon_magnet"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "drops:r2c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-drops",
+          "rect": {
+            "x": 768,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "pickup:soulmark",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "icon_banner"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "drops:r2c2",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-drops",
+          "rect": {
+            "x": 256,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "pickup:union_token",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "pickup:union_token"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "drops:r2c1",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-drops",
+          "rect": {
+            "x": 0,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "player:default",
+      "skin": "illustrated-outline",
+      "action": "attack",
+      "direction": "none",
+      "eventFrame": {
+        "impact": 0
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "player"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "heroes-actions:r3c1",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 220,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-heroes-actions",
+          "rect": {
+            "x": 0,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "player:default",
+      "skin": "illustrated-outline",
+      "action": "death",
+      "direction": "none",
+      "eventFrame": {
+        "complete": 0
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "player"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "death-actions:r1c1",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 500,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-death-actions",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "player:default",
+      "skin": "illustrated-outline",
+      "action": "hit",
+      "direction": "none",
+      "eventFrame": {
+        "impact": 0
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "player"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "heroes-actions:r4c1",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 180,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-heroes-actions",
+          "rect": {
+            "x": 0,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "player:default",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "player"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "heroes-actions:r1c1",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-heroes-actions",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "player:default",
+      "skin": "illustrated-outline",
+      "action": "move",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "player"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "heroes-actions:r2c1",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 160,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-heroes-actions",
+          "rect": {
+            "x": 0,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "summon:firesprite",
+      "skin": "illustrated-outline",
+      "action": "attack",
+      "direction": "none",
+      "eventFrame": {
+        "impact": 0
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "firesprite"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "heroes-actions:r3c3",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 220,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.24,
+            "y": 0.18,
+            "width": 0.52,
+            "height": 0.72
+          },
+          "atlas": "graveyard-heroes-actions",
+          "rect": {
+            "x": 512,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "summon:firesprite",
+      "skin": "illustrated-outline",
+      "action": "death",
+      "direction": "none",
+      "eventFrame": {
+        "complete": 0
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "firesprite"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "death-actions:r1c3",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 500,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.24,
+            "y": 0.18,
+            "width": 0.52,
+            "height": 0.72
+          },
+          "atlas": "graveyard-death-actions",
+          "rect": {
+            "x": 512,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "summon:firesprite",
+      "skin": "illustrated-outline",
+      "action": "hit",
+      "direction": "none",
+      "eventFrame": {
+        "impact": 0
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "firesprite"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "heroes-actions:r4c3",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 180,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.24,
+            "y": 0.18,
+            "width": 0.52,
+            "height": 0.72
+          },
+          "atlas": "graveyard-heroes-actions",
+          "rect": {
+            "x": 512,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "summon:firesprite",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "firesprite"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "heroes-actions:r1c3",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.24,
+            "y": 0.18,
+            "width": 0.52,
+            "height": 0.72
+          },
+          "atlas": "graveyard-heroes-actions",
+          "rect": {
+            "x": 512,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "summon:firesprite",
+      "skin": "illustrated-outline",
+      "action": "move",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "firesprite"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "heroes-actions:r2c3",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 160,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.24,
+            "y": 0.18,
+            "width": 0.52,
+            "height": 0.72
+          },
+          "atlas": "graveyard-heroes-actions",
+          "rect": {
+            "x": 512,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "summon:skeleton",
+      "skin": "illustrated-outline",
+      "action": "attack",
+      "direction": "none",
+      "eventFrame": {
+        "impact": 0
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "skeleton"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "heroes-actions:r3c2",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 220,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.24,
+            "y": 0.18,
+            "width": 0.52,
+            "height": 0.72
+          },
+          "atlas": "graveyard-heroes-actions",
+          "rect": {
+            "x": 256,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "summon:skeleton",
+      "skin": "illustrated-outline",
+      "action": "death",
+      "direction": "none",
+      "eventFrame": {
+        "complete": 0
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "skeleton"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "death-actions:r1c2",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 500,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.24,
+            "y": 0.18,
+            "width": 0.52,
+            "height": 0.72
+          },
+          "atlas": "graveyard-death-actions",
+          "rect": {
+            "x": 256,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "summon:skeleton",
+      "skin": "illustrated-outline",
+      "action": "hit",
+      "direction": "none",
+      "eventFrame": {
+        "impact": 0
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "skeleton"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "heroes-actions:r4c2",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 180,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.24,
+            "y": 0.18,
+            "width": 0.52,
+            "height": 0.72
+          },
+          "atlas": "graveyard-heroes-actions",
+          "rect": {
+            "x": 256,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "summon:skeleton",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "skeleton"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "heroes-actions:r1c2",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.24,
+            "y": 0.18,
+            "width": 0.52,
+            "height": 0.72
+          },
+          "atlas": "graveyard-heroes-actions",
+          "rect": {
+            "x": 256,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "summon:skeleton",
+      "skin": "illustrated-outline",
+      "action": "move",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "skeleton"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "heroes-actions:r2c2",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 160,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.24,
+            "y": 0.18,
+            "width": 0.52,
+            "height": 0.72
+          },
+          "atlas": "graveyard-heroes-actions",
+          "rect": {
+            "x": 256,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "summon:wolf",
+      "skin": "illustrated-outline",
+      "action": "attack",
+      "direction": "none",
+      "eventFrame": {
+        "impact": 0
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "wolf"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "heroes-actions:r3c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 220,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.24,
+            "y": 0.18,
+            "width": 0.52,
+            "height": 0.72
+          },
+          "atlas": "graveyard-heroes-actions",
+          "rect": {
+            "x": 768,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "summon:wolf",
+      "skin": "illustrated-outline",
+      "action": "death",
+      "direction": "none",
+      "eventFrame": {
+        "complete": 0
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "wolf"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "death-actions:r1c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 500,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.24,
+            "y": 0.18,
+            "width": 0.52,
+            "height": 0.72
+          },
+          "atlas": "graveyard-death-actions",
+          "rect": {
+            "x": 768,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "summon:wolf",
+      "skin": "illustrated-outline",
+      "action": "hit",
+      "direction": "none",
+      "eventFrame": {
+        "impact": 0
+      },
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "wolf"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "heroes-actions:r4c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 180,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.24,
+            "y": 0.18,
+            "width": 0.52,
+            "height": 0.72
+          },
+          "atlas": "graveyard-heroes-actions",
+          "rect": {
+            "x": 768,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "summon:wolf",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "wolf"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "heroes-actions:r1c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.24,
+            "y": 0.18,
+            "width": 0.52,
+            "height": 0.72
+          },
+          "atlas": "graveyard-heroes-actions",
+          "rect": {
+            "x": 768,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "summon:wolf",
+      "skin": "illustrated-outline",
+      "action": "move",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "wolf"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "heroes-actions:r2c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 160,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.24,
+            "y": 0.18,
+            "width": 0.52,
+            "height": 0.72
+          },
+          "atlas": "graveyard-heroes-actions",
+          "rect": {
+            "x": 768,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          }
+        }
+      ]
+    },
+    {
+      "entity": "floor:graveyard",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "ground:forest"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "floor-0,floor-1,floor-2,floor-3",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "hitbox": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1
+          },
+          "atlas": "reference-floors-high",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 512,
+            "height": 512
+          }
+        },
+        {
+          "frame": 1,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "hitbox": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1
+          },
+          "atlas": "reference-floors-high",
+          "rect": {
+            "x": 512,
+            "y": 0,
+            "width": 512,
+            "height": 512
+          }
+        },
+        {
+          "frame": 2,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "hitbox": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1
+          },
+          "atlas": "reference-floors-high",
+          "rect": {
+            "x": 0,
+            "y": 512,
+            "width": 512,
+            "height": 512
+          }
+        },
+        {
+          "frame": 3,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "hitbox": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1
+          },
+          "atlas": "reference-floors-high",
+          "rect": {
+            "x": 512,
+            "y": 512,
+            "width": 512,
+            "height": 512
+          }
+        }
+      ]
+    },
+    {
+      "entity": "prop:dead_tree",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "decor:tree"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "dead-tree",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "hitbox": {
+            "x": 0.12,
+            "y": 0.08,
+            "width": 0.76,
+            "height": 0.9
+          },
+          "atlas": "reference-props-high",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 320,
+            "height": 320
+          }
+        }
+      ]
+    },
+    {
+      "entity": "pickup:shrine",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "shrine"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "teal-shrine",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "hitbox": {
+            "x": 0.12,
+            "y": 0.08,
+            "width": 0.76,
+            "height": 0.9
+          },
+          "atlas": "reference-props-high",
+          "rect": {
+            "x": 320,
+            "y": 0,
+            "width": 320,
+            "height": 320
+          }
+        }
+      ]
+    },
+    {
+      "entity": "terrain:tombstone",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "pixel",
+          "key": "tombstone"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "gravestones",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "hitbox": {
+            "x": 0.12,
+            "y": 0.08,
+            "width": 0.76,
+            "height": 0.9
+          },
+          "atlas": "reference-props-high",
+          "rect": {
+            "x": 640,
+            "y": 0,
+            "width": 320,
+            "height": 320
+          }
+        }
+      ]
+    },
+    {
+      "entity": "terrain:rock",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "terrain:rock"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "rock-cluster",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "hitbox": {
+            "x": 0.12,
+            "y": 0.08,
+            "width": 0.76,
+            "height": 0.9
+          },
+          "atlas": "reference-props-high",
+          "rect": {
+            "x": 960,
+            "y": 0,
+            "width": 320,
+            "height": 320
+          }
+        }
+      ]
+    },
+    {
+      "entity": "prop:amber_crystal",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "decor:crystal"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "amber-crystals",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "hitbox": {
+            "x": 0.12,
+            "y": 0.08,
+            "width": 0.76,
+            "height": 0.9
+          },
+          "atlas": "reference-props-high",
+          "rect": {
+            "x": 0,
+            "y": 320,
+            "width": 320,
+            "height": 320
+          }
+        }
+      ]
+    },
+    {
+      "entity": "prop:ruined_pillar",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "decor:pillar"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "ruined-pillars",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "hitbox": {
+            "x": 0.12,
+            "y": 0.08,
+            "width": 0.76,
+            "height": 0.9
+          },
+          "atlas": "reference-props-high",
+          "rect": {
+            "x": 320,
+            "y": 320,
+            "width": 320,
+            "height": 320
+          }
+        }
+      ]
+    },
+    {
+      "entity": "prop:thorn_bush",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "decor:bush"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "thorn-bush",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "hitbox": {
+            "x": 0.12,
+            "y": 0.08,
+            "width": 0.76,
+            "height": 0.9
+          },
+          "atlas": "reference-props-high",
+          "rect": {
+            "x": 640,
+            "y": 320,
+            "width": 320,
+            "height": 320
+          }
+        }
+      ]
+    },
+    {
+      "entity": "prop:stone_arch",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "decor:arch"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "stone-arch",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "hitbox": {
+            "x": 0.12,
+            "y": 0.08,
+            "width": 0.76,
+            "height": 0.9
+          },
+          "atlas": "reference-props-high",
+          "rect": {
+            "x": 960,
+            "y": 320,
+            "width": 320,
+            "height": 320
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -33,11 +33,13 @@ test('Manifest v2 schema declares every required visual-contract field', () => {
   assert.deepEqual(validateSchemaContract(schema), { ok: true, errors: [] });
 });
 
-test('production index and reference pack pass deterministic validation', () => {
+test('in-production index, reference pack, and graveyard pack pass deterministic validation', () => {
   const index = readJson('assets/illustrated-outline/manifest.v2.json');
-  const pack = readJson('assets/illustrated-outline/packs/reference-prototype.v2.json');
+  const referencePack = readJson('assets/illustrated-outline/packs/reference-prototype.v2.json');
+  const graveyardPack = readJson('assets/illustrated-outline/packs/graveyard.v2.json');
   assert.deepEqual(validateIndex(index, ASSET_ROOT), { ok: true, errors: [] });
-  assert.deepEqual(validatePack(pack, ASSET_ROOT), { ok: true, errors: [] });
+  assert.deepEqual(validatePack(referencePack, ASSET_ROOT), { ok: true, errors: [] });
+  assert.deepEqual(validatePack(graveyardPack, ASSET_ROOT), { ok: true, errors: [] });
 });
 
 test('Manifest v2 rejects every missing required field', () => {
@@ -129,11 +131,23 @@ test('catalog remains synchronized with formal runtime entity keys', () => {
   assert.deepEqual(validateCatalog(catalog, runtime), { ok: true, errors: [] });
 });
 
-test('G1 only imports reference-prototype idle frames and does not claim G2 coverage', () => {
+test('reference pack stays non-production while only graveyard is marked ready', () => {
   const index = readJson('assets/illustrated-outline/manifest.v2.json');
   const pack = readJson('assets/illustrated-outline/packs/reference-prototype.v2.json');
-  assert.equal(index.releaseStatus, 'g1-contract-only');
+  assert.equal(index.releaseStatus, 'in-production');
   assert.equal(pack.releaseStatus, 'reference-prototype');
   assert.ok(pack.animations.every((animation) => animation.action === 'idle'));
   assert.ok(pack.animations.every((animation) => animation.productionReady === false));
+  assert.equal(index.packs.find((entry) => entry.id === 'graveyard').status, 'ready');
+  assert.ok(index.packs.filter((entry) => !['shared', 'graveyard'].includes(entry.id)).every((entry) => entry.status === 'planned'));
+});
+
+test('graveyard production pack contains 100 sequences with safe renderer fallbacks', () => {
+  const pack = readJson('assets/illustrated-outline/packs/graveyard.v2.json');
+  assert.equal(pack.releaseStatus, 'production');
+  assert.equal(pack.animations.length, 100);
+  assert.ok(pack.animations.every((animation) => animation.productionReady));
+  assert.ok(pack.animations.every((animation) => ['pixel', 'canvas'].includes(animation.fallback.at(-1).renderer)));
+  assert.ok(pack.animations.filter((animation) => /^(player|summon|enemy):/.test(animation.entity))
+    .every((animation) => animation.fallback.at(-1).renderer === 'pixel'));
 });

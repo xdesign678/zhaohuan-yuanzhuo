@@ -698,6 +698,10 @@ function dropItem(x, y, type, v) {
 let infernalChainDepth = 0;
 let soulSplashDepth = 0;
 function killEnemy(e) {
+  if (typeof IllustratedArt !== 'undefined') {
+    IllustratedArt.spawnDeath({ entity: 'enemy:' + e.type, stage: G.stageKey, x: e.x, y: e.y,
+      scale: e.mini ? 2.2 : e.elite ? 1.5 : 1, flip: e.face < 0, time: G.time });
+  }
   e.dead = true;
   G.kills++;
   // P5.6 彩蛋5：继续搜刮模式下击杀计数
@@ -1829,7 +1833,7 @@ function updateTempSkels(dt) {
 function drawTempSkels() {
   for (const u of G.tempSkels) {
     friendMark(u.x, u.y, 5);
-    drawAlly('skeleton', u.x, u.y, 0.85, u.face < 0, 0.8);
+    drawAlly('skeleton', u.x, u.y, 0.85, u.face < 0, 0.8, 'move');
   }
 }
 
@@ -1987,7 +1991,8 @@ class SkeletonSummon extends BaseSummon {
     const sc = (this.has('sk_giant') ? 1.18 : 1) * (this.isB() ? BALANCE.evoB.skeleton.sizeMul : 1);
     for (const u of this.units) {
       if (this.chargeT > 0) blob(u.x, u.y + 2, 9, 'rgba(255,60,60,0.25)');
-      drawAlly(img, u.x, u.y, sc, u.face < 0, u.tmp ? 0.8 : 1);
+      const action = u.cd > Math.max(0, this.cd() - 0.18) ? 'attack' : 'move';
+      drawAlly(img, u.x, u.y, sc, u.face < 0, u.tmp ? 0.8 : 1, action);
     }
   }
 }
@@ -2082,7 +2087,10 @@ class FireSpriteSummon extends BaseSummon {
   }
   draw() {
     const img = this.isB() ? 'flameember' : (this.isA() ? 'flamedemon' : 'firesprite');
-    for (const u of this.units) drawAlly(img, u.x, u.y + Math.sin(G.time * 5 + u.a) * 2, 1, false);
+    for (const u of this.units) {
+      const action = u.cd > Math.max(0, this.cd() - 0.18) ? 'attack' : 'idle';
+      drawAlly(img, u.x, u.y + Math.sin(G.time * 5 + u.a) * 2, 1, false, 1, action);
+    }
   }
 }
 
@@ -2352,7 +2360,8 @@ class WolfSummon extends BaseSummon {
     for (const u of this.units) {
       if (u.state === 'dash') blob(u.x, u.y + 3, 8, 'rgba(150,80,255,0.25)');
       if (this.frenzyT > 0) blob(u.x, u.y + 2, 7, 'rgba(255,60,60,0.18)');
-      drawAlly(img, u.x, u.y, sc, u.face < 0);
+      const action = u.state === 'dash' ? 'attack' : (u.state === 'rest' ? 'hit' : 'move');
+      drawAlly(img, u.x, u.y, sc, u.face < 0, 1, action);
     }
   }
 }
@@ -7038,14 +7047,37 @@ function drawSpriteCache(cached, x, y, flip, alpha, sy = 1) {
   if (alpha < 1) ctx.globalAlpha = 1;
 }
 
-function drawSprite(name, x, y, scale = 1, flip = false, alpha = 1, white = false, sy = 1) {
+function drawSprite(name, x, y, scale = 1, flip = false, alpha = 1, white = false, sy = 1, artEntity = null, artAction = null, artFrame = null) {
+  if (typeof IllustratedArt !== 'undefined') {
+    const entity = artEntity || IllustratedArt.entityForSprite(name);
+    const action = artAction || (white ? 'hit' : 'idle');
+    if (entity && IllustratedArt.draw({ ctx, entity, action, frame: artFrame, stage: G.stageKey, x, y, scale, flip, alpha, sy })) return;
+  }
   const cached = buildSpriteSizeCache(name, scale, white ? 'white' : 'normal');
   if (!cached) return;
   drawSpriteCache(cached, x, y, flip, alpha, sy);
 }
 // 友方绘制：带荧绿描边，和敌人一眼区分
-function drawAlly(name, x, y, scale = 1, flip = false, alpha = 1) {
+function drawRainbowAllyMark(x, y, r) {
+  if (!G.rainbowFx) return;
+  const hue = (G.time * 120 + (x + y) * 0.5) % 360;
+  ctx.strokeStyle = 'hsl(' + hue + ',90%,60%)';
+  ctx.lineWidth = 1.5;
+  ctx.globalAlpha = 0.7;
+  ctx.beginPath();
+  ctx.arc(x | 0, y | 0, r | 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+}
+function drawAlly(name, x, y, scale = 1, flip = false, alpha = 1, action = 'idle', artFrame = null) {
   scale *= (G._curSoloMul || 1); // P2.8 独宠体型放大
+  if (typeof IllustratedArt !== 'undefined') {
+    const entity = IllustratedArt.entityForSprite(name);
+    if (entity && IllustratedArt.draw({ ctx, entity, action, frame: artFrame, stage: G.stageKey, x, y, scale, flip, alpha, sy: 1 })) {
+      drawRainbowAllyMark(x, y, 17 * scale);
+      return;
+    }
+  }
   const img = buildSpriteSizeCache(name, scale, 'normal');
   if (!img) return;
   const outline = buildSpriteSizeCache(name, scale, 'outline');
@@ -7071,16 +7103,7 @@ function drawAlly(name, x, y, scale = 1, flip = false, alpha = 1) {
   if (outline) drawSpriteCache(outline, x, y, false, alpha * 0.8, sy);
   drawSpriteCache(img, x, y, false, alpha, sy);
   // P5.6 彩蛋2：彩虹描边效果（作弊码激活后一局生效）
-  if (G.rainbowFx) {
-    const hue = (G.time * 120 + (x + y) * 0.5) % 360;
-    ctx.strokeStyle = 'hsl(' + hue + ',90%,60%)';
-    ctx.lineWidth = 1.5;
-    ctx.globalAlpha = 0.7;
-    ctx.beginPath();
-    ctx.arc(x | 0, y | 0, (img.h * 0.5) | 0, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-  }
+  drawRainbowAllyMark(x, y, img.h * 0.5);
 }
 function blob(x, y, r, color) {
   ctx.fillStyle = color;
@@ -7095,11 +7118,15 @@ function friendMark(x, y, r) {
 }
 // 召唤物头顶战斗等级
 function drawSummonLevelAt(s, x, y, max) {
+  const artTop = typeof IllustratedArt !== 'undefined'
+    ? IllustratedArt.topOffset('summon:' + s.key, s._soloSizeMul || 1, G.stageKey)
+    : 0;
+  const labelY = artTop ? y - artTop - 3 : y - 18;
   if (max) blob(x, y + 1, 9, 'rgba(255,216,102,0.10)');  // 满级金辉
   ctx.fillStyle = 'rgba(0,0,0,0.55)';
-  ctx.fillText('Lv' + s.clvl, (x + 0.5) | 0, (y - 17.5) | 0);
+  ctx.fillText('Lv' + s.clvl, (x + 0.5) | 0, (labelY + 0.5) | 0);
   ctx.fillStyle = max ? '#ffd866' : '#9fffc0';
-  ctx.fillText('Lv' + s.clvl, x | 0, (y - 18) | 0);
+  ctx.fillText('Lv' + s.clvl, x | 0, labelY | 0);
 }
 function drawSummonLevel(s) {
   if (s.key === 'orbitblade') return;
@@ -7489,6 +7516,25 @@ function render(alpha = 1) {
   try { renderFrame(alpha); } finally { endInterpolatedRender(); }
 }
 
+function enemyIllustratedPose(e, player) {
+  if (e.jit > 0.05) return ['hit', 0];
+  if (e.boss && e.phaseInvuln > 0) return ['phase', ((G.time * 4) | 0) % 2];
+  if (e.boss && e.warns) {
+    const warning = e.warns.find(w => !w.fired);
+    if (warning) return ['telegraph', warning.t <= warning.ttl * 0.5 ? 1 : 0];
+  }
+  if (e.boss && e.skCd && Number.isFinite(e.skCd.summon)) {
+    if (e.skCd.summon > 0 && e.skCd.summon <= 0.18) return ['cast', 0];
+    if (e.skCd.summon > BOSS_SKILLS.summon.cd - 0.18) return ['cast', 1];
+  }
+  if (e.boss && e.charging > 0) return ['attack', 1];
+  if (e.def.bomber && e.fuse > 0) return ['attack', 0];
+  if (e.def.ranged && e.shootCd > 2.6) return ['attack', 0];
+  const contact = e.r + 9;
+  if (!e.flee && dist2(e.x, e.y, player.x, player.y) < contact * contact) return ['attack', 0];
+  return ['move', 0];
+}
+
 function renderFrame(alpha = 1) {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.fillStyle = GroundBg;
@@ -7509,7 +7555,11 @@ function renderFrame(alpha = 1) {
     const y0 = Math.floor((cy - hh) / T), y1 = Math.floor((cy + hh) / T);
     const nv = GroundTiles.length || 1;
     for (let i = x0; i <= x1; i++) for (let j = y0; j <= y1; j++) {
-      ctx.drawImage(GroundTiles[tileHash(i, j) % nv] || GroundTile, i * T, j * T);
+      const variant = tileHash(i, j) % nv;
+      const drewIllustrated = typeof IllustratedArt !== 'undefined' && IllustratedArt.drawFloor({
+        ctx, stage: G.stageKey, variant, x: i * T, y: j * T, size: T,
+      });
+      if (!drewIllustrated) ctx.drawImage(GroundTiles[variant] || GroundTile, i * T, j * T);
     }
     drawGroundDecor(cx, cy, hw, hh);
   }
@@ -7546,7 +7596,11 @@ function renderFrame(alpha = 1) {
     const big = g.v >= 10;
     const img = Sprites.gem;
     const s = big ? 1.5 : 1;
-    ctx.drawImage(img, (g.x - img.width * s / 2) | 0, (g.y - img.height * s / 2) | 0, img.width * s, img.height * s);
+    const drewIllustrated = typeof IllustratedArt !== 'undefined' && IllustratedArt.draw({
+      ctx, entity: 'pickup:gem', action: 'idle', frame: 0, stage: G.stageKey,
+      x: g.x, y: g.y + 5, scale: big ? 1.25 : 0.75, flip: false, alpha: 1, sy: 1,
+    });
+    if (!drewIllustrated) ctx.drawImage(img, (g.x - img.width * s / 2) | 0, (g.y - img.height * s / 2) | 0, img.width * s, img.height * s);
   }
   // 掉落物
   for (const it of G.items) {
@@ -7594,8 +7648,11 @@ function renderFrame(alpha = 1) {
       ctx.beginPath(); ctx.ellipse(it.x - 2, it.y + bobY - 3, 2, 3, 0, 0, Math.PI * 2); ctx.fill();
     }
     if (it.type !== 'union_token' && it.type !== 'soulmark' && it.type !== 'goldeneggs') drawSprite(it.type, it.x, it.y + (isShrine ? 0 : bobY), 1);
+    if (it.type === 'union_token' && typeof IllustratedArt !== 'undefined') {
+      IllustratedArt.draw({ ctx, entity: 'pickup:union_token', action: 'idle', frame: 0, stage: G.stageKey, x: it.x, y: it.y + bobY, scale: 1, flip: false, alpha: 1, sy: 1 });
+    }
     // 魂印用 icon_banner 精灵渲染（紫色描边已由 blob 处理）
-    if (it.type === 'soulmark') drawSprite('icon_banner', it.x, it.y + bobY, 1);
+    if (it.type === 'soulmark') drawSprite('icon_banner', it.x, it.y + bobY, 1, false, 1, false, 1, 'pickup:soulmark', 'idle', 0);
   }
 
   // 隐藏随从神秘灵体（半透明幽灵态 + 柔光）
@@ -7646,6 +7703,7 @@ function renderFrame(alpha = 1) {
   }
 
   // Boss 技能预警 & 精英爆炸词缀预警（地面层，敌人之下）
+  if (typeof IllustratedArt !== 'undefined') IllustratedArt.drawDeaths(ctx, G.stageKey, G.time);
   for (const e of G.enemies) {
     if (e.warns && e.warns.length) {
       for (const w of e.warns) {
@@ -7705,7 +7763,12 @@ function renderFrame(alpha = 1) {
     const esy = e.jit > 0.05 ? 0.86
       : (e.boss || e.mini) ? 1 + Math.sin(G.time * 2.2 + e.bob) * 0.035
       : 1 + Math.sin(e.bob * 2) * 0.05;
-    drawSprite(e.def.sprite, e.x + jx, e.y + Math.sin(e.bob) * 1.2, sc, e.face < 0, al, e.jit > 0.05, esy);
+    const [artAction, artFrame] = enemyIllustratedPose(e, p);
+    drawSprite(e.def.sprite, e.x + jx, e.y + Math.sin(e.bob) * 1.2, sc, e.face < 0, al, e.jit > 0.05, esy, 'enemy:' + e.type, artAction, artFrame);
+    const illustratedTop = typeof IllustratedArt !== 'undefined'
+      ? IllustratedArt.topOffset('enemy:' + e.type, sc, G.stageKey)
+      : 0;
+    const overhead = Math.max(e.r * 2.4, illustratedTop ? illustratedTop + 3 : 0);
     // P4.5 护甲轴：有护甲的敌人画淡蓝描边示意
     if (e.armor > 0) {
       ctx.strokeStyle = `rgba(150,200,255,${0.4 + e.armor * 0.8})`;
@@ -7742,7 +7805,7 @@ function renderFrame(alpha = 1) {
         ctx.font = 'bold 6px monospace';
         ctx.textAlign = 'center';
         ctx.fillStyle = '#ff9ad5';
-        ctx.fillText('♥', e.x, e.y - e.r * 2 - 2 + Math.sin(G.time * 5) * 1);
+        ctx.fillText('♥', e.x, e.y - Math.max(e.r * 2 + 2, overhead) + Math.sin(G.time * 5) * 1);
       }
     }
     if (e.flee) {
@@ -7750,16 +7813,16 @@ function renderFrame(alpha = 1) {
       ctx.font = 'bold 7px monospace';
       ctx.textAlign = 'center';
       ctx.fillStyle = '#ffd866';
-      ctx.fillText('◆', e.x, e.y - e.r * 2 - 3 + Math.sin(G.time * 5));
+      ctx.fillText('◆', e.x, e.y - Math.max(e.r * 2 + 3, overhead) + Math.sin(G.time * 5));
     }
     if (e.frozen > 0) blob(e.x, e.y - e.r * 0.5, e.r + 2, 'rgba(150,220,255,0.4)');
     if (e.dotT > 0) blob(e.x + Math.sin(e.bob * 1.7) * 3, e.y - e.r * 1.8, 1.4, e.dotColor);
     if (e.boss || e.elite || e.mini) {
       const w = e.boss ? 40 : e.mini ? 32 : 24;
       ctx.fillStyle = '#300';
-      ctx.fillRect(e.x - w / 2, e.y - e.r * 2.4, w, 3);
+      ctx.fillRect(e.x - w / 2, e.y - overhead, w, 3);
       ctx.fillStyle = e.boss ? '#ff3050' : '#ffd866';
-      ctx.fillRect(e.x - w / 2, e.y - e.r * 2.4, w * Math.max(0, e.hp / e.maxhp), 3);
+      ctx.fillRect(e.x - w / 2, e.y - overhead, w * Math.max(0, e.hp / e.maxhp), 3);
     }
     // 精英词缀名（血条上方）
     if (e.elite && e.affixes && e.affixes.length) {
@@ -7768,7 +7831,7 @@ function renderFrame(alpha = 1) {
       for (let i = 0; i < e.affixes.length; i++) {
         const af = ELITE_AFFIXES[e.affixes[i]];
         if (!af) continue;
-        const ty = e.y - e.r * 2.4 - 3 - i * 6;
+        const ty = e.y - overhead - 3 - i * 6;
         ctx.fillStyle = 'rgba(0,0,0,0.6)';
         ctx.fillText(af.name, e.x + 0.5, ty + 0.5);
         ctx.fillStyle = af.color;
@@ -7777,7 +7840,7 @@ function renderFrame(alpha = 1) {
     }
     // P2.7：集火标记（头顶红色靶心图标）
     if (G.focusTarget === e && G.focusT > 0) {
-      const fy = e.y - e.r * 2.4 - 8 + Math.sin(G.time * 6) * 1.5;
+      const fy = e.y - overhead - 8 + Math.sin(G.time * 6) * 1.5;
       const blink = G.focusT < 1.5 && ((G.time * 6) | 0) % 2 === 0;
       if (!blink) {
         ctx.strokeStyle = '#ff4040';
@@ -7822,17 +7885,22 @@ function renderFrame(alpha = 1) {
     shadow(p.x, p.y, 6);
     // 移动时步伐弹跳，静止时轻微呼吸
     const psy = p.moving ? 1 + Math.sin(G.time * 12) * 0.06 : 1 + Math.sin(G.time * 2) * 0.02;
-    drawSprite('player', p.x, p.y + (p.moving ? Math.sin(G.time * 12) * 1 : 0), 1, p.face < 0, 1, false, psy);
+    const playerAction = p.iframes > 0 ? 'hit' : (p.moving ? 'move' : 'idle');
+    drawSprite('player', p.x, p.y + (p.moving ? Math.sin(G.time * 12) * 1 : 0), 1, p.face < 0, 1, false, psy, 'player:default', playerAction, 0);
   }
   // 玩家血条
+  const playerTop = typeof IllustratedArt !== 'undefined'
+    ? IllustratedArt.topOffset('player:default', 1, G.stageKey)
+    : 0;
+  const playerBarY = p.y - (playerTop ? playerTop + 3 : 19);
   ctx.fillStyle = '#300';
-  ctx.fillRect(p.x - 10, p.y - 19, 20, 3);
+  ctx.fillRect(p.x - 10, playerBarY, 20, 3);
   ctx.fillStyle = p.hp / p.maxhp > 0.35 ? '#5dde5d' : '#ff5050';
-  ctx.fillRect(p.x - 10, p.y - 19, 20 * Math.max(0, p.hp / p.maxhp), 3);
+  ctx.fillRect(p.x - 10, playerBarY, 20 * Math.max(0, p.hp / p.maxhp), 3);
   // 护盾条
   if (p.shield > 0) {
     ctx.fillStyle = '#7de4ff';
-    ctx.fillRect(p.x - 10, p.y - 21.5, 20 * Math.min(1, p.shield / 25), 1.5);
+    ctx.fillRect(p.x - 10, playerBarY - 2.5, 20 * Math.min(1, p.shield / 25), 1.5);
   }
 
   // 投射物 & 火焰

@@ -287,7 +287,8 @@ function main() {
   const checks = {
     schema: validateSchemaContract(loadJson(path.join(assetRoot, 'manifest.v2.schema.json'))),
     index: validateIndex(loadJson(path.join(assetRoot, 'manifest.v2.json')), assetRoot),
-    pack: validatePack(loadJson(path.join(assetRoot, 'packs/reference-prototype.v2.json')), assetRoot),
+    referencePack: validatePack(loadJson(path.join(assetRoot, 'packs/reference-prototype.v2.json')), assetRoot),
+    graveyardPack: validatePack(loadJson(path.join(assetRoot, 'packs/graveyard.v2.json')), assetRoot),
     catalog: validateCatalog(loadJson(path.join(assetRoot, 'catalog.v2.json')), extractRuntimeCatalog(root)),
   };
   const errors = Object.entries(checks).flatMap(([name, check]) => check.errors.map((error) => `${name}: ${error}`));
