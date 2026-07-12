@@ -9,6 +9,13 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_ASSET_ROOT = path.join(ROOT, 'assets/illustrated-outline');
 const SOURCE_MANIFEST = path.join(DEFAULT_ASSET_ROOT, 'source-sheets/graveyard/source-manifest.json');
 const REFERENCE_PACK = path.join(DEFAULT_ASSET_ROOT, 'packs/reference-prototype.v2.json');
+const BUILD_ENV = Object.freeze({
+  ...process.env,
+  LC_ALL: 'C',
+  TZ: 'UTC',
+  SOURCE_DATE_EPOCH: '0',
+  MAGICK_THREAD_LIMIT: '1',
+});
 
 function fail(message) {
   console.error(message);
@@ -16,7 +23,7 @@ function fail(message) {
 }
 
 function run(command, args) {
-  const result = spawnSync(command, args, { encoding: 'utf8' });
+  const result = spawnSync(command, args, { encoding: 'utf8', env: BUILD_ENV });
   if (result.status !== 0) fail(result.stderr || result.stdout || `${command} failed`);
   return result.stdout.trim();
 }
@@ -157,7 +164,11 @@ function buildAnimations(report) {
         rect: cell.rect,
       })),
     };
-  }).sort((left, right) => `${left.entity}:${left.action}`.localeCompare(`${right.entity}:${right.action}`));
+  }).sort((left, right) => {
+    const leftKey = `${left.entity}:${left.action}`;
+    const rightKey = `${right.entity}:${right.action}`;
+    return leftKey < rightKey ? -1 : leftKey > rightKey ? 1 : 0;
+  });
 }
 
 function addEnvironment(atlases, animations) {

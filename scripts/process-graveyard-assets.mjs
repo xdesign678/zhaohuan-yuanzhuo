@@ -6,12 +6,18 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SOURCE_ROOT = path.join(ROOT, 'assets/illustrated-outline/source-sheets/graveyard');
-const SOURCE_MANIFEST = path.join(SOURCE_ROOT, 'source-manifest.json');
-const CHROMA_PROCESSOR = path.join(process.env.HOME || '/root', '.codex/skills/.system/imagegen/scripts/remove_chroma_key.py');
+const DEFAULT_SOURCE_ROOT = path.join(ROOT, 'assets/illustrated-outline/source-sheets/graveyard');
+const DEFAULT_CHROMA_PROCESSOR = path.join(process.env.HOME || '/root', '.codex/skills/.system/imagegen/scripts/remove_chroma_key.py');
 const SAFE_CONTENT = 224;
 const CELL_SIZE = 256;
 const COMPONENT_MIN_AREA = 1_000;
+const BUILD_ENV = Object.freeze({
+  ...process.env,
+  LC_ALL: 'C',
+  TZ: 'UTC',
+  SOURCE_DATE_EPOCH: '0',
+  MAGICK_THREAD_LIMIT: '1',
+});
 
 function fail(message) {
   console.error(message);
@@ -19,16 +25,23 @@ function fail(message) {
 }
 
 function run(command, args) {
-  const result = spawnSync(command, args, { encoding: 'utf8' });
+  const result = spawnSync(command, args, { encoding: 'utf8', env: BUILD_ENV });
   if (result.status !== 0) fail(result.stderr || result.stdout || `${command} failed`);
   return result.stdout;
 }
 
 function parseArgs(argv) {
-  const options = { outputRoot: path.join(ROOT, 'assets/illustrated-outline/runtime/graveyard'), sheets: [] };
+  const options = {
+    sourceRoot: DEFAULT_SOURCE_ROOT,
+    chromaProcessor: DEFAULT_CHROMA_PROCESSOR,
+    outputRoot: path.join(ROOT, 'assets/illustrated-outline/runtime/graveyard'),
+    sheets: [],
+  };
   for (let index = 0; index < argv.length; index += 1) {
     const argument = argv[index];
-    if (argument === '--output-root') options.outputRoot = path.resolve(argv[++index] ?? '');
+    if (argument === '--source-root') options.sourceRoot = path.resolve(argv[++index] ?? '');
+    else if (argument === '--chroma-processor') options.chromaProcessor = path.resolve(argv[++index] ?? '');
+    else if (argument === '--output-root') options.outputRoot = path.resolve(argv[++index] ?? '');
     else if (argument === '--sheet') options.sheets.push(argv[++index] ?? '');
     else fail(`Unknown argument: ${argument}`);
   }
@@ -97,8 +110,8 @@ function imageSize(file) {
   return run('identify', ['-format', '%w %h', file]).trim().split(/\s+/).map(Number);
 }
 
-function processSheet(sheet, outputRoot, tempRoot) {
-  const source = path.join(SOURCE_ROOT, sheet.file);
+function processSheet(sheet, options, tempRoot) {
+  const source = path.join(options.sourceRoot, sheet.file);
   if (!fs.existsSync(source)) fail(`Missing source sheet: ${source}`);
   const [rawWidth, rawHeight] = imageSize(source);
   if (rawWidth !== rawHeight || rawWidth < 1024) fail(`${sheet.id} must be a square image at least 1024px`);
@@ -108,7 +121,7 @@ function processSheet(sheet, outputRoot, tempRoot) {
   const alpha = path.join(tempRoot, `${sheet.id}-alpha.png`);
   const binary = path.join(tempRoot, `${sheet.id}-binary.png`);
   run('convert', [source, '-filter', 'Lanczos', '-resize', '1024x1024!', normalizedOpaque]);
-  run('python3', [CHROMA_PROCESSOR, '--input', normalizedOpaque, '--out', normalized,
+  run('python3', [options.chromaProcessor, '--input', normalizedOpaque, '--out', normalized,
     '--auto-key', 'border', '--soft-matte', '--transparent-threshold', '10',
     '--opaque-threshold', '120', '--despill', '--edge-contract', '1', '--force']);
   run('convert', [normalized, '-alpha', 'extract', alpha]);
@@ -143,7 +156,7 @@ function processSheet(sheet, outputRoot, tempRoot) {
     const [contentWidth, contentHeight] = imageSize(trimmed);
 
     const relativeFile = path.join('frames', safeName(descriptor.entity), `${descriptor.action}-${descriptor.frame}.png`);
-    const destination = path.join(outputRoot, relativeFile);
+    const destination = path.join(options.outputRoot, relativeFile);
     fs.mkdirSync(path.dirname(destination), { recursive: true });
     run('convert', ['-size', `${CELL_SIZE}x${CELL_SIZE}`, 'xc:none', trimmed,
       '-gravity', 'South', '-geometry', '+0+16', '-composite', destination]);
@@ -160,7 +173,7 @@ function processSheet(sheet, outputRoot, tempRoot) {
 
   return {
     id: sheet.id,
-    source: path.relative(ROOT, source),
+    source: path.posix.join('assets/illustrated-outline/source-sheets/graveyard', sheet.file),
     sourceSha256: sha256(source),
     rawSize: [rawWidth, rawHeight],
     majorComponentCount: major.length,
@@ -170,11 +183,12 @@ function processSheet(sheet, outputRoot, tempRoot) {
 }
 
 const options = parseArgs(process.argv.slice(2));
-if (!fs.existsSync(CHROMA_PROCESSOR)) fail(`Missing chroma processor: ${CHROMA_PROCESSOR}`);
-const manifest = JSON.parse(fs.readFileSync(SOURCE_MANIFEST, 'utf8'));
+if (!fs.existsSync(options.chromaProcessor)) fail(`Missing chroma processor: ${options.chromaProcessor}`);
+const sourceManifest = path.join(options.sourceRoot, 'source-manifest.json');
+const manifest = JSON.parse(fs.readFileSync(sourceManifest, 'utf8'));
 const selected = options.sheets.length
   ? manifest.sheets.filter((sheet) => options.sheets.includes(sheet.id))
-  : manifest.sheets.filter((sheet) => fs.existsSync(path.join(SOURCE_ROOT, sheet.file)));
+  : manifest.sheets.filter((sheet) => fs.existsSync(path.join(options.sourceRoot, sheet.file)));
 if (selected.length !== (options.sheets.length || selected.length)) fail('One or more requested sheet ids are unknown');
 fs.mkdirSync(options.outputRoot, { recursive: true });
 const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'graveyard-pipeline-'));
@@ -185,7 +199,7 @@ try {
     normalizedSheetSize: [1024, 1024],
     cellSize: [CELL_SIZE, CELL_SIZE],
     chromaProcessor: 'auto-border-soft-matte-despill-edge-contract-1',
-    sheets: selected.map((sheet) => processSheet(sheet, options.outputRoot, tempRoot)),
+    sheets: selected.map((sheet) => processSheet(sheet, options, tempRoot)),
   };
   fs.writeFileSync(path.join(options.outputRoot, 'pipeline-report.json'), `${JSON.stringify(report, null, 2)}\n`);
   console.log(`Processed ${report.sheets.length} graveyard source sheet(s) into ${options.outputRoot}`);

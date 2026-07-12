@@ -1,6 +1,10 @@
 #!/usr/bin/env node
 import { canonicalJson } from './art-pipeline/canonical.mjs';
-import { pathToFileURL } from 'node:url';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { buildGraveyardAssets } from './art-pipeline/graveyard-build.mjs';
+import { loadProjectRegistry } from './art-pipeline/project-registry.mjs';
+import { recoverArtTransaction } from './art-pipeline/transaction.mjs';
 import {
   compareCandidateTrees,
   defaults,
@@ -11,7 +15,19 @@ import {
   verifyG2,
 } from './art-pipeline/coordinator.mjs';
 
-const COMMANDS = new Set(['verify-config', 'verify-candidate', 'digest', 'compare', 'publish', 'verify-g2']);
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const DEFAULT_REGISTRY = path.join(ROOT, 'assets/illustrated-outline/pipeline/registry.v1.json');
+const COMMANDS = new Set([
+  'verify-project',
+  'verify-config',
+  'verify-candidate',
+  'build',
+  'digest',
+  'compare',
+  'publish',
+  'recover',
+  'verify-g2',
+]);
 
 function parse(argv) {
   const [command, ...tokens] = argv;
@@ -38,11 +54,29 @@ function baseRevision(value) {
 
 async function execute(command, values) {
   const configPath = values.config ?? defaults.configPath;
+  if (command === 'verify-project') {
+    const project = loadProjectRegistry(values.registry ?? DEFAULT_REGISTRY);
+    return {
+      ok: true,
+      version: project.registry.version,
+      requiredShards: project.registry.requiredShards,
+      configs: project.configs.map(({ id, config }) => ({ id, frames: config.frames.length, atlases: config.atlases.length })),
+    };
+  }
   if (command === 'verify-config') return verifyConfig(configPath);
   if (command === 'verify-candidate') {
     return verifyCandidate({ configPath, candidateRoot: values.candidate ?? values._[0], packPath: values.pack });
   }
   if (command === 'digest') return digestTree(values.root ?? values._[0]);
+  if (command === 'build') {
+    if (!values.target || !values.cache) throw new Error('build requires --target and --cache');
+    return buildGraveyardAssets({
+      mode: values.mode ?? 'incremental',
+      sourceRoot: values.source,
+      targetRoot: values.target,
+      cacheRoot: values.cache,
+    });
+  }
   if (command === 'compare') {
     return compareCandidateTrees(values.fresh ?? values._[0], values.incremental ?? values._[1]);
   }
@@ -56,6 +90,10 @@ async function execute(command, values) {
       revision: values.revision,
       baseRevision: baseRevision(values.base),
     });
+  }
+  if (command === 'recover') {
+    if (!values.store) throw new Error('recover requires --store');
+    return { ok: true, ...(await recoverArtTransaction({ root: values.store })) };
   }
   return verifyG2({
     configPath,

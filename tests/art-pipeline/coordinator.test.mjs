@@ -196,7 +196,22 @@ test('Given symlink or traversal candidates, when verified or published, then bo
 });
 
 test('Given an unknown command, when the unique CLI is invoked, then it rejects it', async () => {
-  const result = await runCli(['build']);
+  const result = await runCli(['no-such-command']);
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /Unknown command/);
+});
+
+test('Given the project registry and build command, when routed through the CLI, then project scope is explicit and paths are required', async () => {
+  const project = await runCli(['verify-project']);
+  assert.equal(project.status, 0, project.stderr);
+  assert.deepEqual(JSON.parse(project.stdout), {
+    configs: [{ atlases: 7, frames: 96, id: 'graveyard' }],
+    ok: true,
+    requiredShards: ['graveyard'],
+    version: 1,
+  });
+
+  const build = await runCli(['build']);
+  assert.notEqual(build.status, 0);
+  assert.match(build.stderr, /requires --target and --cache/);
 });
