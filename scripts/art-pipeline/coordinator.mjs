@@ -15,6 +15,7 @@ import {
 } from './canonical.mjs';
 import { loadPipelineConfig, parseJsonStrict } from './config.mjs';
 import { validateImageContract } from './image-contract.mjs';
+import { validatePixelFiles } from './pixel-validator.mjs';
 import { publishArtRevision } from './transaction.mjs';
 
 const REPOSITORY_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -231,6 +232,7 @@ function candidateModel(config, candidateRoot, packPath, errors) {
     if (!packed || packed.atlas !== configured.atlasId) errors.push(issue('PACK_FRAME_MISMATCH', key, packed?.atlas ?? null, configured.atlasId));
     const frame = {
       id: key,
+      file,
       sourceCell: configured.sourceCell,
       canvas,
       content: {
@@ -254,6 +256,7 @@ function candidateModel(config, candidateRoot, packPath, errors) {
   }
 
   const contracts = [];
+  const pixelContracts = [];
   const budgetAtlases = [];
   for (const [atlasId, atlas] of productionAtlases) {
     const configured = configuredAtlases.get(atlasId);
@@ -280,10 +283,15 @@ function candidateModel(config, candidateRoot, packPath, errors) {
       atlas: { width: atlas.width, height: atlas.height, rects },
     });
     contracts.push(...contract.errors.map((error) => ({ ...error, atlasId })));
+    const pixelContract = validatePixelFiles({
+      frames: members.map(({ frame }) => frame),
+      atlas: { file, rects },
+    }, { gutter: 12, componentAlphaThreshold: 4 });
+    pixelContracts.push(...pixelContract.errors.map((error) => ({ ...error, atlasId })));
     budgetAtlases.push({ id: atlasId, width: atlas.width, height: atlas.height, bytes: actualBytes, rects });
   }
 
-  return { pipelineReportPath, pipelineReport, pack, reportFrames, productionAtlases, contracts, budgetAtlases };
+  return { pipelineReportPath, pipelineReport, pack, reportFrames, productionAtlases, contracts, pixelContracts, budgetAtlases };
 }
 
 export function verifyCandidate(options = {}) {
@@ -319,8 +327,9 @@ export function verifyCandidate(options = {}) {
       }
     : null;
   const imageContract = { ok: model.contracts.length === 0, errors: model.contracts };
+  const pixelContract = { ok: model.pixelContracts.length === 0, errors: model.pixelContracts };
   return {
-    ok: errors.length === 0 && imageContract.ok && (budget.ok || compatibilityException !== null),
+    ok: errors.length === 0 && imageContract.ok && pixelContract.ok && (budget.ok || compatibilityException !== null),
     version: 1,
     config: verifyConfig(configPath),
     candidate: {
@@ -333,6 +342,7 @@ export function verifyCandidate(options = {}) {
       pipelineReportSha256: reportSha256,
     },
     imageContract,
+    pixelContract,
     budget,
     compatibilityException,
     errors,

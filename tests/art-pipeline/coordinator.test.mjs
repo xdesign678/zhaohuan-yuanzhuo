@@ -54,6 +54,7 @@ test('Given the exact G2 candidate, when verified twice, then one deterministic 
   assert.deepEqual(second, first);
   assert.equal(first.ok, true);
   assert.equal(first.imageContract.ok, true);
+  assert.equal(first.pixelContract.ok, true);
   assert.equal(first.budget.ok, false);
   assert.equal(first.compatibilityException?.id, 'g2-approved-budget-v1');
   assert.deepEqual(first.compatibilityException?.errorCodes, [
@@ -62,6 +63,21 @@ test('Given the exact G2 candidate, when verified twice, then one deterministic 
     'SHARD_DECODED_BYTES_EXCEEDED',
     'SHARD_FRAMES_EXCEEDED',
   ]);
+});
+
+test('Given valid metadata but one replaced frame image, when verified, then real atlas pixels reject it', (t) => {
+  const candidate = temporary(t, 'art-candidate-pixel-mutation-');
+  fs.cpSync(RUNTIME, candidate, { recursive: true });
+  fs.copyFileSync(
+    path.join(candidate, 'frames/enemy-bat/idle-0.png'),
+    path.join(candidate, 'frames/player-default/idle-0.png'),
+  );
+
+  const report = verifyCandidate({ configPath: CONFIG, candidateRoot: candidate, packPath: PACK });
+
+  assert.equal(report.ok, false);
+  assert.equal(report.pixelContract.ok, false);
+  assert.ok(report.pixelContract.errors.some(({ code }) => code === 'ATLAS_RECT_PIXEL_MISMATCH'));
 });
 
 test('Given a candidate metadata mutation, when verified through the CLI, then it fails closed', async (t) => {

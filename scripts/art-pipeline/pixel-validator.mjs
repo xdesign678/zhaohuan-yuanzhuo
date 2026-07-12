@@ -154,11 +154,12 @@ function validateGutter(image, gutter, path, errors) {
 }
 
 function validateHalo(image, options, path, errors) {
+  const alphaMin = options.haloAlphaMin ?? 5;
   const alphaMax = options.haloAlphaMax ?? 32;
   const chromaMin = options.haloChromaMin ?? 180; const separation = options.haloChromaSeparation ?? 80;
   for (let offset = 0; offset < image.rgba.length; offset += 4) {
     const [red, green, blue, alpha] = image.rgba.subarray(offset, offset + 4);
-    if (alpha === 0 || alpha > alphaMax) continue;
+    if (alpha < alphaMin || alpha > alphaMax) continue;
     const magenta = red >= chromaMin && blue >= chromaMin && Math.min(red, blue) - green >= separation;
     const greenKey = green >= chromaMin && green - Math.max(red, blue) >= separation;
     if (!magenta && !greenKey) continue;
@@ -244,9 +245,22 @@ function validateAtlas(atlasImage, atlas, decodedFrames, errors) {
     for (let y = 0; y < source.height && mismatch === null; y += 1) {
       const atlasStart = ((rect.y + y) * atlasImage.width + rect.x) * 4;
       const sourceStart = y * source.width * 4;
-      for (let byte = 0; byte < source.width * 4; byte += 1) {
-        if (atlasImage.rgba[atlasStart + byte] !== source.rgba[sourceStart + byte]) {
-          mismatch = { x: Math.floor(byte / 4), y, channel: byte % 4 };
+      for (let x = 0; x < source.width; x += 1) {
+        const atlasPixel = atlasStart + x * 4;
+        const sourcePixel = sourceStart + x * 4;
+        const sourceAlpha = source.rgba[sourcePixel + 3];
+        const atlasAlpha = atlasImage.rgba[atlasPixel + 3];
+        const alphaDiffers = sourceAlpha !== atlasAlpha;
+        const visibleRgbDiffers = sourceAlpha !== 0 && (
+          atlasImage.rgba[atlasPixel] !== source.rgba[sourcePixel]
+          || atlasImage.rgba[atlasPixel + 1] !== source.rgba[sourcePixel + 1]
+          || atlasImage.rgba[atlasPixel + 2] !== source.rgba[sourcePixel + 2]
+        );
+        if (alphaDiffers || visibleRgbDiffers) {
+          const channel = alphaDiffers ? 3 : [0, 1, 2].find(
+            (candidate) => atlasImage.rgba[atlasPixel + candidate] !== source.rgba[sourcePixel + candidate],
+          );
+          mismatch = { x, y, channel };
           break;
         }
       }
