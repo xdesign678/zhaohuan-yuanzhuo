@@ -120,6 +120,18 @@ function issue(code, subject, actual, expected) {
   return { code, subject, actual, expected };
 }
 
+function frameSequenceKey(frameKey) {
+  return frameKey.slice(0, frameKey.lastIndexOf('|'));
+}
+
+function componentUnion(components) {
+  const minX = Math.min(...components.map(({ bounds }) => bounds.x));
+  const minY = Math.min(...components.map(({ bounds }) => bounds.y));
+  const maxX = Math.max(...components.map(({ bounds }) => bounds.x + bounds.width));
+  const maxY = Math.max(...components.map(({ bounds }) => bounds.y + bounds.height));
+  return { x: minX, y: minY, width: maxX - minX, height: maxY - minY };
+}
+
 export function verifyConfig(configPath = DEFAULT_CONFIG) {
   const config = loadPipelineConfig(configPath);
   return {
@@ -204,9 +216,17 @@ function candidateModel(config, candidateRoot, packPath, errors) {
   if (productionAtlases.length !== config.atlases.length) errors.push(issue('ATLAS_COUNT_MISMATCH', 'atlases', productionAtlases.length, config.atlases.length));
 
   const animationFrames = new Map();
+  const animationSequences = new Map();
   for (const animation of pack.animations) {
-    for (const frame of animation.frames) {
-      if (!frame.atlas.startsWith(`${config.shard}-`)) continue;
+    const shardFrames = animation.frames.filter(({ atlas }) => atlas.startsWith(`${config.shard}-`));
+    if (shardFrames.length === 0) continue;
+    const sequenceKey = `${animation.entity}|default|${animation.action}|none|${animation.qualityTier}`;
+    if (animationSequences.has(sequenceKey)) {
+      errors.push(issue('PACK_SEQUENCE_DUPLICATE', sequenceKey, 'duplicate', 'unique'));
+    } else {
+      animationSequences.set(sequenceKey, animation);
+    }
+    for (const frame of shardFrames) {
       const key = `${animation.entity}|default|${animation.action}|none|${animation.qualityTier}|${frame.frame}`;
       if (animationFrames.has(key)) {
         errors.push(issue('PACK_FRAME_DUPLICATE', key, 'duplicate', 'unique'));
@@ -217,6 +237,7 @@ function candidateModel(config, candidateRoot, packPath, errors) {
   }
 
   const cellsByAtlas = new Map();
+  const validatedSequences = new Set();
   for (const cell of reportFrames) {
     const key = semanticKey(cell);
     const configured = configuredFrames.get(key);
@@ -235,18 +256,42 @@ function candidateModel(config, candidateRoot, packPath, errors) {
     }
     const packed = animationFrames.get(key);
     if (!packed || packed.atlas !== configured.atlasId) errors.push(issue('PACK_FRAME_MISMATCH', key, packed?.atlas ?? null, configured.atlasId));
+    const sequenceKey = frameSequenceKey(key);
+    const animation = animationSequences.get(sequenceKey);
+    if (!animation) errors.push(issue('PACK_SEQUENCE_MISSING', sequenceKey, null, 'one sequence'));
+    if (animation && !validatedSequences.has(sequenceKey)) {
+      validatedSequences.add(sequenceKey);
+      const entries = config.frames.filter((candidate) => frameSequenceKey(candidate.semanticKey) === sequenceKey);
+      const configuredEvents = Object.fromEntries(entries.flatMap(({ events }) => events.map(({ name, frame }) => [name, frame])));
+      if (canonicalJson(configuredEvents) !== canonicalJson(animation.eventFrame ?? {})) {
+        errors.push(issue('PACK_EVENT_MISMATCH', sequenceKey, animation.eventFrame ?? {}, configuredEvents));
+      }
+      const expectedProfile = `${pack.pack.id}.v${pack.version}#${animation.entity}|${animation.skin}|${animation.action}|${animation.direction}|${animation.qualityTier}`;
+      if (configured.gameplayProfile !== expectedProfile) {
+        errors.push(issue('GAMEPLAY_PROFILE_MISMATCH', sequenceKey, configured.gameplayProfile, expectedProfile));
+      }
+    }
+    if (canonicalJson(configured.anchor) !== canonicalJson(cell.anchor)) {
+      errors.push(issue('FRAME_ANCHOR_MISMATCH', key, cell.anchor, configured.anchor));
+    }
+    const content = {
+      x: Math.floor((canvas.width - cell.content.width) / 2),
+      y: canvas.height - 16 - cell.content.height,
+      width: cell.content.width,
+      height: cell.content.height,
+    };
+    const declaredUnion = componentUnion(configured.components);
+    if (canonicalJson(declaredUnion) !== canonicalJson(content)) {
+      errors.push(issue('FRAME_COMPONENT_BOUNDS_MISMATCH', key, declaredUnion, content));
+    }
     const frame = {
       id: key,
       file,
       sourceCell: configured.sourceCell,
       canvas,
-      content: {
-        x: Math.floor((canvas.width - cell.content.width) / 2),
-        y: canvas.height - 16 - cell.content.height,
-        width: cell.content.width,
-        height: cell.content.height,
-      },
-      anchor: cell.anchor,
+      content,
+      anchor: configured.anchor,
+      components: configured.components,
     };
     frame.transparentGutter = {
       top: frame.content.y,
@@ -254,7 +299,6 @@ function candidateModel(config, candidateRoot, packPath, errors) {
       bottom: canvas.height - frame.content.y - frame.content.height,
       left: frame.content.x,
     };
-    frame.components = [{ id: 'primary', role: 'primary', bounds: { ...frame.content } }];
     const list = cellsByAtlas.get(configured.atlasId) ?? [];
     list.push({ frame, packed, configured });
     cellsByAtlas.set(configured.atlasId, list);

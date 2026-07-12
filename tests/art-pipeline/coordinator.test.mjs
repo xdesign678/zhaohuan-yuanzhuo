@@ -145,6 +145,27 @@ test('Given duplicate pack frame identities, when verified, then last-write-wins
   assert.ok(report.errors.some(({ code }) => code === 'PACK_FRAME_DUPLICATE'));
 });
 
+test('Given valid but false frame metadata, when verified, then the pack and real report remain authoritative', (t) => {
+  const configRoot = temporary(t, 'art-config-metadata-');
+  const configPath = path.join(configRoot, 'project.v1.json');
+  const config = JSON.parse(fs.readFileSync(CONFIG, 'utf8'));
+  config.frames[0].anchor.x = 0.49;
+  config.frames[0].components[0].bounds.x += 1;
+  config.frames[0].gameplayProfile = 'graveyard.v2#false|illustrated-outline|idle|none|high';
+  const eventFrame = config.frames.find(({ events }) => events.length > 0);
+  eventFrame.events[0].name = 'false-event';
+  fs.writeFileSync(configPath, `${JSON.stringify(config)}\n`);
+
+  const report = verifyCandidate({ configPath, candidateRoot: RUNTIME, packPath: PACK });
+  const codes = new Set(report.errors.map(({ code }) => code));
+
+  assert.equal(report.ok, false);
+  assert.ok(codes.has('FRAME_ANCHOR_MISMATCH'));
+  assert.ok(codes.has('FRAME_COMPONENT_BOUNDS_MISMATCH'));
+  assert.ok(codes.has('GAMEPLAY_PROFILE_MISMATCH'));
+  assert.ok(codes.has('PACK_EVENT_MISMATCH'));
+});
+
 test('Given symlink or traversal candidates, when verified or published, then both escape forms fail', async (t) => {
   const candidate = temporary(t, 'art-symlink-');
   fs.cpSync(RUNTIME, candidate, { recursive: true });
