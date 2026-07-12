@@ -1,0 +1,1316 @@
+TASK: Todo 3 - define browser fixtures and binary pass/fail math before implementation
+DATE: 2026-07-12 Asia/Shanghai
+BRANCH: feat/illustrated-outline-hifi
+
+SCOPE
+- Modified: tests/browser-qa-evidence.test.mjs
+- Evidence: .omo/evidence/full-game-hifi/g2-visual-repair/task-3-fixture-contract.txt
+- Explicitly not modified: .omo/evidence/full-game-hifi/g2/browser-qa.cjs, product code, DESIGN.md, Todo 1 unit tests, prior evidence
+
+BASELINE (UNCHANGED TEST FILE)
+Scenario: existing URL-classifier and error-aggregation behavior
+Invocation: node --test tests/browser-qa-evidence.test.mjs
+Binary observable: exit code 0; 2 tests passed, 0 failed
+Captured artifact: this file
+Actual exit code: 0
+Raw output:
+TAP version 13
+# Subtest: fallback evidence exempts only the intentionally blocked heroes atlas
+ok 1 - fallback evidence exempts only the intentionally blocked heroes atlas
+  ---
+  duration_ms: 1.407389
+  type: 'test'
+  ...
+# Subtest: unified evidence flattener includes every error category
+ok 2 - unified evidence flattener includes every error category
+  ---
+  duration_ms: 0.225393
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 62.499629
+
+PLANNED PURE HELPER API
+- buildCaptureMatrix(): returns 18 deterministic entries ordered by fixture, viewport, then requested deviceScaleFactor.
+- clampEffectiveDpr(requested): maps requested DPR 1,2,3 to effective DPR 1,2,2.
+- visualGateErrors(metrics): returns stable error-code strings and fails closed on malformed metrics.
+- unifiedVerdict(buckets): returns PASS only when visual/runtime/fallback/determinism/save/pwa/performance are all true.
+- performanceGateErrors(metrics): returns stable error-code strings and fails closed on malformed metrics.
+
+CONTRACT ENCODED BY TESTS
+- Capture fixtures: natural + showcase.
+- Viewports: 390x844, 768x900, 1280x900.
+- Requested deviceScaleFactor values: 1, 2, 3.
+- Primary capture count: 2 * 3 * 3 = 18.
+- Effective DPR: [1,2,2].
+- Visual failures: mobile edge density <0.075; desktop edge density <0.045; desktop grayscale SD <0.075; illustratedDecorCount <=0; legacyPixelDecorCount !=0; cacheEntries >256; stale capture.
+- Unified verdict buckets: visual, runtime, fallback, determinism, save, pwa, performance.
+- Performance pass boundaries: medianFPS >=55; p95FrameMs <=25; state=playing; enemies >=180; simulationSeconds >=14.5; performanceStage=0.
+- Malformed input: NaN edgeDensity plus missing grayscaleSd must include visual_metrics_invalid; NaN medianFPS plus missing p95FrameMs must include performance_metrics_invalid.
+
+MANUAL QA / DATA CHANNEL
+Scenario: inspect the real CommonJS module exports without editing or mocking it
+Invocation: node -e "const api=require('./.omo/evidence/full-game-hifi/g2/browser-qa.cjs'); console.log(JSON.stringify(Object.keys(api).sort()))"
+Binary observable: output contains only current exports and none of the five planned helper names
+Actual exit code: 0
+Raw output:
+["classifyFallbackEvidence","evidenceErrors"]
+Verdict: PASS - planned helpers are absent before implementation.
+
+RED RUN 1
+Scenario: contract tests execute against the unchanged browser-qa.cjs implementation
+Invocation: node --test tests/browser-qa-evidence.test.mjs
+Binary observable: nonzero exit; existing 2 tests pass; six new stable named tests fail because planned helpers are not exported
+Captured artifact: this file
+Actual exit code: 1
+Raw output:
+TAP version 13
+# Subtest: fallback evidence exempts only the intentionally blocked heroes atlas
+ok 1 - fallback evidence exempts only the intentionally blocked heroes atlas
+  ---
+  duration_ms: 3.628076
+  type: 'test'
+  ...
+# Subtest: unified evidence flattener includes every error category
+ok 2 - unified evidence flattener includes every error category
+  ---
+  duration_ms: 0.430269
+  type: 'test'
+  ...
+# Subtest: capture matrix enumerates natural and showcase fixtures across every viewport and device scale factor
+not ok 3 - capture matrix enumerates natural and showcase fixtures across every viewport and device scale factor
+  ---
+  duration_ms: 0.578334
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:50:1'
+  failureType: 'testCodeFailure'
+  error: 'buildCaptureMatrix is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  ...
+# Subtest: effective DPR clamps requested device scale factor three to two
+not ok 4 - effective DPR clamps requested device scale factor three to two
+  ---
+  duration_ms: 0.169645
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:66:1'
+  failureType: 'testCodeFailure'
+  error: 'undefined is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  ...
+# Subtest: visual gate reports every threshold, decor, cache, and freshness violation
+not ok 5 - visual gate reports every threshold, decor, cache, and freshness violation
+  ---
+  duration_ms: 0.194415
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:77:1'
+  failureType: 'testCodeFailure'
+  error: 'visualGateErrors is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  ...
+# Subtest: visual gate rejects NaN and missing metric input
+not ok 6 - visual gate rejects NaN and missing metric input
+  ---
+  duration_ms: 0.166545
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:113:1'
+  failureType: 'testCodeFailure'
+  error: 'visualGateErrors is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  ...
+# Subtest: unified verdict fails when any required evidence bucket fails
+not ok 7 - unified verdict fails when any required evidence bucket fails
+  ---
+  duration_ms: 0.283552
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:131:1'
+  failureType: 'testCodeFailure'
+  error: 'unifiedVerdict is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  ...
+# Subtest: performance gate enforces FPS, frame time, runtime load, simulation duration, and stage
+not ok 8 - performance gate enforces FPS, frame time, runtime load, simulation duration, and stage
+  ---
+  duration_ms: 0.297201
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:143:1'
+  failureType: 'testCodeFailure'
+  error: 'performanceGateErrors is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 2
+# fail 6
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 115.216813
+
+RED RUN 2
+Scenario: exact repeat to probe deterministic failure names
+Invocation: node --test tests/browser-qa-evidence.test.mjs
+Binary observable: nonzero exit and the same six named failures as RED RUN 1
+Captured artifact: this file
+Actual exit code: 1
+Raw output:
+TAP version 13
+# Subtest: fallback evidence exempts only the intentionally blocked heroes atlas
+ok 1 - fallback evidence exempts only the intentionally blocked heroes atlas
+  ---
+  duration_ms: 3.119671
+  type: 'test'
+  ...
+# Subtest: unified evidence flattener includes every error category
+ok 2 - unified evidence flattener includes every error category
+  ---
+  duration_ms: 0.32467
+  type: 'test'
+  ...
+# Subtest: capture matrix enumerates natural and showcase fixtures across every viewport and device scale factor
+not ok 3 - capture matrix enumerates natural and showcase fixtures across every viewport and device scale factor
+  ---
+  duration_ms: 0.567624
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:50:1'
+  failureType: 'testCodeFailure'
+  error: 'buildCaptureMatrix is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  ...
+# Subtest: effective DPR clamps requested device scale factor three to two
+not ok 4 - effective DPR clamps requested device scale factor three to two
+  ---
+  duration_ms: 0.252782
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:66:1'
+  failureType: 'testCodeFailure'
+  error: 'undefined is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  ...
+# Subtest: visual gate reports every threshold, decor, cache, and freshness violation
+not ok 5 - visual gate reports every threshold, decor, cache, and freshness violation
+  ---
+  duration_ms: 0.204885
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:77:1'
+  failureType: 'testCodeFailure'
+  error: 'visualGateErrors is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  ...
+# Subtest: visual gate rejects NaN and missing metric input
+not ok 6 - visual gate rejects NaN and missing metric input
+  ---
+  duration_ms: 0.168436
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:113:1'
+  failureType: 'testCodeFailure'
+  error: 'visualGateErrors is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  ...
+# Subtest: unified verdict fails when any required evidence bucket fails
+not ok 7 - unified verdict fails when any required evidence bucket fails
+  ---
+  duration_ms: 0.35697
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:131:1'
+  failureType: 'testCodeFailure'
+  error: 'unifiedVerdict is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  ...
+# Subtest: performance gate enforces FPS, frame time, runtime load, simulation duration, and stage
+not ok 8 - performance gate enforces FPS, frame time, runtime load, simulation duration, and stage
+  ---
+  duration_ms: 0.267852
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:143:1'
+  failureType: 'testCodeFailure'
+  error: 'performanceGateErrors is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 2
+# fail 6
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 85.559769
+
+VERBATIM FINAL RED CAPTURE A
+Invocation: node --test tests/browser-qa-evidence.test.mjs
+Actual exit code: 1
+Raw stdout/stderr follows exactly:
+TAP version 13
+# Subtest: fallback evidence exempts only the intentionally blocked heroes atlas
+ok 1 - fallback evidence exempts only the intentionally blocked heroes atlas
+  ---
+  duration_ms: 2.678334
+  type: 'test'
+  ...
+# Subtest: unified evidence flattener includes every error category
+ok 2 - unified evidence flattener includes every error category
+  ---
+  duration_ms: 0.198554
+  type: 'test'
+  ...
+# Subtest: capture matrix enumerates natural and showcase fixtures across every viewport and device scale factor
+not ok 3 - capture matrix enumerates natural and showcase fixtures across every viewport and device scale factor
+  ---
+  duration_ms: 0.341351
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:50:1'
+  failureType: 'testCodeFailure'
+  error: 'buildCaptureMatrix is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/browser-qa-evidence.test.mjs:59:18)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: effective DPR clamps requested device scale factor three to two
+not ok 4 - effective DPR clamps requested device scale factor three to two
+  ---
+  duration_ms: 0.155196
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:66:1'
+  failureType: 'testCodeFailure'
+  error: 'undefined is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    Array.map (<anonymous>)
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/browser-qa-evidence.test.mjs:71:31)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: visual gate reports every threshold, decor, cache, and freshness violation
+not ok 5 - visual gate reports every threshold, decor, cache, and freshness violation
+  ---
+  duration_ms: 0.160745
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:77:1'
+  failureType: 'testCodeFailure'
+  error: 'visualGateErrors is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/browser-qa-evidence.test.mjs:79:24)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: visual gate rejects NaN and missing metric input
+not ok 6 - visual gate rejects NaN and missing metric input
+  ---
+  duration_ms: 0.121836
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:113:1'
+  failureType: 'testCodeFailure'
+  error: 'visualGateErrors is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/browser-qa-evidence.test.mjs:125:18)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: unified verdict fails when any required evidence bucket fails
+not ok 7 - unified verdict fails when any required evidence bucket fails
+  ---
+  duration_ms: 0.249233
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:131:1'
+  failureType: 'testCodeFailure'
+  error: 'unifiedVerdict is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/browser-qa-evidence.test.mjs:137:16)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: performance gate enforces FPS, frame time, runtime load, simulation duration, and stage
+not ok 8 - performance gate enforces FPS, frame time, runtime load, simulation duration, and stage
+  ---
+  duration_ms: 0.229853
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:143:1'
+  failureType: 'testCodeFailure'
+  error: 'performanceGateErrors is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/browser-qa-evidence.test.mjs:163:20)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 2
+# fail 6
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 91.229349
+
+VERBATIM FINAL RED CAPTURE B
+Invocation: node --test tests/browser-qa-evidence.test.mjs
+Actual exit code: 1
+Raw stdout/stderr follows exactly:
+TAP version 13
+# Subtest: fallback evidence exempts only the intentionally blocked heroes atlas
+ok 1 - fallback evidence exempts only the intentionally blocked heroes atlas
+  ---
+  duration_ms: 3.20113
+  type: 'test'
+  ...
+# Subtest: unified evidence flattener includes every error category
+ok 2 - unified evidence flattener includes every error category
+  ---
+  duration_ms: 0.229064
+  type: 'test'
+  ...
+# Subtest: capture matrix enumerates natural and showcase fixtures across every viewport and device scale factor
+not ok 3 - capture matrix enumerates natural and showcase fixtures across every viewport and device scale factor
+  ---
+  duration_ms: 0.520715
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:50:1'
+  failureType: 'testCodeFailure'
+  error: 'buildCaptureMatrix is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/browser-qa-evidence.test.mjs:59:18)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: effective DPR clamps requested device scale factor three to two
+not ok 4 - effective DPR clamps requested device scale factor three to two
+  ---
+  duration_ms: 0.142857
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:66:1'
+  failureType: 'testCodeFailure'
+  error: 'undefined is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    Array.map (<anonymous>)
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/browser-qa-evidence.test.mjs:71:31)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: visual gate reports every threshold, decor, cache, and freshness violation
+not ok 5 - visual gate reports every threshold, decor, cache, and freshness violation
+  ---
+  duration_ms: 0.209654
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:77:1'
+  failureType: 'testCodeFailure'
+  error: 'visualGateErrors is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/browser-qa-evidence.test.mjs:79:24)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: visual gate rejects NaN and missing metric input
+not ok 6 - visual gate rejects NaN and missing metric input
+  ---
+  duration_ms: 0.138236
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:113:1'
+  failureType: 'testCodeFailure'
+  error: 'visualGateErrors is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/browser-qa-evidence.test.mjs:125:18)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: unified verdict fails when any required evidence bucket fails
+not ok 7 - unified verdict fails when any required evidence bucket fails
+  ---
+  duration_ms: 0.317331
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:131:1'
+  failureType: 'testCodeFailure'
+  error: 'unifiedVerdict is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/browser-qa-evidence.test.mjs:137:16)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: performance gate enforces FPS, frame time, runtime load, simulation duration, and stage
+not ok 8 - performance gate enforces FPS, frame time, runtime load, simulation duration, and stage
+  ---
+  duration_ms: 0.199024
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:143:1'
+  failureType: 'testCodeFailure'
+  error: 'performanceGateErrors is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/browser-qa-evidence.test.mjs:163:20)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 2
+# fail 6
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 88.289801
+
+STABLE NAMED FAILURE SET (IDENTICAL IN ALL RED RUNS)
+1. capture matrix enumerates natural and showcase fixtures across every viewport and device scale factor
+2. effective DPR clamps requested device scale factor three to two
+3. visual gate reports every threshold, decor, cache, and freshness violation
+4. visual gate rejects NaN and missing metric input
+5. unified verdict fails when any required evidence bucket fails
+6. performance gate enforces FPS, frame time, runtime load, simulation duration, and stage
+
+STALE-STATE FINGERPRINT
+Invocation: sha256sum .omo/evidence/full-game-hifi/g2/browser-qa.cjs tests/browser-qa-evidence.test.mjs
+Source SHA256: a19e36e534224df307788b1c44ea05fa680ebdf80e9706517bea458b56e6a286  .omo/evidence/full-game-hifi/g2/browser-qa.cjs
+Test SHA256: 789f71f85527670bb603552a615af8fa4bbe2e2eecc76c336cb1990e62358ca2  tests/browser-qa-evidence.test.mjs
+Source stat: size=19783 mtime=1783820963
+Test stat: size=6445 mtime=1783843228
+
+ADVERSARIAL QA
+- dirty_worktree: PASS with concurrent-work note. Immediately after this task edit, `git diff --name-only` returned only `tests/browser-qa-evidence.test.mjs`; scoped status returned ` M tests/browser-qa-evidence.test.mjs`. During final verification, a collaborator's tracked changes appeared in `DESIGN.md`, `tests/art-frame-cache.test.mjs`, and `tests/art-renderer.test.mjs`; they were absent from the earlier snapshot and were not touched here. Final owned-path status is ` M tests/browser-qa-evidence.test.mjs` plus `?? .omo/evidence/full-game-hifi/g2-visual-repair/task-3-fixture-contract.txt`; browser-qa.cjs remains clean. All unrelated tracked/untracked paths were preserved without edit, removal, staging, stash, reset, checkout, or clean.
+- stale_state: PASS. Exact source/test hashes and mtimes are recorded above; test fixture explicitly requires `capture_stale` when stale=true.
+- misleading_success_output: PASS. Actual command exit codes are recorded: baseline=0, RED1=1, RED2=1; TAP text is not treated as authoritative without exit status.
+- flaky_tests: PASS. Two independent post-edit runs produced the identical six-test failure-name set and the same 2-pass/6-fail totals.
+- malformed_input: PASS (contract RED). The named visual malformed-input test supplies NaN edgeDensity and missing grayscaleSd and requires visual_metrics_invalid. The performance test supplies NaN medianFPS and missing p95FrameMs and requires performance_metrics_invalid. Current failure is solely the intentionally absent helper export.
+- prompt_injection: N/A. No untrusted external text or prompt processing is introduced.
+- cancel_resume: N/A. No resumable or long-running workflow is introduced.
+- hung_or_long_commands: N/A. All verification is local Node execution and completed in under one second.
+- repeated_interruptions: N/A. No interruptible stateful operation or external resource is introduced.
+
+POST-WRITE REVIEW
+- Pure nonblank/noncomment LOC: 132 (healthy, <=200).
+- Single responsibility: browser QA helper contracts.
+- Existing fallback URL-classifier and error aggregation tests remain byte-for-byte present and pass in both RED runs.
+- No helper implementation, product behavior, logging, dependency, or runtime resource was added.
+
+CLEANUP
+- No server, browser, process, port, profile, temporary directory, or external resource was created.
+- Cleanup required: none.
+- Git stage/commit: not performed.
+
+RESULT
+Expected state: RED pending Todo 7 browser-qa.cjs helper implementation.
+Verdict: PASS for Todo 3 contract definition; implementation suite intentionally exits nonzero.
+
+FOLLOW-UP NEEDS-FIX REPAIR
+Artifact path: /root/zhaohuan/.omo/evidence/full-game-hifi/g2-visual-repair/task-3-fixture-contract.txt
+
+ADDED CONTRACT COVERAGE
+- Equality-boundary PASS: mobile edgeDensity=0.075; desktop edgeDensity=0.045; desktop grayscaleSd=0.075; illustratedDecorCount=1; legacyPixelDecorCount=0; cacheEntries=256; stale=false all require no visual errors.
+- Visual NaN cases are independent for: width, edgeDensity, grayscaleSd, illustratedDecorCount, legacyPixelDecorCount, cacheEntries, stale.
+- Visual missing-field cases are independent for the same seven required families.
+- Performance NaN cases are independent for: medianFPS, p95FrameMs, state, enemies, simulationSeconds, performanceStage.
+- Performance missing-field cases are independent for the same six required families.
+- Unified verdict has one named case per required bucket; each case proves both explicit false and complete absence return FAIL.
+
+MANUAL QA MATRIX
+Artifact for every row: /root/zhaohuan/.omo/evidence/full-game-hifi/g2-visual-repair/task-3-fixture-contract.txt
+ID | Channel / exact scenario | Binary observable | Current result
+M1 | node --test tests/browser-qa-evidence.test.mjs; legacy URL classifier and error flattener | first two named tests are ok | PASS on both reruns
+M2 | node -e "const api=require('./.omo/evidence/full-game-hifi/g2/browser-qa.cjs'); console.log(JSON.stringify(Object.keys(api).sort()))" | only classifyFallbackEvidence/evidenceErrors; five planned helpers absent | PASS, confirms legitimate RED seam
+M3 | buildCaptureMatrix() | exact ordered natural+showcase x 3 viewports x DPR 1/2/3 = 18 entries | RED until helper export exists
+M4 | [1,2,3].map(clampEffectiveDpr) | exactly [1,2,2] | RED until helper export exists
+M5 | visualGateErrors at 0.0749/0.0449/0.0749 and exact 0.075/0.045/0.075 | below-boundary codes appear; equality fixtures return [] | RED until helper export exists
+M6 | decor/cache/freshness invalid and equality fixtures | missing illustrated decor, legacy decor, cache 257, stale=true fail; 1/0/256/false pass | RED until helper export exists
+M7 | each visual field separately replaced with NaN, then separately deleted | every case includes visual_metrics_invalid | RED until helper export exists
+M8 | each visual/runtime/fallback/determinism/save/pwa/performance bucket separately false, then deleted | every case returns FAIL; complete true fixture returns PASS | RED until helper export exists
+M9 | performance exact boundaries and six isolated violations | exact 55/25/playing/180/14.5/0 returns []; each violation returns its named code | RED until helper export exists
+M10 | each performance field separately replaced with NaN, then separately deleted | every case includes performance_metrics_invalid | RED until helper export exists
+
+OVERFIT AUDIT: ASSERTION TO REAL BEHAVIOR
+- Fallback URL classifier -> only the deliberately blocked heroes atlas is tolerated, so unrelated missing assets still surface to the player/release gate.
+- Error aggregation -> console, exception, network, and HTTP failures all reach the runtime verdict instead of disappearing behind a visually plausible frame.
+- Capture matrix -> exercises natural combat and a representative showcase on phone/tablet/desktop at all requested scales, preventing a one-screenshot-only implementation.
+- Effective DPR -> checks the real backing-resolution safety clamp; it does not assert an internal call sequence.
+- Visual failure and equality boundaries -> encode visible edge detail and grayscale separation exactly at release policy, catching accidental <= comparisons that reject valid images.
+- Decor/cache/freshness gates -> map to visible illustrated landmarks, absence of mixed legacy pixels, bounded memory, and screenshots generated from current source.
+- NaN and missing visual fields -> prevent incomplete or nonnumeric image diagnostics from being interpreted as acceptable visual evidence.
+- Bucket-specific unified verdict -> maps each release concern to a player-facing/runtime guarantee: visual fidelity, error-free runtime, usable fallback, repeatability, save preservation, offline recovery, and peak-load playability.
+- Performance boundary and malformed cases -> map to a live playing state with 180 enemies for at least 14.5 simulated seconds at stage 0, while rejecting incomplete telemetry.
+- Assertions target returned contract values and release observables; none assert helper internals, mock calls, source text, private variables, or implementation order.
+
+FOLLOW-UP RED RUN A (VERBATIM)
+Invocation: node --test tests/browser-qa-evidence.test.mjs
+Actual exit code: 1
+Stable failure set match: true
+Raw stdout/stderr follows exactly:
+TAP version 13
+# Subtest: fallback evidence exempts only the intentionally blocked heroes atlas
+ok 1 - fallback evidence exempts only the intentionally blocked heroes atlas
+  ---
+  duration_ms: 1.72847
+  type: 'test'
+  ...
+# Subtest: unified evidence flattener includes every error category
+ok 2 - unified evidence flattener includes every error category
+  ---
+  duration_ms: 0.207374
+  type: 'test'
+  ...
+# Subtest: capture matrix enumerates natural and showcase fixtures across every viewport and device scale factor
+not ok 3 - capture matrix enumerates natural and showcase fixtures across every viewport and device scale factor
+  ---
+  duration_ms: 0.270012
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:71:1'
+  failureType: 'testCodeFailure'
+  error: 'buildCaptureMatrix is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/browser-qa-evidence.test.mjs:80:18)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: effective DPR clamps requested device scale factor three to two
+not ok 4 - effective DPR clamps requested device scale factor three to two
+  ---
+  duration_ms: 0.155437
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:87:1'
+  failureType: 'testCodeFailure'
+  error: 'undefined is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    Array.map (<anonymous>)
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/browser-qa-evidence.test.mjs:92:31)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: visual gate reports every threshold, decor, cache, and freshness violation
+not ok 5 - visual gate reports every threshold, decor, cache, and freshness violation
+  ---
+  duration_ms: 0.154015
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:98:1'
+  failureType: 'testCodeFailure'
+  error: 'visualGateErrors is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/browser-qa-evidence.test.mjs:100:24)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: visual gate rejects NaN in each required metric family
+not ok 6 - visual gate rejects NaN in each required metric family
+  ---
+  duration_ms: 0.146586
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:146:1'
+  failureType: 'testCodeFailure'
+  error: 'visualGateErrors is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/browser-qa-evidence.test.mjs:149:20)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: visual gate rejects each missing required metric family
+not ok 7 - visual gate rejects each missing required metric family
+  ---
+  duration_ms: 0.122807
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:154:1'
+  failureType: 'testCodeFailure'
+  error: 'visualGateErrors is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/browser-qa-evidence.test.mjs:159:15)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: unified verdict passes only when every required evidence bucket passes
+not ok 8 - unified verdict passes only when every required evidence bucket passes
+  ---
+  duration_ms: 0.087108
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:165:1'
+  failureType: 'testCodeFailure'
+  error: 'unifiedVerdict is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/browser-qa-evidence.test.mjs:167:16)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: unified verdict rejects failed or absent visual bucket
+not ok 9 - unified verdict rejects failed or absent visual bucket
+  ---
+  duration_ms: 0.3552
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:171:3'
+  failureType: 'testCodeFailure'
+  error: 'unifiedVerdict is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/browser-qa-evidence.test.mjs:177:18)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: unified verdict rejects failed or absent runtime bucket
+not ok 10 - unified verdict rejects failed or absent runtime bucket
+  ---
+  duration_ms: 0.3168
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:171:3'
+  failureType: 'testCodeFailure'
+  error: 'unifiedVerdict is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/browser-qa-evidence.test.mjs:177:18)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: unified verdict rejects failed or absent fallback bucket
+not ok 11 - unified verdict rejects failed or absent fallback bucket
+  ---
+  duration_ms: 0.217204
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:171:3'
+  failureType: 'testCodeFailure'
+  error: 'unifiedVerdict is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/browser-qa-evidence.test.mjs:177:18)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: unified verdict rejects failed or absent determinism bucket
+not ok 12 - unified verdict rejects failed or absent determinism bucket
+  ---
+  duration_ms: 0.150065
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:171:3'
+  failureType: 'testCodeFailure'
+  error: 'unifiedVerdict is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/browser-qa-evidence.test.mjs:177:18)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: unified verdict rejects failed or absent save bucket
+not ok 13 - unified verdict rejects failed or absent save bucket
+  ---
+  duration_ms: 0.088019
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:171:3'
+  failureType: 'testCodeFailure'
+  error: 'unifiedVerdict is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/browser-qa-evidence.test.mjs:177:18)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: unified verdict rejects failed or absent pwa bucket
+not ok 14 - unified verdict rejects failed or absent pwa bucket
+  ---
+  duration_ms: 0.079768
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:171:3'
+  failureType: 'testCodeFailure'
+  error: 'unifiedVerdict is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/browser-qa-evidence.test.mjs:177:18)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: unified verdict rejects failed or absent performance bucket
+not ok 15 - unified verdict rejects failed or absent performance bucket
+  ---
+  duration_ms: 0.070168
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:171:3'
+  failureType: 'testCodeFailure'
+  error: 'unifiedVerdict is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/browser-qa-evidence.test.mjs:177:18)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: performance gate enforces FPS, frame time, runtime load, simulation duration, and stage
+not ok 16 - performance gate enforces FPS, frame time, runtime load, simulation duration, and stage
+  ---
+  duration_ms: 0.147275
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:182:1'
+  failureType: 'testCodeFailure'
+  error: 'performanceGateErrors is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/browser-qa-evidence.test.mjs:194:20)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: performance gate rejects NaN in each required metric family
+not ok 17 - performance gate rejects NaN in each required metric family
+  ---
+  duration_ms: 0.132145
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:200:1'
+  failureType: 'testCodeFailure'
+  error: 'performanceGateErrors is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/browser-qa-evidence.test.mjs:203:20)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: performance gate rejects each missing required metric family
+not ok 18 - performance gate rejects each missing required metric family
+  ---
+  duration_ms: 0.129597
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:208:1'
+  failureType: 'testCodeFailure'
+  error: 'performanceGateErrors is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/browser-qa-evidence.test.mjs:213:15)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 2
+# fail 16
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 157.763899
+
+FOLLOW-UP RED RUN B (VERBATIM)
+Invocation: node --test tests/browser-qa-evidence.test.mjs
+Actual exit code: 1
+Stable failure set match: true
+Raw stdout/stderr follows exactly:
+TAP version 13
+# Subtest: fallback evidence exempts only the intentionally blocked heroes atlas
+ok 1 - fallback evidence exempts only the intentionally blocked heroes atlas
+  ---
+  duration_ms: 1.866167
+  type: 'test'
+  ...
+# Subtest: unified evidence flattener includes every error category
+ok 2 - unified evidence flattener includes every error category
+  ---
+  duration_ms: 0.235513
+  type: 'test'
+  ...
+# Subtest: capture matrix enumerates natural and showcase fixtures across every viewport and device scale factor
+not ok 3 - capture matrix enumerates natural and showcase fixtures across every viewport and device scale factor
+  ---
+  duration_ms: 0.35209
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:71:1'
+  failureType: 'testCodeFailure'
+  error: 'buildCaptureMatrix is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/browser-qa-evidence.test.mjs:80:18)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: effective DPR clamps requested device scale factor three to two
+not ok 4 - effective DPR clamps requested device scale factor three to two
+  ---
+  duration_ms: 0.144135
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:87:1'
+  failureType: 'testCodeFailure'
+  error: 'undefined is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    Array.map (<anonymous>)
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/browser-qa-evidence.test.mjs:92:31)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: visual gate reports every threshold, decor, cache, and freshness violation
+not ok 5 - visual gate reports every threshold, decor, cache, and freshness violation
+  ---
+  duration_ms: 0.220355
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:98:1'
+  failureType: 'testCodeFailure'
+  error: 'visualGateErrors is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/browser-qa-evidence.test.mjs:100:24)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: visual gate rejects NaN in each required metric family
+not ok 6 - visual gate rejects NaN in each required metric family
+  ---
+  duration_ms: 0.310772
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:146:1'
+  failureType: 'testCodeFailure'
+  error: 'visualGateErrors is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/browser-qa-evidence.test.mjs:149:20)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: visual gate rejects each missing required metric family
+not ok 7 - visual gate rejects each missing required metric family
+  ---
+  duration_ms: 0.177565
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:154:1'
+  failureType: 'testCodeFailure'
+  error: 'visualGateErrors is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/browser-qa-evidence.test.mjs:159:15)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: unified verdict passes only when every required evidence bucket passes
+not ok 8 - unified verdict passes only when every required evidence bucket passes
+  ---
+  duration_ms: 0.135636
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:165:1'
+  failureType: 'testCodeFailure'
+  error: 'unifiedVerdict is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/browser-qa-evidence.test.mjs:167:16)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: unified verdict rejects failed or absent visual bucket
+not ok 9 - unified verdict rejects failed or absent visual bucket
+  ---
+  duration_ms: 0.450187
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:171:3'
+  failureType: 'testCodeFailure'
+  error: 'unifiedVerdict is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/browser-qa-evidence.test.mjs:177:18)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: unified verdict rejects failed or absent runtime bucket
+not ok 10 - unified verdict rejects failed or absent runtime bucket
+  ---
+  duration_ms: 0.37539
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:171:3'
+  failureType: 'testCodeFailure'
+  error: 'unifiedVerdict is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/browser-qa-evidence.test.mjs:177:18)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: unified verdict rejects failed or absent fallback bucket
+not ok 11 - unified verdict rejects failed or absent fallback bucket
+  ---
+  duration_ms: 0.267943
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:171:3'
+  failureType: 'testCodeFailure'
+  error: 'unifiedVerdict is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/browser-qa-evidence.test.mjs:177:18)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: unified verdict rejects failed or absent determinism bucket
+not ok 12 - unified verdict rejects failed or absent determinism bucket
+  ---
+  duration_ms: 0.151026
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:171:3'
+  failureType: 'testCodeFailure'
+  error: 'unifiedVerdict is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/browser-qa-evidence.test.mjs:177:18)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: unified verdict rejects failed or absent save bucket
+not ok 13 - unified verdict rejects failed or absent save bucket
+  ---
+  duration_ms: 0.121736
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:171:3'
+  failureType: 'testCodeFailure'
+  error: 'unifiedVerdict is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/browser-qa-evidence.test.mjs:177:18)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: unified verdict rejects failed or absent pwa bucket
+not ok 14 - unified verdict rejects failed or absent pwa bucket
+  ---
+  duration_ms: 0.107216
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:171:3'
+  failureType: 'testCodeFailure'
+  error: 'unifiedVerdict is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/browser-qa-evidence.test.mjs:177:18)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: unified verdict rejects failed or absent performance bucket
+not ok 15 - unified verdict rejects failed or absent performance bucket
+  ---
+  duration_ms: 0.094678
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:171:3'
+  failureType: 'testCodeFailure'
+  error: 'unifiedVerdict is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/browser-qa-evidence.test.mjs:177:18)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: performance gate enforces FPS, frame time, runtime load, simulation duration, and stage
+not ok 16 - performance gate enforces FPS, frame time, runtime load, simulation duration, and stage
+  ---
+  duration_ms: 0.196184
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:182:1'
+  failureType: 'testCodeFailure'
+  error: 'performanceGateErrors is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/browser-qa-evidence.test.mjs:194:20)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: performance gate rejects NaN in each required metric family
+not ok 17 - performance gate rejects NaN in each required metric family
+  ---
+  duration_ms: 0.167265
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:200:1'
+  failureType: 'testCodeFailure'
+  error: 'performanceGateErrors is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/browser-qa-evidence.test.mjs:203:20)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: performance gate rejects each missing required metric family
+not ok 18 - performance gate rejects each missing required metric family
+  ---
+  duration_ms: 0.176275
+  type: 'test'
+  location: '/root/zhaohuan/tests/browser-qa-evidence.test.mjs:208:1'
+  failureType: 'testCodeFailure'
+  error: 'performanceGateErrors is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/browser-qa-evidence.test.mjs:213:15)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 2
+# fail 16
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 133.469213
+
+FOLLOW-UP STABLE NAMED FAILURE SET
+1. capture matrix enumerates natural and showcase fixtures across every viewport and device scale factor
+2. effective DPR clamps requested device scale factor three to two
+3. visual gate reports every threshold, decor, cache, and freshness violation
+4. visual gate rejects NaN in each required metric family
+5. visual gate rejects each missing required metric family
+6. unified verdict passes only when every required evidence bucket passes
+7. unified verdict rejects failed or absent visual bucket
+8. unified verdict rejects failed or absent runtime bucket
+9. unified verdict rejects failed or absent fallback bucket
+10. unified verdict rejects failed or absent determinism bucket
+11. unified verdict rejects failed or absent save bucket
+12. unified verdict rejects failed or absent pwa bucket
+13. unified verdict rejects failed or absent performance bucket
+14. performance gate enforces FPS, frame time, runtime load, simulation duration, and stage
+15. performance gate rejects NaN in each required metric family
+16. performance gate rejects each missing required metric family
+
+FOLLOW-UP RESULT
+- Both clean reruns: exit code 1/1; 18 total, 2 legacy PASS, 16 planned-helper RED.
+- Failure-name arrays independently extracted from both verbatim TAP blocks are identical (diff exit code 0).
+- No browser-qa.cjs or product implementation change was made.
+- Final pure nonblank/noncomment test LOC: 167 (healthy, <=200).
+
+FOLLOW-UP AUTHORITATIVE FINGERPRINT
+- browser-qa.cjs SHA256: a19e36e534224df307788b1c44ea05fa680ebdf80e9706517bea458b56e6a286
+- tests/browser-qa-evidence.test.mjs SHA256: a390645cb8aa62f85056e70afad1fd1743acbc728fa0d295f1a82a27b5326861
+- browser-qa.cjs stat: size=19783 mtime=1783820963
+- test stat: size=8489 mtime=1783843685
+- Evidence artifact: /root/zhaohuan/.omo/evidence/full-game-hifi/g2-visual-repair/task-3-fixture-contract.txt
