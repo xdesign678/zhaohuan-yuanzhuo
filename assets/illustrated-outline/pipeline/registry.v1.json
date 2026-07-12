@@ -1,0 +1,10 @@
+{
+  "$schema": "project-registry.v1.schema.json",
+  "version": 1,
+  "requiredShards": [
+    "graveyard"
+  ],
+  "shards": {
+    "graveyard": "project.v1.json"
+  }
+}
