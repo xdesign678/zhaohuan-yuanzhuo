@@ -71,3 +71,12 @@ Paseo 的 `Worktree` 元数据字段为 `null`，但 `Cwd` 指向命名 worktree
 ## 真实墓园 build 会话异常
 
 派发前再次查询模型并创建 `g3-repair-graveyard-build` 命名 worktree。Agent `219db2f4-c657-43aa-b61a-c8ee1973e77d` 与重试 Agent `cc442e35-955c-4980-b029-2aec60dbd9ec` 均显示正确 `gpt-5.6-sol / xhigh / Cwd`，但在任何活动日志或文件修改前进入基础设施 `error`。未进行第三次相同重试；Commander 在共享功能分支按同一文件边界实现并验证真实 build，避免触发三次同阻塞。
+
+## 第二轮独立 Reviewer 启动阻塞
+
+- `53757c78-a42c-47d5-814a-c027258af2fd`：`gpt-5.6-sol / xhigh / /root/zhaohuan`，LastUsage `null`，0 活动日志，启动即 `error`。
+- 软归档本任务 3 个已完成 Worker 与 3 个零活动 error 会话后，重新查询精确模型路由。
+- `cadc22e7-a8ae-4793-bd5c-ee8e2eee4b6a`：相同正确路由，LastUsage `null`，0 活动日志，启动即 `error`。
+- Paseo daemon `0.1.105` reachable，Codex provider 显示 available；错误发生在模型执行前，不是代码审查裁决。
+
+同类零活动启动错误已累计四次，触发 Stop 条件。未伪造 `APPROVE`，未将 G3 标为完成。完整记录见 `REVIEW-ROUND-2-BLOCKED.md`。

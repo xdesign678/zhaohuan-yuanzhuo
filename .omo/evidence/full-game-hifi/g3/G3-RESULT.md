@@ -1,6 +1,6 @@
 # G3 阶段结果
 
-结论：首轮独立 xhigh Reviewer 已 `REJECT`；五类阻断均已实现修复并通过 Commander 门禁，等待全新的独立 xhigh Reviewer 重新裁决。G3 在新 Reviewer 无条件 `APPROVE` 前仍不算完成。
+结论：首轮独立 xhigh Reviewer 已 `REJECT`；五类阻断均已实现修复并通过 Commander 门禁。全新的独立 xhigh Reviewer 连续两次在 0 tokens、0 活动日志时发生 Paseo/Codex 基础设施启动错误；与此前两个真实 build Worker 的同类错误合计四次，触发用户 Stop 条件。G3 在新 Reviewer 无条件 `APPROVE` 前仍不算完成。
 
 首轮已通过的部分：
 
