@@ -1,0 +1,3 @@
+Invocation: node --check scripts/process-graveyard-assets.mjs && node --check scripts/build-graveyard-pack.mjs && node --check js/art-renderer.js && node --check js/game.js
+--- stdout+stderr ---
+--- exit code: 0 ---

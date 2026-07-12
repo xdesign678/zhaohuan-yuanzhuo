@@ -28,6 +28,47 @@ function fixturePack(floorRect = { x: 0, y: 0, width: 512, height: 512 }) {
   };
 }
 
+function animation(entity, action, durations) {
+  return {
+    entity,
+    action,
+    productionReady: true,
+    frames: durations.map((duration, frame) => ({
+      frame,
+      duration,
+      anchor: { x: 0.5, y: 0.9375 },
+      atlas: 'graveyard-test',
+      rect: { x: frame * 16, y: 0, width: 16, height: 16 },
+    })),
+  };
+}
+
+function drawSnapshot(renderer, options) {
+  const snapshot = { draw: null, translate: null, rotations: [], scales: [] };
+  const ctx = {
+    imageSmoothingEnabled: false,
+    globalAlpha: 1,
+    save() {},
+    restore() {},
+    translate(...args) { snapshot.translate = args; },
+    rotate(value) { snapshot.rotations.push(value); },
+    scale(...args) { snapshot.scales.push(args); },
+    drawImage(...args) { snapshot.draw = args; },
+  };
+  assert.equal(renderer.draw({
+    ctx,
+    stage: 'graveyard',
+    x: 10,
+    y: 20,
+    ...options,
+  }), true);
+  return snapshot;
+}
+
+function drawnFrame(snapshot) {
+  return snapshot.draw[1] / 16;
+}
+
 function loadRenderer(search, fetchImpl, options = {}) {
   const requests = [];
   class FakeImage {
@@ -37,7 +78,7 @@ function loadRenderer(search, fetchImpl, options = {}) {
   }
   const context = {
     URLSearchParams,
-    performance: { now: () => 0 },
+    performance: { now: () => options.performanceNow ?? 0 },
     location: { search },
     Image: FakeImage,
     CustomEvent: class CustomEvent { constructor(type, init) { this.type = type; this.detail = init.detail; } },
@@ -55,6 +96,116 @@ function loadRenderer(search, fetchImpl, options = {}) {
   vm.runInNewContext(SOURCE, context);
   return { renderer: context.IllustratedArt, frameCache: context.IllustratedFrameCache, requests };
 }
+
+test('one-shot illustrated actions start at frame zero, honor durations, and clamp at the end', async () => {
+  // Given: every one-shot action has three frames with unequal durations.
+  const actions = ['attack', 'hit', 'death', 'spawn', 'telegraph', 'cast', 'phase'];
+  const pack = fixturePack();
+  pack.animations.push(...actions.map(action => animation('enemy:boss', action, [100, 200, 300])));
+  const { renderer } = loadRenderer('?art=illustrated', (url) => ({
+    ok: true,
+    json: async () => url.endsWith('manifest.v2.json')
+      ? { packs: [{ id: 'graveyard', status: 'ready', src: 'packs/graveyard.v2.json' }] }
+      : pack,
+  }), { performanceNow: 250 });
+  assert.equal(await renderer.start(), true);
+
+  // When/Then: game time advances from each action's own start timestamp.
+  for (const action of actions) {
+    const frameAt = time => drawnFrame(drawSnapshot(renderer, {
+      entity: 'enemy:boss', action, animKey: 'boss-1', actionStart: 10, time,
+    }));
+    assert.deepEqual(
+      [frameAt(10), frameAt(10.099), frameAt(10.101), frameAt(10.299), frameAt(10.301), frameAt(99)],
+      [0, 0, 1, 1, 2, 2],
+      action,
+    );
+  }
+
+  // Then: explicit frame remains the highest-priority compatibility entry point.
+  assert.equal(drawnFrame(drawSnapshot(renderer, {
+    entity: 'enemy:boss', action: 'attack', frame: 1, actionStart: 0, time: 99,
+  })), 1);
+  assert.equal(drawnFrame(drawSnapshot(renderer, {
+    entity: 'enemy:boss', action: 'attack', time: 10,
+  })), 0);
+});
+
+test('looping actions use deterministic animKey phase and fallback idle keeps loop semantics', async () => {
+  // Given: idle and move are four-frame loops, while the requested attack is absent on one entity.
+  const pack = fixturePack();
+  pack.animations.push(
+    animation('enemy:bat', 'idle', [100, 100, 100, 100]),
+    animation('enemy:bat', 'move', [100, 100, 100, 100]),
+  );
+  const { renderer } = loadRenderer('?art=illustrated', (url) => ({
+    ok: true,
+    json: async () => url.endsWith('manifest.v2.json')
+      ? { packs: [{ id: 'graveyard', status: 'ready', src: 'packs/graveyard.v2.json' }] }
+      : pack,
+  }));
+  assert.equal(await renderer.start(), true);
+
+  // When: multiple identities render at the same game time.
+  for (const action of ['idle', 'move']) {
+    const frameFor = animKey => drawnFrame(drawSnapshot(renderer, {
+      entity: 'enemy:bat', action, animKey, time: 12.5,
+    }));
+    const first = frameFor('bat-7');
+    const frames = Array.from({ length: 24 }, (_, index) => frameFor(`bat-${index}`));
+
+    // Then: the same key is deterministic and the crowd is not globally synchronized.
+    assert.equal(frameFor('bat-7'), first, action);
+    assert.ok(new Set(frames).size > 1, action);
+  }
+  const fallbackFrames = Array.from({ length: 24 }, (_, index) => drawnFrame(drawSnapshot(renderer, {
+    entity: 'enemy:bat', action: 'attack', animKey: `fallback-${index}`, actionStart: 12.5, time: 12.5,
+  })));
+  assert.ok(new Set(fallbackFrames).size > 1);
+});
+
+test('single-frame motion covers allies and enemies at reduced enemy amplitude, but multi-frame stays identity', async () => {
+  // Given: single-frame player/summon/enemy sequences and one multi-frame player sequence.
+  const pack = fixturePack();
+  pack.animations.push(
+    animation('summon:skeleton', 'idle', [1000]),
+    animation('enemy:zombie', 'idle', [1000]),
+    animation('player:default', 'move', [100, 100]),
+  );
+  const { renderer } = loadRenderer('?art=illustrated', (url) => ({
+    ok: true,
+    json: async () => url.endsWith('manifest.v2.json')
+      ? { packs: [{ id: 'graveyard', status: 'ready', src: 'packs/graveyard.v2.json' }] }
+      : pack,
+  }), { performanceNow: 1234 });
+  assert.equal(await renderer.start(), true);
+
+  // When: all single-frame roles render with the same stable phase.
+  const render = (entity, action = 'idle') => drawSnapshot(renderer, {
+    entity, action, animKey: 'shared-phase', actionStart: 0, time: 1.234,
+  });
+  const player = render('player:default');
+  const summon = render('summon:skeleton');
+  const enemy = render('enemy:zombie');
+  const multi = render('player:default', 'move');
+  const transform = snapshot => ({
+    bob: snapshot.translate[1] - 20,
+    rotate: snapshot.rotations[0] ?? 0,
+    scaleX: snapshot.scales[0]?.[0] ?? 1,
+    scaleY: snapshot.scales[0]?.[1] ?? 1,
+  });
+  const playerMotion = transform(player);
+  const enemyMotion = transform(enemy);
+
+  // Then: player and summon move; enemies retain exactly 40% deviation; multi-frame motion is disabled.
+  assert.notDeepEqual(playerMotion, { bob: 0, rotate: 0, scaleX: 1, scaleY: 1 });
+  assert.notDeepEqual(transform(summon), { bob: 0, rotate: 0, scaleX: 1, scaleY: 1 });
+  assert.ok(Math.abs(enemyMotion.bob - playerMotion.bob * 0.4) < 1e-9);
+  assert.ok(Math.abs(enemyMotion.rotate - playerMotion.rotate * 0.4) < 1e-9);
+  assert.ok(Math.abs((enemyMotion.scaleX - 1) - (playerMotion.scaleX - 1) * 0.4) < 1e-9);
+  assert.ok(Math.abs((enemyMotion.scaleY - 1) - (playerMotion.scaleY - 1) * 0.4) < 1e-9);
+  assert.deepEqual(transform(multi), { bob: 0, rotate: 0, scaleX: 1, scaleY: 1 });
+});
 
 async function drawFloorScenario({ transformScale, sourceRect, logicalSize, cacheAvailable }) {
   const cacheCanvases = [];

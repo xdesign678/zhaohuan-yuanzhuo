@@ -98,6 +98,17 @@ const G = {
   _deathTip: '',
 };
 
+let artAnimId = 0;
+function illustratedAnimationState(target, action) {
+  if (!target || typeof target !== 'object') return { animKey: null, actionStart: null };
+  if (!target._artAnimKey) target._artAnimKey = 'art-' + (++artAnimId);
+  if (target._actionName !== action) {
+    target._actionName = action;
+    target._actionStart = G.time;
+  }
+  return { animKey: target._artAnimKey, actionStart: target._actionStart };
+}
+
 // 定帧：短暂冻结时间，强化打击感（主循环按此缩放 dt）
 function hitStop(s) { if (s > G.hitstop) G.hitstop = s; }
 
@@ -1842,7 +1853,7 @@ function updateTempSkels(dt) {
 function drawTempSkels() {
   for (const u of G.tempSkels) {
     friendMark(u.x, u.y, 5);
-    drawAlly('skeleton', u.x, u.y, 0.85, u.face < 0, 0.8, 'move');
+    drawAlly('skeleton', u.x, u.y, 0.85, u.face < 0, 0.8, 'move', null, u);
   }
 }
 
@@ -2001,7 +2012,7 @@ class SkeletonSummon extends BaseSummon {
     for (const u of this.units) {
       if (this.chargeT > 0) blob(u.x, u.y + 2, 9, 'rgba(255,60,60,0.25)');
       const action = u.cd > Math.max(0, this.cd() - 0.18) ? 'attack' : 'move';
-      drawAlly(img, u.x, u.y, sc, u.face < 0, u.tmp ? 0.8 : 1, action);
+      drawAlly(img, u.x, u.y, sc, u.face < 0, u.tmp ? 0.8 : 1, action, null, u);
     }
   }
 }
@@ -2098,7 +2109,7 @@ class FireSpriteSummon extends BaseSummon {
     const img = this.isB() ? 'flameember' : (this.isA() ? 'flamedemon' : 'firesprite');
     for (const u of this.units) {
       const action = u.cd > Math.max(0, this.cd() - 0.18) ? 'attack' : 'idle';
-      drawAlly(img, u.x, u.y + Math.sin(G.time * 5 + u.a) * 2, 1, false, 1, action);
+      drawAlly(img, u.x, u.y + Math.sin(G.time * 5 + u.a) * 2, 1, false, 1, action, null, u);
     }
   }
 }
@@ -2198,7 +2209,7 @@ class HawkSummon extends BaseSummon {
     }
   }
   draw() {
-    drawAlly(this.isB() ? 'stormjudge' : (this.isA() ? 'stormlord' : 'hawk'), this.x, this.y + Math.sin(G.time * 6) * 2, 1, this.face < 0);
+    drawAlly(this.isB() ? 'stormjudge' : (this.isA() ? 'stormlord' : 'hawk'), this.x, this.y + Math.sin(G.time * 6) * 2, 1, this.face < 0, 1, 'idle', null, this);
   }
 }
 
@@ -2273,7 +2284,7 @@ class TurtleSummon extends BaseSummon {
     ctx.strokeStyle = 'rgba(140,210,255,0.35)';
     ctx.lineWidth = 1;
     ctx.beginPath(); ctx.arc(this.x, this.y, r, 0, Math.PI * 2); ctx.stroke();
-    drawAlly(this.isB() ? 'iceguardian' : (this.isA() ? 'glacier' : 'turtle'), this.x, this.y, 1, false);
+    drawAlly(this.isB() ? 'iceguardian' : (this.isA() ? 'glacier' : 'turtle'), this.x, this.y, 1, false, 1, 'idle', null, this);
   }
 }
 
@@ -2370,7 +2381,7 @@ class WolfSummon extends BaseSummon {
       if (u.state === 'dash') blob(u.x, u.y + 3, 8, 'rgba(150,80,255,0.25)');
       if (this.frenzyT > 0) blob(u.x, u.y + 2, 7, 'rgba(255,60,60,0.18)');
       const action = u.state === 'dash' ? 'attack' : (u.state === 'rest' ? 'hit' : 'move');
-      drawAlly(img, u.x, u.y, sc, u.face < 0, 1, action);
+      drawAlly(img, u.x, u.y, sc, u.face < 0, 1, action, null, u);
     }
   }
 }
@@ -2527,7 +2538,7 @@ class ButterflySummon extends BaseSummon {
       ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + ca * 280, p.y + sa * 280); ctx.stroke();
       ctx.restore();
     }
-    drawAlly(this.isB() ? 'lightjudge' : (this.isA() ? 'angel' : 'butterfly'), this.px, this.py + Math.sin(G.time * 7) * 1.5, 1, false);
+    drawAlly(this.isB() ? 'lightjudge' : (this.isA() ? 'angel' : 'butterfly'), this.px, this.py + Math.sin(G.time * 7) * 1.5, 1, false, 1, 'idle', null, this);
   }
 }
 
@@ -2738,7 +2749,7 @@ class GolemSummon extends BaseSummon {
   }
   draw() {
     const sc = (this.squash > 0 ? 1.12 : 1) * (this.isB() ? BALANCE.evoB.golem.sizeMul : 1);
-    drawAlly(this.isB() ? 'rockfortress' : (this.isA() ? 'golem2' : 'golem'), this.x, this.y, sc, false);
+    drawAlly(this.isB() ? 'rockfortress' : (this.isA() ? 'golem2' : 'golem'), this.x, this.y, sc, false, 1, 'idle', null, this);
   }
 }
 
@@ -2815,7 +2826,7 @@ class FrogSummon extends BaseSummon {
   }
   draw() {
     const hop = Math.abs(Math.sin(this.hopT)) * 4;
-    drawAlly(this.isB() ? 'toadvenom' : (this.isA() ? 'toadking' : 'frog'), this.x, this.y - hop, 1, this.face < 0);
+    drawAlly(this.isB() ? 'toadvenom' : (this.isA() ? 'toadking' : 'frog'), this.x, this.y - hop, 1, this.face < 0, 1, 'idle', null, this);
   }
 }
 
@@ -2932,7 +2943,7 @@ class ReaperSummon extends BaseSummon {
     }
   }
   draw() {
-    drawAlly(this.isB() ? 'reapermark' : (this.isA() ? 'reaper2' : 'reaper'), this.x, this.y + Math.sin(G.time * 3) * 2, 1, this.face < 0);
+    drawAlly(this.isB() ? 'reapermark' : (this.isA() ? 'reaper2' : 'reaper'), this.x, this.y + Math.sin(G.time * 3) * 2, 1, this.face < 0, 1, 'idle', null, this);
   }
 }
 
@@ -3022,7 +3033,7 @@ class QueenBeeSummon extends BaseSummon {
         ctx.restore();
       }
     }
-    drawAlly(this.isB() ? 'beeassassin' : (this.isA() ? 'hivelord' : 'queenbee'), this.x, this.y + Math.sin(G.time * 8) * 1.5, 1, false);
+    drawAlly(this.isB() ? 'beeassassin' : (this.isA() ? 'hivelord' : 'queenbee'), this.x, this.y + Math.sin(G.time * 8) * 1.5, 1, false, 1, 'idle', null, this);
   }
 }
 
@@ -3125,7 +3136,7 @@ class FlameGuardSummon extends BaseSummon {
       ctx.strokeStyle = 'rgba(255,140,40,0.3)'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.arc(this.x, this.y, eb.wallR, 0, Math.PI * 2); ctx.stroke();
     }
-    drawAlly(this.isB() ? 'flamejudge' : (this.isA() ? 'lavawall' : 'flameguard'), this.x, this.y, 1, this.face < 0);
+    drawAlly(this.isB() ? 'flamejudge' : (this.isA() ? 'lavawall' : 'flameguard'), this.x, this.y, 1, this.face < 0, 1, 'idle', null, this);
   }
 }
 
@@ -3200,7 +3211,7 @@ class PyromancerSummon extends BaseSummon {
         ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 4 + (1 - k) * 6, 0, Math.PI * 2); ctx.stroke();
       }
     });
-    drawAlly(this.isB() ? 'ashlord' : (this.isA() ? 'pyromaster' : 'pyromancer'), this.x, this.y + Math.sin(G.time * 4) * 2, 1, this.face < 0);
+    drawAlly(this.isB() ? 'ashlord' : (this.isA() ? 'pyromaster' : 'pyromancer'), this.x, this.y + Math.sin(G.time * 4) * 2, 1, this.face < 0, 1, 'idle', null, this);
   }
 }
 
@@ -3279,7 +3290,7 @@ class StormSeerSummon extends BaseSummon {
       }
       ctx.restore();
     }
-    drawAlly(this.isB() ? 'doomprophecy' : (this.isA() ? 'stormweaver' : 'stormseer'), this.x, this.y + Math.sin(G.time * 3) * 2, 1, this.face < 0);
+    drawAlly(this.isB() ? 'doomprophecy' : (this.isA() ? 'stormweaver' : 'stormseer'), this.x, this.y + Math.sin(G.time * 3) * 2, 1, this.face < 0, 1, 'idle', null, this);
   }
 }
 
@@ -3323,7 +3334,7 @@ class FrostArcherSummon extends BaseSummon {
     }
   }
   draw() {
-    drawAlly(this.isB() ? 'wintergod' : (this.isA() ? 'polarhunter' : 'frostarcher'), this.x, this.y + Math.sin(G.time * 6) * 1.5, 1, this.face < 0);
+    drawAlly(this.isB() ? 'wintergod' : (this.isA() ? 'polarhunter' : 'frostarcher'), this.x, this.y + Math.sin(G.time * 6) * 1.5, 1, this.face < 0, 1, 'idle', null, this);
   }
 }
 
@@ -3408,7 +3419,7 @@ class TemplarSummon extends BaseSummon {
       const jr = this.isB() ? BALANCE.evoB.templar.judgeR : 50;
       blob(this.x, this.y, jr, 'rgba(255,246,200,0.08)');
     }
-    drawAlly(this.isB() ? 'judgeknight' : (this.isA() ? 'holyfortress' : 'templar'), this.x, this.y, 1, this.face < 0);
+    drawAlly(this.isB() ? 'judgeknight' : (this.isA() ? 'holyfortress' : 'templar'), this.x, this.y, 1, this.face < 0, 1, 'idle', null, this);
   }
 }
 
@@ -3473,7 +3484,7 @@ class PlagueWitchSummon extends BaseSummon {
         ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 3, 0, Math.PI * 2); ctx.stroke();
       }
     });
-    drawAlly(this.isB() ? 'rotqueen' : (this.isA() ? 'plaguemother' : 'plaguewitch'), this.x, this.y + Math.sin(G.time * 3) * 2, 1, this.face < 0);
+    drawAlly(this.isB() ? 'rotqueen' : (this.isA() ? 'plaguemother' : 'plaguewitch'), this.x, this.y + Math.sin(G.time * 3) * 2, 1, this.face < 0, 1, 'idle', null, this);
   }
 }
 
@@ -3539,7 +3550,7 @@ class BoneArcherSummon extends BaseSummon {
     }
   }
   draw() {
-    drawAlly(this.isB() ? 'undeadhunter' : (this.isA() ? 'bonesniper' : 'bonearcher'), this.x, this.y + Math.sin(G.time * 5) * 1.5, 1, this.face < 0);
+    drawAlly(this.isB() ? 'undeadhunter' : (this.isA() ? 'bonesniper' : 'bonearcher'), this.x, this.y + Math.sin(G.time * 5) * 1.5, 1, this.face < 0, 1, 'idle', null, this);
   }
 }
 
@@ -3632,7 +3643,7 @@ class LightPriestSummon extends BaseSummon {
       ctx.strokeStyle = `rgba(255,230,128,${blink})`; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.arc(m.x, m.y, m.r * 0.4, 0, Math.PI * 2); ctx.stroke();
     }
-    drawAlly(this.isB() ? 'pathjudge' : (this.isA() ? 'lightoracle' : 'lightpriest'), this.x, this.y + Math.sin(G.time * 4) * 2, 1, this.face < 0);
+    drawAlly(this.isB() ? 'pathjudge' : (this.isA() ? 'lightoracle' : 'lightpriest'), this.x, this.y + Math.sin(G.time * 4) * 2, 1, this.face < 0, 1, 'idle', null, this);
   }
 }
 
@@ -3718,7 +3729,7 @@ class IceGolemSummon extends BaseSummon {
       ctx.strokeStyle = 'rgba(200,240,255,0.8)'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(this.x, this.y); ctx.lineTo(c.tgt.x, c.tgt.y); ctx.stroke();
     }
-    drawAlly(this.isB() ? 'iceexecutioner' : (this.isA() ? 'glacierpull' : 'icegolem'), this.x, this.y, 1.2, false);
+    drawAlly(this.isB() ? 'iceexecutioner' : (this.isA() ? 'glacierpull' : 'icegolem'), this.x, this.y, 1.2, false, 1, 'idle', null, this);
   }
 }
 
@@ -3784,7 +3795,7 @@ class WindSongSummon extends BaseSummon {
       ctx.strokeStyle = 'rgba(180,220,255,0.2)';
       ctx.beginPath(); ctx.arc(this.x, this.y, eb.stormR, 0, Math.PI * 2); ctx.stroke();
     }
-    drawAlly(this.isB() ? 'stormsinger' : (this.isA() ? 'windmaiden' : 'windsong'), this.x, this.y + Math.sin(G.time * 6) * 3, 1, false);
+    drawAlly(this.isB() ? 'stormsinger' : (this.isA() ? 'windmaiden' : 'windsong'), this.x, this.y + Math.sin(G.time * 6) * 3, 1, false, 1, 'idle', null, this);
   }
 }
 
@@ -3847,7 +3858,7 @@ class CorruptBeastSummon extends BaseSummon {
     }
   }
   draw() {
-    drawAlly(this.isB() ? 'plaguecolossus' : (this.isA() ? 'corrupttyrant' : 'corruptbeast'), this.x, this.y, this.sizeMul, this.face < 0);
+    drawAlly(this.isB() ? 'plaguecolossus' : (this.isA() ? 'corrupttyrant' : 'corruptbeast'), this.x, this.y, this.sizeMul, this.face < 0, 1, 'idle', null, this);
   }
 }
 
@@ -3937,7 +3948,7 @@ class DeathClericSummon extends BaseSummon {
       ctx.beginPath(); ctx.moveTo(this.x, this.y); ctx.lineTo(G.player.x, G.player.y); ctx.stroke();
       ctx.restore();
     }
-    drawAlly(this.isB() ? 'deathhighpriest' : (this.isA() ? 'bonepriest' : 'deathcleric'), this.x, this.y + Math.sin(G.time * 3) * 2, 1, false);
+    drawAlly(this.isB() ? 'deathhighpriest' : (this.isA() ? 'bonepriest' : 'deathcleric'), this.x, this.y + Math.sin(G.time * 3) * 2, 1, false, 1, 'idle', null, this);
   }
 }
 
@@ -3980,7 +3991,7 @@ class EmberBoundSummon extends BaseSummon {
     blob(this.x, this.y, r, 'rgba(255,140,40,0.08)');
     ctx.strokeStyle = 'rgba(255,140,60,0.25)'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.arc(this.x, this.y, r, 0, Math.PI * 2); ctx.stroke();
-    drawAlly(this.isB() ? 'embervessel' : (this.isA() ? 'flamewarden' : 'emberbound'), this.x, this.y + Math.sin(G.time * 5) * 2, 1, false);
+    drawAlly(this.isB() ? 'embervessel' : (this.isA() ? 'flamewarden' : 'emberbound'), this.x, this.y + Math.sin(G.time * 5) * 2, 1, false, 1, 'idle', null, this);
   }
 }
 
@@ -4645,6 +4656,7 @@ function banner(txt, small) {
 
 // ===================== 开局 / 重置 =====================
 function startRun(starterKey, stageKey = 'graveyard', endless = false, spellKey = DEFAULT_SPELL) {
+  artAnimId = 0;
   G.bench = null; // bench 模式在 startRun 之后才设置 G.bench，此处兜底清理上次残留
   G.stageKey = STAGE_DEFS[stageKey] ? stageKey : 'graveyard';
   G.endless = !!endless;
@@ -7056,11 +7068,12 @@ function drawSpriteCache(cached, x, y, flip, alpha, sy = 1) {
   if (alpha < 1) ctx.globalAlpha = 1;
 }
 
-function drawSprite(name, x, y, scale = 1, flip = false, alpha = 1, white = false, sy = 1, artEntity = null, artAction = null, artFrame = null) {
+function drawSprite(name, x, y, scale = 1, flip = false, alpha = 1, white = false, sy = 1, artEntity = null, artAction = null, artFrame = null, artTarget = null) {
   if (typeof IllustratedArt !== 'undefined') {
     const entity = artEntity || IllustratedArt.entityForSprite(name);
     const action = artAction || (white ? 'hit' : 'idle');
-    if (entity && IllustratedArt.draw({ ctx, entity, action, frame: artFrame, stage: G.stageKey, x, y, scale, flip, alpha, sy })) return;
+    const animation = illustratedAnimationState(artTarget, action);
+    if (entity && IllustratedArt.draw({ ctx, entity, action, frame: artFrame, animKey: animation.animKey, actionStart: animation.actionStart, time: G.time, stage: G.stageKey, x, y, scale, flip, alpha, sy })) return;
   }
   const cached = buildSpriteSizeCache(name, scale, white ? 'white' : 'normal');
   if (!cached) return;
@@ -7091,11 +7104,12 @@ function illustratedSummonEntity(name) {
   const key = illustratedSummonAliases.get(name);
   return key ? `summon:${key}` : null;
 }
-function drawAlly(name, x, y, scale = 1, flip = false, alpha = 1, action = 'idle', artFrame = null) {
+function drawAlly(name, x, y, scale = 1, flip = false, alpha = 1, action = 'idle', artFrame = null, artTarget = null) {
   scale *= (G._curSoloMul || 1); // P2.8 独宠体型放大
   if (typeof IllustratedArt !== 'undefined') {
     const entity = illustratedSummonEntity(name) || IllustratedArt.entityForSprite(name);
-    if (entity && IllustratedArt.draw({ ctx, entity, action, frame: artFrame, stage: G.stageKey, x, y, scale, flip, alpha, sy: 1 })) {
+    const animation = illustratedAnimationState(artTarget, action);
+    if (entity && IllustratedArt.draw({ ctx, entity, action, frame: artFrame, animKey: animation.animKey, actionStart: animation.actionStart, time: G.time, stage: G.stageKey, x, y, scale, flip, alpha, sy: 1 })) {
       drawRainbowAllyMark(x, y, 17 * scale);
       return;
     }
@@ -7545,22 +7559,22 @@ function render(alpha = 1) {
 }
 
 function enemyIllustratedPose(e, player) {
-  if (e.jit > 0.05) return ['hit', 0];
-  if (e.boss && e.phaseInvuln > 0) return ['phase', ((G.time * 4) | 0) % 2];
+  if (e.jit > 0.05) return 'hit';
+  if (e.boss && e.phaseInvuln > 0) return 'phase';
   if (e.boss && e.warns) {
     const warning = e.warns.find(w => !w.fired);
-    if (warning) return ['telegraph', warning.t <= warning.ttl * 0.5 ? 1 : 0];
+    if (warning) return 'telegraph';
   }
   if (e.boss && e.skCd && Number.isFinite(e.skCd.summon)) {
-    if (e.skCd.summon > 0 && e.skCd.summon <= 0.18) return ['cast', 0];
-    if (e.skCd.summon > BOSS_SKILLS.summon.cd - 0.18) return ['cast', 1];
+    if (e.skCd.summon > 0 && e.skCd.summon <= 0.18) return 'cast';
+    if (e.skCd.summon > BOSS_SKILLS.summon.cd - 0.18) return 'cast';
   }
-  if (e.boss && e.charging > 0) return ['attack', 1];
-  if (e.def.bomber && e.fuse > 0) return ['attack', 0];
-  if (e.def.ranged && e.shootCd > 2.6) return ['attack', 0];
+  if (e.boss && e.charging > 0) return 'attack';
+  if (e.def.bomber && e.fuse > 0) return 'attack';
+  if (e.def.ranged && e.shootCd > 2.6) return 'attack';
   const contact = e.r + 9;
-  if (!e.flee && dist2(e.x, e.y, player.x, player.y) < contact * contact) return ['attack', 0];
-  return ['move', 0];
+  if (!e.flee && dist2(e.x, e.y, player.x, player.y) < contact * contact) return 'attack';
+  return 'move';
 }
 
 function renderFrame(alpha = 1) {
@@ -7692,7 +7706,7 @@ function renderFrame(alpha = 1) {
     glow(ts.x, ts.y, 20 + Math.sin(G.time * 2) * 3, '180,160,255', 0.4);
     ctx.save();
     ctx.globalAlpha = 0.55 + Math.sin(G.time * 3) * 0.15;
-    drawAlly(ts.key, ts.x, ts.y + tbob, 1, false);
+    drawAlly(ts.key, ts.x, ts.y + tbob, 1, false, 1, 'idle', null, ts);
     ctx.restore();
     ctx.font = 'bold 7px monospace';
     ctx.textAlign = 'center';
@@ -7793,11 +7807,11 @@ function renderFrame(alpha = 1) {
     const esy = e.jit > 0.05 ? 0.86
       : (e.boss || e.mini) ? 1 + Math.sin(G.time * 2.2 + e.bob) * 0.035
       : 1 + Math.sin(e.bob * 2) * 0.05;
-    const [artAction, artFrame] = enemyIllustratedPose(e, p);
+    const artAction = enemyIllustratedPose(e, p);
     const illustratedEnemyEntity = typeof IllustratedArt !== 'undefined'
       ? (IllustratedArt.entityForSprite(e.def.sprite) || ('enemy:' + e.type))
       : ('enemy:' + e.type);
-    drawSprite(e.def.sprite, e.x + jx, e.y + Math.sin(e.bob) * 1.2, sc, e.face < 0, al, e.jit > 0.05, esy, illustratedEnemyEntity, artAction, artFrame);
+    drawSprite(e.def.sprite, e.x + jx, e.y + Math.sin(e.bob) * 1.2, sc, e.face < 0, al, e.jit > 0.05, esy, illustratedEnemyEntity, artAction, null, e);
     const illustratedTop = typeof IllustratedArt !== 'undefined'
       ? IllustratedArt.topOffset(illustratedEnemyEntity, sc, G.stageKey)
       : 0;
@@ -7919,7 +7933,7 @@ function renderFrame(alpha = 1) {
     // 移动时步伐弹跳，静止时轻微呼吸
     const psy = p.moving ? 1 + Math.sin(G.time * 12) * 0.06 : 1 + Math.sin(G.time * 2) * 0.02;
     const playerAction = p.iframes > 0 ? 'hit' : (p.moving ? 'move' : 'idle');
-    drawSprite('player', p.x, p.y + (p.moving ? Math.sin(G.time * 12) * 1 : 0), 1, p.face < 0, 1, false, psy, 'player:default', playerAction, 0);
+    drawSprite('player', p.x, p.y + (p.moving ? Math.sin(G.time * 12) * 1 : 0), 1, p.face < 0, 1, false, psy, 'player:default', playerAction, null, p);
   }
   // 玩家血条
   const playerTop = typeof IllustratedArt !== 'undefined'

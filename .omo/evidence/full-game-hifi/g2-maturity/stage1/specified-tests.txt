@@ -1,0 +1,181 @@
+Invocation: node --test tests/art-frame-cache.test.mjs tests/art-renderer.test.mjs tests/illustrated-manifest.test.mjs
+--- stdout+stderr ---
+TAP version 13
+# Subtest: illustrated frame cache downsizes each atlas rect only once
+ok 1 - illustrated frame cache downsizes each atlas rect only once
+  ---
+  duration_ms: 2.82512
+  type: 'test'
+  ...
+# Subtest: illustrated frame cache keys width and height independently
+ok 2 - illustrated frame cache keys width and height independently
+  ---
+  duration_ms: 2.705542
+  type: 'test'
+  ...
+# Subtest: illustrated frame cache rounds dimensions upward to reusable 8px buckets
+ok 3 - illustrated frame cache rounds dimensions upward to reusable 8px buckets
+  ---
+  duration_ms: 1.109859
+  type: 'test'
+  ...
+# Subtest: illustrated frame cache caps each target dimension at its source rect
+ok 4 - illustrated frame cache caps each target dimension at its source rect
+  ---
+  duration_ms: 0.998601
+  type: 'test'
+  ...
+# Subtest: illustrated frame cache refreshes hit recency before LRU eviction
+ok 5 - illustrated frame cache refreshes hit recency before LRU eviction
+  ---
+  duration_ms: 2.278496
+  type: 'test'
+  ...
+# Subtest: illustrated frame cache clear resets entries and diagnostics
+ok 6 - illustrated frame cache clear resets entries and diagnostics
+  ---
+  duration_ms: 1.861067
+  type: 'test'
+  ...
+# Subtest: illustrated frame cache stats is a detached read-only snapshot
+ok 7 - illustrated frame cache stats is a detached read-only snapshot
+  ---
+  duration_ms: 2.757162
+  type: 'test'
+  ...
+# Subtest: one-shot illustrated actions start at frame zero, honor durations, and clamp at the end
+ok 8 - one-shot illustrated actions start at frame zero, honor durations, and clamp at the end
+  ---
+  duration_ms: 8.678591
+  type: 'test'
+  ...
+# Subtest: looping actions use deterministic animKey phase and fallback idle keeps loop semantics
+ok 9 - looping actions use deterministic animKey phase and fallback idle keeps loop semantics
+  ---
+  duration_ms: 2.835279
+  type: 'test'
+  ...
+# Subtest: single-frame motion covers allies and enemies at reduced enemy amplitude, but multi-frame stays identity
+ok 10 - single-frame motion covers allies and enemies at reduced enemy amplitude, but multi-frame stays identity
+  ---
+  duration_ms: 2.371242
+  type: 'test'
+  ...
+# Subtest: pixel mode performs no illustrated asset requests
+ok 11 - pixel mode performs no illustrated asset requests
+  ---
+  duration_ms: 1.080598
+  type: 'test'
+  ...
+# Subtest: illustrated mode loads a ready pack and draws a production frame
+ok 12 - illustrated mode loads a ready pack and draws a production frame
+  ---
+  duration_ms: 1.641103
+  type: 'test'
+  ...
+# Subtest: manifest failure leaves the renderer in safe pixel fallback state
+ok 13 - manifest failure leaves the renderer in safe pixel fallback state
+  ---
+  duration_ms: 1.132567
+  type: 'test'
+  ...
+# Subtest: illustrated renderer requests the final physical footprint from getTransform
+ok 14 - illustrated renderer requests the final physical footprint from getTransform
+  ---
+  duration_ms: 1.539645
+  type: 'test'
+  ...
+# Subtest: illustrated renderer bypasses raster cache when OffscreenCanvas is unavailable
+ok 15 - illustrated renderer bypasses raster cache when OffscreenCanvas is unavailable
+  ---
+  duration_ms: 2.085209
+  type: 'test'
+  ...
+# Subtest: illustrated floor cache uses physical pixels but preserves logical destination size
+ok 16 - illustrated floor cache uses physical pixels but preserves logical destination size
+  ---
+  duration_ms: 2.366123
+  type: 'test'
+  ...
+# Subtest: illustrated floor atlas fallback preserves logical destination size
+ok 17 - illustrated floor atlas fallback preserves logical destination size
+  ---
+  duration_ms: 1.737551
+  type: 'test'
+  ...
+# Subtest: illustrated renderer publishes DOM loading before ready and failed after error
+ok 18 - illustrated renderer publishes DOM loading before ready and failed after error
+  ---
+  duration_ms: 3.057612
+  type: 'test'
+  ...
+# Subtest: illustrated renderer safely draws the atlas when getTransform is missing or throws
+ok 19 - illustrated renderer safely draws the atlas when getTransform is missing or throws
+  ---
+  duration_ms: 2.946905
+  type: 'test'
+  ...
+# Subtest: Manifest v2 schema declares every required visual-contract field
+ok 20 - Manifest v2 schema declares every required visual-contract field
+  ---
+  duration_ms: 2.46393
+  type: 'test'
+  ...
+# Subtest: in-production index, reference pack, and graveyard pack pass deterministic validation
+ok 21 - in-production index, reference pack, and graveyard pack pass deterministic validation
+  ---
+  duration_ms: 42.29527
+  type: 'test'
+  ...
+# Subtest: Manifest v2 rejects every missing required field
+ok 22 - Manifest v2 rejects every missing required field
+  ---
+  duration_ms: 147.61987
+  type: 'test'
+  ...
+# Subtest: Manifest v2 rejects duplicate sequence keys and discontinuous frames
+ok 23 - Manifest v2 rejects duplicate sequence keys and discontinuous frames
+  ---
+  duration_ms: 15.095548
+  type: 'test'
+  ...
+# Subtest: Manifest v2 rejects unknown atlases, atlas overflow, and bad event frames
+ok 24 - Manifest v2 rejects unknown atlases, atlas overflow, and bad event frames
+  ---
+  duration_ms: 40.052396
+  type: 'test'
+  ...
+# Subtest: Manifest v2 rejects fallback chains without a valid pixel or canvas endpoint
+ok 25 - Manifest v2 rejects fallback chains without a valid pixel or canvas endpoint
+  ---
+  duration_ms: 29.405768
+  type: 'test'
+  ...
+# Subtest: catalog remains synchronized with formal runtime entity keys
+ok 26 - catalog remains synchronized with formal runtime entity keys
+  ---
+  duration_ms: 6.691169
+  type: 'test'
+  ...
+# Subtest: reference pack stays non-production while only graveyard is marked ready
+ok 27 - reference pack stays non-production while only graveyard is marked ready
+  ---
+  duration_ms: 0.732169
+  type: 'test'
+  ...
+# Subtest: graveyard production pack contains 127 sequences and full summon coverage with safe fallbacks
+ok 28 - graveyard production pack contains 127 sequences and full summon coverage with safe fallbacks
+  ---
+  duration_ms: 2.103249
+  type: 'test'
+  ...
+1..28
+# tests 28
+# suites 0
+# pass 28
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 637.517855
+--- exit code: 0 ---

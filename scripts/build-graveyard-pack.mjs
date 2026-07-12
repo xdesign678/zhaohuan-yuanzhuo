@@ -7,7 +7,6 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_ASSET_ROOT = path.join(ROOT, 'assets/illustrated-outline');
-const SOURCE_MANIFEST = path.join(DEFAULT_ASSET_ROOT, 'source-sheets/graveyard/source-manifest.json');
 const REFERENCE_PACK = path.join(DEFAULT_ASSET_ROOT, 'packs/reference-prototype.v2.json');
 const BUILD_ENV = Object.freeze({
   ...process.env,
@@ -57,6 +56,7 @@ function relativeAssetPath(assetRoot, file) {
 
 function fallbackEndpoint(entity) {
   const [namespace, key] = entity.split(':', 2);
+  if (namespace === 'fx') return { renderer: 'canvas', key: entity };
   if (entity === 'pickup:union_token') return { renderer: 'canvas', key: 'pickup:union_token' };
   if (entity === 'pickup:soulmark') return { renderer: 'pixel', key: 'icon_banner' };
   if (entity === 'pickup:magnet') return { renderer: 'pixel', key: 'icon_magnet' };
@@ -94,20 +94,20 @@ function eventFrame(action, frameCount) {
   return {};
 }
 
-function buildAtlases(report, sourceManifest, options, tempRoot) {
+function buildAtlases(report, options, tempRoot) {
   const atlasRoot = path.join(options.runtimeRoot, 'atlases');
   fs.mkdirSync(atlasRoot, { recursive: true });
-  const sourceById = new Map(sourceManifest.sheets.map((sheet) => [sheet.id, sheet]));
   const atlases = {};
 
   for (const sheet of report.sheets) {
-    const source = sourceById.get(sheet.id);
-    if (!source) fail(`Missing source manifest entry for ${sheet.id}`);
-    const [columns, rows] = source.grid;
+    const [columns, rows] = sheet.grid ?? [];
+    if (!Number.isInteger(columns) || !Number.isInteger(rows)) fail(`Missing report grid for ${sheet.id}`);
     const atlasId = `graveyard-${sheet.id}`;
     const png = path.join(tempRoot, `${sheet.id}.png`);
     const webp = path.join(atlasRoot, `${sheet.id}.webp`);
-    const frames = sheet.cells.map((cell) => path.join(options.runtimeRoot, cell.file));
+    const frames = [...sheet.cells]
+      .sort((left, right) => left.row - right.row || left.column - right.column)
+      .map((cell) => path.join(options.runtimeRoot, cell.file));
     run('montage', [...frames, '-tile', `${columns}x${rows}`, '-geometry', '256x256+0+0',
       '-background', 'none', png]);
     run('convert', [png, '-define', 'webp:lossless=true', webp]);
@@ -199,10 +199,9 @@ const options = parseArgs(process.argv.slice(2));
 const reportPath = path.join(options.runtimeRoot, 'pipeline-report.json');
 if (!fs.existsSync(reportPath)) fail(`Missing pipeline report: ${reportPath}`);
 const report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
-const sourceManifest = JSON.parse(fs.readFileSync(SOURCE_MANIFEST, 'utf8'));
 const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'graveyard-atlases-'));
 try {
-  const atlases = buildAtlases(report, sourceManifest, options, tempRoot);
+  const atlases = buildAtlases(report, options, tempRoot);
   const animations = addEnvironment(atlases, buildAnimations(report));
   const revision = sha256(JSON.stringify({ atlases, animations }));
   const pack = {

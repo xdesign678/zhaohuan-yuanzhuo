@@ -1,0 +1,104 @@
+Invocation: node --test tests/graveyard-asset-pipeline.test.mjs tests/graveyard-animation-runtime.test.mjs
+--- stdout+stderr ---
+TAP version 13
+# Subtest: game presentation state is stable until action changes and its id sequence resets per run
+ok 1 - game presentation state is stable until action changes and its id sequence resets per run
+  ---
+  duration_ms: 3.182979
+  type: 'test'
+  ...
+# Subtest: startRun resets the presentation id counter without persisting animation fields
+ok 2 - startRun resets the presentation id counter without persisting animation fields
+  ---
+  duration_ms: 0.524715
+  type: 'test'
+  ...
+# Subtest: explicit layout drives 2x2 processing, multi-frame atlas rects, and fx canvas fallback
+ok 3 - explicit layout drives 2x2 processing, multi-frame atlas rects, and fx canvas fallback
+  ---
+  duration_ms: 10715.340399
+  type: 'test'
+  ...
+# Subtest: explicit layout rejects anchor drift above four runtime pixels
+ok 4 - explicit layout rejects anchor drift above four runtime pixels
+  ---
+  duration_ms: 6878.83661
+  type: 'test'
+  ...
+# Subtest: explicit layout rejects malformed or incomplete cell mappings
+    # Subtest: length and grid coverage
+    ok 1 - length and grid coverage
+      ---
+      duration_ms: 97.735315
+      type: 'test'
+      ...
+    # Subtest: integer row
+    ok 2 - integer row
+      ---
+      duration_ms: 99.546505
+      type: 'test'
+      ...
+    # Subtest: row range
+    ok 3 - row range
+      ---
+      duration_ms: 96.874681
+      type: 'test'
+      ...
+    # Subtest: integer column
+    ok 4 - integer column
+      ---
+      duration_ms: 95.801081
+      type: 'test'
+      ...
+    # Subtest: column range
+    ok 5 - column range
+      ---
+      duration_ms: 96.107993
+      type: 'test'
+      ...
+    # Subtest: duplicate cell
+    ok 6 - duplicate cell
+      ---
+      duration_ms: 97.321207
+      type: 'test'
+      ...
+    # Subtest: non-empty entity
+    ok 7 - non-empty entity
+      ---
+      duration_ms: 98.28429
+      type: 'test'
+      ...
+    # Subtest: non-empty action
+    ok 8 - non-empty action
+      ---
+      duration_ms: 97.199102
+      type: 'test'
+      ...
+    # Subtest: non-negative integer frame
+    ok 9 - non-negative integer frame
+      ---
+      duration_ms: 97.288919
+      type: 'test'
+      ...
+    1..9
+ok 5 - explicit layout rejects malformed or incomplete cell mappings
+  ---
+  duration_ms: 878.567034
+  type: 'test'
+  ...
+# Subtest: legacy 4x4 and 4x2 source-manifest layouts retain runtime cell and safe-border behavior
+ok 6 - legacy 4x4 and 4x2 source-manifest layouts retain runtime cell and safe-border behavior
+  ---
+  duration_ms: 29244.169659
+  type: 'test'
+  ...
+1..6
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 47890.401653
+--- exit code: 0 ---

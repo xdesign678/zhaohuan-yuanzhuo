@@ -1,0 +1,19 @@
+Stage1 official browser evidence cleanup receipt
+completedAt=2026-07-12T22:40:29+08:00
+
+Temporary artifacts removed:
+- /tmp/stage1-official-browser-evidence.cjs
+- /tmp/stage1-official-http.log
+- /tmp/stage1-official-http.pid
+
+Process and port proof after cleanup:
+- find /tmp -maxdepth 1 -name 'stage1-official-*' => no output
+- lsof -nP -iTCP:58127 -sTCP:LISTEN => no output
+- ps scan for the Stage1 browser driver, its HTTP server, and matching Chromium => no output
+- Chromium was closed by the driver finally block; its ephemeral launch profile was not retained.
+
+Official artifacts retained:
+- browser-state.json sha256=54961e0f0a6af19964a9e560345f33cb46bd2993f5954363de088d6dfeb1b8be
+- stage1-illustrated-390x844.png sha256=269e51740347e4e6ac15d832ef8afcdab55a4e1bbedcee56693afb3182ee66a4
+- stage1-illustrated-768x900.png sha256=c99693898723d6ac2bd3cd992a9cbcb506a29948b7a8125fbc36b759acd5aac9
+- stage1-illustrated-1280x900.png sha256=4b5ad380727b234ac880ec2847f60805ba1805f065db9d4f8993c894daf73ed0

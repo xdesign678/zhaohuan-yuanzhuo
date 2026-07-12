@@ -1,0 +1,575 @@
+{
+  "generatedAt": "2026-07-12T14:39:56.200Z",
+  "overallVerdict": "PASS",
+  "sourceFingerprint": {
+    "index.html": "56e4f1d501cd23e9dc871134fc7b252511a2f2fdf02e2163981e1b908c80bc71",
+    "style.css": "1ab62bf865c3819f42c5a7a9321955d4230e5a5b97f132202bbb91052ed6e395",
+    "js/game.js": "7db6ca519b5b67b93e7864e24f272ee5eedc78c06877d009730f00a69a0c77a0",
+    "js/main.js": "98c165356730045aa6144682c8339228d944e93b416fc50654cf88e7336eda6d",
+    "js/ui.js": "64152e1e32b456b6554a2f5873d9b6604499339b441e6d20889ee02ee1decfba",
+    "js/art-renderer.js": "8ed550f4a211401276b9b4e13c3a65ed042b3be00aa34056659685a2b1c05beb"
+  },
+  "confirmedRootCause": {
+    "verdict": "PASS",
+    "mechanism": "Without post-click guards, crossing the observed G.time > 2 Arcana gate sets G.arcanaPickShown=1, switches G.state from playing to levelup, and displays #arcanaov. XP is not required for this transition.",
+    "normalRun": {
+      "url": "http://127.0.0.1:58127/?art=illustrated&stage1=390",
+      "starter": "骷髅兵 亡灵",
+      "snapshot": {
+        "state": "levelup",
+        "time": 2.0166666666666644,
+        "xp": 0,
+        "pendingLv": 0,
+        "arcanaPickShown": 1,
+        "arcanaOverlayText": "✦ 奥 义 卡 ✦ 选择一张奥义卡，改写本局规则！（单局最多 3 张） ???? 滚动中... ???? 滚动中... ???? 滚动中...",
+        "arcanaVisible": true
+      },
+      "diagnostics": {
+        "console": [
+          {
+            "type": "warning",
+            "text": "Service Worker registration blocked by Playwright",
+            "location": {
+              "url": "",
+              "lineNumber": 2,
+              "columnNumber": 86
+            }
+          }
+        ],
+        "page": [],
+        "network": [],
+        "http": []
+      },
+      "verdict": "PASS"
+    },
+    "toggle": {
+      "verdict": "PASS",
+      "change": {
+        "xp": -1000000000,
+        "pendingLv": 0,
+        "arcanaPickShown": 999
+      },
+      "observed": "With the atomic post-click guard in three fresh contexts, each run crosses G.time >= 2.6 with G.state=playing and #menu/#levelup/#arcanaov hidden."
+    }
+  },
+  "scenarios": [
+    {
+      "id": "stage1-illustrated-390x844",
+      "criterionRef": "Stage1 illustrated guarded runtime evidence past G.time >= 2.6",
+      "surface": "real Playwright Chromium browser",
+      "exactInvocation": "xvfb-run -a node /tmp/stage1-official-browser-evidence.cjs http://127.0.0.1:58127 /root/zhaohuan/.omo/evidence/full-game-hifi/g2-maturity/stage1 :: http://127.0.0.1:58127/?art=illustrated&stage1=390 :: viewport 390x844",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "navigation": {
+        "requestedUrl": "http://127.0.0.1:58127/?art=illustrated&stage1=390",
+        "url": "http://127.0.0.1:58127/?art=illustrated&stage1=390",
+        "title": "召唤幸存者",
+        "serviceWorkerController": null,
+        "cacheKeys": [],
+        "rootDataset": {
+          "artMode": "illustrated",
+          "artState": "ready"
+        }
+      },
+      "starter": "骷髅兵 亡灵",
+      "atomicPostClickGuard": {
+        "xp": -1000000000,
+        "pendingLv": 0,
+        "arcanaPickShown": 999
+      },
+      "runtime": {
+        "url": "http://127.0.0.1:58127/?art=illustrated&stage1=390",
+        "title": "召唤幸存者",
+        "serviceWorkerController": null,
+        "cacheKeys": [],
+        "rootDataset": {
+          "artMode": "illustrated",
+          "artState": "ready"
+        },
+        "state": "playing",
+        "time": 2.633333333333329,
+        "stage": "graveyard",
+        "guard": {
+          "xp": -1000000000,
+          "pendingLv": 0,
+          "arcanaPickShown": 999
+        },
+        "playerPresent": true,
+        "summonCount": 1,
+        "enemyCount": 2,
+        "menuHidden": true,
+        "levelupHidden": true,
+        "arcanaHidden": true,
+        "actors": [
+          {
+            "role": "player",
+            "_artAnimKey": "art-1",
+            "_actionName": "idle",
+            "_actionStart": 0,
+            "finiteActionStart": true
+          },
+          {
+            "role": "enemy",
+            "type": "bat",
+            "_artAnimKey": "art-3",
+            "_actionName": "move",
+            "_actionStart": 0.9166666666666679,
+            "finiteActionStart": true
+          },
+          {
+            "role": "summon",
+            "key": null,
+            "summonIndex": 0,
+            "unitIndex": 0,
+            "_artAnimKey": "art-2",
+            "_actionName": "move",
+            "_actionStart": 0.06666666666666667,
+            "finiteActionStart": true
+          }
+        ],
+        "actorShapePass": true,
+        "actorKeysUnique": true,
+        "art": {
+          "mode": "illustrated",
+          "state": "ready",
+          "stage": "graveyard",
+          "error": null,
+          "requestedUrls": [
+            "assets/illustrated-outline/manifest.v2.json",
+            "assets/illustrated-outline/packs/graveyard.v2.json",
+            "assets/illustrated-outline/runtime/graveyard/atlases/heroes-actions.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemies-a-actions.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemies-b-actions.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemies-c-actions.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/death-actions.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/drops.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/boss-specials.webp",
+            "assets/illustrated-outline/atlases/reference/props-atlas.webp",
+            "assets/illustrated-outline/atlases/reference/floors-atlas.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-a.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-b.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-c.webp"
+          ],
+          "sequenceCount": 127,
+          "atlasCount": 12,
+          "cache": {
+            "entries": 13,
+            "hits": 6067,
+            "misses": 13,
+            "evictions": 0
+          },
+          "decorCount": 6,
+          "missingSequences": [],
+          "unmappedSprites": []
+        },
+        "cache": {
+          "entries": 13,
+          "hits": 6067,
+          "misses": 13,
+          "evictions": 0
+        }
+      },
+      "diagnostics": {
+        "console": [
+          {
+            "type": "warning",
+            "text": "Service Worker registration blocked by Playwright",
+            "location": {
+              "url": "",
+              "lineNumber": 2,
+              "columnNumber": 86
+            }
+          }
+        ],
+        "page": [],
+        "network": [],
+        "http": []
+      },
+      "screenshotArtifact": {
+        "id": "stage1-illustrated-390x844",
+        "kind": "png",
+        "description": "Guarded illustrated battlefield/HUD at 390x844",
+        "path": "/root/zhaohuan/.omo/evidence/full-game-hifi/g2-maturity/stage1/stage1-illustrated-390x844.png",
+        "bytes": 491125
+      },
+      "verdict": "PASS"
+    },
+    {
+      "id": "stage1-illustrated-768x900",
+      "criterionRef": "Stage1 illustrated guarded runtime evidence past G.time >= 2.6",
+      "surface": "real Playwright Chromium browser",
+      "exactInvocation": "xvfb-run -a node /tmp/stage1-official-browser-evidence.cjs http://127.0.0.1:58127 /root/zhaohuan/.omo/evidence/full-game-hifi/g2-maturity/stage1 :: http://127.0.0.1:58127/?art=illustrated&stage1=768 :: viewport 768x900",
+      "viewport": {
+        "width": 768,
+        "height": 900
+      },
+      "navigation": {
+        "requestedUrl": "http://127.0.0.1:58127/?art=illustrated&stage1=768",
+        "url": "http://127.0.0.1:58127/?art=illustrated&stage1=768",
+        "title": "召唤幸存者",
+        "serviceWorkerController": null,
+        "cacheKeys": [],
+        "rootDataset": {
+          "artMode": "illustrated",
+          "artState": "ready"
+        }
+      },
+      "starter": "骷髅兵 亡灵",
+      "atomicPostClickGuard": {
+        "xp": -1000000000,
+        "pendingLv": 0,
+        "arcanaPickShown": 999
+      },
+      "runtime": {
+        "url": "http://127.0.0.1:58127/?art=illustrated&stage1=768",
+        "title": "召唤幸存者",
+        "serviceWorkerController": null,
+        "cacheKeys": [],
+        "rootDataset": {
+          "artMode": "illustrated",
+          "artState": "ready"
+        },
+        "state": "playing",
+        "time": 2.6999999999999953,
+        "stage": "graveyard",
+        "guard": {
+          "xp": -1000000000,
+          "pendingLv": 0,
+          "arcanaPickShown": 999
+        },
+        "playerPresent": true,
+        "summonCount": 1,
+        "enemyCount": 1,
+        "menuHidden": true,
+        "levelupHidden": true,
+        "arcanaHidden": true,
+        "actors": [
+          {
+            "role": "player",
+            "_artAnimKey": "art-2",
+            "_actionName": "idle",
+            "_actionStart": 0.016666666666666666,
+            "finiteActionStart": true
+          },
+          {
+            "role": "enemy",
+            "type": "bat",
+            "_artAnimKey": "art-4",
+            "_actionName": "move",
+            "_actionStart": 1.8499999999999983,
+            "finiteActionStart": true
+          },
+          {
+            "role": "summon",
+            "key": null,
+            "summonIndex": 0,
+            "unitIndex": 0,
+            "_artAnimKey": "art-1",
+            "_actionName": "move",
+            "_actionStart": 2.2666666666666635,
+            "finiteActionStart": true
+          }
+        ],
+        "actorShapePass": true,
+        "actorKeysUnique": true,
+        "art": {
+          "mode": "illustrated",
+          "state": "ready",
+          "stage": "graveyard",
+          "error": null,
+          "requestedUrls": [
+            "assets/illustrated-outline/manifest.v2.json",
+            "assets/illustrated-outline/packs/graveyard.v2.json",
+            "assets/illustrated-outline/runtime/graveyard/atlases/heroes-actions.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemies-a-actions.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemies-b-actions.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemies-c-actions.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/death-actions.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/drops.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/boss-specials.webp",
+            "assets/illustrated-outline/atlases/reference/props-atlas.webp",
+            "assets/illustrated-outline/atlases/reference/floors-atlas.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-a.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-b.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-c.webp"
+          ],
+          "sequenceCount": 127,
+          "atlasCount": 12,
+          "cache": {
+            "entries": 14,
+            "hits": 4523,
+            "misses": 14,
+            "evictions": 0
+          },
+          "decorCount": 3,
+          "missingSequences": [],
+          "unmappedSprites": []
+        },
+        "cache": {
+          "entries": 14,
+          "hits": 4523,
+          "misses": 14,
+          "evictions": 0
+        }
+      },
+      "diagnostics": {
+        "console": [
+          {
+            "type": "warning",
+            "text": "Service Worker registration blocked by Playwright",
+            "location": {
+              "url": "",
+              "lineNumber": 2,
+              "columnNumber": 86
+            }
+          }
+        ],
+        "page": [],
+        "network": [],
+        "http": []
+      },
+      "screenshotArtifact": {
+        "id": "stage1-illustrated-768x900",
+        "kind": "png",
+        "description": "Guarded illustrated battlefield/HUD at 768x900",
+        "path": "/root/zhaohuan/.omo/evidence/full-game-hifi/g2-maturity/stage1/stage1-illustrated-768x900.png",
+        "bytes": 1028903
+      },
+      "verdict": "PASS"
+    },
+    {
+      "id": "stage1-illustrated-1280x900",
+      "criterionRef": "Stage1 illustrated guarded runtime evidence past G.time >= 2.6",
+      "surface": "real Playwright Chromium browser",
+      "exactInvocation": "xvfb-run -a node /tmp/stage1-official-browser-evidence.cjs http://127.0.0.1:58127 /root/zhaohuan/.omo/evidence/full-game-hifi/g2-maturity/stage1 :: http://127.0.0.1:58127/?art=illustrated&stage1=1280 :: viewport 1280x900",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "navigation": {
+        "requestedUrl": "http://127.0.0.1:58127/?art=illustrated&stage1=1280",
+        "url": "http://127.0.0.1:58127/?art=illustrated&stage1=1280",
+        "title": "召唤幸存者",
+        "serviceWorkerController": null,
+        "cacheKeys": [],
+        "rootDataset": {
+          "artMode": "illustrated",
+          "artState": "ready"
+        }
+      },
+      "starter": "骷髅兵 亡灵",
+      "atomicPostClickGuard": {
+        "xp": -1000000000,
+        "pendingLv": 0,
+        "arcanaPickShown": 999
+      },
+      "runtime": {
+        "url": "http://127.0.0.1:58127/?art=illustrated&stage1=1280",
+        "title": "召唤幸存者",
+        "serviceWorkerController": null,
+        "cacheKeys": [],
+        "rootDataset": {
+          "artMode": "illustrated",
+          "artState": "ready"
+        },
+        "state": "playing",
+        "time": 2.7333333333333285,
+        "stage": "graveyard",
+        "guard": {
+          "xp": -1000000000,
+          "pendingLv": 0,
+          "arcanaPickShown": 999
+        },
+        "playerPresent": true,
+        "summonCount": 1,
+        "enemyCount": 2,
+        "menuHidden": true,
+        "levelupHidden": true,
+        "arcanaHidden": true,
+        "actors": [
+          {
+            "role": "player",
+            "_artAnimKey": "art-1",
+            "_actionName": "idle",
+            "_actionStart": 0,
+            "finiteActionStart": true
+          },
+          {
+            "role": "enemy",
+            "type": "bat",
+            "_artAnimKey": "art-4",
+            "_actionName": "move",
+            "_actionStart": 1.8333333333333317,
+            "finiteActionStart": true
+          },
+          {
+            "role": "summon",
+            "key": null,
+            "summonIndex": 0,
+            "unitIndex": 0,
+            "_artAnimKey": "art-2",
+            "_actionName": "move",
+            "_actionStart": 2.116666666666664,
+            "finiteActionStart": true
+          }
+        ],
+        "actorShapePass": true,
+        "actorKeysUnique": true,
+        "art": {
+          "mode": "illustrated",
+          "state": "ready",
+          "stage": "graveyard",
+          "error": null,
+          "requestedUrls": [
+            "assets/illustrated-outline/manifest.v2.json",
+            "assets/illustrated-outline/packs/graveyard.v2.json",
+            "assets/illustrated-outline/runtime/graveyard/atlases/heroes-actions.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemies-a-actions.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemies-b-actions.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemies-c-actions.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/death-actions.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/drops.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/boss-specials.webp",
+            "assets/illustrated-outline/atlases/reference/props-atlas.webp",
+            "assets/illustrated-outline/atlases/reference/floors-atlas.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-a.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-b.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-c.webp"
+          ],
+          "sequenceCount": 127,
+          "atlasCount": 12,
+          "cache": {
+            "entries": 16,
+            "hits": 3326,
+            "misses": 16,
+            "evictions": 0
+          },
+          "decorCount": 5,
+          "missingSequences": [],
+          "unmappedSprites": []
+        },
+        "cache": {
+          "entries": 16,
+          "hits": 3326,
+          "misses": 16,
+          "evictions": 0
+        }
+      },
+      "diagnostics": {
+        "console": [
+          {
+            "type": "warning",
+            "text": "Service Worker registration blocked by Playwright",
+            "location": {
+              "url": "",
+              "lineNumber": 2,
+              "columnNumber": 86
+            }
+          }
+        ],
+        "page": [],
+        "network": [],
+        "http": []
+      },
+      "screenshotArtifact": {
+        "id": "stage1-illustrated-1280x900",
+        "kind": "png",
+        "description": "Guarded illustrated battlefield/HUD at 1280x900",
+        "path": "/root/zhaohuan/.omo/evidence/full-game-hifi/g2-maturity/stage1/stage1-illustrated-1280x900.png",
+        "bytes": 1648022
+      },
+      "verdict": "PASS"
+    }
+  ],
+  "manualQa": {
+    "surfaceEvidence": [
+      {
+        "scenarioId": "stage1-illustrated-390x844",
+        "criterionRef": "Stage1 illustrated guarded runtime evidence past G.time >= 2.6",
+        "surface": "real Playwright Chromium browser",
+        "exactInvocation": "xvfb-run -a node /tmp/stage1-official-browser-evidence.cjs http://127.0.0.1:58127 /root/zhaohuan/.omo/evidence/full-game-hifi/g2-maturity/stage1 :: http://127.0.0.1:58127/?art=illustrated&stage1=390 :: viewport 390x844",
+        "verdict": "PASS",
+        "artifactRefs": [
+          "stage1-illustrated-390x844"
+        ]
+      },
+      {
+        "scenarioId": "stage1-illustrated-768x900",
+        "criterionRef": "Stage1 illustrated guarded runtime evidence past G.time >= 2.6",
+        "surface": "real Playwright Chromium browser",
+        "exactInvocation": "xvfb-run -a node /tmp/stage1-official-browser-evidence.cjs http://127.0.0.1:58127 /root/zhaohuan/.omo/evidence/full-game-hifi/g2-maturity/stage1 :: http://127.0.0.1:58127/?art=illustrated&stage1=768 :: viewport 768x900",
+        "verdict": "PASS",
+        "artifactRefs": [
+          "stage1-illustrated-768x900"
+        ]
+      },
+      {
+        "scenarioId": "stage1-illustrated-1280x900",
+        "criterionRef": "Stage1 illustrated guarded runtime evidence past G.time >= 2.6",
+        "surface": "real Playwright Chromium browser",
+        "exactInvocation": "xvfb-run -a node /tmp/stage1-official-browser-evidence.cjs http://127.0.0.1:58127 /root/zhaohuan/.omo/evidence/full-game-hifi/g2-maturity/stage1 :: http://127.0.0.1:58127/?art=illustrated&stage1=1280 :: viewport 1280x900",
+        "verdict": "PASS",
+        "artifactRefs": [
+          "stage1-illustrated-1280x900"
+        ]
+      }
+    ],
+    "adversarialCases": [
+      {
+        "scenarioId": "stage1-illustrated-390x844-arcana-threshold-guard",
+        "criterionRef": "Confirmed Arcana threshold root cause / guarded playing state",
+        "adversarialClass": "post-click Arcana progression guard",
+        "expectedBehavior": "At G.time >= 2.6, G.state stays playing; player, summon, and enemy are rendered; menu, levelup, and Arcana overlays are hidden.",
+        "verdict": "PASS",
+        "artifactRefs": [
+          "stage1-illustrated-390x844"
+        ]
+      },
+      {
+        "scenarioId": "stage1-illustrated-768x900-arcana-threshold-guard",
+        "criterionRef": "Confirmed Arcana threshold root cause / guarded playing state",
+        "adversarialClass": "post-click Arcana progression guard",
+        "expectedBehavior": "At G.time >= 2.6, G.state stays playing; player, summon, and enemy are rendered; menu, levelup, and Arcana overlays are hidden.",
+        "verdict": "PASS",
+        "artifactRefs": [
+          "stage1-illustrated-768x900"
+        ]
+      },
+      {
+        "scenarioId": "stage1-illustrated-1280x900-arcana-threshold-guard",
+        "criterionRef": "Confirmed Arcana threshold root cause / guarded playing state",
+        "adversarialClass": "post-click Arcana progression guard",
+        "expectedBehavior": "At G.time >= 2.6, G.state stays playing; player, summon, and enemy are rendered; menu, levelup, and Arcana overlays are hidden.",
+        "verdict": "PASS",
+        "artifactRefs": [
+          "stage1-illustrated-1280x900"
+        ]
+      }
+    ],
+    "artifactRefs": [
+      {
+        "id": "stage1-illustrated-390x844",
+        "kind": "png",
+        "description": "Guarded illustrated battlefield/HUD at 390x844",
+        "path": "/root/zhaohuan/.omo/evidence/full-game-hifi/g2-maturity/stage1/stage1-illustrated-390x844.png",
+        "bytes": 491125
+      },
+      {
+        "id": "stage1-illustrated-768x900",
+        "kind": "png",
+        "description": "Guarded illustrated battlefield/HUD at 768x900",
+        "path": "/root/zhaohuan/.omo/evidence/full-game-hifi/g2-maturity/stage1/stage1-illustrated-768x900.png",
+        "bytes": 1028903
+      },
+      {
+        "id": "stage1-illustrated-1280x900",
+        "kind": "png",
+        "description": "Guarded illustrated battlefield/HUD at 1280x900",
+        "path": "/root/zhaohuan/.omo/evidence/full-game-hifi/g2-maturity/stage1/stage1-illustrated-1280x900.png",
+        "bytes": 1648022
+      }
+    ]
+  }
+}

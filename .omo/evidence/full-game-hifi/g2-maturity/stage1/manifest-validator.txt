@@ -1,0 +1,29 @@
+Invocation: node scripts/validate-illustrated-manifest.mjs
+--- stdout+stderr ---
+{
+  "ok": true,
+  "checks": {
+    "schema": {
+      "ok": true,
+      "errors": []
+    },
+    "index": {
+      "ok": true,
+      "errors": []
+    },
+    "referencePack": {
+      "ok": true,
+      "errors": []
+    },
+    "graveyardPack": {
+      "ok": true,
+      "errors": []
+    },
+    "catalog": {
+      "ok": true,
+      "errors": []
+    }
+  },
+  "errors": []
+}
+--- exit code: 0 ---

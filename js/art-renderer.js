@@ -184,11 +184,31 @@
     return null;
   }
 
-  function pickFrame(sequence, requestedFrame) {
+  function stableHash(value) {
+    const text = String(value ?? '');
+    let hash = 2166136261;
+    for (let index = 0; index < text.length; index += 1) {
+      hash = Math.imul(hash ^ text.charCodeAt(index), 16777619);
+    }
+    return hash >>> 0;
+  }
+
+  function animationTime(options) {
+    if (Number.isFinite(options.time)) return options.time;
+    return (global.performance?.now?.() || 0) / 1000;
+  }
+
+  function pickFrame(sequence, requestedFrame, options) {
     if (Number.isInteger(requestedFrame)) return sequence.frames[Math.max(0, Math.min(sequence.frames.length - 1, requestedFrame))];
     if (sequence.frames.length === 1) return sequence.frames[0];
     const duration = sequence.frames.reduce((total, frame) => total + frame.duration, 0);
-    let cursor = global.performance.now() % duration;
+    const time = animationTime(options);
+    const looping = sequence.action === 'idle' || sequence.action === 'move';
+    const actionStart = Number.isFinite(options.actionStart) ? options.actionStart : time;
+    let cursor = looping
+      ? ((time * 1000 + stableHash(options.animKey) % duration) % duration + duration) % duration
+      : Math.max(0, time - actionStart) * 1000;
+    if (!looping && cursor >= duration) return sequence.frames.at(-1);
     for (const frame of sequence.frames) {
       cursor -= frame.duration;
       if (cursor < 0) return frame;
@@ -197,30 +217,34 @@
   }
 
   function singleFrameMotion(options, sequence) {
-    if (sequence.frames.length !== 1 || !options.entity.startsWith('summon:')) {
+    if (sequence.frames.length !== 1) {
       return { bob: 0, rotate: 0, scaleX: 1, scaleY: 1 };
     }
-    const now = (global.performance?.now?.() || 0) / 1000;
-    let seed = 0;
-    for (let index = 0; index < options.entity.length; index += 1) seed += options.entity.charCodeAt(index) * (index + 1);
-    const phase = seed * 0.017 + (options.x || 0) * 0.013;
+    const now = animationTime(options);
+    const phase = stableHash(options.animKey ?? options.entity) * 0.0000017;
     const flying = /hawk|butterfly|bee|windsong|storm|firesprite/.test(options.entity);
     let bob = Math.sin(now * (flying ? 4.8 : 3.1) + phase) * (flying ? 1.35 : 0.48);
     let rotate = Math.sin(now * 2.4 + phase) * (flying ? 0.025 : 0.012);
     let scaleX = 1 + Math.sin(now * 3.1 + phase) * 0.012;
     let scaleY = 1 - Math.sin(now * 3.1 + phase) * 0.018;
-    if (options.action === 'move') {
+    if (sequence.action === 'move') {
       bob += Math.abs(Math.sin(now * 7.2 + phase)) * 0.8;
       rotate += Math.sin(now * 7.2 + phase) * 0.02;
-    } else if (options.action === 'attack') {
+    } else if (sequence.action === 'attack') {
       const recoil = Math.max(0, Math.sin(now * 10 + phase));
       rotate -= recoil * 0.045;
       scaleX += recoil * 0.035;
       scaleY -= recoil * 0.04;
-    } else if (options.action === 'hit') {
+    } else if (sequence.action === 'hit') {
       rotate += Math.sin(now * 22 + phase) * 0.035;
       scaleX += 0.025;
       scaleY -= 0.035;
+    }
+    if (options.entity.startsWith('enemy:')) {
+      bob *= 0.4;
+      rotate *= 0.4;
+      scaleX = 1 + (scaleX - 1) * 0.4;
+      scaleY = 1 + (scaleY - 1) * 0.4;
     }
     return { bob, rotate, scaleX, scaleY };
   }
@@ -249,7 +273,7 @@
       missingSequences.add(`${options.entity}|${options.action}`);
       return false;
     }
-    const frame = pickFrame(sequence, options.frame);
+    const frame = pickFrame(sequence, options.frame, options);
     const image = images.get(frame.atlas);
     if (!image) return false;
 

@@ -11,6 +11,7 @@ const DEFAULT_CHROMA_PROCESSOR = path.join(process.env.HOME || '/root', '.codex/
 const SAFE_CONTENT = 224;
 const CELL_SIZE = 256;
 const COMPONENT_MIN_AREA = 1_000;
+const ANCHOR_DRIFT_TOLERANCE = 4;
 const BUILD_ENV = Object.freeze({
   ...process.env,
   LC_ALL: 'C',
@@ -65,38 +66,55 @@ function parseComponents(output) {
 }
 
 function cellDescriptors(sheet) {
+  if (Object.hasOwn(sheet, 'layout')) {
+    if (!Array.isArray(sheet.layout)) fail(`${sheet.id} layout must be an array`);
+    const [columns, rows] = sheet.grid ?? [];
+    if (!Number.isInteger(columns) || columns <= 0 || !Number.isInteger(rows) || rows <= 0) {
+      fail(`${sheet.id} grid must contain two positive integers`);
+    }
+    const expectedLength = columns * rows;
+    if (sheet.layout.length !== expectedLength) {
+      fail(`${sheet.id} layout length must be ${expectedLength} for complete grid coverage`);
+    }
+    const occupied = new Set();
+    const descriptors = sheet.layout.map((cell, index) => {
+      const label = `${sheet.id} layout[${index}]`;
+      if (!Number.isInteger(cell?.row)) fail(`${label} row must be an integer`);
+      if (cell.row < 0 || cell.row >= rows) fail(`${label} row is outside grid range 0-${rows - 1}`);
+      if (!Number.isInteger(cell?.column)) fail(`${label} column must be an integer`);
+      if (cell.column < 0 || cell.column >= columns) {
+        fail(`${label} column is outside grid range 0-${columns - 1}`);
+      }
+      const position = `${cell.row}:${cell.column}`;
+      if (occupied.has(position)) fail(`${label} is a duplicate cell at row ${cell.row}, column ${cell.column}`);
+      occupied.add(position);
+      if (typeof cell.entity !== 'string' || cell.entity.trim().length === 0) {
+        fail(`${label} entity must be non-empty`);
+      }
+      if (typeof cell.action !== 'string' || cell.action.trim().length === 0) {
+        fail(`${label} action must be non-empty`);
+      }
+      if (!Number.isInteger(cell.frame) || cell.frame < 0) fail(`${label} frame must be a non-negative integer`);
+      return { id: `${cell.entity}:${cell.action}:${cell.frame}`, entity: cell.entity, action: cell.action,
+        frame: cell.frame, row: cell.row, column: cell.column };
+    });
+    if (occupied.size !== expectedLength) fail(`${sheet.id} layout must provide complete grid coverage`);
+    return descriptors;
+  }
   if (sheet.columns && sheet.rows) {
-    return sheet.rows.flatMap((action, row) => sheet.columns.map((entity, column) => ({
-      id: `${entity}:${action}`,
-      entity,
-      action,
-      frame: 0,
-      row,
-      column,
-    })));
+    return sheet.rows.flatMap((action, row) => sheet.columns.map((entity, column) => (
+      { id: `${entity}:${action}`, entity, action, frame: 0, row, column })));
   }
   if (sheet.cellsRowMajor && sheet.action) {
-    return sheet.cellsRowMajor.map((entity, index) => ({
-      id: `${entity}:${sheet.action}`,
-      entity,
-      action: sheet.action,
-      frame: 0,
-      row: Math.floor(index / sheet.grid[0]),
-      column: index % sheet.grid[0],
-    }));
+    return sheet.cellsRowMajor.map((entity, index) => ({ id: `${entity}:${sheet.action}`, entity,
+      action: sheet.action, frame: 0, row: Math.floor(index / sheet.grid[0]), column: index % sheet.grid[0] }));
   }
   if (sheet.cellsRowMajor && sheet.entity) {
     return sheet.cellsRowMajor.map((label, index) => {
       const match = label.match(/^(.*)-(\d+)$/);
       if (!match) fail(`Invalid action-frame label in ${sheet.id}: ${label}`);
-      return {
-        id: `${sheet.entity}:${match[1]}:${match[2]}`,
-        entity: sheet.entity,
-        action: match[1],
-        frame: Number(match[2]),
-        row: Math.floor(index / sheet.grid[0]),
-        column: index % sheet.grid[0],
-      };
+      return { id: `${sheet.entity}:${match[1]}:${match[2]}`, entity: sheet.entity, action: match[1],
+        frame: Number(match[2]), row: Math.floor(index / sheet.grid[0]), column: index % sheet.grid[0] };
     });
   }
   fail(`Unsupported source sheet layout: ${sheet.id}`);
@@ -144,6 +162,10 @@ function processSheet(sheet, options, tempRoot) {
       && Math.floor(component.centroidY / sourceCellHeight) === descriptor.row);
     if (matches.length !== 1) fail(`${sheet.id}/${descriptor.id} expected one major component, found ${matches.length}`);
     const component = matches[0];
+    const footpoint = {
+      x: (component.x + component.width / 2 - descriptor.column * sourceCellWidth) * CELL_SIZE / sourceCellWidth,
+      y: (component.y + component.height - descriptor.row * sourceCellHeight) * CELL_SIZE / sourceCellHeight,
+    };
     const mask = path.join(tempRoot, `${sheet.id}-${component.id}-mask.png`);
     const selectedAlpha = path.join(tempRoot, `${sheet.id}-${component.id}-alpha.png`);
     const isolated = path.join(tempRoot, `${sheet.id}-${component.id}-isolated.png`);
@@ -166,18 +188,47 @@ function processSheet(sheet, options, tempRoot) {
       canvas: [CELL_SIZE, CELL_SIZE],
       content: { width: contentWidth, height: contentHeight },
       anchor: { x: 0.5, y: 0.9375 },
+      sourceFootpoint: { ...footpoint, coordinateSpace: 'runtime-cell' },
       sourceComponent: component.id,
       sourceBounds: { x: component.x, y: component.y, width: component.width, height: component.height },
     };
   });
 
+  let anchorDrift;
+  if (Object.hasOwn(sheet, 'layout')) {
+    const grouped = new Map();
+    for (const cell of cells) {
+      const key = `${cell.entity}\0${cell.action}`;
+      const group = grouped.get(key) ?? [];
+      group.push(cell);
+      grouped.set(key, group);
+    }
+    const groups = [];
+    for (const group of grouped.values()) {
+      if (group.length < 2) continue;
+      const x = group.map((cell) => cell.sourceFootpoint.x);
+      const y = group.map((cell) => cell.sourceFootpoint.y);
+      const maxDriftX = Math.max(...x) - Math.min(...x);
+      const maxDriftY = Math.max(...y) - Math.min(...y);
+      const [{ entity, action }] = group;
+      groups.push({ entity, action, maxDriftX, maxDriftY });
+      if (maxDriftX > ANCHOR_DRIFT_TOLERANCE || maxDriftY > ANCHOR_DRIFT_TOLERANCE) {
+        fail(`${sheet.id}/${entity}/${action} anchor drift x=${maxDriftX}px y=${maxDriftY}px exceeds tolerance ${ANCHOR_DRIFT_TOLERANCE}px`);
+      }
+    }
+    anchorDrift = { enabled: true, tolerancePx: ANCHOR_DRIFT_TOLERANCE,
+      coordinateSpace: 'runtime-cell', groups };
+  }
+
   return {
     id: sheet.id,
+    grid: sheet.grid,
     source: path.posix.join('assets/illustrated-outline/source-sheets/graveyard', sheet.file),
     sourceSha256: sha256(source),
     rawSize: [rawWidth, rawHeight],
     majorComponentCount: major.length,
     ignoredSmallComponentCount: foreground.length - major.length,
+    ...(anchorDrift ? { anchorDrift } : {}),
     cells,
   };
 }
@@ -190,6 +241,7 @@ const selected = options.sheets.length
   ? manifest.sheets.filter((sheet) => options.sheets.includes(sheet.id))
   : manifest.sheets.filter((sheet) => fs.existsSync(path.join(options.sourceRoot, sheet.file)));
 if (selected.length !== (options.sheets.length || selected.length)) fail('One or more requested sheet ids are unknown');
+for (const sheet of selected) cellDescriptors(sheet);
 fs.mkdirSync(options.outputRoot, { recursive: true });
 const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'graveyard-pipeline-'));
 try {
