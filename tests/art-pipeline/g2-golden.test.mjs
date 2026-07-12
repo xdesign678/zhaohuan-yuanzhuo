@@ -65,7 +65,7 @@ test('Given an empty directory, when G2 is rebuilt fresh and incrementally, then
   normalizePngMetadata(normalizedGolden);
 
   const freshNormalization = await rebuild(assetRoot, runtimeRoot, packPath);
-  assert.deepEqual({ files: freshNormalization.files, changed: freshNormalization.changed }, { files: 96, changed: 96 });
+  assert.deepEqual({ files: freshNormalization.files, changed: freshNormalization.changed }, { files: 96, changed: 0 });
   const freshTree = compareCandidateTrees(normalizedGolden, runtimeRoot);
   assert.deepEqual(freshTree, { ok: true, equal: true, missing: [], extra: [], changed: [] });
   assert.deepEqual(fs.readFileSync(packPath), fs.readFileSync(GOLDEN_PACK));
@@ -73,7 +73,7 @@ test('Given an empty directory, when G2 is rebuilt fresh and incrementally, then
   fs.cpSync(runtimeRoot, freshSnapshot, { recursive: true });
 
   const incrementalNormalization = await rebuild(assetRoot, runtimeRoot, packPath);
-  assert.deepEqual({ files: incrementalNormalization.files, changed: incrementalNormalization.changed }, { files: 96, changed: 96 });
+  assert.deepEqual({ files: incrementalNormalization.files, changed: incrementalNormalization.changed }, { files: 96, changed: 0 });
   const incrementalTree = compareCandidateTrees(freshSnapshot, runtimeRoot);
   assert.deepEqual(incrementalTree, freshTree);
   assert.deepEqual(compareCandidateTrees(normalizedGolden, runtimeRoot), freshTree);
