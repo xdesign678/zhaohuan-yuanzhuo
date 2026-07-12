@@ -1,0 +1,737 @@
+TASK 1 RED EVIDENCE
+===================
+
+Scenario: freeze the graveyard visual contract and add fail-first unit assertions without production edits.
+Branch: feat/illustrated-outline-hifi
+Evidence generated after final test edit: 2026-07-12T16:02:47+08:00
+
+BASELINE CHARACTERIZATION (UNCHANGED TESTS, BEFORE EDITS)
+---------------------------------------------------------
+Invocation: node --test tests/art-frame-cache.test.mjs tests/art-renderer.test.mjs
+Observed exit code: 0
+Binary result: PASS, 4/4 tests passed.
+
+TAP version 13
+# Subtest: illustrated frame cache downsizes each atlas rect only once
+ok 1 - illustrated frame cache downsizes each atlas rect only once
+  ---
+  duration_ms: 2.215196
+  type: 'test'
+  ...
+# Subtest: pixel mode performs no illustrated asset requests
+ok 2 - pixel mode performs no illustrated asset requests
+  ---
+  duration_ms: 2.7688
+  type: 'test'
+  ...
+# Subtest: illustrated mode loads a ready pack and draws a production frame
+ok 3 - illustrated mode loads a ready pack and draws a production frame
+  ---
+  duration_ms: 3.166249
+  type: 'test'
+  ...
+# Subtest: manifest failure leaves the renderer in safe pixel fallback state
+ok 4 - manifest failure leaves the renderer in safe pixel fallback state
+  ---
+  duration_ms: 0.922694
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 129.017918
+BASELINE_EXIT_CODE=0
+
+FINAL RED RUN 1 (RAW TAP)
+-------------------------
+Invocation: node --test tests/art-frame-cache.test.mjs tests/art-renderer.test.mjs
+Observed exit code: 1
+Binary result: EXPECTED RED. All four pre-edit characterizations still pass; all eight failures are new contract expectations.
+
+TAP version 13
+# Subtest: illustrated frame cache downsizes each atlas rect only once
+ok 1 - illustrated frame cache downsizes each atlas rect only once
+  ---
+  duration_ms: 2.655884
+  type: 'test'
+  ...
+# Subtest: illustrated frame cache separates target dimensions in its keys
+not ok 2 - illustrated frame cache separates target dimensions in its keys
+  ---
+  duration_ms: 3.425153
+  type: 'test'
+  location: '/root/zhaohuan/tests/art-frame-cache.test.mjs:46:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected "actual" not to be reference-equal to "expected":
+
+    {
+      getContext: [Function: getContext],
+      height: 40,
+      width: 40
+    }
+
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: illustrated frame cache rounds dimensions upward to reusable 8px buckets
+not ok 3 - illustrated frame cache rounds dimensions upward to reusable 8px buckets
+  ---
+  duration_ms: 1.605044
+  type: 'test'
+  location: '/root/zhaohuan/tests/art-frame-cache.test.mjs:56:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    41 !== 48
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 48
+  actual: 41
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/art-frame-cache.test.mjs:62:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: illustrated frame cache caps each target dimension at its source rect
+not ok 4 - illustrated frame cache caps each target dimension at its source rect
+  ---
+  duration_ms: 1.144796
+  type: 'test'
+  location: '/root/zhaohuan/tests/art-frame-cache.test.mjs:68:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    600 !== 256
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 256
+  actual: 600
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/art-frame-cache.test.mjs:73:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: illustrated frame cache evicts the least-recently-used entry above 256
+not ok 5 - illustrated frame cache evicts the least-recently-used entry above 256
+  ---
+  duration_ms: 4.297758
+  type: 'test'
+  location: '/root/zhaohuan/tests/art-frame-cache.test.mjs:77:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    257 !== 258
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 258
+  actual: 257
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/art-frame-cache.test.mjs:87:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: illustrated frame cache clear resets entries and diagnostics
+not ok 6 - illustrated frame cache clear resets entries and diagnostics
+  ---
+  duration_ms: 1.176847
+  type: 'test'
+  location: '/root/zhaohuan/tests/art-frame-cache.test.mjs:90:1'
+  failureType: 'testCodeFailure'
+  error: 'cache.stats is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/art-frame-cache.test.mjs:95:31)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: pixel mode performs no illustrated asset requests
+ok 7 - pixel mode performs no illustrated asset requests
+  ---
+  duration_ms: 5.675699
+  type: 'test'
+  ...
+# Subtest: illustrated mode loads a ready pack and draws a production frame
+ok 8 - illustrated mode loads a ready pack and draws a production frame
+  ---
+  duration_ms: 2.4418
+  type: 'test'
+  ...
+# Subtest: manifest failure leaves the renderer in safe pixel fallback state
+ok 9 - manifest failure leaves the renderer in safe pixel fallback state
+  ---
+  duration_ms: 2.595496
+  type: 'test'
+  ...
+# Subtest: illustrated renderer requests the final physical footprint from getTransform
+not ok 10 - illustrated renderer requests the final physical footprint from getTransform
+  ---
+  duration_ms: 4.274058
+  type: 'test'
+  location: '/root/zhaohuan/tests/art-renderer.test.mjs:88:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    44 !== 124
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 124
+  actual: 44
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/art-renderer.test.mjs:112:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: illustrated renderer publishes DOM art mode and state
+not ok 11 - illustrated renderer publishes DOM art mode and state
+  ---
+  duration_ms: 6.893944
+  type: 'test'
+  location: '/root/zhaohuan/tests/art-renderer.test.mjs:116:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+      {
+    +   failed: {},
+    +   pixel: {},
+    +   ready: {}
+    -   failed: {
+    -     artMode: 'illustrated',
+    -     artState: 'failed'
+    -   },
+    -   pixel: {
+    -     artMode: 'pixel',
+    -     artState: 'pixel'
+    -   },
+    -   ready: {
+    -     artMode: 'illustrated',
+    -     artState: 'ready'
+    -   }
+      }
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    pixel:
+      artMode: 'pixel'
+      artState: 'pixel'
+    ready:
+      artMode: 'illustrated'
+      artState: 'ready'
+    failed:
+      artMode: 'illustrated'
+      artState: 'failed'
+  actual:
+    pixel:
+    ready:
+    failed:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/art-renderer.test.mjs:135:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: illustrated renderer safely draws the atlas when getTransform is missing
+not ok 12 - illustrated renderer safely draws the atlas when getTransform is missing
+  ---
+  duration_ms: 4.629618
+  type: 'test'
+  location: '/root/zhaohuan/tests/art-renderer.test.mjs:149:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Got unwanted exception.
+    Actual message: "cache must be bypassed without a canvas transform"
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  actual:
+  error: 'cache must be bypassed without a canvas transform'
+  stack: |-
+    Object.get (file:///root/zhaohuan/tests/art-renderer.test.mjs:158:21)
+    Object.draw (evalmachine.<anonymous>:187:32)
+    file:///root/zhaohuan/tests/art-renderer.test.mjs:172:27
+    getActual (node:assert:609:5)
+    Function.doesNotThrow (node:assert:777:32)
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/art-renderer.test.mjs:171:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  operator: 'doesNotThrow'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/art-renderer.test.mjs:171:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 4
+# fail 8
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 284.412467
+FINAL_RED_RUN_1_EXIT_CODE=1
+
+FLAKY-TEST PROBE
+----------------
+Invocation repeated unchanged: node --test tests/art-frame-cache.test.mjs tests/art-renderer.test.mjs
+Observed second exit code: 1
+Second-run TAP totals: tests=12, pass=4, fail=8, cancelled=0, skipped=0.
+The same eight names failed in both runs:
+1. illustrated frame cache separates target dimensions in its keys
+2. illustrated frame cache rounds dimensions upward to reusable 8px buckets
+3. illustrated frame cache caps each target dimension at its source rect
+4. illustrated frame cache evicts the least-recently-used entry above 256
+5. illustrated frame cache clear resets entries and diagnostics
+6. illustrated renderer requests the final physical footprint from getTransform
+7. illustrated renderer publishes DOM art mode and state
+8. illustrated renderer safely draws the atlas when getTransform is missing
+FINAL_RED_RUN_2_EXIT_CODE=1
+
+MANUAL NODE/VM PRODUCTION-CACHE PROBE
+-------------------------------------
+Invocation: direct Node/vm evaluation of js/art-frame-cache.js; request player|idle|0 at 44x44 twice.
+Binary condition: exit 0 only when one 44x44 rasterization occurs and both calls return the same canvas.
+Raw observable:
+{"requested":{"width":44,"height":44,"count":2},"rasterized":[{"width":44,"height":44}],"rasterizations":1,"reusedSameCanvas":true,"returnedCanvas":{"width":44,"height":44}}
+MANUAL_CACHE_PROBE_EXIT_CODE=0
+Conclusion: the current production defect is observable outside node:test: the player is rasterized at only 44x44 and that undersized result is reused.
+
+STALE-STATE / HASH PROBE AFTER EDITS
+------------------------------------
+Timestamp: 2026-07-12T16:02:47+08:00
+99de837dd6e0dbb3f2aaf80e57872789c9558a7dc56640e57fe6e2f45f12f13f  DESIGN.md
+6cb6e85c9d960aa98c34823851e5d4aba9dbd979414a857d8ad2bdd86cb0bbb1  tests/art-frame-cache.test.mjs
+7f2cdc6f3ff2eb8b4aa45fd509cc93daf5ea47e6ed5af193e52b53e7bd5c0a08  tests/art-renderer.test.mjs
+a7014ed8c3a78d8b4d1c24b844c49a9c295b5a2db7a4ca1f8adbe6b7f9bacc88  js/art-frame-cache.js
+8e8abf76be00d14a328760a043c937eaa08e7e5af3fc6b61d0d486045802dbd5  js/art-renderer.js
+Production blob identity check:
+- HEAD js/art-frame-cache.js = current js/art-frame-cache.js = e346260e264d4c2fed3e04577b4de5e5aa592e5c
+- HEAD js/art-renderer.js = current js/art-renderer.js = 98121e01fb950e482006af9411fee3c2da25c85f
+Binary result: production JavaScript stayed byte-identical to HEAD.
+
+ADVERSARIAL AND SCOPE AUDIT
+---------------------------
+- dirty_worktree: applicable. This task changed only DESIGN.md, tests/art-frame-cache.test.mjs, tests/art-renderer.test.mjs, and this evidence file. A concurrent worker changed tests/browser-qa-evidence.test.mjs after the initial status capture (its mtime is 2026-07-12T16:00:28+08:00); it is explicitly out of scope and was not read, edited, reverted, staged, or cleaned by this task. All pre-existing untracked paths were preserved.
+- stale_state: applicable and passed. The timestamp and SHA-256 values above were captured after the final test edit; production blob hashes match HEAD.
+- misleading_success_output: applicable and passed. Actual process exit codes are recorded: baseline=0, final RED run 1=1, final RED run 2=1, manual cache probe=0. No textual PASS was substituted for an exit status.
+- flaky_tests: applicable and passed. Two identical final RED invocations produced the same eight named failures and the same 4-pass/8-fail totals.
+- malformed_input: N/A; Todo 1 adds assertions and documentation, not an input parser.
+- prompt_injection: N/A; no untrusted external text or model-fed content is consumed.
+- cancel_resume: N/A; no resumable or long-running workflow was introduced.
+- hung_or_long_commands: N/A; all invocations were local focused Node commands and completed promptly.
+- repeated_interruptions: N/A; no interruptible mutation, service, or transactional operation was started.
+
+CLEANUP
+-------
+No server, browser, process, port, temporary directory, or generated QA fixture was created. No cleanup action or separate cleanup receipt is required.
+
+KNOWN RISK
+----------
+This is intentionally RED. Production behavior is unchanged; Todo 4/5 implementation must make these new expectations pass. The shared worktree also contains a concurrent out-of-scope modification to tests/browser-qa-evidence.test.mjs, which the orchestrator must preserve and attribute to its owner.
+
+FOLLOW-UP NEEDS-FIX EVIDENCE (SUPERSEDES THE 12-TEST RED SUMMARY ABOVE)
+======================================================================
+
+Follow-up edit timestamp: 2026-07-12T16:10:05+08:00
+Focused invocation: node --test tests/art-frame-cache.test.mjs tests/art-renderer.test.mjs
+Run 1 exit code: 1
+Run 2 exit code: 1
+Stable binary totals on both runs: tests=13, pass=4, fail=9, cancelled=0, skipped=0, todo=0.
+The original four baseline characterizations remain the four passing tests.
+
+FOLLOW-UP RED RUN 1 (RAW TAP)
+-----------------------------
+TAP version 13
+# Subtest: illustrated frame cache downsizes each atlas rect only once
+ok 1 - illustrated frame cache downsizes each atlas rect only once
+  ---
+  duration_ms: 2.45877
+  type: 'test'
+  ...
+# Subtest: illustrated frame cache keys width and height independently
+not ok 2 - illustrated frame cache keys width and height independently
+  ---
+  duration_ms: 3.363164
+  type: 'test'
+  location: '/root/zhaohuan/tests/art-frame-cache.test.mjs:46:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected "actual" not to be reference-equal to "expected":
+
+    {
+      getContext: [Function: getContext],
+      height: 40,
+      width: 40
+    }
+
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: illustrated frame cache rounds dimensions upward to reusable 8px buckets
+not ok 3 - illustrated frame cache rounds dimensions upward to reusable 8px buckets
+  ---
+  duration_ms: 1.682033
+  type: 'test'
+  location: '/root/zhaohuan/tests/art-frame-cache.test.mjs:59:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    41 !== 48
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 48
+  actual: 41
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/art-frame-cache.test.mjs:65:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: illustrated frame cache caps each target dimension at its source rect
+not ok 4 - illustrated frame cache caps each target dimension at its source rect
+  ---
+  duration_ms: 1.091659
+  type: 'test'
+  location: '/root/zhaohuan/tests/art-frame-cache.test.mjs:71:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    600 !== 256
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 256
+  actual: 600
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/art-frame-cache.test.mjs:76:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: illustrated frame cache refreshes hit recency before LRU eviction
+not ok 5 - illustrated frame cache refreshes hit recency before LRU eviction
+  ---
+  duration_ms: 1.956095
+  type: 'test'
+  location: '/root/zhaohuan/tests/art-frame-cache.test.mjs:80:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    257 !== 258
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 258
+  actual: 257
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/art-frame-cache.test.mjs:95:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: illustrated frame cache clear resets entries and diagnostics
+not ok 6 - illustrated frame cache clear resets entries and diagnostics
+  ---
+  duration_ms: 0.947533
+  type: 'test'
+  location: '/root/zhaohuan/tests/art-frame-cache.test.mjs:98:1'
+  failureType: 'testCodeFailure'
+  error: 'cache.stats is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/art-frame-cache.test.mjs:103:31)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: illustrated frame cache stats is a detached read-only snapshot
+not ok 7 - illustrated frame cache stats is a detached read-only snapshot
+  ---
+  duration_ms: 1.029651
+  type: 'test'
+  location: '/root/zhaohuan/tests/art-frame-cache.test.mjs:109:1'
+  failureType: 'testCodeFailure'
+  error: 'cache.stats is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/art-frame-cache.test.mjs:114:26)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: pixel mode performs no illustrated asset requests
+ok 8 - pixel mode performs no illustrated asset requests
+  ---
+  duration_ms: 3.787043
+  type: 'test'
+  ...
+# Subtest: illustrated mode loads a ready pack and draws a production frame
+ok 9 - illustrated mode loads a ready pack and draws a production frame
+  ---
+  duration_ms: 2.1382
+  type: 'test'
+  ...
+# Subtest: manifest failure leaves the renderer in safe pixel fallback state
+ok 10 - manifest failure leaves the renderer in safe pixel fallback state
+  ---
+  duration_ms: 1.03057
+  type: 'test'
+  ...
+# Subtest: illustrated renderer requests the final physical footprint from getTransform
+not ok 11 - illustrated renderer requests the final physical footprint from getTransform
+  ---
+  duration_ms: 1.856997
+  type: 'test'
+  location: '/root/zhaohuan/tests/art-renderer.test.mjs:88:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    44 !== 124
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 124
+  actual: 44
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/art-renderer.test.mjs:112:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: illustrated renderer publishes DOM loading before ready and failed after error
+not ok 12 - illustrated renderer publishes DOM loading before ready and failed after error
+  ---
+  duration_ms: 3.174759
+  type: 'test'
+  location: '/root/zhaohuan/tests/art-renderer.test.mjs:116:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+      {
+    +   failed: {},
+    +   loading: {},
+    +   pixel: {},
+    +   ready: {}
+    -   failed: {
+    -     artMode: 'illustrated',
+    -     artState: 'failed'
+    -   },
+    -   loading: {
+    -     artMode: 'illustrated',
+    -     artState: 'loading'
+    -   },
+    -   pixel: {
+    -     artMode: 'pixel',
+    -     artState: 'pixel'
+    -   },
+    -   ready: {
+    -     artMode: 'illustrated',
+    -     artState: 'ready'
+    -   }
+      }
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    pixel:
+      artMode: 'pixel'
+      artState: 'pixel'
+    loading:
+      artMode: 'illustrated'
+      artState: 'loading'
+    ready:
+      artMode: 'illustrated'
+      artState: 'ready'
+    failed:
+      artMode: 'illustrated'
+      artState: 'failed'
+  actual:
+    pixel:
+    loading:
+    ready:
+    failed:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/art-renderer.test.mjs:143:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: illustrated renderer safely draws the atlas when getTransform is missing
+not ok 13 - illustrated renderer safely draws the atlas when getTransform is missing
+  ---
+  duration_ms: 2.586166
+  type: 'test'
+  location: '/root/zhaohuan/tests/art-renderer.test.mjs:159:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Got unwanted exception.
+    Actual message: "cache must be bypassed without a canvas transform"
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  actual:
+  error: 'cache must be bypassed without a canvas transform'
+  stack: |-
+    Object.get (file:///root/zhaohuan/tests/art-renderer.test.mjs:168:21)
+    Object.draw (evalmachine.<anonymous>:187:32)
+    file:///root/zhaohuan/tests/art-renderer.test.mjs:182:27
+    getActual (node:assert:609:5)
+    Function.doesNotThrow (node:assert:777:32)
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/art-renderer.test.mjs:181:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  operator: 'doesNotThrow'
+  stack: |-
+    TestContext.<anonymous> (file:///root/zhaohuan/tests/art-renderer.test.mjs:181:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 4
+# fail 9
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 200.149709
+FOLLOWUP_RED_RUN_1_EXIT_CODE=1
+
+FOLLOW-UP RED RUN 2 STABILITY RECEIPT
+-------------------------------------
+Invocation: node --test tests/art-frame-cache.test.mjs tests/art-renderer.test.mjs
+Observed exit code: 1
+Observed totals: tests=13, pass=4, fail=9, cancelled=0, skipped=0, todo=0.
+Same nine named failures as run 1:
+1. illustrated frame cache keys width and height independently
+2. illustrated frame cache rounds dimensions upward to reusable 8px buckets
+3. illustrated frame cache caps each target dimension at its source rect
+4. illustrated frame cache refreshes hit recency before LRU eviction
+5. illustrated frame cache clear resets entries and diagnostics
+6. illustrated frame cache stats is a detached read-only snapshot
+7. illustrated renderer requests the final physical footprint from getTransform
+8. illustrated renderer publishes DOM loading before ready and failed after error
+9. illustrated renderer safely draws the atlas when getTransform is missing
+FOLLOWUP_RED_RUN_2_EXIT_CODE=1
+
+EXPLICIT MANUAL QA MATRIX
+-------------------------
+| Scenario | Exact invocation / channel | Binary observable | Result | Captured artifact |
+| --- | --- | --- | --- | --- |
+| Unchanged baseline | `node --test tests/art-frame-cache.test.mjs tests/art-renderer.test.mjs` before edits | exit 0 and 4/4 pass | PASS | This file, `BASELINE CHARACTERIZATION` |
+| Current production cache defect | Direct `node` + `vm.runInNewContext` of `js/art-frame-cache.js`; call `get('player|idle|0', ..., 44, 44)` twice | one 44x44 rasterization and strict canvas identity reuse | PASS, defect reproduced outside test runner | This file, `MANUAL NODE/VM PRODUCTION-CACHE PROBE` |
+| Strengthened fail-first contract, run 1 | `node --test tests/art-frame-cache.test.mjs tests/art-renderer.test.mjs` | exit 1; original four pass; nine new expectations fail | EXPECTED RED | This file, raw follow-up TAP above |
+| Flake/adversarial repeat, run 2 | same focused command, unchanged files | exit 1 and identical 13/4/9 totals plus identical failure names | STABLE RED | This file, run-2 stability receipt |
+| Protected production/demo scope | `sha256sum` over the inline manifest below plus `git show HEAD:DESIGN.md \| sha256sum` | every listed protected file has a concrete digest; production/demo paths remain unedited | PASS | This file, protected-scope list below; cross-link to baseline manifest |
+
+OVERFIT / SLOP AUDIT: TEST-TO-RUNTIME BEHAVIOR MAP
+---------------------------------------------------
+| Test | Runtime-visible behavior locked | Anti-overfit / anti-slop basis |
+| --- | --- | --- |
+| `illustrated frame cache downsizes each atlas rect only once` | repeat frame requests perform one rasterization and reuse one canvas | Executes the real production cache source in VM and counts real `drawImage` calls; preserves baseline behavior. |
+| `illustrated frame cache keys width and height independently` | portrait, landscape, and square physical targets cannot reuse a wrongly shaped raster | Same frame identity is held constant while one dimension changes at a time; catches width-only, height-only, and dimension-omitting keys. |
+| `illustrated frame cache rounds dimensions upward to reusable 8px buckets` | nearby physical footprints share a 48x48 raster without down-rounding | Asserts returned canvas dimensions and actual rasterization count, not an implementation helper or key string. |
+| `illustrated frame cache caps each target dimension at its source rect` | oversized floor/prop requests never allocate beyond available source pixels | Observes returned canvas width/height independently against a non-square source rect. |
+| `illustrated frame cache refreshes hit recency before LRU eviction` | a recently redrawn actor survives pressure while an untouched old frame is rerasterized | Fills 256 real entries, touches the oldest, inserts the 257th, then distinguishes survivor from evictee by rasterization behavior; does not inspect Map order. |
+| `illustrated frame cache clear resets entries and diagnostics` | resize/invalidation can empty cached pixels and reset QA counters | Uses public `get`, `clear`, and `stats` only; assertions match externally consumed diagnostics. |
+| `illustrated frame cache stats is a detached read-only snapshot` | QA/UI consumers cannot corrupt live cache counters, and old snapshots do not mutate as new hits occur | Requires a frozen snapshot, a rejected write, a stable old value, and a newer independently updated snapshot. |
+| `pixel mode performs no illustrated asset requests` | `?art=pixel` causes zero illustrated network/image requests | Preserved baseline uses the renderer's public `start()` and records actual requested URLs. |
+| `illustrated mode loads a ready pack and draws a production frame` | ready graveyard art loads and emits a canvas draw | Preserved baseline exercises manifest, pack, atlas decode, and public draw path. |
+| `manifest failure leaves the renderer in safe pixel fallback state` | a load error produces failed state and declines illustrated drawing | Preserved baseline drives a real non-OK response through public start/status/draw behavior. |
+| `illustrated renderer requests the final physical footprint from getTransform` | a 44px player at 2.8125x/2x requests 124x88 physical pixels, preventing visible blur | The cache is only an observation seam; transform input and requested raster dimensions are the runtime clarity contract. |
+| `illustrated renderer publishes DOM loading before ready and failed after error` | CSS and QA can see illustrated loading before async completion, ready after success, and failed after error | Uses a deferred real manifest response to capture the intermediate DOM dataset; no sleep, timer, or implementation-state access. |
+| `illustrated renderer safely draws the atlas when getTransform is missing` | legacy/degraded canvas contexts render directly instead of throwing or showing a blank actor | Forces cache use to throw if incorrectly entered, then observes public draw success and one nine-argument source-rect draw. |
+
+Slop verdict: PASS. No production code, browser fixture, dependency, timing sleep, random input, snapshot fixture, or one-off product abstraction was added. Assertions target public canvas/DOM/network observables. The two edited test files remain focused test modules; post-write pure LOC is recorded by final verification.
+
+CANONICAL CONTRACT / EVIDENCE PATHS
+-----------------------------------
+- Canonical contract notepad: `/root/zhaohuan/DESIGN.md`, section `9. Graveyard Demo-Fidelity Repair Contract`.
+- Canonical Todo 1 evidence: `/root/zhaohuan/.omo/evidence/full-game-hifi/g2-visual-repair/task-1-red.txt` (this file).
+- Direct baseline-manifest cross-link: `/root/zhaohuan/.omo/evidence/full-game-hifi/g2-visual-repair/baseline/protected-fingerprints.json`.
+- Canonical tracked visual reference root: `/root/zhaohuan/docs/combat-art-demos/illustrated-outline-hifi/`.
+
+PROTECTED-SCOPE SHA256 LIST (CAPTURED AFTER FOLLOW-UP TEST EDITS)
+----------------------------------------------------------------
+Algorithm: SHA256. `DESIGN.md baseline reference` is hashed from `HEAD:DESIGN.md`; all other entries are the protected working-tree bytes read without editing.
+
+67ff7a2cd807acd784d1c69f91c41575c805372a4f760434c87370106c4061ff  HEAD:DESIGN.md (baseline reference)
+a7014ed8c3a78d8b4d1c24b844c49a9c295b5a2db7a4ca1f8adbe6b7f9bacc88  js/art-frame-cache.js
+8e8abf76be00d14a328760a043c937eaa08e7e5af3fc6b61d0d486045802dbd5  js/art-renderer.js
+424c9516b3e35a109775351e2b06a053d05685512bda83a8639f03b265b58600  js/game.js
+42d8270c6ce68e452c54b37023b5a573def9133e8e80f873fdddcc9dab163811  js/sprites.js
+228a64507074790b060377f62f3a18823772cac56485920f8cfc59d84084e18b  js/save.js
+5d7d1ca7a0bc73c3a3ea743b38d5d1b0e96e7ad135bde1c0c40ed1f157599755  sw.js
+99884d9563e09892fed881635031cdfb2d98223e5e8315b984f383076a7ac96b  docs/combat-art-demos/illustrated-outline-hifi/demo.js
+3f30cd083fc6d69f4c7b08844535bbb299b9b725c6c5ce7d2eb9c95e2aa3938f  docs/combat-art-demos/illustrated-outline-hifi/index.html
+44cdfc80b164cb73c1ab770f082e342acdd454e9e6d691706b788da197fea1e0  docs/combat-art-demos/illustrated-outline-hifi/styles.css
+1642653f94adc6be6e929fd5eaeced2d789325c5d24f6dc0e9875690d18796f1  docs/combat-art-demos/illustrated-outline-hifi/process-assets.mjs
+
+Follow-up edited-file SHA256 at test execution:
+fe3e756260a5f4988d8a4b2715cefb7c2d481502a31bcefb43dfeaa22e7cbbe4  DESIGN.md
+a849cbc9b6e640990f245d872497ecf89cb71e1910cf044b6aaa21ae0a470e1b  tests/art-frame-cache.test.mjs
+2e857557b8704e96ed19cce867343cd2cdef7faf72d160e23bf558fb9563337e  tests/art-renderer.test.mjs
+
+FOLLOW-UP CLEANUP / RISK
+------------------------
+No server, browser, process, port, temporary directory, generated fixture, or external resource was created. No cleanup receipt is needed. The suite is intentionally RED until production Todos 4/5 implement the contract. The concurrent out-of-scope `tests/browser-qa-evidence.test.mjs` modification remains untouched.
