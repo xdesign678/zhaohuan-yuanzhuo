@@ -207,7 +207,12 @@ function candidateModel(config, candidateRoot, packPath, errors) {
   for (const animation of pack.animations) {
     for (const frame of animation.frames) {
       if (!frame.atlas.startsWith(`${config.shard}-`)) continue;
-      animationFrames.set(`${animation.entity}|default|${animation.action}|none|${animation.qualityTier}|${frame.frame}`, frame);
+      const key = `${animation.entity}|default|${animation.action}|none|${animation.qualityTier}|${frame.frame}`;
+      if (animationFrames.has(key)) {
+        errors.push(issue('PACK_FRAME_DUPLICATE', key, 'duplicate', 'unique'));
+        continue;
+      }
+      animationFrames.set(key, frame);
     }
   }
 
@@ -361,7 +366,6 @@ async function copyVerifiedTree(sourceRoot, destinationRoot, expectedRootHash) {
   }
   const actual = digestTree(destinationRoot).rootHash;
   if (actual !== expectedRootHash) throw new CoordinatorError('CANDIDATE_CHANGED', 'Candidate changed while it was being published');
-  normalizePngMetadata(destinationRoot);
 }
 
 export async function publishCandidate(options = {}) {
@@ -374,13 +378,28 @@ export async function publishCandidate(options = {}) {
     baseRevision: options.baseRevision,
     build: ({ stagingDir }) => copyVerifiedTree(candidateRoot, stagingDir, verification.candidate.rootHash),
   });
+  const publishedRootHash = digestTree(published.revisionDir).rootHash;
+  if (publishedRootHash !== verification.candidate.rootHash) {
+    throw new CoordinatorError('PUBLISHED_TREE_CHANGED', 'Published revision differs from the verified candidate', {
+      candidateRootHash: verification.candidate.rootHash,
+      publishedRootHash,
+    });
+  }
+  const publishedVerification = verifyCandidate({
+    ...options,
+    candidateRoot: published.revisionDir,
+  });
+  if (!publishedVerification.ok) {
+    throw new CoordinatorError('PUBLISHED_CANDIDATE_REJECTED', 'Published revision does not pass candidate verification', publishedVerification);
+  }
   return {
     ok: true,
     revision: published.revision,
     baseRevision: published.baseRevision,
     fingerprint: published.fingerprint,
     candidateRootHash: verification.candidate.rootHash,
-    publishedRootHash: digestTree(published.revisionDir).rootHash,
+    publishedRootHash,
+    publishedVerification,
   };
 }
 

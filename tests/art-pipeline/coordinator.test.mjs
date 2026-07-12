@@ -126,7 +126,23 @@ test('Given a verified candidate, when published, then the transaction owns the 
   assert.equal(result.revision, 'g2-test');
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(store, 'current.json'), 'utf8')), { revision: 'g2-test' });
   assert.equal(digestTree(path.join(store, 'revisions/g2-test')).rootHash, result.publishedRootHash);
-  assert.notEqual(result.publishedRootHash, result.candidateRootHash);
+  assert.equal(result.publishedRootHash, result.candidateRootHash);
+  assert.equal(result.publishedVerification.ok, true);
+  assert.equal(result.publishedVerification.candidate.rootHash, result.candidateRootHash);
+});
+
+test('Given duplicate pack frame identities, when verified, then last-write-wins is forbidden', (t) => {
+  const packRoot = temporary(t, 'art-pack-duplicate-');
+  const packPath = path.join(packRoot, 'graveyard.v2.json');
+  const pack = JSON.parse(fs.readFileSync(PACK, 'utf8'));
+  pack.animations.push(structuredClone(pack.animations.find(({ frames }) =>
+    frames.some(({ atlas }) => atlas.startsWith('graveyard-')))));
+  fs.writeFileSync(packPath, `${JSON.stringify(pack)}\n`);
+
+  const report = verifyCandidate({ configPath: CONFIG, candidateRoot: RUNTIME, packPath });
+
+  assert.equal(report.ok, false);
+  assert.ok(report.errors.some(({ code }) => code === 'PACK_FRAME_DUPLICATE'));
 });
 
 test('Given symlink or traversal candidates, when verified or published, then both escape forms fail', async (t) => {
