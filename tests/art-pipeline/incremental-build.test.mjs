@@ -216,3 +216,45 @@ test('Given ambient locale changes and fingerprint changes, when built, then fix
   assert.notEqual(encoderChanged.cacheKeys.atlas, base.cacheKeys.atlas);
   assert.ok(Object.keys(base.cacheKeys).every((id) => abiChanged.cacheKeys[id] !== base.cacheKeys[id]));
 });
+
+test('Given private dependency outputs, when built, then dependents can read them but the published tree omits them', async (t) => {
+  const state = fixture(t);
+  const declared = [{
+    id: 'producer',
+    config: {},
+    sources: [path.join(state.sourceRoot, 'a.txt')],
+    outputs: ['frames/a.txt', '.pipeline/a.json'],
+    publicOutputs: ['frames/a.txt'],
+    processorFingerprint: 'producer@1',
+    encoderFingerprint: 'raw@1',
+  }, {
+    id: 'consumer',
+    config: {},
+    dependencies: ['producer'],
+    outputs: ['report.txt'],
+    processorFingerprint: 'consumer@1',
+    encoderFingerprint: 'raw@1',
+  }];
+
+  await runIncrementalBuild({
+    jobs: declared,
+    sourceRoot: state.sourceRoot,
+    targetRoot: state.targetRoot,
+    cacheRoot: state.cacheRoot,
+    toolAbi: 'g3-art-abi@1',
+    execute: async (job, context) => {
+      for (const output of job.outputs) fs.mkdirSync(path.dirname(path.join(context.outputRoot, output)), { recursive: true });
+      if (job.id === 'producer') {
+        fs.writeFileSync(path.join(context.outputRoot, 'frames/a.txt'), 'public');
+        fs.writeFileSync(path.join(context.outputRoot, '.pipeline/a.json'), '{"private":true}\n');
+      } else {
+        const fragment = fs.readFileSync(path.join(context.dependencyRoot, '.pipeline/a.json'), 'utf8');
+        fs.writeFileSync(path.join(context.outputRoot, 'report.txt'), fragment);
+      }
+    },
+  });
+
+  assert.equal(fs.readFileSync(path.join(state.targetRoot, 'frames/a.txt'), 'utf8'), 'public');
+  assert.equal(fs.readFileSync(path.join(state.targetRoot, 'report.txt'), 'utf8'), '{"private":true}\n');
+  assert.equal(fs.existsSync(path.join(state.targetRoot, '.pipeline')), false);
+});

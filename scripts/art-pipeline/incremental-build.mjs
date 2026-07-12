@@ -105,6 +105,7 @@ export function computeJobCacheKey(material) {
     processorFingerprint: material.processorFingerprint,
     encoderFingerprint: material.encoderFingerprint,
     outputs: material.outputs,
+    publicOutputs: material.publicOutputs,
     environmentFingerprint: material.environmentFingerprint ?? deterministicEnvironmentFingerprint(),
   }));
 }
@@ -140,6 +141,12 @@ function prepareJobs(options) {
     if (new Set(dependencies).size !== dependencies.length) fail('DEPENDENCY_DUPLICATE', `Job ${id} has duplicate dependencies`);
     const jobOutputs = (job.outputs ?? []).map((value) => relativePath(value, `Job ${id} output`));
     if (jobOutputs.length === 0) fail('OUTPUTS_EMPTY', `Job ${id} must declare at least one output`);
+    const publicOutputs = (job.publicOutputs ?? jobOutputs)
+      .map((value) => relativePath(value, `Job ${id} public output`));
+    const outputSet = new Set(jobOutputs);
+    if (publicOutputs.some((output) => !outputSet.has(output))) {
+      fail('PUBLIC_OUTPUT_UNKNOWN', `Job ${id} publicOutputs must be a subset of outputs`);
+    }
     for (const output of jobOutputs) {
       const key = output.normalize('NFKC').toLowerCase();
       if (outputs.has(key)) fail('OUTPUT_COLLISION', `Output collision between jobs ${outputs.get(key)} and ${id}: ${output}`);
@@ -158,6 +165,7 @@ function prepareJobs(options) {
       sources: Object.freeze(sources),
       dependencies: Object.freeze([...dependencies].sort()),
       outputs: Object.freeze([...jobOutputs].sort()),
+      publicOutputs: Object.freeze([...publicOutputs].sort()),
       processorFingerprint,
       encoderFingerprint,
     });
@@ -226,6 +234,23 @@ async function publishTarget(stagingRoot, targetRoot) {
   await fsPromises.rm(backupRoot, { recursive: true, force: true }).catch(() => {});
 }
 
+async function removePrivateOutputs(stagingRoot, jobs) {
+  const publicOutputs = new Set(jobs.flatMap((job) => job.publicOutputs));
+  const files = buildTreeManifest(stagingRoot).filter(({ type }) => type === 'file');
+  for (const { path: entryPath } of files) {
+    if (!publicOutputs.has(entryPath)) await fsPromises.rm(resolveWithinRoot(stagingRoot, entryPath));
+  }
+  const directories = buildTreeManifest(stagingRoot)
+    .filter(({ type, path: entryPath }) => type === 'directory' && entryPath !== '.')
+    .sort((left, right) => right.path.length - left.path.length);
+  for (const { path: entryPath } of directories) {
+    await fsPromises.rmdir(resolveWithinRoot(stagingRoot, entryPath)).catch((error) => {
+      if (error?.code !== 'ENOTEMPTY') throw error;
+    });
+  }
+  assertOutputTree(stagingRoot, [...publicOutputs].sort(), 'Published target');
+}
+
 export async function runIncrementalBuild(options) {
   if (typeof options?.execute !== 'function') fail('EXECUTE_CALLBACK', 'execute callback is required');
   const toolAbi = fingerprint(options.toolAbi, 'toolAbi');
@@ -257,6 +282,7 @@ export async function runIncrementalBuild(options) {
         processorFingerprint: job.processorFingerprint,
         encoderFingerprint: job.encoderFingerprint,
         outputs: job.outputs,
+        publicOutputs: job.publicOutputs,
       });
       cacheKeys.set(job.id, key);
       const objectRoot = path.join(cacheRoot, 'objects', key);
@@ -288,6 +314,7 @@ export async function runIncrementalBuild(options) {
       }
       await copyOutputs(objectRoot, stagingRoot, job.outputs);
     }
+    await removePrivateOutputs(stagingRoot, ordered);
     const rootHash = buildTreeManifest(stagingRoot)[0].sha256;
     await publishTarget(stagingRoot, targetRoot);
     published = true;
