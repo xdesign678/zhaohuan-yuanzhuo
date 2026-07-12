@@ -1,0 +1,999 @@
+{
+  "$schema": "pipeline.v1.schema.json",
+  "version": 1,
+  "shard": "graveyard",
+  "sourceRoot": "assets/illustrated-outline/source-sheets/graveyard",
+  "outputRoot": "assets/illustrated-outline/runtime/graveyard",
+  "atlases": [
+    {
+      "id": "graveyard-heroes-actions",
+      "outputPath": "atlases/heroes-actions.webp"
+    },
+    {
+      "id": "graveyard-enemies-a-actions",
+      "outputPath": "atlases/enemies-a-actions.webp"
+    },
+    {
+      "id": "graveyard-enemies-b-actions",
+      "outputPath": "atlases/enemies-b-actions.webp"
+    },
+    {
+      "id": "graveyard-enemies-c-actions",
+      "outputPath": "atlases/enemies-c-actions.webp"
+    },
+    {
+      "id": "graveyard-death-actions",
+      "outputPath": "atlases/death-actions.webp"
+    },
+    {
+      "id": "graveyard-drops",
+      "outputPath": "atlases/drops.webp"
+    },
+    {
+      "id": "graveyard-boss-specials",
+      "outputPath": "atlases/boss-specials.webp"
+    }
+  ],
+  "frames": [
+    {
+      "semanticKey": "player:default|default|idle|none|high|0",
+      "atlasId": "graveyard-heroes-actions",
+      "sourceCell": {
+        "sheet": "heroes-actions",
+        "row": 0,
+        "column": 0
+      },
+      "outputPath": "frames/player-default/idle-0.png"
+    },
+    {
+      "semanticKey": "summon:skeleton|default|idle|none|high|0",
+      "atlasId": "graveyard-heroes-actions",
+      "sourceCell": {
+        "sheet": "heroes-actions",
+        "row": 0,
+        "column": 1
+      },
+      "outputPath": "frames/summon-skeleton/idle-0.png"
+    },
+    {
+      "semanticKey": "summon:firesprite|default|idle|none|high|0",
+      "atlasId": "graveyard-heroes-actions",
+      "sourceCell": {
+        "sheet": "heroes-actions",
+        "row": 0,
+        "column": 2
+      },
+      "outputPath": "frames/summon-firesprite/idle-0.png"
+    },
+    {
+      "semanticKey": "summon:wolf|default|idle|none|high|0",
+      "atlasId": "graveyard-heroes-actions",
+      "sourceCell": {
+        "sheet": "heroes-actions",
+        "row": 0,
+        "column": 3
+      },
+      "outputPath": "frames/summon-wolf/idle-0.png"
+    },
+    {
+      "semanticKey": "player:default|default|move|none|high|0",
+      "atlasId": "graveyard-heroes-actions",
+      "sourceCell": {
+        "sheet": "heroes-actions",
+        "row": 1,
+        "column": 0
+      },
+      "outputPath": "frames/player-default/move-0.png"
+    },
+    {
+      "semanticKey": "summon:skeleton|default|move|none|high|0",
+      "atlasId": "graveyard-heroes-actions",
+      "sourceCell": {
+        "sheet": "heroes-actions",
+        "row": 1,
+        "column": 1
+      },
+      "outputPath": "frames/summon-skeleton/move-0.png"
+    },
+    {
+      "semanticKey": "summon:firesprite|default|move|none|high|0",
+      "atlasId": "graveyard-heroes-actions",
+      "sourceCell": {
+        "sheet": "heroes-actions",
+        "row": 1,
+        "column": 2
+      },
+      "outputPath": "frames/summon-firesprite/move-0.png"
+    },
+    {
+      "semanticKey": "summon:wolf|default|move|none|high|0",
+      "atlasId": "graveyard-heroes-actions",
+      "sourceCell": {
+        "sheet": "heroes-actions",
+        "row": 1,
+        "column": 3
+      },
+      "outputPath": "frames/summon-wolf/move-0.png"
+    },
+    {
+      "semanticKey": "player:default|default|attack|none|high|0",
+      "atlasId": "graveyard-heroes-actions",
+      "sourceCell": {
+        "sheet": "heroes-actions",
+        "row": 2,
+        "column": 0
+      },
+      "outputPath": "frames/player-default/attack-0.png"
+    },
+    {
+      "semanticKey": "summon:skeleton|default|attack|none|high|0",
+      "atlasId": "graveyard-heroes-actions",
+      "sourceCell": {
+        "sheet": "heroes-actions",
+        "row": 2,
+        "column": 1
+      },
+      "outputPath": "frames/summon-skeleton/attack-0.png"
+    },
+    {
+      "semanticKey": "summon:firesprite|default|attack|none|high|0",
+      "atlasId": "graveyard-heroes-actions",
+      "sourceCell": {
+        "sheet": "heroes-actions",
+        "row": 2,
+        "column": 2
+      },
+      "outputPath": "frames/summon-firesprite/attack-0.png"
+    },
+    {
+      "semanticKey": "summon:wolf|default|attack|none|high|0",
+      "atlasId": "graveyard-heroes-actions",
+      "sourceCell": {
+        "sheet": "heroes-actions",
+        "row": 2,
+        "column": 3
+      },
+      "outputPath": "frames/summon-wolf/attack-0.png"
+    },
+    {
+      "semanticKey": "player:default|default|hit|none|high|0",
+      "atlasId": "graveyard-heroes-actions",
+      "sourceCell": {
+        "sheet": "heroes-actions",
+        "row": 3,
+        "column": 0
+      },
+      "outputPath": "frames/player-default/hit-0.png"
+    },
+    {
+      "semanticKey": "summon:skeleton|default|hit|none|high|0",
+      "atlasId": "graveyard-heroes-actions",
+      "sourceCell": {
+        "sheet": "heroes-actions",
+        "row": 3,
+        "column": 1
+      },
+      "outputPath": "frames/summon-skeleton/hit-0.png"
+    },
+    {
+      "semanticKey": "summon:firesprite|default|hit|none|high|0",
+      "atlasId": "graveyard-heroes-actions",
+      "sourceCell": {
+        "sheet": "heroes-actions",
+        "row": 3,
+        "column": 2
+      },
+      "outputPath": "frames/summon-firesprite/hit-0.png"
+    },
+    {
+      "semanticKey": "summon:wolf|default|hit|none|high|0",
+      "atlasId": "graveyard-heroes-actions",
+      "sourceCell": {
+        "sheet": "heroes-actions",
+        "row": 3,
+        "column": 3
+      },
+      "outputPath": "frames/summon-wolf/hit-0.png"
+    },
+    {
+      "semanticKey": "enemy:bat|default|idle|none|high|0",
+      "atlasId": "graveyard-enemies-a-actions",
+      "sourceCell": {
+        "sheet": "enemies-a-actions",
+        "row": 0,
+        "column": 0
+      },
+      "outputPath": "frames/enemy-bat/idle-0.png"
+    },
+    {
+      "semanticKey": "enemy:zombie|default|idle|none|high|0",
+      "atlasId": "graveyard-enemies-a-actions",
+      "sourceCell": {
+        "sheet": "enemies-a-actions",
+        "row": 0,
+        "column": 1
+      },
+      "outputPath": "frames/enemy-zombie/idle-0.png"
+    },
+    {
+      "semanticKey": "enemy:slime|default|idle|none|high|0",
+      "atlasId": "graveyard-enemies-a-actions",
+      "sourceCell": {
+        "sheet": "enemies-a-actions",
+        "row": 0,
+        "column": 2
+      },
+      "outputPath": "frames/enemy-slime/idle-0.png"
+    },
+    {
+      "semanticKey": "enemy:ghost|default|idle|none|high|0",
+      "atlasId": "graveyard-enemies-a-actions",
+      "sourceCell": {
+        "sheet": "enemies-a-actions",
+        "row": 0,
+        "column": 3
+      },
+      "outputPath": "frames/enemy-ghost/idle-0.png"
+    },
+    {
+      "semanticKey": "enemy:bat|default|move|none|high|0",
+      "atlasId": "graveyard-enemies-a-actions",
+      "sourceCell": {
+        "sheet": "enemies-a-actions",
+        "row": 1,
+        "column": 0
+      },
+      "outputPath": "frames/enemy-bat/move-0.png"
+    },
+    {
+      "semanticKey": "enemy:zombie|default|move|none|high|0",
+      "atlasId": "graveyard-enemies-a-actions",
+      "sourceCell": {
+        "sheet": "enemies-a-actions",
+        "row": 1,
+        "column": 1
+      },
+      "outputPath": "frames/enemy-zombie/move-0.png"
+    },
+    {
+      "semanticKey": "enemy:slime|default|move|none|high|0",
+      "atlasId": "graveyard-enemies-a-actions",
+      "sourceCell": {
+        "sheet": "enemies-a-actions",
+        "row": 1,
+        "column": 2
+      },
+      "outputPath": "frames/enemy-slime/move-0.png"
+    },
+    {
+      "semanticKey": "enemy:ghost|default|move|none|high|0",
+      "atlasId": "graveyard-enemies-a-actions",
+      "sourceCell": {
+        "sheet": "enemies-a-actions",
+        "row": 1,
+        "column": 3
+      },
+      "outputPath": "frames/enemy-ghost/move-0.png"
+    },
+    {
+      "semanticKey": "enemy:bat|default|attack|none|high|0",
+      "atlasId": "graveyard-enemies-a-actions",
+      "sourceCell": {
+        "sheet": "enemies-a-actions",
+        "row": 2,
+        "column": 0
+      },
+      "outputPath": "frames/enemy-bat/attack-0.png"
+    },
+    {
+      "semanticKey": "enemy:zombie|default|attack|none|high|0",
+      "atlasId": "graveyard-enemies-a-actions",
+      "sourceCell": {
+        "sheet": "enemies-a-actions",
+        "row": 2,
+        "column": 1
+      },
+      "outputPath": "frames/enemy-zombie/attack-0.png"
+    },
+    {
+      "semanticKey": "enemy:slime|default|attack|none|high|0",
+      "atlasId": "graveyard-enemies-a-actions",
+      "sourceCell": {
+        "sheet": "enemies-a-actions",
+        "row": 2,
+        "column": 2
+      },
+      "outputPath": "frames/enemy-slime/attack-0.png"
+    },
+    {
+      "semanticKey": "enemy:ghost|default|attack|none|high|0",
+      "atlasId": "graveyard-enemies-a-actions",
+      "sourceCell": {
+        "sheet": "enemies-a-actions",
+        "row": 2,
+        "column": 3
+      },
+      "outputPath": "frames/enemy-ghost/attack-0.png"
+    },
+    {
+      "semanticKey": "enemy:bat|default|hit|none|high|0",
+      "atlasId": "graveyard-enemies-a-actions",
+      "sourceCell": {
+        "sheet": "enemies-a-actions",
+        "row": 3,
+        "column": 0
+      },
+      "outputPath": "frames/enemy-bat/hit-0.png"
+    },
+    {
+      "semanticKey": "enemy:zombie|default|hit|none|high|0",
+      "atlasId": "graveyard-enemies-a-actions",
+      "sourceCell": {
+        "sheet": "enemies-a-actions",
+        "row": 3,
+        "column": 1
+      },
+      "outputPath": "frames/enemy-zombie/hit-0.png"
+    },
+    {
+      "semanticKey": "enemy:slime|default|hit|none|high|0",
+      "atlasId": "graveyard-enemies-a-actions",
+      "sourceCell": {
+        "sheet": "enemies-a-actions",
+        "row": 3,
+        "column": 2
+      },
+      "outputPath": "frames/enemy-slime/hit-0.png"
+    },
+    {
+      "semanticKey": "enemy:ghost|default|hit|none|high|0",
+      "atlasId": "graveyard-enemies-a-actions",
+      "sourceCell": {
+        "sheet": "enemies-a-actions",
+        "row": 3,
+        "column": 3
+      },
+      "outputPath": "frames/enemy-ghost/hit-0.png"
+    },
+    {
+      "semanticKey": "enemy:brute|default|idle|none|high|0",
+      "atlasId": "graveyard-enemies-b-actions",
+      "sourceCell": {
+        "sheet": "enemies-b-actions",
+        "row": 0,
+        "column": 0
+      },
+      "outputPath": "frames/enemy-brute/idle-0.png"
+    },
+    {
+      "semanticKey": "enemy:demon|default|idle|none|high|0",
+      "atlasId": "graveyard-enemies-b-actions",
+      "sourceCell": {
+        "sheet": "enemies-b-actions",
+        "row": 0,
+        "column": 1
+      },
+      "outputPath": "frames/enemy-demon/idle-0.png"
+    },
+    {
+      "semanticKey": "enemy:goblin|default|idle|none|high|0",
+      "atlasId": "graveyard-enemies-b-actions",
+      "sourceCell": {
+        "sheet": "enemies-b-actions",
+        "row": 0,
+        "column": 2
+      },
+      "outputPath": "frames/enemy-goblin/idle-0.png"
+    },
+    {
+      "semanticKey": "enemy:archer|default|idle|none|high|0",
+      "atlasId": "graveyard-enemies-b-actions",
+      "sourceCell": {
+        "sheet": "enemies-b-actions",
+        "row": 0,
+        "column": 3
+      },
+      "outputPath": "frames/enemy-archer/idle-0.png"
+    },
+    {
+      "semanticKey": "enemy:brute|default|move|none|high|0",
+      "atlasId": "graveyard-enemies-b-actions",
+      "sourceCell": {
+        "sheet": "enemies-b-actions",
+        "row": 1,
+        "column": 0
+      },
+      "outputPath": "frames/enemy-brute/move-0.png"
+    },
+    {
+      "semanticKey": "enemy:demon|default|move|none|high|0",
+      "atlasId": "graveyard-enemies-b-actions",
+      "sourceCell": {
+        "sheet": "enemies-b-actions",
+        "row": 1,
+        "column": 1
+      },
+      "outputPath": "frames/enemy-demon/move-0.png"
+    },
+    {
+      "semanticKey": "enemy:goblin|default|move|none|high|0",
+      "atlasId": "graveyard-enemies-b-actions",
+      "sourceCell": {
+        "sheet": "enemies-b-actions",
+        "row": 1,
+        "column": 2
+      },
+      "outputPath": "frames/enemy-goblin/move-0.png"
+    },
+    {
+      "semanticKey": "enemy:archer|default|move|none|high|0",
+      "atlasId": "graveyard-enemies-b-actions",
+      "sourceCell": {
+        "sheet": "enemies-b-actions",
+        "row": 1,
+        "column": 3
+      },
+      "outputPath": "frames/enemy-archer/move-0.png"
+    },
+    {
+      "semanticKey": "enemy:brute|default|attack|none|high|0",
+      "atlasId": "graveyard-enemies-b-actions",
+      "sourceCell": {
+        "sheet": "enemies-b-actions",
+        "row": 2,
+        "column": 0
+      },
+      "outputPath": "frames/enemy-brute/attack-0.png"
+    },
+    {
+      "semanticKey": "enemy:demon|default|attack|none|high|0",
+      "atlasId": "graveyard-enemies-b-actions",
+      "sourceCell": {
+        "sheet": "enemies-b-actions",
+        "row": 2,
+        "column": 1
+      },
+      "outputPath": "frames/enemy-demon/attack-0.png"
+    },
+    {
+      "semanticKey": "enemy:goblin|default|attack|none|high|0",
+      "atlasId": "graveyard-enemies-b-actions",
+      "sourceCell": {
+        "sheet": "enemies-b-actions",
+        "row": 2,
+        "column": 2
+      },
+      "outputPath": "frames/enemy-goblin/attack-0.png"
+    },
+    {
+      "semanticKey": "enemy:archer|default|attack|none|high|0",
+      "atlasId": "graveyard-enemies-b-actions",
+      "sourceCell": {
+        "sheet": "enemies-b-actions",
+        "row": 2,
+        "column": 3
+      },
+      "outputPath": "frames/enemy-archer/attack-0.png"
+    },
+    {
+      "semanticKey": "enemy:brute|default|hit|none|high|0",
+      "atlasId": "graveyard-enemies-b-actions",
+      "sourceCell": {
+        "sheet": "enemies-b-actions",
+        "row": 3,
+        "column": 0
+      },
+      "outputPath": "frames/enemy-brute/hit-0.png"
+    },
+    {
+      "semanticKey": "enemy:demon|default|hit|none|high|0",
+      "atlasId": "graveyard-enemies-b-actions",
+      "sourceCell": {
+        "sheet": "enemies-b-actions",
+        "row": 3,
+        "column": 1
+      },
+      "outputPath": "frames/enemy-demon/hit-0.png"
+    },
+    {
+      "semanticKey": "enemy:goblin|default|hit|none|high|0",
+      "atlasId": "graveyard-enemies-b-actions",
+      "sourceCell": {
+        "sheet": "enemies-b-actions",
+        "row": 3,
+        "column": 2
+      },
+      "outputPath": "frames/enemy-goblin/hit-0.png"
+    },
+    {
+      "semanticKey": "enemy:archer|default|hit|none|high|0",
+      "atlasId": "graveyard-enemies-b-actions",
+      "sourceCell": {
+        "sheet": "enemies-b-actions",
+        "row": 3,
+        "column": 3
+      },
+      "outputPath": "frames/enemy-archer/hit-0.png"
+    },
+    {
+      "semanticKey": "enemy:bomber|default|idle|none|high|0",
+      "atlasId": "graveyard-enemies-c-actions",
+      "sourceCell": {
+        "sheet": "enemies-c-actions",
+        "row": 0,
+        "column": 0
+      },
+      "outputPath": "frames/enemy-bomber/idle-0.png"
+    },
+    {
+      "semanticKey": "enemy:splitter|default|idle|none|high|0",
+      "atlasId": "graveyard-enemies-c-actions",
+      "sourceCell": {
+        "sheet": "enemies-c-actions",
+        "row": 0,
+        "column": 1
+      },
+      "outputPath": "frames/enemy-splitter/idle-0.png"
+    },
+    {
+      "semanticKey": "enemy:splitling|default|idle|none|high|0",
+      "atlasId": "graveyard-enemies-c-actions",
+      "sourceCell": {
+        "sheet": "enemies-c-actions",
+        "row": 0,
+        "column": 2
+      },
+      "outputPath": "frames/enemy-splitling/idle-0.png"
+    },
+    {
+      "semanticKey": "enemy:boss|default|idle|none|high|0",
+      "atlasId": "graveyard-enemies-c-actions",
+      "sourceCell": {
+        "sheet": "enemies-c-actions",
+        "row": 0,
+        "column": 3
+      },
+      "outputPath": "frames/enemy-boss/idle-0.png"
+    },
+    {
+      "semanticKey": "enemy:bomber|default|move|none|high|0",
+      "atlasId": "graveyard-enemies-c-actions",
+      "sourceCell": {
+        "sheet": "enemies-c-actions",
+        "row": 1,
+        "column": 0
+      },
+      "outputPath": "frames/enemy-bomber/move-0.png"
+    },
+    {
+      "semanticKey": "enemy:splitter|default|move|none|high|0",
+      "atlasId": "graveyard-enemies-c-actions",
+      "sourceCell": {
+        "sheet": "enemies-c-actions",
+        "row": 1,
+        "column": 1
+      },
+      "outputPath": "frames/enemy-splitter/move-0.png"
+    },
+    {
+      "semanticKey": "enemy:splitling|default|move|none|high|0",
+      "atlasId": "graveyard-enemies-c-actions",
+      "sourceCell": {
+        "sheet": "enemies-c-actions",
+        "row": 1,
+        "column": 2
+      },
+      "outputPath": "frames/enemy-splitling/move-0.png"
+    },
+    {
+      "semanticKey": "enemy:boss|default|move|none|high|0",
+      "atlasId": "graveyard-enemies-c-actions",
+      "sourceCell": {
+        "sheet": "enemies-c-actions",
+        "row": 1,
+        "column": 3
+      },
+      "outputPath": "frames/enemy-boss/move-0.png"
+    },
+    {
+      "semanticKey": "enemy:bomber|default|attack|none|high|0",
+      "atlasId": "graveyard-enemies-c-actions",
+      "sourceCell": {
+        "sheet": "enemies-c-actions",
+        "row": 2,
+        "column": 0
+      },
+      "outputPath": "frames/enemy-bomber/attack-0.png"
+    },
+    {
+      "semanticKey": "enemy:splitter|default|attack|none|high|0",
+      "atlasId": "graveyard-enemies-c-actions",
+      "sourceCell": {
+        "sheet": "enemies-c-actions",
+        "row": 2,
+        "column": 1
+      },
+      "outputPath": "frames/enemy-splitter/attack-0.png"
+    },
+    {
+      "semanticKey": "enemy:splitling|default|attack|none|high|0",
+      "atlasId": "graveyard-enemies-c-actions",
+      "sourceCell": {
+        "sheet": "enemies-c-actions",
+        "row": 2,
+        "column": 2
+      },
+      "outputPath": "frames/enemy-splitling/attack-0.png"
+    },
+    {
+      "semanticKey": "enemy:boss|default|attack|none|high|0",
+      "atlasId": "graveyard-enemies-c-actions",
+      "sourceCell": {
+        "sheet": "enemies-c-actions",
+        "row": 2,
+        "column": 3
+      },
+      "outputPath": "frames/enemy-boss/attack-0.png"
+    },
+    {
+      "semanticKey": "enemy:bomber|default|hit|none|high|0",
+      "atlasId": "graveyard-enemies-c-actions",
+      "sourceCell": {
+        "sheet": "enemies-c-actions",
+        "row": 3,
+        "column": 0
+      },
+      "outputPath": "frames/enemy-bomber/hit-0.png"
+    },
+    {
+      "semanticKey": "enemy:splitter|default|hit|none|high|0",
+      "atlasId": "graveyard-enemies-c-actions",
+      "sourceCell": {
+        "sheet": "enemies-c-actions",
+        "row": 3,
+        "column": 1
+      },
+      "outputPath": "frames/enemy-splitter/hit-0.png"
+    },
+    {
+      "semanticKey": "enemy:splitling|default|hit|none|high|0",
+      "atlasId": "graveyard-enemies-c-actions",
+      "sourceCell": {
+        "sheet": "enemies-c-actions",
+        "row": 3,
+        "column": 2
+      },
+      "outputPath": "frames/enemy-splitling/hit-0.png"
+    },
+    {
+      "semanticKey": "enemy:boss|default|hit|none|high|0",
+      "atlasId": "graveyard-enemies-c-actions",
+      "sourceCell": {
+        "sheet": "enemies-c-actions",
+        "row": 3,
+        "column": 3
+      },
+      "outputPath": "frames/enemy-boss/hit-0.png"
+    },
+    {
+      "semanticKey": "player:default|default|death|none|high|0",
+      "atlasId": "graveyard-death-actions",
+      "sourceCell": {
+        "sheet": "death-actions",
+        "row": 0,
+        "column": 0
+      },
+      "outputPath": "frames/player-default/death-0.png"
+    },
+    {
+      "semanticKey": "summon:skeleton|default|death|none|high|0",
+      "atlasId": "graveyard-death-actions",
+      "sourceCell": {
+        "sheet": "death-actions",
+        "row": 0,
+        "column": 1
+      },
+      "outputPath": "frames/summon-skeleton/death-0.png"
+    },
+    {
+      "semanticKey": "summon:firesprite|default|death|none|high|0",
+      "atlasId": "graveyard-death-actions",
+      "sourceCell": {
+        "sheet": "death-actions",
+        "row": 0,
+        "column": 2
+      },
+      "outputPath": "frames/summon-firesprite/death-0.png"
+    },
+    {
+      "semanticKey": "summon:wolf|default|death|none|high|0",
+      "atlasId": "graveyard-death-actions",
+      "sourceCell": {
+        "sheet": "death-actions",
+        "row": 0,
+        "column": 3
+      },
+      "outputPath": "frames/summon-wolf/death-0.png"
+    },
+    {
+      "semanticKey": "enemy:bat|default|death|none|high|0",
+      "atlasId": "graveyard-death-actions",
+      "sourceCell": {
+        "sheet": "death-actions",
+        "row": 1,
+        "column": 0
+      },
+      "outputPath": "frames/enemy-bat/death-0.png"
+    },
+    {
+      "semanticKey": "enemy:zombie|default|death|none|high|0",
+      "atlasId": "graveyard-death-actions",
+      "sourceCell": {
+        "sheet": "death-actions",
+        "row": 1,
+        "column": 1
+      },
+      "outputPath": "frames/enemy-zombie/death-0.png"
+    },
+    {
+      "semanticKey": "enemy:slime|default|death|none|high|0",
+      "atlasId": "graveyard-death-actions",
+      "sourceCell": {
+        "sheet": "death-actions",
+        "row": 1,
+        "column": 2
+      },
+      "outputPath": "frames/enemy-slime/death-0.png"
+    },
+    {
+      "semanticKey": "enemy:ghost|default|death|none|high|0",
+      "atlasId": "graveyard-death-actions",
+      "sourceCell": {
+        "sheet": "death-actions",
+        "row": 1,
+        "column": 3
+      },
+      "outputPath": "frames/enemy-ghost/death-0.png"
+    },
+    {
+      "semanticKey": "enemy:brute|default|death|none|high|0",
+      "atlasId": "graveyard-death-actions",
+      "sourceCell": {
+        "sheet": "death-actions",
+        "row": 2,
+        "column": 0
+      },
+      "outputPath": "frames/enemy-brute/death-0.png"
+    },
+    {
+      "semanticKey": "enemy:demon|default|death|none|high|0",
+      "atlasId": "graveyard-death-actions",
+      "sourceCell": {
+        "sheet": "death-actions",
+        "row": 2,
+        "column": 1
+      },
+      "outputPath": "frames/enemy-demon/death-0.png"
+    },
+    {
+      "semanticKey": "enemy:goblin|default|death|none|high|0",
+      "atlasId": "graveyard-death-actions",
+      "sourceCell": {
+        "sheet": "death-actions",
+        "row": 2,
+        "column": 2
+      },
+      "outputPath": "frames/enemy-goblin/death-0.png"
+    },
+    {
+      "semanticKey": "enemy:archer|default|death|none|high|0",
+      "atlasId": "graveyard-death-actions",
+      "sourceCell": {
+        "sheet": "death-actions",
+        "row": 2,
+        "column": 3
+      },
+      "outputPath": "frames/enemy-archer/death-0.png"
+    },
+    {
+      "semanticKey": "enemy:bomber|default|death|none|high|0",
+      "atlasId": "graveyard-death-actions",
+      "sourceCell": {
+        "sheet": "death-actions",
+        "row": 3,
+        "column": 0
+      },
+      "outputPath": "frames/enemy-bomber/death-0.png"
+    },
+    {
+      "semanticKey": "enemy:splitter|default|death|none|high|0",
+      "atlasId": "graveyard-death-actions",
+      "sourceCell": {
+        "sheet": "death-actions",
+        "row": 3,
+        "column": 1
+      },
+      "outputPath": "frames/enemy-splitter/death-0.png"
+    },
+    {
+      "semanticKey": "enemy:splitling|default|death|none|high|0",
+      "atlasId": "graveyard-death-actions",
+      "sourceCell": {
+        "sheet": "death-actions",
+        "row": 3,
+        "column": 2
+      },
+      "outputPath": "frames/enemy-splitling/death-0.png"
+    },
+    {
+      "semanticKey": "enemy:boss|default|death|none|high|0",
+      "atlasId": "graveyard-death-actions",
+      "sourceCell": {
+        "sheet": "death-actions",
+        "row": 3,
+        "column": 3
+      },
+      "outputPath": "frames/enemy-boss/death-0.png"
+    },
+    {
+      "semanticKey": "pickup:gem|default|idle|none|high|0",
+      "atlasId": "graveyard-drops",
+      "sourceCell": {
+        "sheet": "drops",
+        "row": 0,
+        "column": 0
+      },
+      "outputPath": "frames/pickup-gem/idle-0.png"
+    },
+    {
+      "semanticKey": "pickup:coin|default|idle|none|high|0",
+      "atlasId": "graveyard-drops",
+      "sourceCell": {
+        "sheet": "drops",
+        "row": 0,
+        "column": 1
+      },
+      "outputPath": "frames/pickup-coin/idle-0.png"
+    },
+    {
+      "semanticKey": "pickup:chest|default|idle|none|high|0",
+      "atlasId": "graveyard-drops",
+      "sourceCell": {
+        "sheet": "drops",
+        "row": 0,
+        "column": 2
+      },
+      "outputPath": "frames/pickup-chest/idle-0.png"
+    },
+    {
+      "semanticKey": "pickup:chicken|default|idle|none|high|0",
+      "atlasId": "graveyard-drops",
+      "sourceCell": {
+        "sheet": "drops",
+        "row": 0,
+        "column": 3
+      },
+      "outputPath": "frames/pickup-chicken/idle-0.png"
+    },
+    {
+      "semanticKey": "pickup:union_token|default|idle|none|high|0",
+      "atlasId": "graveyard-drops",
+      "sourceCell": {
+        "sheet": "drops",
+        "row": 1,
+        "column": 0
+      },
+      "outputPath": "frames/pickup-union_token/idle-0.png"
+    },
+    {
+      "semanticKey": "pickup:soulmark|default|idle|none|high|0",
+      "atlasId": "graveyard-drops",
+      "sourceCell": {
+        "sheet": "drops",
+        "row": 1,
+        "column": 1
+      },
+      "outputPath": "frames/pickup-soulmark/idle-0.png"
+    },
+    {
+      "semanticKey": "pickup:bomb|default|idle|none|high|0",
+      "atlasId": "graveyard-drops",
+      "sourceCell": {
+        "sheet": "drops",
+        "row": 1,
+        "column": 2
+      },
+      "outputPath": "frames/pickup-bomb/idle-0.png"
+    },
+    {
+      "semanticKey": "pickup:magnet|default|idle|none|high|0",
+      "atlasId": "graveyard-drops",
+      "sourceCell": {
+        "sheet": "drops",
+        "row": 1,
+        "column": 3
+      },
+      "outputPath": "frames/pickup-magnet/idle-0.png"
+    },
+    {
+      "semanticKey": "enemy:boss|default|telegraph|none|high|0",
+      "atlasId": "graveyard-boss-specials",
+      "sourceCell": {
+        "sheet": "boss-specials",
+        "row": 0,
+        "column": 0
+      },
+      "outputPath": "frames/enemy-boss/telegraph-0.png"
+    },
+    {
+      "semanticKey": "enemy:boss|default|telegraph|none|high|1",
+      "atlasId": "graveyard-boss-specials",
+      "sourceCell": {
+        "sheet": "boss-specials",
+        "row": 0,
+        "column": 1
+      },
+      "outputPath": "frames/enemy-boss/telegraph-1.png"
+    },
+    {
+      "semanticKey": "enemy:boss|default|cast|none|high|0",
+      "atlasId": "graveyard-boss-specials",
+      "sourceCell": {
+        "sheet": "boss-specials",
+        "row": 0,
+        "column": 2
+      },
+      "outputPath": "frames/enemy-boss/cast-0.png"
+    },
+    {
+      "semanticKey": "enemy:boss|default|cast|none|high|1",
+      "atlasId": "graveyard-boss-specials",
+      "sourceCell": {
+        "sheet": "boss-specials",
+        "row": 0,
+        "column": 3
+      },
+      "outputPath": "frames/enemy-boss/cast-1.png"
+    },
+    {
+      "semanticKey": "enemy:boss|default|phase|none|high|0",
+      "atlasId": "graveyard-boss-specials",
+      "sourceCell": {
+        "sheet": "boss-specials",
+        "row": 1,
+        "column": 0
+      },
+      "outputPath": "frames/enemy-boss/phase-0.png"
+    },
+    {
+      "semanticKey": "enemy:boss|default|phase|none|high|1",
+      "atlasId": "graveyard-boss-specials",
+      "sourceCell": {
+        "sheet": "boss-specials",
+        "row": 1,
+        "column": 1
+      },
+      "outputPath": "frames/enemy-boss/phase-1.png"
+    },
+    {
+      "semanticKey": "enemy:boss|default|attack|none|high|1",
+      "atlasId": "graveyard-boss-specials",
+      "sourceCell": {
+        "sheet": "boss-specials",
+        "row": 1,
+        "column": 2
+      },
+      "outputPath": "frames/enemy-boss/attack-1.png"
+    },
+    {
+      "semanticKey": "enemy:boss|default|death|none|high|1",
+      "atlasId": "graveyard-boss-specials",
+      "sourceCell": {
+        "sheet": "boss-specials",
+        "row": 1,
+        "column": 3
+      },
+      "outputPath": "frames/enemy-boss/death-1.png"
+    }
+  ]
+}

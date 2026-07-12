@@ -1,0 +1,149 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+
+import { runCli as invokeCli } from '../../scripts/build-illustrated-assets.mjs';
+import {
+  compareCandidateTrees,
+  digestTree,
+  publishCandidate,
+  verifyCandidate,
+  verifyConfig,
+} from '../../scripts/art-pipeline/coordinator.mjs';
+
+const ROOT = path.resolve(import.meta.dirname, '../..');
+const CONFIG = path.join(ROOT, 'assets/illustrated-outline/pipeline/project.v1.json');
+const RUNTIME = path.join(ROOT, 'assets/illustrated-outline/runtime/graveyard');
+const PACK = path.join(ROOT, 'assets/illustrated-outline/packs/graveyard.v2.json');
+
+function temporary(t, prefix) {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  return directory;
+}
+
+async function runCli(args) {
+  let stdout = '';
+  let stderr = '';
+  const status = await invokeCli(args, {
+    stdout: { write: (value) => { stdout += value; } },
+    stderr: { write: (value) => { stderr += value; } },
+  });
+  return { status, stdout, stderr };
+}
+
+test('Given the project config, when verified, then its normalized inventory is exact', async () => {
+  const report = verifyConfig(CONFIG);
+  assert.equal(report.ok, true);
+  assert.equal(report.shard, 'graveyard');
+  assert.equal(report.atlasCount, 7);
+  assert.equal(report.frameCount, 96);
+
+  const cli = await runCli(['verify-config', '--config', CONFIG]);
+  assert.equal(cli.status, 0, cli.stderr);
+  assert.deepEqual(JSON.parse(cli.stdout), report);
+});
+
+test('Given the exact G2 candidate, when verified twice, then one deterministic compatibility report is emitted', () => {
+  const options = { configPath: CONFIG, candidateRoot: RUNTIME, packPath: PACK };
+  const first = verifyCandidate(options);
+  const second = verifyCandidate(options);
+
+  assert.deepEqual(second, first);
+  assert.equal(first.ok, true);
+  assert.equal(first.imageContract.ok, true);
+  assert.equal(first.budget.ok, false);
+  assert.equal(first.compatibilityException?.id, 'g2-approved-budget-v1');
+  assert.deepEqual(first.compatibilityException?.errorCodes, [
+    'FRAME_CACHE_BYTES_EXCEEDED',
+    'SHARD_BYTES_EXCEEDED',
+    'SHARD_DECODED_BYTES_EXCEEDED',
+    'SHARD_FRAMES_EXCEEDED',
+  ]);
+});
+
+test('Given a candidate metadata mutation, when verified through the CLI, then it fails closed', async (t) => {
+  const candidate = temporary(t, 'art-candidate-mutation-');
+  fs.cpSync(RUNTIME, candidate, { recursive: true });
+  const packPath = path.join(candidate, 'graveyard.v2.json');
+  const pack = JSON.parse(fs.readFileSync(PACK, 'utf8'));
+  pack.atlases['graveyard-heroes-actions'].sha256 = '0'.repeat(64);
+  fs.writeFileSync(packPath, `${JSON.stringify(pack)}\n`);
+
+  const result = await runCli(['verify-candidate', '--config', CONFIG, '--candidate', candidate, '--pack', packPath]);
+  assert.notEqual(result.status, 0);
+  const report = JSON.parse(result.stdout);
+  assert.equal(report.ok, false);
+  assert.ok(report.errors.some((error) => error.code === 'ATLAS_HASH_MISMATCH'));
+});
+
+test('Given a stale incremental file, when trees are compared, then the extra path is rejected', async (t) => {
+  const fresh = temporary(t, 'art-fresh-');
+  const incremental = temporary(t, 'art-incremental-');
+  fs.writeFileSync(path.join(fresh, 'frame.bin'), 'same');
+  fs.writeFileSync(path.join(incremental, 'frame.bin'), 'same');
+  fs.writeFileSync(path.join(incremental, 'old.bin'), 'stale');
+
+  assert.deepEqual(digestTree(fresh), digestTree(fresh));
+  const comparison = compareCandidateTrees(fresh, incremental);
+  assert.equal(comparison.ok, false);
+  assert.deepEqual(comparison.extra, ['old.bin']);
+
+  const cli = await runCli(['compare', '--fresh', fresh, '--incremental', incremental]);
+  assert.notEqual(cli.status, 0);
+  assert.deepEqual(JSON.parse(cli.stdout).extra, ['old.bin']);
+});
+
+test('Given a verified candidate, when published, then the transaction owns the immutable copy and pointer', async (t) => {
+  const store = temporary(t, 'art-publish-');
+  const result = await publishCandidate({
+    configPath: CONFIG,
+    candidateRoot: RUNTIME,
+    packPath: PACK,
+    storeRoot: store,
+    revision: 'g2-test',
+    baseRevision: null,
+  });
+
+  assert.equal(result.revision, 'g2-test');
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(store, 'current.json'), 'utf8')), { revision: 'g2-test' });
+  assert.equal(digestTree(path.join(store, 'revisions/g2-test')).rootHash, result.publishedRootHash);
+  assert.notEqual(result.publishedRootHash, result.candidateRootHash);
+});
+
+test('Given symlink or traversal candidates, when verified or published, then both escape forms fail', async (t) => {
+  const candidate = temporary(t, 'art-symlink-');
+  fs.cpSync(RUNTIME, candidate, { recursive: true });
+  fs.rmSync(path.join(candidate, 'frames/player-default/idle-0.png'));
+  fs.symlinkSync(PACK, path.join(candidate, 'frames/player-default/idle-0.png'));
+
+  assert.throws(
+    () => verifyCandidate({ configPath: CONFIG, candidateRoot: candidate, packPath: PACK }),
+    (error) => error.code === 'SYMLINK',
+  );
+  await assert.rejects(
+    publishCandidate({
+      configPath: CONFIG,
+      candidateRoot: candidate,
+      packPath: PACK,
+      storeRoot: temporary(t, 'art-symlink-store-'),
+      revision: 'bad',
+      baseRevision: null,
+    }),
+    (error) => error.code === 'SYMLINK',
+  );
+
+  const unsafe = JSON.parse(fs.readFileSync(CONFIG, 'utf8'));
+  unsafe.frames[0].outputPath = '../escape.png';
+  const unsafePath = path.join(temporary(t, 'art-config-escape-'), 'unsafe.json');
+  fs.writeFileSync(unsafePath, JSON.stringify(unsafe));
+  assert.throws(() => verifyCandidate({ configPath: unsafePath, candidateRoot: RUNTIME, packPath: PACK }), /unsafe relative path/i);
+});
+
+test('Given an unknown command, when the unique CLI is invoked, then it rejects it', async () => {
+  const result = await runCli(['build']);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /Unknown command/);
+});
