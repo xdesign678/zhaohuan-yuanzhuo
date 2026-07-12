@@ -305,7 +305,15 @@ export async function runIncrementalBuild(options) {
           if (cached) {
             if (!compareTrees(objectRoot, temporaryRoot).equal) fail('CACHE_KEY_COLLISION', `Cache key ${key} produced different bytes`);
           } else {
-            await fsPromises.rename(temporaryRoot, objectRoot);
+            try {
+              await fsPromises.rename(temporaryRoot, objectRoot);
+            } catch (error) {
+              if (!['EEXIST', 'ENOTEMPTY'].includes(error?.code)) throw error;
+              const winner = await exists(objectRoot);
+              if (!winner || !compareTrees(objectRoot, temporaryRoot).equal) {
+                fail('CACHE_KEY_COLLISION', `Concurrent cache key ${key} produced different bytes`);
+              }
+            }
           }
           built.push(job.id);
         } finally {

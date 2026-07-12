@@ -258,3 +258,26 @@ test('Given private dependency outputs, when built, then dependents can read the
   assert.equal(fs.readFileSync(path.join(state.targetRoot, 'report.txt'), 'utf8'), '{"private":true}\n');
   assert.equal(fs.existsSync(path.join(state.targetRoot, '.pipeline')), false);
 });
+
+test('Given independent targets sharing one empty cache, when built concurrently, then identical objects settle idempotently', async (t) => {
+  const state = fixture(t);
+  const secondTarget = path.join(state.root, 'target-2');
+  const declared = jobs(state.sourceRoot);
+  const execute = executor([]);
+  const common = {
+    jobs: declared,
+    sourceRoot: state.sourceRoot,
+    cacheRoot: state.cacheRoot,
+    toolAbi: 'g3-art-abi@1',
+    execute,
+  };
+
+  const [first, second] = await Promise.all([
+    runIncrementalBuild({ ...common, targetRoot: state.targetRoot }),
+    runIncrementalBuild({ ...common, targetRoot: secondTarget }),
+  ]);
+
+  assert.equal(first.rootHash, second.rootHash);
+  assert.deepEqual(tree(state.targetRoot), tree(secondTarget));
+  assert.deepEqual(first.cacheKeys, second.cacheKeys);
+});
