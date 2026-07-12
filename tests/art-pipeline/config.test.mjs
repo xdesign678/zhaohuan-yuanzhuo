@@ -14,6 +14,9 @@ import {
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const SCHEMA_PATH = path.join(ROOT, 'assets/illustrated-outline/pipeline/pipeline.v1.schema.json');
+const PROJECT_PATH = path.join(ROOT, 'assets/illustrated-outline/pipeline/project.v1.json');
+const REPORT_PATH = path.join(ROOT, 'assets/illustrated-outline/runtime/graveyard/pipeline-report.json');
+const PACK_PATH = path.join(ROOT, 'assets/illustrated-outline/packs/graveyard.v2.json');
 
 function validConfig() {
   return {
@@ -32,12 +35,26 @@ function validConfig() {
         atlasId: 'units-b',
         sourceCell: { sheet: 'wolves', row: 0, column: 1 },
         outputPath: 'frames/summon-wolf/move-0.png',
+        anchor: { x: 0.5, y: 0.9375 },
+        events: [],
+        components: [
+          { id: 'primary', role: 'primary', bounds: { x: 16, y: 24, width: 224, height: 216 } },
+        ],
+        gameplayProfile: 'graveyard.v2#summon:wolf|illustrated-outline|move|none|high',
+        actionStrategy: 'single-frame',
       },
       {
         semanticKey: 'player:default|default|idle|none|high|0',
         atlasId: 'units-a',
         sourceCell: { sheet: 'heroes', row: 0, column: 0 },
         outputPath: 'frames/player-default/idle-0.png',
+        anchor: { x: 0.5, y: 0.9375 },
+        events: [],
+        components: [
+          { id: 'primary', role: 'primary', bounds: { x: 38, y: 16, width: 180, height: 224 } },
+        ],
+        gameplayProfile: 'graveyard.v2#player:default|illustrated-outline|idle|none|high',
+        actionStrategy: 'single-frame',
       },
     ],
   };
@@ -124,6 +141,74 @@ test('Given an unsorted valid config, when normalized, then arrays use locale-in
   assert.equal(JSON.stringify(normalized), JSON.stringify(normalizePipelineConfig(normalized)));
 });
 
+test('Given non-finite or out-of-range anchors, when validated, then the metadata contract rejects them', () => {
+  for (const [coordinate, value] of [['x', Number.NaN], ['x', Number.POSITIVE_INFINITY], ['x', -0.01], ['y', 1.01]]) {
+    const config = validConfig();
+    config.frames[0].anchor[coordinate] = value;
+    assertInvalid(config, /anchor.*(number|>= 0|<= 1)/i);
+  }
+});
+
+test('Given duplicate or dangling sequence events, when validated, then normalized names and frame references are rejected', () => {
+  const duplicate = validConfig();
+  duplicate.frames[0].events = [{ name: 'Impact', frame: 0 }, { name: ' impact ', frame: 0 }];
+  assertInvalid(duplicate, /event name.*normalized duplicate/i);
+
+  const dangling = validConfig();
+  dangling.frames[0].events = [{ name: 'impact', frame: 1 }];
+  assertInvalid(dangling, /event.*missing frame 1/i);
+});
+
+test('Given invalid components, when validated, then roles, bounds, and normalized ids are rejected', () => {
+  const twoPrimary = validConfig();
+  twoPrimary.frames[0].components.push({
+    id: 'weapon',
+    role: 'primary',
+    bounds: { x: 200, y: 100, width: 20, height: 20 },
+  });
+  assertInvalid(twoPrimary, /exactly one primary/i);
+
+  const duplicateId = validConfig();
+  duplicateId.frames[0].components.push({
+    id: ' PRIMARY ',
+    role: 'satellite',
+    bounds: { x: 200, y: 100, width: 20, height: 20 },
+  });
+  assertInvalid(duplicateId, /component id.*normalized duplicate/i);
+
+  const invalidBounds = validConfig();
+  invalidBounds.frames[0].components[0].bounds.width = 0;
+  assertInvalid(invalidBounds, /bounds\.width.*>= 1/i);
+});
+
+test('Given a multi-frame action, when validated, then strategy and frame-index uniqueness match the sequence', () => {
+  const sequence = validConfig();
+  sequence.frames[0].semanticKey = 'enemy:boss|default|attack|none|high|0';
+  sequence.frames[0].gameplayProfile = 'graveyard.v2#enemy:boss|illustrated-outline|attack|none|high';
+  sequence.frames[0].actionStrategy = 'sequence';
+  sequence.frames = [sequence.frames[0]];
+  sequence.frames.push({
+    ...structuredClone(sequence.frames[0]),
+    semanticKey: 'enemy:boss|default|attack|none|high|1',
+    sourceCell: { sheet: 'boss', row: 0, column: 1 },
+    outputPath: 'frames/enemy-boss/attack-1.png',
+    events: [{ name: 'impact', frame: 1 }],
+  });
+  validatePipelineConfig(sequence);
+
+  sequence.frames.push({
+    ...structuredClone(sequence.frames[1]),
+    semanticKey: 'enemy:boss|default|attack|none|high|01',
+    sourceCell: { sheet: 'boss', row: 0, column: 2 },
+    outputPath: 'frames/enemy-boss/attack-01.png',
+  });
+  assertInvalid(sequence, /sequence frame.*normalized duplicate/i);
+
+  sequence.frames.pop();
+  sequence.frames[1].actionStrategy = 'single-frame';
+  assertInvalid(sequence, /actionStrategy.*sequence/i);
+});
+
 test('Given a config file, when loaded, then strict parsing, schema validation, and normalization are atomic', () => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'art-config-'));
   const configPath = path.join(directory, 'pipeline.json');
@@ -132,4 +217,33 @@ test('Given a config file, when loaded, then strict parsing, schema validation, 
 
   fs.writeFileSync(configPath, '{"version":1,"version":1}');
   assert.throws(() => loadPipelineConfig(configPath, SCHEMA_PATH), /duplicate JSON property/i);
+});
+
+test('Given the formal G2 project, when loaded, then all 96 frames carry report geometry and pack-owned action metadata', () => {
+  const project = loadPipelineConfig(PROJECT_PATH, SCHEMA_PATH);
+  const report = JSON.parse(fs.readFileSync(REPORT_PATH, 'utf8'));
+  const pack = JSON.parse(fs.readFileSync(PACK_PATH, 'utf8'));
+  const cells = new Map(report.sheets.flatMap((sheet) => sheet.cells.map((cell) => [cell.file, cell])));
+  const animations = new Map(pack.animations.map((animation) => [`${animation.entity}|${animation.action}`, animation]));
+  assert.equal(project.frames.length, 96);
+
+  for (const frame of project.frames) {
+    const [entity, , action, , , frameText] = frame.semanticKey.split('|');
+    const cell = cells.get(frame.outputPath);
+    const animation = animations.get(`${entity}|${action}`);
+    const frameIndex = Number(frameText);
+    assert.deepEqual(frame.anchor, cell.anchor);
+    assert.deepEqual(frame.components, [{ id: 'primary', role: 'primary', bounds: {
+      x: Math.floor((cell.canvas[0] - cell.content.width) / 2),
+      y: cell.canvas[1] - 16 - cell.content.height,
+      width: cell.content.width,
+      height: cell.content.height,
+    } }]);
+    assert.deepEqual(frame.events, Object.entries(animation.eventFrame)
+      .filter(([, eventFrame]) => eventFrame === frameIndex)
+      .map(([name, eventFrame]) => ({ frame: eventFrame, name })));
+    assert.equal(frame.actionStrategy, animation.frames.length === 1 ? 'single-frame' : 'sequence');
+    assert.equal(frame.gameplayProfile, `graveyard.v2#${animation.entity}|${animation.skin}|${animation.action}|${animation.direction}|${animation.qualityTier}`);
+    assert.equal(Object.hasOwn(frame, 'hitbox'), false);
+  }
 });

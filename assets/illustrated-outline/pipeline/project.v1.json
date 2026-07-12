@@ -43,7 +43,26 @@
         "row": 0,
         "column": 0
       },
-      "outputPath": "frames/player-default/idle-0.png"
+      "outputPath": "frames/player-default/idle-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 38,
+            "y": 16,
+            "width": 180,
+            "height": 224
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#player:default|illustrated-outline|idle|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "summon:skeleton|default|idle|none|high|0",
@@ -53,7 +72,26 @@
         "row": 0,
         "column": 1
       },
-      "outputPath": "frames/summon-skeleton/idle-0.png"
+      "outputPath": "frames/summon-skeleton/idle-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 28,
+            "y": 16,
+            "width": 200,
+            "height": 224
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#summon:skeleton|illustrated-outline|idle|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "summon:firesprite|default|idle|none|high|0",
@@ -63,7 +101,26 @@
         "row": 0,
         "column": 2
       },
-      "outputPath": "frames/summon-firesprite/idle-0.png"
+      "outputPath": "frames/summon-firesprite/idle-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 30,
+            "y": 16,
+            "width": 196,
+            "height": 224
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#summon:firesprite|illustrated-outline|idle|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "summon:wolf|default|idle|none|high|0",
@@ -73,7 +130,26 @@
         "row": 0,
         "column": 3
       },
-      "outputPath": "frames/summon-wolf/idle-0.png"
+      "outputPath": "frames/summon-wolf/idle-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 49,
+            "width": 224,
+            "height": 191
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#summon:wolf|illustrated-outline|idle|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "player:default|default|move|none|high|0",
@@ -83,7 +159,26 @@
         "row": 1,
         "column": 0
       },
-      "outputPath": "frames/player-default/move-0.png"
+      "outputPath": "frames/player-default/move-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 17,
+            "y": 16,
+            "width": 221,
+            "height": 224
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#player:default|illustrated-outline|move|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "summon:skeleton|default|move|none|high|0",
@@ -93,7 +188,26 @@
         "row": 1,
         "column": 1
       },
-      "outputPath": "frames/summon-skeleton/move-0.png"
+      "outputPath": "frames/summon-skeleton/move-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 18,
+            "y": 16,
+            "width": 219,
+            "height": 224
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#summon:skeleton|illustrated-outline|move|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "summon:firesprite|default|move|none|high|0",
@@ -103,7 +217,26 @@
         "row": 1,
         "column": 2
       },
-      "outputPath": "frames/summon-firesprite/move-0.png"
+      "outputPath": "frames/summon-firesprite/move-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 47,
+            "width": 224,
+            "height": 193
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#summon:firesprite|illustrated-outline|move|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "summon:wolf|default|move|none|high|0",
@@ -113,7 +246,26 @@
         "row": 1,
         "column": 3
       },
-      "outputPath": "frames/summon-wolf/move-0.png"
+      "outputPath": "frames/summon-wolf/move-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 84,
+            "width": 224,
+            "height": 156
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#summon:wolf|illustrated-outline|move|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "player:default|default|attack|none|high|0",
@@ -123,7 +275,31 @@
         "row": 2,
         "column": 0
       },
-      "outputPath": "frames/player-default/attack-0.png"
+      "outputPath": "frames/player-default/attack-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "impact",
+          "frame": 0
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 26,
+            "y": 16,
+            "width": 203,
+            "height": 224
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#player:default|illustrated-outline|attack|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "summon:skeleton|default|attack|none|high|0",
@@ -133,7 +309,31 @@
         "row": 2,
         "column": 1
       },
-      "outputPath": "frames/summon-skeleton/attack-0.png"
+      "outputPath": "frames/summon-skeleton/attack-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "impact",
+          "frame": 0
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 36,
+            "width": 224,
+            "height": 204
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#summon:skeleton|illustrated-outline|attack|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "summon:firesprite|default|attack|none|high|0",
@@ -143,7 +343,31 @@
         "row": 2,
         "column": 2
       },
-      "outputPath": "frames/summon-firesprite/attack-0.png"
+      "outputPath": "frames/summon-firesprite/attack-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "impact",
+          "frame": 0
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 67,
+            "width": 224,
+            "height": 173
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#summon:firesprite|illustrated-outline|attack|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "summon:wolf|default|attack|none|high|0",
@@ -153,7 +377,31 @@
         "row": 2,
         "column": 3
       },
-      "outputPath": "frames/summon-wolf/attack-0.png"
+      "outputPath": "frames/summon-wolf/attack-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "impact",
+          "frame": 0
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 92,
+            "width": 224,
+            "height": 148
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#summon:wolf|illustrated-outline|attack|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "player:default|default|hit|none|high|0",
@@ -163,7 +411,31 @@
         "row": 3,
         "column": 0
       },
-      "outputPath": "frames/player-default/hit-0.png"
+      "outputPath": "frames/player-default/hit-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "impact",
+          "frame": 0
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 19,
+            "width": 224,
+            "height": 221
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#player:default|illustrated-outline|hit|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "summon:skeleton|default|hit|none|high|0",
@@ -173,7 +445,31 @@
         "row": 3,
         "column": 1
       },
-      "outputPath": "frames/summon-skeleton/hit-0.png"
+      "outputPath": "frames/summon-skeleton/hit-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "impact",
+          "frame": 0
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 55,
+            "width": 224,
+            "height": 185
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#summon:skeleton|illustrated-outline|hit|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "summon:firesprite|default|hit|none|high|0",
@@ -183,7 +479,31 @@
         "row": 3,
         "column": 2
       },
-      "outputPath": "frames/summon-firesprite/hit-0.png"
+      "outputPath": "frames/summon-firesprite/hit-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "impact",
+          "frame": 0
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 70,
+            "width": 224,
+            "height": 170
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#summon:firesprite|illustrated-outline|hit|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "summon:wolf|default|hit|none|high|0",
@@ -193,7 +513,31 @@
         "row": 3,
         "column": 3
       },
-      "outputPath": "frames/summon-wolf/hit-0.png"
+      "outputPath": "frames/summon-wolf/hit-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "impact",
+          "frame": 0
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 68,
+            "width": 224,
+            "height": 172
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#summon:wolf|illustrated-outline|hit|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:bat|default|idle|none|high|0",
@@ -203,7 +547,26 @@
         "row": 0,
         "column": 0
       },
-      "outputPath": "frames/enemy-bat/idle-0.png"
+      "outputPath": "frames/enemy-bat/idle-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 121,
+            "width": 224,
+            "height": 119
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:bat|illustrated-outline|idle|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:zombie|default|idle|none|high|0",
@@ -213,7 +576,26 @@
         "row": 0,
         "column": 1
       },
-      "outputPath": "frames/enemy-zombie/idle-0.png"
+      "outputPath": "frames/enemy-zombie/idle-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 29,
+            "y": 16,
+            "width": 198,
+            "height": 224
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:zombie|illustrated-outline|idle|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:slime|default|idle|none|high|0",
@@ -223,7 +605,26 @@
         "row": 0,
         "column": 2
       },
-      "outputPath": "frames/enemy-slime/idle-0.png"
+      "outputPath": "frames/enemy-slime/idle-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 100,
+            "width": 224,
+            "height": 140
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:slime|illustrated-outline|idle|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:ghost|default|idle|none|high|0",
@@ -233,7 +634,26 @@
         "row": 0,
         "column": 3
       },
-      "outputPath": "frames/enemy-ghost/idle-0.png"
+      "outputPath": "frames/enemy-ghost/idle-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 44,
+            "y": 16,
+            "width": 167,
+            "height": 224
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:ghost|illustrated-outline|idle|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:bat|default|move|none|high|0",
@@ -243,7 +663,26 @@
         "row": 1,
         "column": 0
       },
-      "outputPath": "frames/enemy-bat/move-0.png"
+      "outputPath": "frames/enemy-bat/move-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 82,
+            "width": 224,
+            "height": 158
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:bat|illustrated-outline|move|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:zombie|default|move|none|high|0",
@@ -253,7 +692,26 @@
         "row": 1,
         "column": 1
       },
-      "outputPath": "frames/enemy-zombie/move-0.png"
+      "outputPath": "frames/enemy-zombie/move-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 31,
+            "width": 224,
+            "height": 209
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:zombie|illustrated-outline|move|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:slime|default|move|none|high|0",
@@ -263,7 +721,26 @@
         "row": 1,
         "column": 2
       },
-      "outputPath": "frames/enemy-slime/move-0.png"
+      "outputPath": "frames/enemy-slime/move-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 140,
+            "width": 224,
+            "height": 100
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:slime|illustrated-outline|move|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:ghost|default|move|none|high|0",
@@ -273,7 +750,26 @@
         "row": 1,
         "column": 3
       },
-      "outputPath": "frames/enemy-ghost/move-0.png"
+      "outputPath": "frames/enemy-ghost/move-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 76,
+            "width": 224,
+            "height": 164
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:ghost|illustrated-outline|move|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:bat|default|attack|none|high|0",
@@ -283,7 +779,31 @@
         "row": 2,
         "column": 0
       },
-      "outputPath": "frames/enemy-bat/attack-0.png"
+      "outputPath": "frames/enemy-bat/attack-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "impact",
+          "frame": 0
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 33,
+            "width": 224,
+            "height": 207
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:bat|illustrated-outline|attack|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:zombie|default|attack|none|high|0",
@@ -293,7 +813,31 @@
         "row": 2,
         "column": 1
       },
-      "outputPath": "frames/enemy-zombie/attack-0.png"
+      "outputPath": "frames/enemy-zombie/attack-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "impact",
+          "frame": 0
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 22,
+            "width": 224,
+            "height": 218
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:zombie|illustrated-outline|attack|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:slime|default|attack|none|high|0",
@@ -303,7 +847,31 @@
         "row": 2,
         "column": 2
       },
-      "outputPath": "frames/enemy-slime/attack-0.png"
+      "outputPath": "frames/enemy-slime/attack-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "impact",
+          "frame": 0
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 136,
+            "width": 224,
+            "height": 104
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:slime|illustrated-outline|attack|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:ghost|default|attack|none|high|0",
@@ -313,7 +881,31 @@
         "row": 2,
         "column": 3
       },
-      "outputPath": "frames/enemy-ghost/attack-0.png"
+      "outputPath": "frames/enemy-ghost/attack-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "impact",
+          "frame": 0
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 62,
+            "width": 224,
+            "height": 178
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:ghost|illustrated-outline|attack|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:bat|default|hit|none|high|0",
@@ -323,7 +915,31 @@
         "row": 3,
         "column": 0
       },
-      "outputPath": "frames/enemy-bat/hit-0.png"
+      "outputPath": "frames/enemy-bat/hit-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "impact",
+          "frame": 0
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 36,
+            "y": 16,
+            "width": 183,
+            "height": 224
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:bat|illustrated-outline|hit|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:zombie|default|hit|none|high|0",
@@ -333,7 +949,31 @@
         "row": 3,
         "column": 1
       },
-      "outputPath": "frames/enemy-zombie/hit-0.png"
+      "outputPath": "frames/enemy-zombie/hit-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "impact",
+          "frame": 0
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 20,
+            "y": 16,
+            "width": 216,
+            "height": 224
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:zombie|illustrated-outline|hit|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:slime|default|hit|none|high|0",
@@ -343,7 +983,31 @@
         "row": 3,
         "column": 2
       },
-      "outputPath": "frames/enemy-slime/hit-0.png"
+      "outputPath": "frames/enemy-slime/hit-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "impact",
+          "frame": 0
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 93,
+            "width": 224,
+            "height": 147
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:slime|illustrated-outline|hit|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:ghost|default|hit|none|high|0",
@@ -353,7 +1017,31 @@
         "row": 3,
         "column": 3
       },
-      "outputPath": "frames/enemy-ghost/hit-0.png"
+      "outputPath": "frames/enemy-ghost/hit-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "impact",
+          "frame": 0
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 22,
+            "y": 16,
+            "width": 212,
+            "height": 224
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:ghost|illustrated-outline|hit|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:brute|default|idle|none|high|0",
@@ -363,7 +1051,26 @@
         "row": 0,
         "column": 0
       },
-      "outputPath": "frames/enemy-brute/idle-0.png"
+      "outputPath": "frames/enemy-brute/idle-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 21,
+            "width": 224,
+            "height": 219
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:brute|illustrated-outline|idle|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:demon|default|idle|none|high|0",
@@ -373,7 +1080,26 @@
         "row": 0,
         "column": 1
       },
-      "outputPath": "frames/enemy-demon/idle-0.png"
+      "outputPath": "frames/enemy-demon/idle-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 38,
+            "y": 16,
+            "width": 180,
+            "height": 224
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:demon|illustrated-outline|idle|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:goblin|default|idle|none|high|0",
@@ -383,7 +1109,26 @@
         "row": 0,
         "column": 2
       },
-      "outputPath": "frames/enemy-goblin/idle-0.png"
+      "outputPath": "frames/enemy-goblin/idle-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 28,
+            "y": 16,
+            "width": 200,
+            "height": 224
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:goblin|illustrated-outline|idle|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:archer|default|idle|none|high|0",
@@ -393,7 +1138,26 @@
         "row": 0,
         "column": 3
       },
-      "outputPath": "frames/enemy-archer/idle-0.png"
+      "outputPath": "frames/enemy-archer/idle-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 40,
+            "y": 16,
+            "width": 175,
+            "height": 224
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:archer|illustrated-outline|idle|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:brute|default|move|none|high|0",
@@ -403,7 +1167,26 @@
         "row": 1,
         "column": 0
       },
-      "outputPath": "frames/enemy-brute/move-0.png"
+      "outputPath": "frames/enemy-brute/move-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 35,
+            "width": 224,
+            "height": 205
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:brute|illustrated-outline|move|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:demon|default|move|none|high|0",
@@ -413,7 +1196,26 @@
         "row": 1,
         "column": 1
       },
-      "outputPath": "frames/enemy-demon/move-0.png"
+      "outputPath": "frames/enemy-demon/move-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 87,
+            "width": 224,
+            "height": 153
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:demon|illustrated-outline|move|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:goblin|default|move|none|high|0",
@@ -423,7 +1225,26 @@
         "row": 1,
         "column": 2
       },
-      "outputPath": "frames/enemy-goblin/move-0.png"
+      "outputPath": "frames/enemy-goblin/move-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 24,
+            "y": 16,
+            "width": 208,
+            "height": 224
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:goblin|illustrated-outline|move|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:archer|default|move|none|high|0",
@@ -433,7 +1254,26 @@
         "row": 1,
         "column": 3
       },
-      "outputPath": "frames/enemy-archer/move-0.png"
+      "outputPath": "frames/enemy-archer/move-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 44,
+            "y": 16,
+            "width": 167,
+            "height": 224
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:archer|illustrated-outline|move|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:brute|default|attack|none|high|0",
@@ -443,7 +1283,31 @@
         "row": 2,
         "column": 0
       },
-      "outputPath": "frames/enemy-brute/attack-0.png"
+      "outputPath": "frames/enemy-brute/attack-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "impact",
+          "frame": 0
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 22,
+            "y": 16,
+            "width": 211,
+            "height": 224
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:brute|illustrated-outline|attack|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:demon|default|attack|none|high|0",
@@ -453,7 +1317,31 @@
         "row": 2,
         "column": 1
       },
-      "outputPath": "frames/enemy-demon/attack-0.png"
+      "outputPath": "frames/enemy-demon/attack-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "impact",
+          "frame": 0
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 88,
+            "width": 224,
+            "height": 152
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:demon|illustrated-outline|attack|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:goblin|default|attack|none|high|0",
@@ -463,7 +1351,31 @@
         "row": 2,
         "column": 2
       },
-      "outputPath": "frames/enemy-goblin/attack-0.png"
+      "outputPath": "frames/enemy-goblin/attack-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "impact",
+          "frame": 0
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 89,
+            "width": 224,
+            "height": 151
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:goblin|illustrated-outline|attack|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:archer|default|attack|none|high|0",
@@ -473,7 +1385,31 @@
         "row": 2,
         "column": 3
       },
-      "outputPath": "frames/enemy-archer/attack-0.png"
+      "outputPath": "frames/enemy-archer/attack-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "impact",
+          "frame": 0
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 26,
+            "y": 16,
+            "width": 203,
+            "height": 224
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:archer|illustrated-outline|attack|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:brute|default|hit|none|high|0",
@@ -483,7 +1419,31 @@
         "row": 3,
         "column": 0
       },
-      "outputPath": "frames/enemy-brute/hit-0.png"
+      "outputPath": "frames/enemy-brute/hit-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "impact",
+          "frame": 0
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 18,
+            "y": 16,
+            "width": 220,
+            "height": 224
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:brute|illustrated-outline|hit|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:demon|default|hit|none|high|0",
@@ -493,7 +1453,31 @@
         "row": 3,
         "column": 1
       },
-      "outputPath": "frames/enemy-demon/hit-0.png"
+      "outputPath": "frames/enemy-demon/hit-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "impact",
+          "frame": 0
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 41,
+            "width": 224,
+            "height": 199
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:demon|illustrated-outline|hit|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:goblin|default|hit|none|high|0",
@@ -503,7 +1487,31 @@
         "row": 3,
         "column": 2
       },
-      "outputPath": "frames/enemy-goblin/hit-0.png"
+      "outputPath": "frames/enemy-goblin/hit-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "impact",
+          "frame": 0
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 29,
+            "width": 224,
+            "height": 211
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:goblin|illustrated-outline|hit|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:archer|default|hit|none|high|0",
@@ -513,7 +1521,31 @@
         "row": 3,
         "column": 3
       },
-      "outputPath": "frames/enemy-archer/hit-0.png"
+      "outputPath": "frames/enemy-archer/hit-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "impact",
+          "frame": 0
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 34,
+            "y": 16,
+            "width": 188,
+            "height": 224
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:archer|illustrated-outline|hit|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:bomber|default|idle|none|high|0",
@@ -523,7 +1555,26 @@
         "row": 0,
         "column": 0
       },
-      "outputPath": "frames/enemy-bomber/idle-0.png"
+      "outputPath": "frames/enemy-bomber/idle-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 25,
+            "y": 16,
+            "width": 206,
+            "height": 224
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:bomber|illustrated-outline|idle|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:splitter|default|idle|none|high|0",
@@ -533,7 +1584,26 @@
         "row": 0,
         "column": 1
       },
-      "outputPath": "frames/enemy-splitter/idle-0.png"
+      "outputPath": "frames/enemy-splitter/idle-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 36,
+            "width": 224,
+            "height": 204
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:splitter|illustrated-outline|idle|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:splitling|default|idle|none|high|0",
@@ -543,7 +1613,26 @@
         "row": 0,
         "column": 2
       },
-      "outputPath": "frames/enemy-splitling/idle-0.png"
+      "outputPath": "frames/enemy-splitling/idle-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 42,
+            "y": 16,
+            "width": 172,
+            "height": 224
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:splitling|illustrated-outline|idle|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:boss|default|idle|none|high|0",
@@ -553,7 +1642,26 @@
         "row": 0,
         "column": 3
       },
-      "outputPath": "frames/enemy-boss/idle-0.png"
+      "outputPath": "frames/enemy-boss/idle-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 47,
+            "width": 224,
+            "height": 193
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:boss|illustrated-outline|idle|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:bomber|default|move|none|high|0",
@@ -563,7 +1671,26 @@
         "row": 1,
         "column": 0
       },
-      "outputPath": "frames/enemy-bomber/move-0.png"
+      "outputPath": "frames/enemy-bomber/move-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 25,
+            "y": 16,
+            "width": 205,
+            "height": 224
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:bomber|illustrated-outline|move|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:splitter|default|move|none|high|0",
@@ -573,7 +1700,26 @@
         "row": 1,
         "column": 1
       },
-      "outputPath": "frames/enemy-splitter/move-0.png"
+      "outputPath": "frames/enemy-splitter/move-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 99,
+            "width": 224,
+            "height": 141
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:splitter|illustrated-outline|move|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:splitling|default|move|none|high|0",
@@ -583,7 +1729,26 @@
         "row": 1,
         "column": 2
       },
-      "outputPath": "frames/enemy-splitling/move-0.png"
+      "outputPath": "frames/enemy-splitling/move-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 73,
+            "width": 224,
+            "height": 167
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:splitling|illustrated-outline|move|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:boss|default|move|none|high|0",
@@ -593,7 +1758,26 @@
         "row": 1,
         "column": 3
       },
-      "outputPath": "frames/enemy-boss/move-0.png"
+      "outputPath": "frames/enemy-boss/move-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 78,
+            "width": 224,
+            "height": 162
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:boss|illustrated-outline|move|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:bomber|default|attack|none|high|0",
@@ -603,7 +1787,31 @@
         "row": 2,
         "column": 0
       },
-      "outputPath": "frames/enemy-bomber/attack-0.png"
+      "outputPath": "frames/enemy-bomber/attack-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "impact",
+          "frame": 0
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 28,
+            "width": 224,
+            "height": 212
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:bomber|illustrated-outline|attack|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:splitter|default|attack|none|high|0",
@@ -613,7 +1821,31 @@
         "row": 2,
         "column": 1
       },
-      "outputPath": "frames/enemy-splitter/attack-0.png"
+      "outputPath": "frames/enemy-splitter/attack-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "impact",
+          "frame": 0
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 134,
+            "width": 224,
+            "height": 106
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:splitter|illustrated-outline|attack|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:splitling|default|attack|none|high|0",
@@ -623,7 +1855,31 @@
         "row": 2,
         "column": 2
       },
-      "outputPath": "frames/enemy-splitling/attack-0.png"
+      "outputPath": "frames/enemy-splitling/attack-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "impact",
+          "frame": 0
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 38,
+            "width": 224,
+            "height": 202
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:splitling|illustrated-outline|attack|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:boss|default|attack|none|high|0",
@@ -633,7 +1889,26 @@
         "row": 2,
         "column": 3
       },
-      "outputPath": "frames/enemy-boss/attack-0.png"
+      "outputPath": "frames/enemy-boss/attack-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 95,
+            "width": 224,
+            "height": 145
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:boss|illustrated-outline|attack|none|high",
+      "actionStrategy": "sequence"
     },
     {
       "semanticKey": "enemy:bomber|default|hit|none|high|0",
@@ -643,7 +1918,31 @@
         "row": 3,
         "column": 0
       },
-      "outputPath": "frames/enemy-bomber/hit-0.png"
+      "outputPath": "frames/enemy-bomber/hit-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "impact",
+          "frame": 0
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 19,
+            "y": 16,
+            "width": 217,
+            "height": 224
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:bomber|illustrated-outline|hit|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:splitter|default|hit|none|high|0",
@@ -653,7 +1952,31 @@
         "row": 3,
         "column": 1
       },
-      "outputPath": "frames/enemy-splitter/hit-0.png"
+      "outputPath": "frames/enemy-splitter/hit-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "impact",
+          "frame": 0
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 51,
+            "width": 224,
+            "height": 189
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:splitter|illustrated-outline|hit|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:splitling|default|hit|none|high|0",
@@ -663,7 +1986,31 @@
         "row": 3,
         "column": 2
       },
-      "outputPath": "frames/enemy-splitling/hit-0.png"
+      "outputPath": "frames/enemy-splitling/hit-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "impact",
+          "frame": 0
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 19,
+            "width": 224,
+            "height": 221
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:splitling|illustrated-outline|hit|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:boss|default|hit|none|high|0",
@@ -673,7 +2020,31 @@
         "row": 3,
         "column": 3
       },
-      "outputPath": "frames/enemy-boss/hit-0.png"
+      "outputPath": "frames/enemy-boss/hit-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "impact",
+          "frame": 0
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 51,
+            "width": 224,
+            "height": 189
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:boss|illustrated-outline|hit|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "player:default|default|death|none|high|0",
@@ -683,7 +2054,31 @@
         "row": 0,
         "column": 0
       },
-      "outputPath": "frames/player-default/death-0.png"
+      "outputPath": "frames/player-default/death-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "complete",
+          "frame": 0
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 95,
+            "width": 224,
+            "height": 145
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#player:default|illustrated-outline|death|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "summon:skeleton|default|death|none|high|0",
@@ -693,7 +2088,31 @@
         "row": 0,
         "column": 1
       },
-      "outputPath": "frames/summon-skeleton/death-0.png"
+      "outputPath": "frames/summon-skeleton/death-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "complete",
+          "frame": 0
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 109,
+            "width": 224,
+            "height": 131
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#summon:skeleton|illustrated-outline|death|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "summon:firesprite|default|death|none|high|0",
@@ -703,7 +2122,31 @@
         "row": 0,
         "column": 2
       },
-      "outputPath": "frames/summon-firesprite/death-0.png"
+      "outputPath": "frames/summon-firesprite/death-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "complete",
+          "frame": 0
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 101,
+            "width": 224,
+            "height": 139
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#summon:firesprite|illustrated-outline|death|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "summon:wolf|default|death|none|high|0",
@@ -713,7 +2156,31 @@
         "row": 0,
         "column": 3
       },
-      "outputPath": "frames/summon-wolf/death-0.png"
+      "outputPath": "frames/summon-wolf/death-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "complete",
+          "frame": 0
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 132,
+            "width": 224,
+            "height": 108
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#summon:wolf|illustrated-outline|death|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:bat|default|death|none|high|0",
@@ -723,7 +2190,31 @@
         "row": 1,
         "column": 0
       },
-      "outputPath": "frames/enemy-bat/death-0.png"
+      "outputPath": "frames/enemy-bat/death-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "complete",
+          "frame": 0
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 138,
+            "width": 224,
+            "height": 102
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:bat|illustrated-outline|death|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:zombie|default|death|none|high|0",
@@ -733,7 +2224,31 @@
         "row": 1,
         "column": 1
       },
-      "outputPath": "frames/enemy-zombie/death-0.png"
+      "outputPath": "frames/enemy-zombie/death-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "complete",
+          "frame": 0
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 92,
+            "width": 224,
+            "height": 148
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:zombie|illustrated-outline|death|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:slime|default|death|none|high|0",
@@ -743,7 +2258,31 @@
         "row": 1,
         "column": 2
       },
-      "outputPath": "frames/enemy-slime/death-0.png"
+      "outputPath": "frames/enemy-slime/death-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "complete",
+          "frame": 0
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 147,
+            "width": 224,
+            "height": 93
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:slime|illustrated-outline|death|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:ghost|default|death|none|high|0",
@@ -753,7 +2292,31 @@
         "row": 1,
         "column": 3
       },
-      "outputPath": "frames/enemy-ghost/death-0.png"
+      "outputPath": "frames/enemy-ghost/death-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "complete",
+          "frame": 0
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 126,
+            "width": 224,
+            "height": 114
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:ghost|illustrated-outline|death|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:brute|default|death|none|high|0",
@@ -763,7 +2326,31 @@
         "row": 2,
         "column": 0
       },
-      "outputPath": "frames/enemy-brute/death-0.png"
+      "outputPath": "frames/enemy-brute/death-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "complete",
+          "frame": 0
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 92,
+            "width": 224,
+            "height": 148
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:brute|illustrated-outline|death|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:demon|default|death|none|high|0",
@@ -773,7 +2360,31 @@
         "row": 2,
         "column": 1
       },
-      "outputPath": "frames/enemy-demon/death-0.png"
+      "outputPath": "frames/enemy-demon/death-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "complete",
+          "frame": 0
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 134,
+            "width": 224,
+            "height": 106
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:demon|illustrated-outline|death|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:goblin|default|death|none|high|0",
@@ -783,7 +2394,31 @@
         "row": 2,
         "column": 2
       },
-      "outputPath": "frames/enemy-goblin/death-0.png"
+      "outputPath": "frames/enemy-goblin/death-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "complete",
+          "frame": 0
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 108,
+            "width": 224,
+            "height": 132
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:goblin|illustrated-outline|death|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:archer|default|death|none|high|0",
@@ -793,7 +2428,31 @@
         "row": 2,
         "column": 3
       },
-      "outputPath": "frames/enemy-archer/death-0.png"
+      "outputPath": "frames/enemy-archer/death-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "complete",
+          "frame": 0
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 118,
+            "width": 224,
+            "height": 122
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:archer|illustrated-outline|death|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:bomber|default|death|none|high|0",
@@ -803,7 +2462,31 @@
         "row": 3,
         "column": 0
       },
-      "outputPath": "frames/enemy-bomber/death-0.png"
+      "outputPath": "frames/enemy-bomber/death-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "complete",
+          "frame": 0
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 59,
+            "width": 224,
+            "height": 181
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:bomber|illustrated-outline|death|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:splitter|default|death|none|high|0",
@@ -813,7 +2496,31 @@
         "row": 3,
         "column": 1
       },
-      "outputPath": "frames/enemy-splitter/death-0.png"
+      "outputPath": "frames/enemy-splitter/death-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "complete",
+          "frame": 0
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 117,
+            "width": 224,
+            "height": 123
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:splitter|illustrated-outline|death|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:splitling|default|death|none|high|0",
@@ -823,7 +2530,31 @@
         "row": 3,
         "column": 2
       },
-      "outputPath": "frames/enemy-splitling/death-0.png"
+      "outputPath": "frames/enemy-splitling/death-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "complete",
+          "frame": 0
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 104,
+            "width": 224,
+            "height": 136
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:splitling|illustrated-outline|death|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:boss|default|death|none|high|0",
@@ -833,7 +2564,26 @@
         "row": 3,
         "column": 3
       },
-      "outputPath": "frames/enemy-boss/death-0.png"
+      "outputPath": "frames/enemy-boss/death-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 75,
+            "width": 224,
+            "height": 165
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:boss|illustrated-outline|death|none|high",
+      "actionStrategy": "sequence"
     },
     {
       "semanticKey": "pickup:gem|default|idle|none|high|0",
@@ -843,7 +2593,26 @@
         "row": 0,
         "column": 0
       },
-      "outputPath": "frames/pickup-gem/idle-0.png"
+      "outputPath": "frames/pickup-gem/idle-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 72,
+            "y": 16,
+            "width": 112,
+            "height": 224
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#pickup:gem|illustrated-outline|idle|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "pickup:coin|default|idle|none|high|0",
@@ -853,7 +2622,26 @@
         "row": 0,
         "column": 1
       },
-      "outputPath": "frames/pickup-coin/idle-0.png"
+      "outputPath": "frames/pickup-coin/idle-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 48,
+            "y": 16,
+            "width": 159,
+            "height": 224
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#pickup:coin|illustrated-outline|idle|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "pickup:chest|default|idle|none|high|0",
@@ -863,7 +2651,26 @@
         "row": 0,
         "column": 2
       },
-      "outputPath": "frames/pickup-chest/idle-0.png"
+      "outputPath": "frames/pickup-chest/idle-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 23,
+            "y": 16,
+            "width": 210,
+            "height": 224
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#pickup:chest|illustrated-outline|idle|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "pickup:chicken|default|idle|none|high|0",
@@ -873,7 +2680,26 @@
         "row": 0,
         "column": 3
       },
-      "outputPath": "frames/pickup-chicken/idle-0.png"
+      "outputPath": "frames/pickup-chicken/idle-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 36,
+            "y": 16,
+            "width": 183,
+            "height": 224
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#pickup:chicken|illustrated-outline|idle|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "pickup:union_token|default|idle|none|high|0",
@@ -883,7 +2709,26 @@
         "row": 1,
         "column": 0
       },
-      "outputPath": "frames/pickup-union_token/idle-0.png"
+      "outputPath": "frames/pickup-union_token/idle-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 40,
+            "y": 16,
+            "width": 176,
+            "height": 224
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#pickup:union_token|illustrated-outline|idle|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "pickup:soulmark|default|idle|none|high|0",
@@ -893,7 +2738,26 @@
         "row": 1,
         "column": 1
       },
-      "outputPath": "frames/pickup-soulmark/idle-0.png"
+      "outputPath": "frames/pickup-soulmark/idle-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 67,
+            "y": 16,
+            "width": 122,
+            "height": 224
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#pickup:soulmark|illustrated-outline|idle|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "pickup:bomb|default|idle|none|high|0",
@@ -903,7 +2767,26 @@
         "row": 1,
         "column": 2
       },
-      "outputPath": "frames/pickup-bomb/idle-0.png"
+      "outputPath": "frames/pickup-bomb/idle-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 48,
+            "y": 16,
+            "width": 159,
+            "height": 224
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#pickup:bomb|illustrated-outline|idle|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "pickup:magnet|default|idle|none|high|0",
@@ -913,7 +2796,26 @@
         "row": 1,
         "column": 3
       },
-      "outputPath": "frames/pickup-magnet/idle-0.png"
+      "outputPath": "frames/pickup-magnet/idle-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 28,
+            "y": 16,
+            "width": 199,
+            "height": 224
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#pickup:magnet|illustrated-outline|idle|none|high",
+      "actionStrategy": "single-frame"
     },
     {
       "semanticKey": "enemy:boss|default|telegraph|none|high|0",
@@ -923,7 +2825,26 @@
         "row": 0,
         "column": 0
       },
-      "outputPath": "frames/enemy-boss/telegraph-0.png"
+      "outputPath": "frames/enemy-boss/telegraph-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 29,
+            "y": 16,
+            "width": 198,
+            "height": 224
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:boss|illustrated-outline|telegraph|none|high",
+      "actionStrategy": "sequence"
     },
     {
       "semanticKey": "enemy:boss|default|telegraph|none|high|1",
@@ -933,7 +2854,31 @@
         "row": 0,
         "column": 1
       },
-      "outputPath": "frames/enemy-boss/telegraph-1.png"
+      "outputPath": "frames/enemy-boss/telegraph-1.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "ready",
+          "frame": 1
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 27,
+            "y": 16,
+            "width": 202,
+            "height": 224
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:boss|illustrated-outline|telegraph|none|high",
+      "actionStrategy": "sequence"
     },
     {
       "semanticKey": "enemy:boss|default|cast|none|high|0",
@@ -943,7 +2888,26 @@
         "row": 0,
         "column": 2
       },
-      "outputPath": "frames/enemy-boss/cast-0.png"
+      "outputPath": "frames/enemy-boss/cast-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 32,
+            "y": 16,
+            "width": 191,
+            "height": 224
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:boss|illustrated-outline|cast|none|high",
+      "actionStrategy": "sequence"
     },
     {
       "semanticKey": "enemy:boss|default|cast|none|high|1",
@@ -953,7 +2917,31 @@
         "row": 0,
         "column": 3
       },
-      "outputPath": "frames/enemy-boss/cast-1.png"
+      "outputPath": "frames/enemy-boss/cast-1.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "release",
+          "frame": 1
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 19,
+            "y": 16,
+            "width": 217,
+            "height": 224
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:boss|illustrated-outline|cast|none|high",
+      "actionStrategy": "sequence"
     },
     {
       "semanticKey": "enemy:boss|default|phase|none|high|0",
@@ -963,7 +2951,26 @@
         "row": 1,
         "column": 0
       },
-      "outputPath": "frames/enemy-boss/phase-0.png"
+      "outputPath": "frames/enemy-boss/phase-0.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 53,
+            "y": 16,
+            "width": 149,
+            "height": 224
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:boss|illustrated-outline|phase|none|high",
+      "actionStrategy": "sequence"
     },
     {
       "semanticKey": "enemy:boss|default|phase|none|high|1",
@@ -973,7 +2980,31 @@
         "row": 1,
         "column": 1
       },
-      "outputPath": "frames/enemy-boss/phase-1.png"
+      "outputPath": "frames/enemy-boss/phase-1.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "change",
+          "frame": 1
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 52,
+            "y": 16,
+            "width": 151,
+            "height": 224
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:boss|illustrated-outline|phase|none|high",
+      "actionStrategy": "sequence"
     },
     {
       "semanticKey": "enemy:boss|default|attack|none|high|1",
@@ -983,7 +3014,31 @@
         "row": 1,
         "column": 2
       },
-      "outputPath": "frames/enemy-boss/attack-1.png"
+      "outputPath": "frames/enemy-boss/attack-1.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "impact",
+          "frame": 1
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 42,
+            "width": 224,
+            "height": 198
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:boss|illustrated-outline|attack|none|high",
+      "actionStrategy": "sequence"
     },
     {
       "semanticKey": "enemy:boss|default|death|none|high|1",
@@ -993,7 +3048,31 @@
         "row": 1,
         "column": 3
       },
-      "outputPath": "frames/enemy-boss/death-1.png"
+      "outputPath": "frames/enemy-boss/death-1.png",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "events": [
+        {
+          "name": "complete",
+          "frame": 1
+        }
+      ],
+      "components": [
+        {
+          "id": "primary",
+          "role": "primary",
+          "bounds": {
+            "x": 16,
+            "y": 71,
+            "width": 224,
+            "height": 169
+          }
+        }
+      ],
+      "gameplayProfile": "graveyard.v2#enemy:boss|illustrated-outline|death|none|high",
+      "actionStrategy": "sequence"
     }
   ]
 }

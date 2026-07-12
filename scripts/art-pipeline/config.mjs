@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+// allow: SIZE_OK — this boundary keeps strict JSON parsing, schema checks, and cross-frame config invariants atomic.
 const MODULE_DIRECTORY = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_SCHEMA_PATH = path.resolve(MODULE_DIRECTORY, '../../assets/illustrated-outline/pipeline/pipeline.v1.schema.json');
 
@@ -153,6 +154,9 @@ function collectSchemaErrors(value, schema, root, location, errors) {
   if (typeof value === 'number' && schema.minimum !== undefined && value < schema.minimum) {
     errors.push(`${location} must be >= ${schema.minimum}`);
   }
+  if (typeof value === 'number' && schema.maximum !== undefined && value > schema.maximum) {
+    errors.push(`${location} must be <= ${schema.maximum}`);
+  }
   if (Array.isArray(value)) {
     if (schema.minItems && value.length < schema.minItems) errors.push(`${location} requires at least ${schema.minItems} items`);
     if (schema.items) value.forEach((item, index) => collectSchemaErrors(item, schema.items, root, `${location}[${index}]`, errors));
@@ -208,6 +212,58 @@ function readSchema(schemaOrPath) {
   return parseJsonStrict(fs.readFileSync(schemaPath, 'utf8'), schemaPath);
 }
 
+function frameSequence(frame) {
+  const normalized = normalizeIdentity(frame.semanticKey);
+  const parts = normalized.split('|');
+  const frameIndex = Number(parts.at(-1));
+  if (parts.length !== 6 || !/^\d+$/.test(parts.at(-1)) || !Number.isSafeInteger(frameIndex)) {
+    throw new PipelineConfigError(`Invalid semantic frame key: ${frame.semanticKey}`);
+  }
+  return {
+    key: parts.slice(0, -1).join('|'),
+    frame: frameIndex,
+  };
+}
+
+function assertFrameMetadata(config) {
+  const sequences = new Map();
+  for (const [index, frame] of config.frames.entries()) {
+    assertUnique(frame.components, (component) => normalizeIdentity(component.id), `frames[${index}] component id`);
+    const primaryCount = frame.components.filter((component) => component.role === 'primary').length;
+    if (primaryCount !== 1) {
+      throw new PipelineConfigError(`frames[${index}].components must contain exactly one primary component`);
+    }
+
+    const sequence = frameSequence(frame);
+    const entries = sequences.get(sequence.key) ?? [];
+    entries.push({ frame, index, sequenceFrame: sequence.frame });
+    sequences.set(sequence.key, entries);
+  }
+
+  for (const [sequenceKey, entries] of sequences) {
+    assertUnique(entries, (entry) => String(entry.sequenceFrame), `${sequenceKey} sequence frame`);
+    const availableFrames = new Set(entries.map((entry) => entry.sequenceFrame));
+    const events = entries.flatMap((entry) => entry.frame.events);
+    assertUnique(events, (event) => normalizeIdentity(event.name), `${sequenceKey} event name`);
+    for (const event of events) {
+      if (!availableFrames.has(event.frame)) {
+        throw new PipelineConfigError(`${sequenceKey} event ${event.name} references missing frame ${event.frame}`);
+      }
+    }
+
+    const profiles = new Set(entries.map((entry) => normalizeIdentity(entry.frame.gameplayProfile)));
+    if (profiles.size !== 1) {
+      throw new PipelineConfigError(`${sequenceKey} gameplayProfile must be identical after normalization`);
+    }
+    const expectedStrategy = entries.length === 1 ? 'single-frame' : 'sequence';
+    for (const { frame, index } of entries) {
+      if (normalizeIdentity(frame.actionStrategy) !== expectedStrategy) {
+        throw new PipelineConfigError(`frames[${index}].actionStrategy must be ${expectedStrategy} for ${sequenceKey}`);
+      }
+    }
+  }
+}
+
 export function validatePipelineConfig(config, schemaOrPath = DEFAULT_SCHEMA_PATH) {
   const errors = [];
   const schema = readSchema(schemaOrPath);
@@ -239,6 +295,7 @@ export function validatePipelineConfig(config, schemaOrPath = DEFAULT_SCHEMA_PAT
       throw new PipelineConfigError(`frames[${index}].atlasId references an unknown atlas: ${frame.atlasId}`);
     }
   }
+  assertFrameMetadata(config);
   return config;
 }
 
@@ -260,6 +317,10 @@ export function normalizePipelineConfig(config) {
     atlasId: normalizeIdentity(frame.atlasId),
     sourceCell: { ...frame.sourceCell, sheet: normalizeIdentity(frame.sourceCell.sheet) },
     outputPath: normalizeRelativePath(frame.outputPath),
+    events: frame.events.map((event) => ({ ...event, name: normalizeIdentity(event.name) })),
+    components: frame.components.map((component) => ({ ...component, id: normalizeIdentity(component.id) })),
+    gameplayProfile: normalizeIdentity(frame.gameplayProfile),
+    actionStrategy: normalizeIdentity(frame.actionStrategy),
   })).sort((left, right) => compareAscii(left.semanticKey, right.semanticKey));
   return sortObjectKeys({ ...config, atlases, frames });
 }
