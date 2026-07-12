@@ -11,7 +11,7 @@ const {
   performanceGateErrors,
   unifiedVerdict,
   visualGateErrors,
-} = require('../.omo/evidence/full-game-hifi/g2/browser-qa.cjs');
+} = require('../scripts/graveyard-qa-contract.cjs');
 
 const REQUIRED_VERDICT_BUCKETS = ['visual', 'runtime', 'fallback', 'determinism', 'save', 'pwa', 'performance'];
 const VALID_VISUAL_METRICS = {

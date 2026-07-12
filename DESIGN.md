@@ -137,7 +137,9 @@ Primitive Showcase Gate：G2 在接入正式第一关前，必须用独立 harne
 ### Illustrated-ready isolation and graveyard scene role
 
 - 根 DOM 节点公布 `data-art-mode` 和 `data-art-state`。illustrated 加载开始必须先发布 `loading`，成功后发布 `ready`，任一加载错误后发布 `failed`；pixel 模式发布 `pixel`。只有 `data-art-mode="illustrated"` 且 `data-art-state="ready"` 使用平滑采样（`image-rendering: auto`）。pixel、loading 与 failed/fallback 保留像素清晰采样。
-- 正式场景道具库固定为五种：`prop:dead_tree`、`prop:amber_crystal`、`prop:ruined_pillar`、`prop:thorn_bush`、`prop:stone_arch`。它们是绘本 ready 时的纯渲染、无碰撞地标；使用稳定 hash 在 192 世界单位网格上确定身份、位置与缩放，不进入玩法状态、碰撞、RNG 或存档。它们位于地面/地形相邻层，以底部中心锚点排序，规范视图可见约 5–8 个且不产生碰撞角色。
+- 正式墓园环境库分为三组：贴花包括骨堆×2、颅骨、碎裂石板×2、苔藓斑×2、坟头土×2、枯草丛×2、碎石、树根、水洼、断枝、灰烬圈；大型地标包括 dead tree、stone arch、断裂雕像、荒井（或绞架树）；中型道具包括墓碑×4、铁栅栏×2、棺木、颅骨堆、灯柱、树桩、石堆×2、琥珀晶簇×2、骨灰瓮、路牌。现有语义键 `prop:dead_tree`、`prop:amber_crystal`、`prop:ruined_pillar`、`prop:thorn_bush`、`prop:stone_arch` 必须保持兼容，可映射到对应新资源或最接近的同语义变体，不得使既有调用失效。
+- 大型和中型环境道具只在 illustrated-ready 时作为纯渲染、无碰撞地标出现；使用稳定 hash 确定身份、位置与缩放，不进入玩法状态、碰撞、RNG 或存档。它们位于地面/地形相邻层，以底部中心锚点排序；规范视图可见约 10–16 个，大型地标保持每 3–4 屏约 1 个。
+- illustrated-ready graveyard 增加贴花层：以 96 世界单位网格稳定 hash 确定贴花身份与位置，绘制在地面之上、危险预警之下；贴花无碰撞且不进入玩法状态、RNG 或存档。性能降级 `stage >= 2` 时贴花数量减半，`stage 3` 时关闭。
 - 只在 illustrated-ready graveyard 使用 grade alpha `0.12`、darkness multiplier `0.72`、vignette edge alpha `0.20`。pixel、loading、failed 和非墓园场景保持现有值。
 
 ### Visual QA contract

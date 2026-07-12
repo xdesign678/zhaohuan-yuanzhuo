@@ -1,0 +1,191 @@
+{
+  "surface": "local Chromium via CDP",
+  "invocation": "python3 -m http.server 5179 --bind 127.0.0.1; /snap/bin/chromium --headless=new --remote-debugging-port=9232",
+  "generatedAt": "2026-07-12T13:36:11.458Z",
+  "captures": [
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "documentRootDataset": {
+        "artMode": "illustrated",
+        "artState": "ready"
+      },
+      "illustratedArt": {
+        "mode": "illustrated",
+        "state": "ready",
+        "stage": "graveyard",
+        "error": null,
+        "requestedUrls": [
+          "assets/illustrated-outline/manifest.v2.json",
+          "assets/illustrated-outline/packs/graveyard.v2.json",
+          "assets/illustrated-outline/runtime/graveyard/atlases/heroes-actions.webp",
+          "assets/illustrated-outline/runtime/graveyard/atlases/enemies-a-actions.webp",
+          "assets/illustrated-outline/runtime/graveyard/atlases/enemies-b-actions.webp",
+          "assets/illustrated-outline/runtime/graveyard/atlases/enemies-c-actions.webp",
+          "assets/illustrated-outline/runtime/graveyard/atlases/death-actions.webp",
+          "assets/illustrated-outline/runtime/graveyard/atlases/drops.webp",
+          "assets/illustrated-outline/runtime/graveyard/atlases/boss-specials.webp",
+          "assets/illustrated-outline/atlases/reference/props-atlas.webp",
+          "assets/illustrated-outline/atlases/reference/floors-atlas.webp",
+          "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-a.webp",
+          "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-b.webp",
+          "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-c.webp"
+        ],
+        "sequenceCount": 127,
+        "atlasCount": 12,
+        "cache": {
+          "entries": 13,
+          "hits": 5132,
+          "misses": 13,
+          "evictions": 0
+        },
+        "decorCount": 6,
+        "missingSequences": [],
+        "unmappedSprites": []
+      },
+      "game": {
+        "state": "playing",
+        "stageKey": "graveyard",
+        "enemyCount": 2,
+        "playerPresent": true
+      },
+      "screenshot": {
+        "path": "/root/zhaohuan/.omo/evidence/full-game-hifi/g2-maturity/stage0/stage0-illustrated-390x844.png",
+        "width": 390,
+        "height": 844
+      },
+      "errors": {
+        "console": [],
+        "exceptions": [],
+        "network": [],
+        "http": []
+      },
+      "verdict": "PASS"
+    },
+    {
+      "viewport": {
+        "width": 768,
+        "height": 900
+      },
+      "documentRootDataset": {
+        "artMode": "illustrated",
+        "artState": "ready"
+      },
+      "illustratedArt": {
+        "mode": "illustrated",
+        "state": "ready",
+        "stage": "graveyard",
+        "error": null,
+        "requestedUrls": [
+          "assets/illustrated-outline/manifest.v2.json",
+          "assets/illustrated-outline/packs/graveyard.v2.json",
+          "assets/illustrated-outline/runtime/graveyard/atlases/heroes-actions.webp",
+          "assets/illustrated-outline/runtime/graveyard/atlases/enemies-a-actions.webp",
+          "assets/illustrated-outline/runtime/graveyard/atlases/enemies-b-actions.webp",
+          "assets/illustrated-outline/runtime/graveyard/atlases/enemies-c-actions.webp",
+          "assets/illustrated-outline/runtime/graveyard/atlases/death-actions.webp",
+          "assets/illustrated-outline/runtime/graveyard/atlases/drops.webp",
+          "assets/illustrated-outline/runtime/graveyard/atlases/boss-specials.webp",
+          "assets/illustrated-outline/atlases/reference/props-atlas.webp",
+          "assets/illustrated-outline/atlases/reference/floors-atlas.webp",
+          "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-a.webp",
+          "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-b.webp",
+          "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-c.webp"
+        ],
+        "sequenceCount": 127,
+        "atlasCount": 12,
+        "cache": {
+          "entries": 14,
+          "hits": 4453,
+          "misses": 14,
+          "evictions": 0
+        },
+        "decorCount": 3,
+        "missingSequences": [],
+        "unmappedSprites": []
+      },
+      "game": {
+        "state": "playing",
+        "stageKey": "graveyard",
+        "enemyCount": 1,
+        "playerPresent": true
+      },
+      "screenshot": {
+        "path": "/root/zhaohuan/.omo/evidence/full-game-hifi/g2-maturity/stage0/stage0-illustrated-768x900.png",
+        "width": 768,
+        "height": 900
+      },
+      "errors": {
+        "console": [],
+        "exceptions": [],
+        "network": [],
+        "http": []
+      },
+      "verdict": "PASS"
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "documentRootDataset": {
+        "artMode": "illustrated",
+        "artState": "ready"
+      },
+      "illustratedArt": {
+        "mode": "illustrated",
+        "state": "ready",
+        "stage": "graveyard",
+        "error": null,
+        "requestedUrls": [
+          "assets/illustrated-outline/manifest.v2.json",
+          "assets/illustrated-outline/packs/graveyard.v2.json",
+          "assets/illustrated-outline/runtime/graveyard/atlases/heroes-actions.webp",
+          "assets/illustrated-outline/runtime/graveyard/atlases/enemies-a-actions.webp",
+          "assets/illustrated-outline/runtime/graveyard/atlases/enemies-b-actions.webp",
+          "assets/illustrated-outline/runtime/graveyard/atlases/enemies-c-actions.webp",
+          "assets/illustrated-outline/runtime/graveyard/atlases/death-actions.webp",
+          "assets/illustrated-outline/runtime/graveyard/atlases/drops.webp",
+          "assets/illustrated-outline/runtime/graveyard/atlases/boss-specials.webp",
+          "assets/illustrated-outline/atlases/reference/props-atlas.webp",
+          "assets/illustrated-outline/atlases/reference/floors-atlas.webp",
+          "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-a.webp",
+          "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-b.webp",
+          "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-c.webp"
+        ],
+        "sequenceCount": 127,
+        "atlasCount": 12,
+        "cache": {
+          "entries": 17,
+          "hits": 3683,
+          "misses": 17,
+          "evictions": 0
+        },
+        "decorCount": 5,
+        "missingSequences": [],
+        "unmappedSprites": []
+      },
+      "game": {
+        "state": "playing",
+        "stageKey": "graveyard",
+        "enemyCount": 2,
+        "playerPresent": true
+      },
+      "screenshot": {
+        "path": "/root/zhaohuan/.omo/evidence/full-game-hifi/g2-maturity/stage0/stage0-illustrated-1280x900.png",
+        "width": 1280,
+        "height": 900
+      },
+      "errors": {
+        "console": [],
+        "exceptions": [],
+        "network": [],
+        "http": []
+      },
+      "verdict": "PASS"
+    }
+  ],
+  "verdict": "PASS"
+}

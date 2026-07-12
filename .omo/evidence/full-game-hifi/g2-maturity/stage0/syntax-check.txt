@@ -1,0 +1,4 @@
+[surface] CLI
+[invocation] node --check js/game.js && node --check js/ui.js && node --check scripts/graveyard-qa-contract.cjs
+
+[exit_code] 0

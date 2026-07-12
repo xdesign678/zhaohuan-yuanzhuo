@@ -1,0 +1,164 @@
+[surface] CLI
+[invocation] node --test tests/art-frame-cache.test.mjs tests/art-renderer.test.mjs tests/illustrated-manifest.test.mjs
+TAP version 13
+# Subtest: illustrated frame cache downsizes each atlas rect only once
+ok 1 - illustrated frame cache downsizes each atlas rect only once
+  ---
+  duration_ms: 2.907516
+  type: 'test'
+  ...
+# Subtest: illustrated frame cache keys width and height independently
+ok 2 - illustrated frame cache keys width and height independently
+  ---
+  duration_ms: 3.175419
+  type: 'test'
+  ...
+# Subtest: illustrated frame cache rounds dimensions upward to reusable 8px buckets
+ok 3 - illustrated frame cache rounds dimensions upward to reusable 8px buckets
+  ---
+  duration_ms: 1.161987
+  type: 'test'
+  ...
+# Subtest: illustrated frame cache caps each target dimension at its source rect
+ok 4 - illustrated frame cache caps each target dimension at its source rect
+  ---
+  duration_ms: 1.228854
+  type: 'test'
+  ...
+# Subtest: illustrated frame cache refreshes hit recency before LRU eviction
+ok 5 - illustrated frame cache refreshes hit recency before LRU eviction
+  ---
+  duration_ms: 2.261465
+  type: 'test'
+  ...
+# Subtest: illustrated frame cache clear resets entries and diagnostics
+ok 6 - illustrated frame cache clear resets entries and diagnostics
+  ---
+  duration_ms: 2.063911
+  type: 'test'
+  ...
+# Subtest: illustrated frame cache stats is a detached read-only snapshot
+ok 7 - illustrated frame cache stats is a detached read-only snapshot
+  ---
+  duration_ms: 1.537516
+  type: 'test'
+  ...
+# Subtest: pixel mode performs no illustrated asset requests
+ok 8 - pixel mode performs no illustrated asset requests
+  ---
+  duration_ms: 5.735615
+  type: 'test'
+  ...
+# Subtest: illustrated mode loads a ready pack and draws a production frame
+ok 9 - illustrated mode loads a ready pack and draws a production frame
+  ---
+  duration_ms: 2.559897
+  type: 'test'
+  ...
+# Subtest: manifest failure leaves the renderer in safe pixel fallback state
+ok 10 - manifest failure leaves the renderer in safe pixel fallback state
+  ---
+  duration_ms: 1.259984
+  type: 'test'
+  ...
+# Subtest: illustrated renderer requests the final physical footprint from getTransform
+ok 11 - illustrated renderer requests the final physical footprint from getTransform
+  ---
+  duration_ms: 1.710931
+  type: 'test'
+  ...
+# Subtest: illustrated renderer bypasses raster cache when OffscreenCanvas is unavailable
+ok 12 - illustrated renderer bypasses raster cache when OffscreenCanvas is unavailable
+  ---
+  duration_ms: 2.039312
+  type: 'test'
+  ...
+# Subtest: illustrated floor cache uses physical pixels but preserves logical destination size
+ok 13 - illustrated floor cache uses physical pixels but preserves logical destination size
+  ---
+  duration_ms: 3.215249
+  type: 'test'
+  ...
+# Subtest: illustrated floor atlas fallback preserves logical destination size
+ok 14 - illustrated floor atlas fallback preserves logical destination size
+  ---
+  duration_ms: 1.667273
+  type: 'test'
+  ...
+# Subtest: illustrated renderer publishes DOM loading before ready and failed after error
+ok 15 - illustrated renderer publishes DOM loading before ready and failed after error
+  ---
+  duration_ms: 3.453192
+  type: 'test'
+  ...
+# Subtest: illustrated renderer safely draws the atlas when getTransform is missing or throws
+ok 16 - illustrated renderer safely draws the atlas when getTransform is missing or throws
+  ---
+  duration_ms: 2.096131
+  type: 'test'
+  ...
+# Subtest: Manifest v2 schema declares every required visual-contract field
+ok 17 - Manifest v2 schema declares every required visual-contract field
+  ---
+  duration_ms: 2.992863
+  type: 'test'
+  ...
+# Subtest: in-production index, reference pack, and graveyard pack pass deterministic validation
+ok 18 - in-production index, reference pack, and graveyard pack pass deterministic validation
+  ---
+  duration_ms: 44.44022
+  type: 'test'
+  ...
+# Subtest: Manifest v2 rejects every missing required field
+ok 19 - Manifest v2 rejects every missing required field
+  ---
+  duration_ms: 146.886822
+  type: 'test'
+  ...
+# Subtest: Manifest v2 rejects duplicate sequence keys and discontinuous frames
+ok 20 - Manifest v2 rejects duplicate sequence keys and discontinuous frames
+  ---
+  duration_ms: 16.159408
+  type: 'test'
+  ...
+# Subtest: Manifest v2 rejects unknown atlases, atlas overflow, and bad event frames
+ok 21 - Manifest v2 rejects unknown atlases, atlas overflow, and bad event frames
+  ---
+  duration_ms: 24.102681
+  type: 'test'
+  ...
+# Subtest: Manifest v2 rejects fallback chains without a valid pixel or canvas endpoint
+ok 22 - Manifest v2 rejects fallback chains without a valid pixel or canvas endpoint
+  ---
+  duration_ms: 42.953512
+  type: 'test'
+  ...
+# Subtest: catalog remains synchronized with formal runtime entity keys
+ok 23 - catalog remains synchronized with formal runtime entity keys
+  ---
+  duration_ms: 6.383848
+  type: 'test'
+  ...
+# Subtest: reference pack stays non-production while only graveyard is marked ready
+ok 24 - reference pack stays non-production while only graveyard is marked ready
+  ---
+  duration_ms: 0.651812
+  type: 'test'
+  ...
+# Subtest: graveyard production pack contains 127 sequences and full summon coverage with safe fallbacks
+ok 25 - graveyard production pack contains 127 sequences and full summon coverage with safe fallbacks
+  ---
+  duration_ms: 1.964444
+  type: 'test'
+  ...
+1..25
+# tests 25
+# suites 0
+# pass 25
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 627.70157
+
+[exit_code] 0

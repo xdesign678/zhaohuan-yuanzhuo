@@ -12,6 +12,7 @@ const UI = (() => {
 
   function spriteURL(name, px) {
     const illustratedKey = document.documentElement.dataset.artMode === 'illustrated'
+      && document.documentElement.dataset.artState === 'ready'
       ? illustratedSummonIcons.get(name)
       : null;
     return illustratedKey

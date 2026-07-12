@@ -7237,10 +7237,10 @@ function drawGroundDecor(cx, cy, hw, hh) {
 }
 
 // 暗角贴图（随尺寸重建）
-let VignetteTex = null, VignetteW = 0, VignetteH = 0;
-function drawVignette() {
-  if (!VignetteTex || VignetteW !== VW || VignetteH !== VH) {
-    VignetteW = VW; VignetteH = VH;
+let VignetteTex = null, VignetteW = 0, VignetteH = 0, VignetteEdgeAlpha = 0;
+function drawVignette(edgeAlpha = 0.30) {
+  if (!VignetteTex || VignetteW !== VW || VignetteH !== VH || VignetteEdgeAlpha !== edgeAlpha) {
+    VignetteW = VW; VignetteH = VH; VignetteEdgeAlpha = edgeAlpha;
     const c = document.createElement('canvas');
     const s = 0.25;
     c.width = Math.max(2, (VW * s) | 0); c.height = Math.max(2, (VH * s) | 0);
@@ -7248,7 +7248,7 @@ function drawVignette() {
     const g = x.createRadialGradient(c.width / 2, c.height / 2, Math.min(c.width, c.height) * 0.50,
       c.width / 2, c.height / 2, Math.max(c.width, c.height) * 0.74);
     g.addColorStop(0, 'rgba(0,0,0,0)');
-    g.addColorStop(1, 'rgba(0,0,0,0.30)');
+    g.addColorStop(1, `rgba(0,0,0,${edgeAlpha})`);
     x.fillStyle = g;
     x.fillRect(0, 0, c.width, c.height);
     VignetteTex = c;
@@ -7295,7 +7295,7 @@ function renderAtmosphere() {
   if (stage < 2 && T.grade) {
     ctx.save();
     ctx.globalCompositeOperation = 'soft-light';
-    ctx.globalAlpha = illustratedGraveyard ? 0.16 : 0.22;
+    ctx.globalAlpha = illustratedGraveyard ? 0.12 : 0.22;
     ctx.fillStyle = T.grade;
     ctx.fillRect(0, 0, VW, VH);
     ctx.restore();
@@ -7309,7 +7309,7 @@ function renderAtmosphere() {
       LightCtx = LightCanvas.getContext('2d');
     }
     const lx = LightCtx;
-    const dark = atmosphereDarkness() * (illustratedGraveyard ? 0.86 : 1);
+    const dark = atmosphereDarkness() * (illustratedGraveyard ? 0.72 : 1);
     lx.globalCompositeOperation = 'source-over';
     lx.globalAlpha = 1;
     lx.clearRect(0, 0, lw, lh);
@@ -7369,22 +7369,7 @@ function renderAtmosphere() {
     }
     ctx.imageSmoothingEnabled = smooth;
   }
-  if (illustratedGraveyard) {
-    ctx.save();
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.fillStyle = 'rgba(77,78,49,0.08)';
-    ctx.fillRect(0, 0, VW, VH);
-    const focus = ctx.createRadialGradient(VW * 0.5, VH * 0.48, Math.min(VW, VH) * 0.16,
-      VW * 0.5, VH * 0.48, Math.max(VW, VH) * 0.62);
-    focus.addColorStop(0, 'rgba(4,6,4,0)');
-    focus.addColorStop(0.58, 'rgba(4,6,4,0.04)');
-    focus.addColorStop(1, 'rgba(4,6,4,0.32)');
-    ctx.fillStyle = focus;
-    ctx.fillRect(0, 0, VW, VH);
-    ctx.globalAlpha = 0.88;
-    drawVignette();
-    ctx.restore();
-  } else drawVignette();
+  drawVignette(illustratedGraveyard ? 0.20 : 0.30);
 }
 
 // P4.1 死神程序化绘制：镰刀 + 斗篷剪影 + 发光描边

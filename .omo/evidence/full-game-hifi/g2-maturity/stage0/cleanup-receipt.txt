@@ -1,0 +1,16 @@
+Stage 0 browser QA cleanup receipt
+
+Browser driver exit code: 0
+Server: terminated (no process matching `http.server 5179` remains)
+Chromium: terminated (no process matching `remote-debugging-port=9232` remains)
+Temporary Chromium profile: removed (no `/tmp/zhaohuan-stage0-chromium-*` directory remains)
+Temporary CDP script: removed (`/tmp/stage0-browser-qa.cjs` absent)
+TCP ports released: 5179 and 9232 (no LISTEN entries)
+
+Verification invocation:
+ps -eo pid=,args= | awk '$0 ~ /remote-debugging-port=[9]232/ || $0 ~ /http[.]server[[:space:]]51[7]9/ || $0 ~ /zhaohuan-stage0-chromium-[0-9]/ { print }'
+ss -ltn '( sport = :5179 or sport = :9232 )' | tail -n +2
+find /tmp -maxdepth 1 -type d -name 'zhaohuan-stage0-chromium-*' -print
+test ! -e /tmp/stage0-browser-qa.cjs
+
+All four checks emitted no output and the final test exited 0.
