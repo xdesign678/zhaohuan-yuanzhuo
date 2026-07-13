@@ -468,3 +468,38 @@ test('illustrated renderer safely draws the atlas when getTransform is missing o
     assert.equal(drawCalls[0].length, 9);
   }
 });
+
+test('illustrated FX queue caps at 96, draws generated frames, expires, and rejects missing sequences', async () => {
+  // Given: a ready two-frame generated impact sequence.
+  const pack = fixturePack();
+  pack.animations.push(animation('fx:impact', 'hit', [60, 60]));
+  const { renderer } = loadRenderer('?art=illustrated', (url) => ({
+    ok: true,
+    json: async () => url.endsWith('manifest.v2.json')
+      ? { packs: [{ id: 'graveyard', status: 'ready', src: 'packs/graveyard.v2.json' }] }
+      : pack,
+  }));
+  assert.equal(await renderer.start(), true);
+
+  // When: one more effect than the bounded queue accepts is spawned.
+  for (let index = 0; index < 97; index += 1) {
+    assert.equal(renderer.spawnFx({ entity: 'fx:impact', action: 'hit', stage: 'graveyard',
+      x: index, y: 20, scale: 1, time: 0 }), true);
+  }
+
+  // Then: the oldest effect is evicted, valid effects draw, and expired effects are reclaimed.
+  assert.equal(renderer.status().fxCount, 96);
+  const drawCalls = [];
+  const ctx = {
+    imageSmoothingEnabled: false,
+    globalAlpha: 1,
+    save() {}, restore() {}, translate() {}, scale() {},
+    drawImage(...args) { drawCalls.push(args); },
+  };
+  renderer.drawFx(ctx, 'graveyard', 0.08);
+  assert.equal(drawCalls.length, 96);
+  assert.equal(renderer.spawnFx({ entity: 'fx:missing', action: 'hit', stage: 'graveyard',
+    x: 0, y: 0, time: 0 }), false);
+  renderer.drawFx(ctx, 'graveyard', 1);
+  assert.equal(renderer.status().fxCount, 0);
+});

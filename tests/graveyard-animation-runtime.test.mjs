@@ -88,3 +88,23 @@ test('fire sprite presentation uses movement between real projectile attacks', (
   assert.match(fireSprite, /const action\s*=\s*u\.cd[\s\S]*?\?\s*'attack'\s*:\s*'move'/);
   assert.doesNotMatch(fireSprite, /const action\s*=\s*u\.cd[\s\S]*?\?\s*'attack'\s*:\s*'idle'/);
 });
+
+test('stage-four bitmap FX replace signature effects while preserving procedural fallback and telegraph layering', () => {
+  // Given: the real game integration slices for resets, deaths, summons, projectiles, and world layering.
+  const startRun = sourceBetween(GAME_SOURCE, 'function startRun(', 'function guideInit(');
+  const death = sourceBetween(GAME_SOURCE, 'function killEnemy(', 'function gainXP(');
+  const skeleton = sourceBetween(GAME_SOURCE, 'class SkeletonSummon', 'class FireSpriteSummon');
+  const projectiles = sourceBetween(GAME_SOURCE, '// 投射物 & 火焰', '// 特效');
+  const layers = sourceBetween(GAME_SOURCE, '// Boss 技能预警', '// 敌人（按 y 排序');
+
+  // When/Then: generated FX are wired to real events, reset per run, and keep the DESIGN danger layer above friendly FX.
+  assert.match(GAME_SOURCE, /function spawnIllustratedFx\(entity, action, options\)/);
+  assert.match(startRun, /IllustratedArt\.resetEffects\(\)/);
+  assert.match(death, /spawnIllustratedFx\('fx:soulfire',\s*'idle'/);
+  assert.match(skeleton, /spawnSmokeFx\(/);
+  assert.match(skeleton, /spawnMeleeFx\(/);
+  assert.match(projectiles, /'fx:spell_projectile'/);
+  assert.match(projectiles, /'fx:flame'/);
+  assert.ok(layers.indexOf('IllustratedArt.drawFx') < layers.indexOf('for (const e of G.enemies)'));
+  assert.match(GAME_SOURCE, /if \(!spawnIllustratedFx\('fx:slash'[\s\S]*?G\.effects\.push\(\{ type: 'slash'/);
+});

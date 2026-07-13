@@ -151,7 +151,7 @@ function validateEntity(entity, runtime, label, errors) {
   if (namespace === 'enemy' && !runtime.enemies.includes(key)) errors.push(`${label} unknown enemy entity: ${entity}`);
   if (namespace === 'floor' && !runtime.stages.includes(key)) errors.push(`${label} unknown floor entity: ${entity}`);
   if (namespace === 'terrain' && !runtime.terrain.includes(key)) errors.push(`${label} unknown terrain entity: ${entity}`);
-  if (!['player', 'summon', 'enemy', 'floor', 'terrain', 'pickup', 'npc', 'prop', 'projectile', 'effect'].includes(namespace)) {
+  if (!['player', 'summon', 'enemy', 'floor', 'terrain', 'pickup', 'npc', 'prop', 'projectile', 'effect', 'fx'].includes(namespace)) {
     errors.push(`${label} unknown entity namespace: ${namespace}`);
   }
 }

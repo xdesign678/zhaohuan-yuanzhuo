@@ -110,6 +110,32 @@ function illustratedAnimationState(target, action) {
   return { animKey: target._artAnimKey, actionStart: target._actionStart };
 }
 
+function spawnIllustratedFx(entity, action, options) {
+  if (typeof IllustratedArt === 'undefined' || typeof IllustratedArt.spawnFx !== 'function') return false;
+  return IllustratedArt.spawnFx({ entity, action, ...options, stage: G.stageKey, time: G.time });
+}
+
+function spawnSmokeFx(x, y, scale = 1) {
+  if (!spawnIllustratedFx('fx:spawn_smoke', 'spawn', { x, y, scale })) {
+    G.effects.push({ type: 'poof', x, y, t: 0.25, ttl: 0.25, r: 8 * scale });
+  }
+}
+
+function spawnMeleeFx(x, y, angle) {
+  if (!spawnIllustratedFx('fx:slash', 'attack', { x, y, scale: 0.8, flip: Math.cos(angle) < 0 })) {
+    G.effects.push({ type: 'slash', x, y, t: 0.12, ttl: 0.12, a: angle });
+  }
+  if (!spawnIllustratedFx('fx:impact', 'hit', { x, y, scale: 0.7 })) {
+    G.effects.push({ type: 'spark', x, y, col: '255,246,200', r: 7, t: 0.16, ttl: 0.16 });
+  }
+}
+
+function spawnPickupFlash(x, y) {
+  if (!spawnIllustratedFx('fx:pickup_flash', 'spawn', { x, y, scale: 0.9 })) {
+    G.effects.push({ type: 'holy', x, y, t: 0.7, ttl: 0.7 });
+  }
+}
+
 // 定帧：短暂冻结时间，强化打击感（主循环按此缩放 dt）
 function hitStop(s) { if (s > G.hitstop) G.hitstop = s; }
 
@@ -724,6 +750,8 @@ function killEnemy(e) {
     IllustratedArt.spawnDeath({ entity, stage: G.stageKey, x: e.x, y: e.y,
       scale: e.mini ? 2.2 : e.elite ? 1.5 : 1, flip: e.face < 0, time: G.time });
   }
+  spawnIllustratedFx('fx:soulfire', 'idle', { x: e.x, y: e.y - 2,
+    scale: e.boss ? 1.4 : e.elite ? 1.1 : 0.8 });
   e.dead = true;
   G.kills++;
   // P5.6 彩蛋5：继续搜刮模式下击杀计数
@@ -1842,7 +1870,7 @@ function updateTempSkels(dt) {
       if (tgt && d <= tgt.r + 12 && u.cd <= 0) {
         u.cd = 0.75;
         damageEnemy(tgt, u.dmg, dx / d * 30, dy / d * 30, '#ffe8c0', 'skeleton');
-        G.effects.push({ type: 'slash', x: tgt.x, y: tgt.y, t: 0.12, ttl: 0.12, a: Math.atan2(dy, dx) });
+        spawnMeleeFx(tgt.x, tgt.y, Math.atan2(dy, dx));
       }
       G.tempSkels[w++] = u;
     } else if (hasArcana('death_blossom')) {
@@ -1938,7 +1966,7 @@ class SkeletonSummon extends BaseSummon {
     for (const u of this.units) if (!u.tmp) perm++;
     while (perm < n) {
       this.units.push({ x: p.x + rand(-20, 20), y: p.y + rand(-20, 20), cd: 0, face: 1 });
-      G.effects.push({ type: 'poof', x: this.units[this.units.length - 1].x, y: this.units[this.units.length - 1].y, t: 0.25, ttl: 0.25, r: 8 });
+      spawnSmokeFx(this.units[this.units.length - 1].x, this.units[this.units.length - 1].y);
       perm++;
     }
     if (this.isA()) {
@@ -1989,7 +2017,7 @@ class SkeletonSummon extends BaseSummon {
         // P2.4 B 形态：骸骨巨像攻击附带击退
         const kb = this.isB() ? BALANCE.evoB.skeleton.knockback : 30;
         damageEnemy(tgt, dm, dx / d * kb, dy / d * kb, '#ffe8c0', 'skeleton');
-        G.effects.push({ type: 'slash', x: tgt.x, y: tgt.y, t: 0.12, ttl: 0.12, a: Math.atan2(dy, dx) });
+        spawnMeleeFx(tgt.x, tgt.y, Math.atan2(dy, dx));
         // 横扫劈砍
         if (this.has('sk_cleave') && Math.random() < 0.15) {
           G.effects.push({ type: 'quake', x: u.x, y: u.y, r: 22, t: 0.2, ttl: 0.2 });
@@ -2004,7 +2032,7 @@ class SkeletonSummon extends BaseSummon {
         // 亡者唤醒
         if (tgt.dead && this.has('sk_revive') && Math.random() < 0.25 && countTmpUnits(this.units) < 5) {
           this.units.push({ x: tgt.x, y: tgt.y, cd: 0, face: 1, tmp: 8 });
-          G.effects.push({ type: 'poof', x: tgt.x, y: tgt.y, t: 0.25, ttl: 0.25, r: 8 });
+          spawnSmokeFx(tgt.x, tgt.y);
         }
       }
     });
@@ -2028,7 +2056,11 @@ class FireSpriteSummon extends BaseSummon {
   pierce() { return this.isB() ? 2 : (this.isA() ? 2 : (this.lvl >= 3 ? 1 : 0)); }
   update(dt) {
     const p = G.player, n = this.count();
-    while (this.units.length < n) this.units.push({ a: Math.random() * Math.PI * 2, cd: rand(0.2, 0.8), x: p.x, y: p.y });
+    while (this.units.length < n) {
+      const unit = { a: Math.random() * Math.PI * 2, cd: rand(0.2, 0.8), x: p.x, y: p.y };
+      this.units.push(unit);
+      spawnSmokeFx(unit.x, unit.y, 0.75);
+    }
     if (this.units.length > n) this.units.length = n;
     this.units.forEach((u, i) => {
       u.a += dt * 1.3;
@@ -2314,7 +2346,9 @@ class WolfSummon extends BaseSummon {
     if (this.frenzyT > 0) this.frenzyT -= dt;
     if (this.ultDmgT > 0) this.ultDmgT -= dt;
     while (this.units.length < n) {
-      this.units.push({ x: p.x + rand(-24, 24), y: p.y + rand(-24, 24), state: 'idle', cd: rand(0.3, 1), vx: 0, vy: 0, t: 0, hit: null, face: 1, trailT: 0, chain: 0, gotKill: false });
+      const unit = { x: p.x + rand(-24, 24), y: p.y + rand(-24, 24), state: 'idle', cd: rand(0.3, 1), vx: 0, vy: 0, t: 0, hit: null, face: 1, trailT: 0, chain: 0, gotKill: false };
+      this.units.push(unit);
+      spawnSmokeFx(unit.x, unit.y, 0.85);
     }
     if (this.units.length > n) this.units.length = n;
     this.units.forEach((u, i) => {
@@ -2361,7 +2395,7 @@ class WolfSummon extends BaseSummon {
         if (u.t <= 0) {
           // 月影爪击：突袭终点爆发范围爪击
           if (this.has('wf_phantom')) {
-            G.effects.push({ type: 'slash', x: u.x, y: u.y, t: 0.15, ttl: 0.15, a: Math.atan2(u.vy, u.vx) });
+            spawnMeleeFx(u.x, u.y, Math.atan2(u.vy, u.vx));
             Grid.query(u.x, u.y, 18, e2 => damageEnemy(e2, this.dmg() * 0.6, 0, 0, '#d8b0ff', 'wolf'));
           }
           // 连环突袭：击杀后立刻再次突袭（至多连 3 段）
@@ -4660,6 +4694,9 @@ function banner(txt, small) {
 // ===================== 开局 / 重置 =====================
 function startRun(starterKey, stageKey = 'graveyard', endless = false, spellKey = DEFAULT_SPELL) {
   artAnimId = 0;
+  if (typeof IllustratedArt !== 'undefined' && typeof IllustratedArt.resetEffects === 'function') {
+    IllustratedArt.resetEffects();
+  }
   G.bench = null; // bench 模式在 startRun 之后才设置 G.bench，此处兜底清理上次残留
   G.stageKey = STAGE_DEFS[stageKey] ? stageKey : 'graveyard';
   G.endless = !!endless;
@@ -4728,7 +4765,13 @@ function startRun(starterKey, stageKey = 'graveyard', endless = false, spellKey 
   G.ancientChests = [];
   if (G.stageKey === 'abyss') spawnAncientChests();
   G.camera.x = 0; G.camera.y = 0;
-  G.summons.push(new SUMMON_CLASSES[starterKey]());
+  const starter = new SUMMON_CLASSES[starterKey]();
+  G.summons.push(starter);
+  if (starter.units) {
+    for (const unit of starter.units) spawnSmokeFx(unit.x, unit.y, 0.8);
+  } else if (starter.x !== undefined && starter.y !== undefined) {
+    spawnSmokeFx(starter.x, starter.y, 0.9);
+  }
   // P3.4/P3.5 魂印与亲密度局内状态初始化
   G._ultFrac = 0; G._soulShieldT = BALANCE.p3.souls.shieldInterval;
   G._bondKillMile = 0; G._bondSaveT = 0; G._bondSaveSet = new Set();
@@ -5178,7 +5221,7 @@ function openAncientChest(ch) {
   }
   // union_token
   dropItem(ch.x + 15, ch.y, 'union_token');
-  G.effects.push({ type: 'holy', x: ch.x, y: ch.y, t: 0.8, ttl: 0.8 });
+  spawnPickupFlash(ch.x, ch.y);
   banner('远古宝匣开启！', 1);
   Sfx.chest();
 }
@@ -5275,7 +5318,7 @@ function spawnShrine() {
 function triggerShrine(cursed) {
   const p = G.player;
   G.shrinesUsed = (G.shrinesUsed || 0) + 1;
-  G.effects.push({ type: 'holy', x: p.x, y: p.y, t: 0.7, ttl: 0.7 });
+  spawnPickupFlash(p.x, p.y);
   if (cursed) {
     G.curse++;
     G.rageT = Math.max(G.rageT, 40);
@@ -5830,7 +5873,15 @@ function applyChoice(opt) {
   const rmul = opt.rmul || 1;
   switch (opt.kind) {
     case 'snew':
-      G.summons.push(new SUMMON_CLASSES[opt.key]());
+      {
+        const summon = new SUMMON_CLASSES[opt.key]();
+        G.summons.push(summon);
+        if (summon.units) {
+          for (const unit of summon.units) spawnSmokeFx(unit.x, unit.y, 0.8);
+        } else if (summon.x !== undefined && summon.y !== undefined) {
+          spawnSmokeFx(summon.x, summon.y, 0.9);
+        }
+      }
       Save.unlockStarter(opt.key);
       banner(SUMMON_DEFS[opt.key].name + ' 加入战斗！', 1);
       break;
@@ -6491,7 +6542,7 @@ function update(dt) {
           } else if (e.atkCd <= 0) {
             e.atkCd = 0.7;
             damageEnemy(tgt, e.dmg * 1.2, dx / d * 40, dy / d * 40, '#ff9ad5');
-            G.effects.push({ type: 'slash', x: tgt.x, y: tgt.y, t: 0.12, ttl: 0.12, a: Math.atan2(dy, dx) });
+            spawnMeleeFx(tgt.x, tgt.y, Math.atan2(dy, dx));
           }
         } else {
           // 没有目标就跟着玩家走
@@ -6752,6 +6803,7 @@ function update(dt) {
         Grid.query(p.x, p.y, 420, e => damageEnemy(e, 150 * G.dmgMulV, 0, 0, '#ffd866', 'bomb'));
         Sfx.boom();
       } else if (it.type === 'chest') {
+        spawnPickupFlash(p.x, p.y);
         G.state = 'chest';
         G.chestsOpened = (G.chestsOpened || 0) + 1;
         Sfx.chest();
@@ -7751,6 +7803,7 @@ function renderFrame(alpha = 1) {
 
   // Boss 技能预警 & 精英爆炸词缀预警（地面层，敌人之下）
   if (typeof IllustratedArt !== 'undefined') IllustratedArt.drawDeaths(ctx, G.stageKey, G.time);
+  if (typeof IllustratedArt !== 'undefined') IllustratedArt.drawFx(ctx, G.stageKey, G.time);
   for (const e of G.enemies) {
     if (e.warns && e.warns.length) {
       for (const w of e.warns) {
@@ -7977,8 +8030,15 @@ function renderFrame(alpha = 1) {
       blob(pr.x, pr.y, 2.5, '#dff5ff');
     } else {
       if (!G.perf.reduceParticles) glow(pr.x, pr.y, 9, '255,140,26', 0.5);
-      blob(pr.x, pr.y, 3.5, '#ff8c1a');
-      blob(pr.x, pr.y, 2, '#ffd23f');
+      const drewProjectile = typeof IllustratedArt !== 'undefined' && IllustratedArt.draw({
+        ctx, entity: 'fx:spell_projectile', action: 'move',
+        ...illustratedAnimationState(pr, 'move'), stage: G.stageKey,
+        x: pr.x, y: pr.y + 7, scale: 0.55, flip: pr.vx < 0, alpha: 1, sy: 1,
+      });
+      if (!drewProjectile) {
+        blob(pr.x, pr.y, 3.5, '#ff8c1a');
+        blob(pr.x, pr.y, 2, '#ffd23f');
+      }
     }
   }
   // 敌方弹丸
@@ -7991,7 +8051,14 @@ function renderFrame(alpha = 1) {
   for (const f of G.flames) {
     const fk = f.t / f.ttl;
     if (!G.perf.reduceParticles) glow(f.x, f.y, 10 * fk + 3, '255,120,30', 0.45 * fk);
-    blob(f.x, f.y, 4.5 * fk + 1.5, `rgba(255,${120 + (135 * fk) | 0},40,${0.8 * fk})`);
+    const drewFlame = typeof IllustratedArt !== 'undefined' && IllustratedArt.draw({
+      ctx, entity: 'fx:flame', action: 'idle',
+      ...illustratedAnimationState(f, 'idle'), stage: G.stageKey,
+      x: f.x, y: f.y + 8, scale: 0.45 + fk * 0.25, flip: false, alpha: fk, sy: 1,
+    });
+    if (!drewFlame) {
+      blob(f.x, f.y, 4.5 * fk + 1.5, `rgba(255,${120 + (135 * fk) | 0},40,${0.8 * fk})`);
+    }
   }
 
   // 特效

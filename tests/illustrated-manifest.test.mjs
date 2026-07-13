@@ -81,6 +81,19 @@ test('Manifest v2 rejects duplicate sequence keys and discontinuous frames', () 
   assertRejected(validatePack(discontinuous, ASSET_ROOT), /continuous from 0/);
 });
 
+test('Manifest v2 accepts graveyard-local fx entities with canvas fallback', () => {
+  // Given: a valid production animation expressed in the planned fx namespace.
+  const pack = readJson('assets/illustrated-outline/packs/reference-prototype.v2.json');
+  pack.animations[0].entity = 'fx:soulfire';
+  pack.animations[0].fallback = [{ renderer: 'canvas', key: 'fx:soulfire' }];
+
+  // When: the formal pack validator checks the animation.
+  const validation = validatePack(pack, ASSET_ROOT);
+
+  // Then: fx is a first-class namespace rather than an unknown alias.
+  assert.deepEqual(validation, { ok: true, errors: [] });
+});
+
 test('Manifest v2 rejects unknown atlases, atlas overflow, and bad event frames', () => {
   const source = readJson('assets/illustrated-outline/packs/reference-prototype.v2.json');
 
@@ -174,4 +187,33 @@ test('graveyard pack gives every stage-three enemy complete generated animation 
 
   // Then: no enemy can silently regress to a missing or single-frame core action.
   assert.deepEqual(coverage, enemyTypes.map(() => requiredFrames));
+});
+
+test('graveyard pack gives the boss and signature FX complete stage-four coverage', () => {
+  // Given: the exact action counts accepted for the two boss sheets and two FX sheets.
+  const pack = readJson('assets/illustrated-outline/packs/graveyard.v2.json');
+  const sourceManifest = readJson('assets/illustrated-outline/source-sheets/graveyard/source-manifest.json');
+  const required = {
+    'enemy:boss': { idle: 4, move: 4, attack: 6, hit: 2, telegraph: 4, cast: 4, death: 6, phase: 2 },
+    'fx:soulfire': { idle: 6 },
+    'fx:spawn_smoke': { spawn: 4 },
+    'fx:impact': { hit: 4 },
+    'fx:slash': { attack: 4 },
+    'fx:flame': { idle: 6 },
+    'fx:spell_projectile': { move: 4 },
+    'fx:pickup_flash': { spawn: 4 },
+  };
+
+  // When/Then: every action resolves to the accepted generated frame count.
+  for (const [entity, actions] of Object.entries(required)) {
+    for (const [action, frameCount] of Object.entries(actions)) {
+      const sequence = pack.animations.find((animation) => animation.entity === entity && animation.action === action);
+      assert.equal(sequence?.frames.length, frameCount, `${entity}|${action}`);
+    }
+  }
+
+  // And: provenance lives on each whole generated source sheet, not on derived pack sequences.
+  const stageFourSheetIds = ['enemy-boss-sheet-a', 'enemy-boss-sheet-b', 'fx-a-sheet', 'fx-b-sheet'];
+  assert.deepEqual(sourceManifest.sheets.filter((sheet) => stageFourSheetIds.includes(sheet.id))
+    .map((sheet) => [sheet.id, sheet.qa]), stageFourSheetIds.map((id) => [id, 'pass-generated-machine-visual']));
 });

@@ -1,0 +1,920 @@
+{
+  "version": 1,
+  "stage": "graveyard",
+  "normalizedSheetSize": [
+    1024,
+    1024
+  ],
+  "cellSize": [
+    256,
+    256
+  ],
+  "chromaProcessor": "auto-border-soft-matte-despill-edge-contract-1",
+  "sheets": [
+    {
+      "id": "fx-b-sheet",
+      "layoutMode": "explicit",
+      "grid": [
+        4,
+        4
+      ],
+      "source": "assets/illustrated-outline/source-sheets/graveyard/fx-b-sheet-4x4.png",
+      "sourceSha256": "34f286c2d885c1c3d4b9b118a28e02ee9a26e971e36f72734a50819fe6625b66",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "majorComponentCount": 16,
+      "ignoredSmallComponentCount": 0,
+      "anchorDrift": {
+        "enabled": true,
+        "tolerancePx": 4,
+        "coordinateSpace": "runtime-cell",
+        "groups": [
+          {
+            "entity": "fx:flame",
+            "action": "idle",
+            "maxDriftX": 0.5,
+            "maxDriftY": 0,
+            "sourceMaxDriftX": 42,
+            "sourceMaxDriftY": 9
+          },
+          {
+            "entity": "fx:spawn_smoke",
+            "action": "spawn",
+            "maxDriftX": 0.5,
+            "maxDriftY": 0,
+            "sourceMaxDriftX": 12.5,
+            "sourceMaxDriftY": 5
+          },
+          {
+            "entity": "fx:spell_projectile",
+            "action": "move",
+            "maxDriftX": 0.5,
+            "maxDriftY": 0,
+            "sourceMaxDriftX": 41,
+            "sourceMaxDriftY": 10
+          },
+          {
+            "entity": "fx:pickup_flash",
+            "action": "spawn",
+            "maxDriftX": 0.5,
+            "maxDriftY": 0,
+            "sourceMaxDriftX": 48.5,
+            "sourceMaxDriftY": 45
+          }
+        ]
+      },
+      "cells": [
+        {
+          "id": "fx:flame:idle:0",
+          "entity": "fx:flame",
+          "action": "idle",
+          "frame": 0,
+          "row": 0,
+          "column": 0,
+          "file": "frames/fx-flame/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 96,
+            "height": 113
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 147,
+            "y": 232,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 4,
+          "sourceBounds": {
+            "x": 99,
+            "y": 119,
+            "width": 96,
+            "height": 113
+          }
+        },
+        {
+          "id": "fx:flame:idle:1",
+          "entity": "fx:flame",
+          "action": "idle",
+          "frame": 1,
+          "row": 0,
+          "column": 1,
+          "file": "frames/fx-flame/idle-1.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 100,
+            "height": 147
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 130,
+            "y": 235,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 2,
+          "sourceBounds": {
+            "x": 336,
+            "y": 88,
+            "width": 100,
+            "height": 147
+          }
+        },
+        {
+          "id": "fx:flame:idle:2",
+          "entity": "fx:flame",
+          "action": "idle",
+          "frame": 2,
+          "row": 0,
+          "column": 2,
+          "file": "frames/fx-flame/idle-2.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 140,
+            "height": 173
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 110,
+            "y": 236,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 1,
+          "sourceBounds": {
+            "x": 552,
+            "y": 63,
+            "width": 140,
+            "height": 173
+          }
+        },
+        {
+          "id": "fx:flame:idle:3",
+          "entity": "fx:flame",
+          "action": "idle",
+          "frame": 3,
+          "row": 0,
+          "column": 3,
+          "file": "frames/fx-flame/idle-3.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 116,
+            "height": 136
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 105,
+            "y": 235,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 3,
+          "sourceBounds": {
+            "x": 815,
+            "y": 99,
+            "width": 116,
+            "height": 136
+          }
+        },
+        {
+          "id": "fx:flame:idle:4",
+          "entity": "fx:flame",
+          "action": "idle",
+          "frame": 4,
+          "row": 1,
+          "column": 0,
+          "file": "frames/fx-flame/idle-4.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 111,
+            "height": 68
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 141.5,
+            "y": 227,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128.5,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.5,
+              "y": 240
+            }
+          },
+          "sourceComponent": 8,
+          "sourceBounds": {
+            "x": 86,
+            "y": 415,
+            "width": 111,
+            "height": 68
+          }
+        },
+        {
+          "id": "fx:flame:idle:5",
+          "entity": "fx:flame",
+          "action": "idle",
+          "frame": 5,
+          "row": 1,
+          "column": 1,
+          "file": "frames/fx-flame/idle-5.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 96,
+            "height": 113
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 131,
+            "y": 227,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 7,
+          "sourceBounds": {
+            "x": 339,
+            "y": 370,
+            "width": 96,
+            "height": 113
+          }
+        },
+        {
+          "id": "fx:spawn_smoke:spawn:2",
+          "entity": "fx:spawn_smoke",
+          "action": "spawn",
+          "frame": 2,
+          "row": 1,
+          "column": 2,
+          "file": "frames/fx-spawn_smoke/spawn-2.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 182,
+            "height": 164
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 106,
+            "y": 237,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 5,
+          "sourceBounds": {
+            "x": 527,
+            "y": 329,
+            "width": 182,
+            "height": 164
+          }
+        },
+        {
+          "id": "fx:spawn_smoke:spawn:3",
+          "entity": "fx:spawn_smoke",
+          "action": "spawn",
+          "frame": 3,
+          "row": 1,
+          "column": 3,
+          "file": "frames/fx-spawn_smoke/spawn-3.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 125,
+            "height": 119
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 93.5,
+            "y": 232,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128.5,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.5,
+              "y": 240
+            }
+          },
+          "sourceComponent": 6,
+          "sourceBounds": {
+            "x": 799,
+            "y": 369,
+            "width": 125,
+            "height": 119
+          }
+        },
+        {
+          "id": "fx:spell_projectile:move:0",
+          "entity": "fx:spell_projectile",
+          "action": "move",
+          "frame": 0,
+          "row": 2,
+          "column": 0,
+          "file": "frames/fx-spell_projectile/move-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 91,
+            "height": 82
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 140.5,
+            "y": 183,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128.5,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.5,
+              "y": 240
+            }
+          },
+          "sourceComponent": 9,
+          "sourceBounds": {
+            "x": 95,
+            "y": 613,
+            "width": 91,
+            "height": 82
+          }
+        },
+        {
+          "id": "fx:spell_projectile:move:1",
+          "entity": "fx:spell_projectile",
+          "action": "move",
+          "frame": 1,
+          "row": 2,
+          "column": 1,
+          "file": "frames/fx-spell_projectile/move-1.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 128,
+            "height": 70
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 124,
+            "y": 178,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 10,
+          "sourceBounds": {
+            "x": 316,
+            "y": 620,
+            "width": 128,
+            "height": 70
+          }
+        },
+        {
+          "id": "fx:spell_projectile:move:2",
+          "entity": "fx:spell_projectile",
+          "action": "move",
+          "frame": 2,
+          "row": 2,
+          "column": 2,
+          "file": "frames/fx-spell_projectile/move-2.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 161,
+            "height": 71
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 117.5,
+            "y": 181,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128.5,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.5,
+              "y": 240
+            }
+          },
+          "sourceComponent": 11,
+          "sourceBounds": {
+            "x": 549,
+            "y": 622,
+            "width": 161,
+            "height": 71
+          }
+        },
+        {
+          "id": "fx:spell_projectile:move:3",
+          "entity": "fx:spell_projectile",
+          "action": "move",
+          "frame": 3,
+          "row": 2,
+          "column": 3,
+          "file": "frames/fx-spell_projectile/move-3.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 109,
+            "height": 54
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 99.5,
+            "y": 173,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128.5,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.5,
+              "y": 240
+            }
+          },
+          "sourceComponent": 12,
+          "sourceBounds": {
+            "x": 813,
+            "y": 631,
+            "width": 109,
+            "height": 54
+          }
+        },
+        {
+          "id": "fx:pickup_flash:spawn:0",
+          "entity": "fx:pickup_flash",
+          "action": "spawn",
+          "frame": 0,
+          "row": 3,
+          "column": 0,
+          "file": "frames/fx-pickup_flash/spawn-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 80,
+            "height": 89
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 140,
+            "y": 147,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 16,
+          "sourceBounds": {
+            "x": 100,
+            "y": 826,
+            "width": 80,
+            "height": 89
+          }
+        },
+        {
+          "id": "fx:pickup_flash:spawn:1",
+          "entity": "fx:pickup_flash",
+          "action": "spawn",
+          "frame": 1,
+          "row": 3,
+          "column": 1,
+          "file": "frames/fx-pickup_flash/spawn-1.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 128,
+            "height": 143
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 115,
+            "y": 170,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 14,
+          "sourceBounds": {
+            "x": 307,
+            "y": 795,
+            "width": 128,
+            "height": 143
+          }
+        },
+        {
+          "id": "fx:pickup_flash:spawn:2",
+          "entity": "fx:pickup_flash",
+          "action": "spawn",
+          "frame": 2,
+          "row": 3,
+          "column": 2,
+          "file": "frames/fx-pickup_flash/spawn-2.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 164,
+            "height": 192
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 110,
+            "y": 192,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 13,
+          "sourceBounds": {
+            "x": 540,
+            "y": 768,
+            "width": 164,
+            "height": 192
+          }
+        },
+        {
+          "id": "fx:pickup_flash:spawn:3",
+          "entity": "fx:pickup_flash",
+          "action": "spawn",
+          "frame": 3,
+          "row": 3,
+          "column": 3,
+          "file": "frames/fx-pickup_flash/spawn-3.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 91,
+            "height": 98
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 91.5,
+            "y": 154,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128.5,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.5,
+              "y": 240
+            }
+          },
+          "sourceComponent": 15,
+          "sourceBounds": {
+            "x": 814,
+            "y": 824,
+            "width": 91,
+            "height": 98
+          }
+        }
+      ]
+    }
+  ]
+}

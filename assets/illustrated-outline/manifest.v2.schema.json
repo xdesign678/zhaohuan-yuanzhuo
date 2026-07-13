@@ -128,7 +128,7 @@
       "properties": {
         "entity": {
           "type": "string",
-          "pattern": "^(player|summon|enemy|floor|terrain|pickup|npc|prop|projectile|effect):[a-z0-9_]+$"
+          "pattern": "^(player|summon|enemy|floor|terrain|pickup|npc|prop|projectile|effect|fx):[a-z0-9_]+$"
         },
         "skin": { "type": "string", "pattern": "^[a-z0-9_-]+$" },
         "action": { "enum": ["idle", "move", "attack", "cast", "hit", "death", "spawn", "telegraph", "phase"] },

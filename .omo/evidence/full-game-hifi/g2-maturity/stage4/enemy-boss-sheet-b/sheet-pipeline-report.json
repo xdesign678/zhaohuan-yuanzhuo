@@ -1,0 +1,920 @@
+{
+  "version": 1,
+  "stage": "graveyard",
+  "normalizedSheetSize": [
+    1024,
+    1024
+  ],
+  "cellSize": [
+    256,
+    256
+  ],
+  "chromaProcessor": "auto-border-soft-matte-despill-edge-contract-1",
+  "sheets": [
+    {
+      "id": "enemy-boss-sheet-b",
+      "layoutMode": "explicit",
+      "grid": [
+        4,
+        4
+      ],
+      "source": "assets/illustrated-outline/source-sheets/graveyard/enemy-boss-sheet-b-4x4.png",
+      "sourceSha256": "ec590274155ade32e4291a7ec3c80334b7b7083cd74a09e801d2739608bc31db",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "majorComponentCount": 16,
+      "ignoredSmallComponentCount": 4,
+      "anchorDrift": {
+        "enabled": true,
+        "tolerancePx": 4,
+        "coordinateSpace": "runtime-cell",
+        "groups": [
+          {
+            "entity": "enemy:boss",
+            "action": "telegraph",
+            "maxDriftX": 0.0999999999999659,
+            "maxDriftY": 0,
+            "sourceMaxDriftX": 39.99999999999994,
+            "sourceMaxDriftY": 1
+          },
+          {
+            "entity": "enemy:boss",
+            "action": "cast",
+            "maxDriftX": 0.6999999999999318,
+            "maxDriftY": 0,
+            "sourceMaxDriftX": 34.79999999999998,
+            "sourceMaxDriftY": 3
+          },
+          {
+            "entity": "enemy:boss",
+            "action": "death",
+            "maxDriftX": 0.5,
+            "maxDriftY": 0,
+            "sourceMaxDriftX": 57,
+            "sourceMaxDriftY": 12
+          },
+          {
+            "entity": "enemy:boss",
+            "action": "phase",
+            "maxDriftX": 0.5,
+            "maxDriftY": 0,
+            "sourceMaxDriftX": 11.5,
+            "sourceMaxDriftY": 0
+          }
+        ]
+      },
+      "cells": [
+        {
+          "id": "enemy:boss:telegraph:0",
+          "entity": "enemy:boss",
+          "action": "telegraph",
+          "frame": 0,
+          "row": 0,
+          "column": 0,
+          "file": "frames/enemy-boss/telegraph-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 166,
+            "height": 196
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 137.2,
+            "y": 240,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 126.19999999999999,
+              "y": 240
+            },
+            "translation": {
+              "x": 2,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.2,
+              "y": 240
+            }
+          },
+          "sourceComponent": 3,
+          "sourceBounds": {
+            "x": 56,
+            "y": 44,
+            "width": 166,
+            "height": 196
+          }
+        },
+        {
+          "id": "enemy:boss:telegraph:1",
+          "entity": "enemy:boss",
+          "action": "telegraph",
+          "frame": 1,
+          "row": 0,
+          "column": 1,
+          "file": "frames/enemy-boss/telegraph-1.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 163,
+            "height": 191
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 121.19999999999999,
+            "y": 241,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 125.19999999999999,
+              "y": 240
+            },
+            "translation": {
+              "x": 3,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.2,
+              "y": 240
+            }
+          },
+          "sourceComponent": 4,
+          "sourceBounds": {
+            "x": 299,
+            "y": 50,
+            "width": 163,
+            "height": 191
+          }
+        },
+        {
+          "id": "enemy:boss:telegraph:2",
+          "entity": "enemy:boss",
+          "action": "telegraph",
+          "frame": 2,
+          "row": 0,
+          "column": 2,
+          "file": "frames/enemy-boss/telegraph-2.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 171,
+            "height": 202
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 110.29999999999995,
+            "y": 241,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 124.29999999999995,
+              "y": 240
+            },
+            "translation": {
+              "x": 4,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.29999999999995,
+              "y": 240
+            }
+          },
+          "sourceComponent": 2,
+          "sourceBounds": {
+            "x": 541,
+            "y": 39,
+            "width": 171,
+            "height": 202
+          }
+        },
+        {
+          "id": "enemy:boss:telegraph:3",
+          "entity": "enemy:boss",
+          "action": "telegraph",
+          "frame": 3,
+          "row": 0,
+          "column": 3,
+          "file": "frames/enemy-boss/telegraph-3.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 169,
+            "height": 203
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 97.20000000000005,
+            "y": 240,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 127.20000000000005,
+              "y": 240
+            },
+            "translation": {
+              "x": 1,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.20000000000005,
+              "y": 240
+            }
+          },
+          "sourceComponent": 1,
+          "sourceBounds": {
+            "x": 782,
+            "y": 37,
+            "width": 169,
+            "height": 203
+          }
+        },
+        {
+          "id": "enemy:boss:cast:0",
+          "entity": "enemy:boss",
+          "action": "cast",
+          "frame": 0,
+          "row": 1,
+          "column": 0,
+          "file": "frames/enemy-boss/cast-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 173,
+            "height": 195
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 136.9,
+            "y": 225,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 116.9,
+              "y": 240
+            },
+            "translation": {
+              "x": 11,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 127.9,
+              "y": 240
+            }
+          },
+          "sourceComponent": 6,
+          "sourceBounds": {
+            "x": 62,
+            "y": 286,
+            "width": 173,
+            "height": 195
+          }
+        },
+        {
+          "id": "enemy:boss:cast:1",
+          "entity": "enemy:boss",
+          "action": "cast",
+          "frame": 1,
+          "row": 1,
+          "column": 1,
+          "file": "frames/enemy-boss/cast-1.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 175,
+            "height": 188
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 121.60000000000002,
+            "y": 225,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 125.60000000000002,
+              "y": 240
+            },
+            "translation": {
+              "x": 2,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 127.60000000000002,
+              "y": 240
+            }
+          },
+          "sourceComponent": 7,
+          "sourceBounds": {
+            "x": 293,
+            "y": 293,
+            "width": 175,
+            "height": 188
+          }
+        },
+        {
+          "id": "enemy:boss:cast:2",
+          "entity": "enemy:boss",
+          "action": "cast",
+          "frame": 2,
+          "row": 1,
+          "column": 2,
+          "file": "frames/enemy-boss/cast-2.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 181,
+            "height": 191
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 112.29999999999995,
+            "y": 228,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128.29999999999995,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.29999999999995,
+              "y": 240
+            }
+          },
+          "sourceComponent": 8,
+          "sourceBounds": {
+            "x": 534,
+            "y": 293,
+            "width": 181,
+            "height": 191
+          }
+        },
+        {
+          "id": "enemy:boss:cast:3",
+          "entity": "enemy:boss",
+          "action": "cast",
+          "frame": 3,
+          "row": 1,
+          "column": 3,
+          "file": "frames/enemy-boss/cast-3.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 183,
+            "height": 190
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 102.10000000000002,
+            "y": 228,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 129.10000000000002,
+              "y": 240
+            },
+            "translation": {
+              "x": -1,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.10000000000002,
+              "y": 240
+            }
+          },
+          "sourceComponent": 9,
+          "sourceBounds": {
+            "x": 778,
+            "y": 294,
+            "width": 183,
+            "height": 190
+          }
+        },
+        {
+          "id": "enemy:boss:death:0",
+          "entity": "enemy:boss",
+          "action": "death",
+          "frame": 0,
+          "row": 2,
+          "column": 0,
+          "file": "frames/enemy-boss/death-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 187,
+            "height": 167
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 143.5,
+            "y": 209,
+            "method": "collapsed-silhouette-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "collapsed-silhouette-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128.5,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.5,
+              "y": 240
+            }
+          },
+          "sourceComponent": 12,
+          "sourceBounds": {
+            "x": 50,
+            "y": 554,
+            "width": 187,
+            "height": 167
+          }
+        },
+        {
+          "id": "enemy:boss:death:1",
+          "entity": "enemy:boss",
+          "action": "death",
+          "frame": 1,
+          "row": 2,
+          "column": 1,
+          "file": "frames/enemy-boss/death-1.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 196,
+            "height": 172
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 127,
+            "y": 209,
+            "method": "collapsed-silhouette-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "collapsed-silhouette-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 11,
+          "sourceBounds": {
+            "x": 285,
+            "y": 549,
+            "width": 196,
+            "height": 172
+          }
+        },
+        {
+          "id": "enemy:boss:death:2",
+          "entity": "enemy:boss",
+          "action": "death",
+          "frame": 2,
+          "row": 2,
+          "column": 2,
+          "file": "frames/enemy-boss/death-2.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 181,
+            "height": 142
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 108.5,
+            "y": 203,
+            "method": "collapsed-silhouette-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "collapsed-silhouette-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128.5,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.5,
+              "y": 240
+            }
+          },
+          "sourceComponent": 13,
+          "sourceBounds": {
+            "x": 530,
+            "y": 573,
+            "width": 181,
+            "height": 142
+          }
+        },
+        {
+          "id": "enemy:boss:death:3",
+          "entity": "enemy:boss",
+          "action": "death",
+          "frame": 3,
+          "row": 2,
+          "column": 3,
+          "file": "frames/enemy-boss/death-3.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 197,
+            "height": 125
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 95.5,
+            "y": 208,
+            "method": "collapsed-silhouette-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "collapsed-silhouette-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128.5,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.5,
+              "y": 240
+            }
+          },
+          "sourceComponent": 14,
+          "sourceBounds": {
+            "x": 765,
+            "y": 595,
+            "width": 197,
+            "height": 125
+          }
+        },
+        {
+          "id": "enemy:boss:death:4",
+          "entity": "enemy:boss",
+          "action": "death",
+          "frame": 4,
+          "row": 3,
+          "column": 0,
+          "file": "frames/enemy-boss/death-4.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 189,
+            "height": 124
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 152.5,
+            "y": 197,
+            "method": "collapsed-silhouette-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "collapsed-silhouette-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128.5,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.5,
+              "y": 240
+            }
+          },
+          "sourceComponent": 19,
+          "sourceBounds": {
+            "x": 58,
+            "y": 841,
+            "width": 189,
+            "height": 124
+          }
+        },
+        {
+          "id": "enemy:boss:death:5",
+          "entity": "enemy:boss",
+          "action": "death",
+          "frame": 5,
+          "row": 3,
+          "column": 1,
+          "file": "frames/enemy-boss/death-5.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 205,
+            "height": 113
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 118.5,
+            "y": 201,
+            "method": "collapsed-silhouette-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "collapsed-silhouette-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128.5,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.5,
+              "y": 240
+            }
+          },
+          "sourceComponent": 20,
+          "sourceBounds": {
+            "x": 272,
+            "y": 856,
+            "width": 205,
+            "height": 113
+          }
+        },
+        {
+          "id": "enemy:boss:phase:0",
+          "entity": "enemy:boss",
+          "action": "phase",
+          "frame": 0,
+          "row": 3,
+          "column": 2,
+          "file": "frames/enemy-boss/phase-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 169,
+            "height": 202
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 110.89999999999998,
+            "y": 203,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 124.89999999999998,
+              "y": 240
+            },
+            "translation": {
+              "x": 3,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 127.89999999999998,
+              "y": 240
+            }
+          },
+          "sourceComponent": 16,
+          "sourceBounds": {
+            "x": 542,
+            "y": 769,
+            "width": 169,
+            "height": 202
+          }
+        },
+        {
+          "id": "enemy:boss:phase:1",
+          "entity": "enemy:boss",
+          "action": "phase",
+          "frame": 1,
+          "row": 3,
+          "column": 3,
+          "file": "frames/enemy-boss/phase-1.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 170,
+            "height": 202
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 99.39999999999998,
+            "y": 203,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 129.39999999999998,
+              "y": 240
+            },
+            "translation": {
+              "x": -1,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.39999999999998,
+              "y": 240
+            }
+          },
+          "sourceComponent": 17,
+          "sourceBounds": {
+            "x": 781,
+            "y": 769,
+            "width": 170,
+            "height": 202
+          }
+        }
+      ]
+    }
+  ]
+}

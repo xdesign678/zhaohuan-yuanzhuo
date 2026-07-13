@@ -1,0 +1,115 @@
+{
+  "verdict": "PASS",
+  "packCheck": {
+    "attack": 6,
+    "cast": 2,
+    "death": 2,
+    "hit": 2,
+    "idle": 4,
+    "move": 4,
+    "phase": 2,
+    "telegraph": 2
+  },
+  "explicitFrames": {
+    "idle": {
+      "count": 4,
+      "drawn": true,
+      "unique": 4
+    },
+    "move": {
+      "count": 4,
+      "drawn": true,
+      "unique": 4
+    },
+    "attack": {
+      "count": 6,
+      "drawn": true,
+      "unique": 6
+    },
+    "hit": {
+      "count": 2,
+      "drawn": true,
+      "unique": 2
+    }
+  },
+  "runtime": {
+    "state": "playing",
+    "actions": [
+      "move",
+      "attack",
+      "hit",
+      "move",
+      "hit",
+      "move"
+    ],
+    "art": {
+      "mode": "illustrated",
+      "state": "ready",
+      "stage": "graveyard",
+      "error": null,
+      "requestedUrls": [
+        "assets/illustrated-outline/manifest.v2.json",
+        "assets/illustrated-outline/packs/graveyard.v2.json",
+        "assets/illustrated-outline/runtime/graveyard/atlases/heroes-actions.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/player-default-sheet-a.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/player-default-sheet-b.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/summon-skeleton-sheet-a.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/summon-skeleton-sheet-b.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/summon-firesprite-sheet-a.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/summon-firesprite-sheet-b.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/summon-wolf-sheet-a.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/summon-wolf-sheet-b.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/enemy-bat-sheet.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/enemy-zombie-sheet.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/enemy-slime-sheet.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/enemy-ghost-sheet.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/enemy-brute-sheet.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/enemy-demon-sheet.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/enemy-goblin-sheet.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/enemy-archer-sheet.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/enemy-bomber-sheet.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/enemy-splitter-sheet.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/enemy-splitling-sheet.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/enemy-boss-sheet-a.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/enemies-a-actions.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/enemies-b-actions.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/enemies-c-actions.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/death-actions.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/drops.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/boss-specials.webp",
+        "assets/illustrated-outline/atlases/reference/props-atlas.webp",
+        "assets/illustrated-outline/atlases/reference/floors-atlas.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-a.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-b.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-c.webp"
+      ],
+      "sequenceCount": 146,
+      "atlasCount": 32,
+      "cache": {
+        "entries": 48,
+        "hits": 1853,
+        "misses": 48,
+        "evictions": 0
+      },
+      "decorCount": 3,
+      "missingSequences": [],
+      "unmappedSprites": []
+    },
+    "hitRate": 0.9747501315097317
+  },
+  "diagnostics": {
+    "console": [],
+    "page": [],
+    "network": []
+  },
+  "assertions": {
+    "packFrames": true,
+    "explicitFrames": true,
+    "runtimeActions": true,
+    "cacheBounded": true,
+    "cacheHitRate": true,
+    "noMissingSequence": true,
+    "noErrors": true
+  },
+  "screenshot": ".omo/evidence/full-game-hifi/g2-maturity/stage4/enemy-boss-sheet-a/game-actions-768x900.png"
+}

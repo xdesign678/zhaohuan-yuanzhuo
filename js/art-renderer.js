@@ -11,6 +11,7 @@
   const images = new Map();
   const requestedUrls = [];
   const deathEffects = [];
+  const fxEffects = [];
   let state = mode === 'pixel' ? 'pixel' : 'idle';
   let error = null;
   let packStage = null;
@@ -145,6 +146,8 @@
       images.clear();
       sequences.clear();
       frameCache?.clear();
+      deathEffects.length = 0;
+      fxEffects.length = 0;
       error = cause instanceof Error ? cause.message : String(cause);
       state = 'failed';
       notify();
@@ -169,6 +172,7 @@
       atlasCount: images.size,
       cache: typeof frameCache?.stats === 'function' ? frameCache.stats() : null,
       decorCount,
+      fxCount: fxEffects.length,
       missingSequences: Array.from(missingSequences),
       unmappedSprites: Array.from(unmappedSprites),
     };
@@ -398,6 +402,49 @@
     deathEffects.length = write;
   }
 
+  function spawnFx(options) {
+    if (state !== 'ready' || options?.stage !== packStage) return false;
+    const action = options.action || 'idle';
+    if (!sequences.has(`${options.entity}|${action}`)) return false;
+    if (fxEffects.length >= 96) fxEffects.shift();
+    fxEffects.push({ ...options, action });
+    return true;
+  }
+
+  function drawFx(ctx, stage, time) {
+    if (state !== 'ready' || stage !== packStage) return;
+    let write = 0;
+    for (const effect of fxEffects) {
+      const sequence = sequences.get(`${effect.entity}|${effect.action}`);
+      if (!sequence) continue;
+      const total = sequence.frames.reduce((sum, frame) => sum + frame.duration, 0) / 1000;
+      const elapsed = time - effect.time;
+      if (elapsed < 0) {
+        fxEffects[write++] = effect;
+        continue;
+      }
+      if (elapsed > total) continue;
+      let cursor = elapsed * 1000;
+      let frame = 0;
+      for (let index = 0; index < sequence.frames.length; index += 1) {
+        cursor -= sequence.frames[index].duration;
+        frame = index;
+        if (cursor < 0) break;
+      }
+      draw({ ctx, entity: effect.entity, action: effect.action, frame, stage,
+        x: effect.x, y: effect.y, scale: effect.scale, flip: effect.flip,
+        alpha: effect.alpha ?? 1, sy: effect.sy ?? 1 });
+      fxEffects[write++] = effect;
+    }
+    fxEffects.length = write;
+  }
+
+  function resetEffects() {
+    deathEffects.length = 0;
+    fxEffects.length = 0;
+  }
+
   notify();
-  global.IllustratedArt = Object.freeze({ mode, start, status, draw, drawFloor, drawDecor, topOffset, spawnDeath, drawDeaths, entityForSprite });
+  global.IllustratedArt = Object.freeze({ mode, start, status, draw, drawFloor, drawDecor, topOffset,
+    spawnDeath, drawDeaths, spawnFx, drawFx, resetEffects, entityForSprite });
 })(window);
