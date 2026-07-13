@@ -1,0 +1,524 @@
+{
+  "verdict": "PASS",
+  "hashes": [
+    "378f44ae94731fd5857532be2da8dccb6b199e61edd91e906488472dcee4ed5e",
+    "378f44ae94731fd5857532be2da8dccb6b199e61edd91e906488472dcee4ed5e"
+  ],
+  "summary": {
+    "time": 60,
+    "kills": 44,
+    "gold": 6,
+    "player": {
+      "x": 0,
+      "y": 0,
+      "hp": 999999
+    },
+    "enemies": [
+      {
+        "type": "zombie",
+        "x": 0.131,
+        "y": -0.292,
+        "hp": 25.633,
+        "elite": false
+      },
+      {
+        "type": "bat",
+        "x": -0.571,
+        "y": 0.144,
+        "hp": 9.437,
+        "elite": false
+      },
+      {
+        "type": "bat",
+        "x": -0.57,
+        "y": -0.741,
+        "hp": 9.495,
+        "elite": false
+      },
+      {
+        "type": "zombie",
+        "x": -0.338,
+        "y": -0.266,
+        "hp": 7.555,
+        "elite": false
+      },
+      {
+        "type": "zombie",
+        "x": 0.207,
+        "y": -0.424,
+        "hp": 26.352,
+        "elite": false
+      },
+      {
+        "type": "zombie",
+        "x": -0.039,
+        "y": 0.019,
+        "hp": 26.51,
+        "elite": false
+      },
+      {
+        "type": "zombie",
+        "x": -0.34,
+        "y": -0.355,
+        "hp": 17.272,
+        "elite": false
+      },
+      {
+        "type": "zombie",
+        "x": -0.248,
+        "y": -0.193,
+        "hp": 8.274,
+        "elite": false
+      },
+      {
+        "type": "bat",
+        "x": -0.036,
+        "y": -0.755,
+        "hp": 0.497,
+        "elite": false
+      },
+      {
+        "type": "zombie",
+        "x": -0.456,
+        "y": 0.304,
+        "hp": 17.753,
+        "elite": false
+      },
+      {
+        "type": "bat",
+        "x": -1.044,
+        "y": -0.109,
+        "hp": 9.873,
+        "elite": false
+      },
+      {
+        "type": "zombie",
+        "x": -0.437,
+        "y": -0.303,
+        "hp": 8.596,
+        "elite": false
+      },
+      {
+        "type": "bat",
+        "x": 0.244,
+        "y": -0.828,
+        "hp": 9.932,
+        "elite": false
+      },
+      {
+        "type": "zombie",
+        "x": -0.427,
+        "y": -0.338,
+        "hp": 18.075,
+        "elite": false
+      },
+      {
+        "type": "zombie",
+        "x": 0.157,
+        "y": -0.436,
+        "hp": 27.473,
+        "elite": false
+      },
+      {
+        "type": "zombie",
+        "x": -0.34,
+        "y": -0.227,
+        "hp": 18.236,
+        "elite": false
+      },
+      {
+        "type": "bat",
+        "x": -0.313,
+        "y": 0.407,
+        "hp": 10.078,
+        "elite": false
+      },
+      {
+        "type": "bat",
+        "x": -0.343,
+        "y": -0.222,
+        "hp": 0.789,
+        "elite": false
+      },
+      {
+        "type": "bat",
+        "x": -0.047,
+        "y": -0.401,
+        "hp": 0.819,
+        "elite": false
+      },
+      {
+        "type": "zombie",
+        "x": -0.337,
+        "y": -0.269,
+        "hp": 18.638,
+        "elite": false
+      },
+      {
+        "type": "bat",
+        "x": 0.025,
+        "y": -0.062,
+        "hp": 10.196,
+        "elite": false
+      },
+      {
+        "type": "bat",
+        "x": -0.905,
+        "y": -0.573,
+        "hp": 10.225,
+        "elite": false
+      },
+      {
+        "type": "zombie",
+        "x": -0.084,
+        "y": -0.04,
+        "hp": 18.88,
+        "elite": false
+      },
+      {
+        "type": "bat",
+        "x": -0.09,
+        "y": -0.403,
+        "hp": 10.284,
+        "elite": false
+      },
+      {
+        "type": "zombie",
+        "x": -0.344,
+        "y": 0.205,
+        "hp": 28.361,
+        "elite": false
+      },
+      {
+        "type": "zombie",
+        "x": -0.643,
+        "y": -0.219,
+        "hp": 9.888,
+        "elite": false
+      },
+      {
+        "type": "bat",
+        "x": -0.717,
+        "y": -0.277,
+        "hp": 10.402,
+        "elite": false
+      },
+      {
+        "type": "bat",
+        "x": 0.065,
+        "y": -0.317,
+        "hp": 10.431,
+        "elite": false
+      },
+      {
+        "type": "bat",
+        "x": -0.877,
+        "y": 0.476,
+        "hp": 10.461,
+        "elite": false
+      },
+      {
+        "type": "bat",
+        "x": 0.104,
+        "y": 0.313,
+        "hp": 10.491,
+        "elite": false
+      },
+      {
+        "type": "zombie",
+        "x": -99.453,
+        "y": 75.931,
+        "hp": 28.93,
+        "elite": false
+      },
+      {
+        "type": "zombie",
+        "x": 111.658,
+        "y": -67.233,
+        "hp": 29.011,
+        "elite": false
+      },
+      {
+        "type": "zombie",
+        "x": 131.028,
+        "y": -49.123,
+        "hp": 29.092,
+        "elite": false
+      },
+      {
+        "type": "bat",
+        "x": -122.89,
+        "y": -103.763,
+        "hp": 10.608,
+        "elite": false
+      },
+      {
+        "type": "zombie",
+        "x": 15.803,
+        "y": 193.013,
+        "hp": 29.256,
+        "elite": false
+      },
+      {
+        "type": "zombie",
+        "x": -188.069,
+        "y": 132.263,
+        "hp": 29.338,
+        "elite": false
+      }
+    ],
+    "summons": [
+      {
+        "key": "skeleton",
+        "units": [
+          {
+            "x": 10.651,
+            "y": 8.258
+          }
+        ]
+      }
+    ],
+    "gems": [
+      {
+        "x": -7.092,
+        "y": 151.975,
+        "v": 1
+      },
+      {
+        "x": -61.074,
+        "y": 174.437,
+        "v": 1
+      },
+      {
+        "x": 25.888,
+        "y": 188.221,
+        "v": 1
+      },
+      {
+        "x": 35.374,
+        "y": 189.591,
+        "v": 1
+      },
+      {
+        "x": 6.004,
+        "y": -113.751,
+        "v": 1
+      },
+      {
+        "x": 9.462,
+        "y": 91.269,
+        "v": 1
+      },
+      {
+        "x": -95.633,
+        "y": -99.085,
+        "v": 1
+      },
+      {
+        "x": -35.449,
+        "y": -98.489,
+        "v": 1
+      },
+      {
+        "x": 14.059,
+        "y": 69.572,
+        "v": 1
+      },
+      {
+        "x": -20.415,
+        "y": 84.836,
+        "v": 1
+      },
+      {
+        "x": -136.769,
+        "y": 70.946,
+        "v": 1
+      },
+      {
+        "x": 51.996,
+        "y": -55.615,
+        "v": 1
+      },
+      {
+        "x": -80.549,
+        "y": -77.901,
+        "v": 1
+      },
+      {
+        "x": -132.107,
+        "y": -13.453,
+        "v": 1
+      },
+      {
+        "x": 33.283,
+        "y": -98.163,
+        "v": 1
+      },
+      {
+        "x": 134.758,
+        "y": -8.693,
+        "v": 1
+      },
+      {
+        "x": 17.022,
+        "y": 56.108,
+        "v": 1
+      },
+      {
+        "x": 109.321,
+        "y": 65.485,
+        "v": 1
+      },
+      {
+        "x": 42.127,
+        "y": 124.766,
+        "v": 1
+      },
+      {
+        "x": 5.849,
+        "y": 88.688,
+        "v": 1
+      },
+      {
+        "x": 83.42,
+        "y": -16.708,
+        "v": 1
+      },
+      {
+        "x": 118.279,
+        "y": -70.849,
+        "v": 1
+      },
+      {
+        "x": -40.315,
+        "y": 87.919,
+        "v": 1
+      },
+      {
+        "x": -87.775,
+        "y": 66.44,
+        "v": 1
+      },
+      {
+        "x": -19.152,
+        "y": 107.846,
+        "v": 1
+      },
+      {
+        "x": -112.195,
+        "y": 136.57,
+        "v": 1
+      },
+      {
+        "x": -125.169,
+        "y": 131.229,
+        "v": 1
+      },
+      {
+        "x": -114.4,
+        "y": 142.771,
+        "v": 2
+      },
+      {
+        "x": 54.981,
+        "y": 60.585,
+        "v": 1
+      }
+    ],
+    "items": [
+      {
+        "type": "coin",
+        "x": 51.996,
+        "y": -55.615
+      },
+      {
+        "type": "coin",
+        "x": 33.283,
+        "y": -98.163
+      },
+      {
+        "type": "coin",
+        "x": 109.321,
+        "y": 65.485
+      },
+      {
+        "type": "shrine",
+        "x": 15.748,
+        "y": -136.998
+      },
+      {
+        "type": "coin",
+        "x": 54.981,
+        "y": 60.585
+      }
+    ]
+  },
+  "diagnostics": {
+    "consoleErrors": [],
+    "exceptions": [],
+    "failed": [],
+    "http": [],
+    "requests": [
+      "http://127.0.0.1:52911/?art=illustrated&qa=determinism",
+      "http://127.0.0.1:52911/style.css",
+      "http://127.0.0.1:52911/js/sprites.js",
+      "http://127.0.0.1:52911/js/art-frame-cache.js",
+      "http://127.0.0.1:52911/js/art-renderer.js",
+      "http://127.0.0.1:52911/js/audio.js",
+      "http://127.0.0.1:52911/js/data.js",
+      "http://127.0.0.1:52911/js/save.js",
+      "http://127.0.0.1:52911/js/unlocks.js",
+      "http://127.0.0.1:52911/js/input.js",
+      "http://127.0.0.1:52911/js/game.js",
+      "http://127.0.0.1:52911/js/ui.js",
+      "http://127.0.0.1:52911/js/main.js",
+      "http://127.0.0.1:52911/assets/illustrated-outline/manifest.v2.json",
+      "http://127.0.0.1:52911/icon-192.png",
+      "http://127.0.0.1:52911/assets/illustrated-outline/packs/graveyard.v2.json",
+      "http://127.0.0.1:52911/assets/illustrated-outline/runtime/graveyard/atlases/heroes-actions.webp",
+      "http://127.0.0.1:52911/assets/illustrated-outline/runtime/graveyard/atlases/player-default-sheet-a.webp",
+      "http://127.0.0.1:52911/assets/illustrated-outline/runtime/graveyard/atlases/player-default-sheet-b.webp",
+      "http://127.0.0.1:52911/assets/illustrated-outline/runtime/graveyard/atlases/summon-skeleton-sheet-a.webp",
+      "http://127.0.0.1:52911/assets/illustrated-outline/runtime/graveyard/atlases/summon-skeleton-sheet-b.webp",
+      "http://127.0.0.1:52911/assets/illustrated-outline/runtime/graveyard/atlases/summon-firesprite-sheet-a.webp",
+      "http://127.0.0.1:52911/assets/illustrated-outline/runtime/graveyard/atlases/summon-firesprite-sheet-b.webp",
+      "http://127.0.0.1:52911/assets/illustrated-outline/runtime/graveyard/atlases/summon-wolf-sheet-a.webp",
+      "http://127.0.0.1:52911/assets/illustrated-outline/runtime/graveyard/atlases/summon-wolf-sheet-b.webp",
+      "http://127.0.0.1:52911/assets/illustrated-outline/runtime/graveyard/atlases/enemy-bat-sheet.webp",
+      "http://127.0.0.1:52911/assets/illustrated-outline/runtime/graveyard/atlases/enemy-zombie-sheet.webp",
+      "http://127.0.0.1:52911/assets/illustrated-outline/runtime/graveyard/atlases/enemy-slime-sheet.webp",
+      "http://127.0.0.1:52911/assets/illustrated-outline/runtime/graveyard/atlases/enemy-ghost-sheet.webp",
+      "http://127.0.0.1:52911/assets/illustrated-outline/runtime/graveyard/atlases/enemy-brute-sheet.webp",
+      "http://127.0.0.1:52911/assets/illustrated-outline/runtime/graveyard/atlases/enemy-demon-sheet.webp",
+      "http://127.0.0.1:52911/assets/illustrated-outline/runtime/graveyard/atlases/enemy-goblin-sheet.webp",
+      "http://127.0.0.1:52911/assets/illustrated-outline/runtime/graveyard/atlases/enemy-archer-sheet.webp",
+      "http://127.0.0.1:52911/assets/illustrated-outline/runtime/graveyard/atlases/enemy-bomber-sheet.webp",
+      "http://127.0.0.1:52911/assets/illustrated-outline/runtime/graveyard/atlases/enemy-splitter-sheet.webp",
+      "http://127.0.0.1:52911/assets/illustrated-outline/runtime/graveyard/atlases/enemy-splitling-sheet.webp",
+      "http://127.0.0.1:52911/assets/illustrated-outline/runtime/graveyard/atlases/enemy-boss-sheet-a.webp",
+      "http://127.0.0.1:52911/assets/illustrated-outline/runtime/graveyard/atlases/enemy-boss-sheet-b.webp",
+      "http://127.0.0.1:52911/assets/illustrated-outline/runtime/graveyard/atlases/fx-a-sheet.webp",
+      "http://127.0.0.1:52911/assets/illustrated-outline/runtime/graveyard/atlases/fx-b-sheet.webp",
+      "http://127.0.0.1:52911/assets/illustrated-outline/runtime/graveyard/atlases/environment-decals.webp",
+      "http://127.0.0.1:52911/assets/illustrated-outline/runtime/graveyard/atlases/environment-landmarks.webp",
+      "http://127.0.0.1:52911/assets/illustrated-outline/runtime/graveyard/atlases/environment-props.webp",
+      "http://127.0.0.1:52911/assets/illustrated-outline/runtime/graveyard/atlases/enemies-a-actions.webp",
+      "http://127.0.0.1:52911/assets/illustrated-outline/runtime/graveyard/atlases/enemies-b-actions.webp",
+      "http://127.0.0.1:52911/assets/illustrated-outline/runtime/graveyard/atlases/enemies-c-actions.webp",
+      "http://127.0.0.1:52911/assets/illustrated-outline/runtime/graveyard/atlases/death-actions.webp",
+      "http://127.0.0.1:52911/assets/illustrated-outline/runtime/graveyard/atlases/drops.webp",
+      "http://127.0.0.1:52911/assets/illustrated-outline/runtime/graveyard/atlases/boss-specials.webp",
+      "http://127.0.0.1:52911/assets/illustrated-outline/atlases/reference/props-atlas.webp",
+      "http://127.0.0.1:52911/assets/illustrated-outline/atlases/reference/floors-atlas.webp",
+      "http://127.0.0.1:52911/assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-a.webp",
+      "http://127.0.0.1:52911/assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-b.webp",
+      "http://127.0.0.1:52911/assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-c.webp",
+      "http://127.0.0.1:52911/assets/illustrated-outline/runtime/graveyard/ui/summons/skeleton.webp"
+    ]
+  },
+  "assertions": {
+    "sameStateHash": true,
+    "simulated60Seconds": true,
+    "noErrors": true
+  }
+}

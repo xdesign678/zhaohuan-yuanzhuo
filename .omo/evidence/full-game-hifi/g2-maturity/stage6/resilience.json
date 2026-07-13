@@ -1,0 +1,9 @@
+{
+  "verdict": "PASS",
+  "verdicts": {
+    "fallback": "PASS",
+    "determinism": "PASS",
+    "save": "PASS",
+    "pwa": "PASS"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "verdict": "PASS",
+  "scope": "separate visual inspection of all 18 natural/showcase matrix captures plus full-resolution representative captures",
+  "checks": {
+    "clarityAcrossDpr": "PASS",
+    "playerAndBossFocusHierarchy": "PASS",
+    "fiveShowcaseLandmarksVisible": "PASS",
+    "dangerTelegraphReadableAboveFriendlyFx": "PASS",
+    "chineseTextNotClipped": "PASS",
+    "mobileHudAndTouchAreaReadable": "PASS",
+    "pixelFallbackNonBlank": "PASS"
+  },
+  "notes": [
+    "Natural scenes keep the player, summon, drops, decals, and graveyard props readable at all three viewports.",
+    "Showcase is intentionally dense with 32 ordinary or elite enemies plus one boss; the boss silhouette, red warning ring, player, and three summons remain identifiable.",
+    "The generated dead tree, stone arch, broken statue, dry well, and amber landmark are visible in showcase evidence.",
+    "Chinese banner and enemy affix labels remain inside the viewport on 390, 768, and 1280 widths.",
+    "User confirmation remains the sole approval gate under plan section 7.1."
+  ],
+  "evidence": {
+    "naturalContact": "natural-contact.png",
+    "showcaseContact": "showcase-contact.png",
+    "mobileTouch": "mobile-touch-390x844-dpr2.png",
+    "fallback": "fallback-pixel-768x900.png"
+  }
+}

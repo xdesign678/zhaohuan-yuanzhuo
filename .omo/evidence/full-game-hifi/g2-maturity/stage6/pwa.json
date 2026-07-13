@@ -1,0 +1,98 @@
+{
+  "verdict": "PASS",
+  "online": {
+    "controlled": true,
+    "names": [
+      "ss-v12"
+    ],
+    "entries": [
+      "/",
+      "/index.html",
+      "/manifest.json",
+      "/icon-512.png",
+      "/",
+      "/style.css",
+      "/js/sprites.js",
+      "/js/art-frame-cache.js",
+      "/js/art-renderer.js",
+      "/js/audio.js",
+      "/js/save.js",
+      "/js/unlocks.js",
+      "/js/input.js",
+      "/js/data.js",
+      "/js/main.js",
+      "/js/ui.js",
+      "/js/game.js",
+      "/icon-192.png"
+    ],
+    "artMode": "pixel",
+    "artState": "pixel"
+  },
+  "offline": {
+    "title": "召唤幸存者",
+    "controlled": true,
+    "artState": "pixel",
+    "canvas": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  "diagnostics": {
+    "consoleErrors": [],
+    "exceptions": [],
+    "failed": [],
+    "http": [],
+    "requests": [
+      "http://127.0.0.1:52911/?qa=pwa",
+      "http://127.0.0.1:52911/style.css",
+      "http://127.0.0.1:52911/js/sprites.js",
+      "http://127.0.0.1:52911/js/art-frame-cache.js",
+      "http://127.0.0.1:52911/js/art-renderer.js",
+      "http://127.0.0.1:52911/js/audio.js",
+      "http://127.0.0.1:52911/js/data.js",
+      "http://127.0.0.1:52911/js/save.js",
+      "http://127.0.0.1:52911/js/unlocks.js",
+      "http://127.0.0.1:52911/js/input.js",
+      "http://127.0.0.1:52911/js/game.js",
+      "http://127.0.0.1:52911/js/ui.js",
+      "http://127.0.0.1:52911/js/main.js",
+      "http://127.0.0.1:52911/icon-192.png",
+      "http://127.0.0.1:52911/?qa=pwa",
+      "http://127.0.0.1:52911/style.css",
+      "http://127.0.0.1:52911/js/sprites.js",
+      "http://127.0.0.1:52911/js/art-frame-cache.js",
+      "http://127.0.0.1:52911/js/art-renderer.js",
+      "http://127.0.0.1:52911/js/audio.js",
+      "http://127.0.0.1:52911/js/data.js",
+      "http://127.0.0.1:52911/js/save.js",
+      "http://127.0.0.1:52911/js/unlocks.js",
+      "http://127.0.0.1:52911/js/input.js",
+      "http://127.0.0.1:52911/js/game.js",
+      "http://127.0.0.1:52911/js/ui.js",
+      "http://127.0.0.1:52911/js/main.js",
+      "http://127.0.0.1:52911/icon-192.png",
+      "http://127.0.0.1:52911/?qa=pwa",
+      "http://127.0.0.1:52911/style.css",
+      "http://127.0.0.1:52911/js/sprites.js",
+      "http://127.0.0.1:52911/js/art-frame-cache.js",
+      "http://127.0.0.1:52911/js/art-renderer.js",
+      "http://127.0.0.1:52911/js/audio.js",
+      "http://127.0.0.1:52911/js/data.js",
+      "http://127.0.0.1:52911/js/save.js",
+      "http://127.0.0.1:52911/js/unlocks.js",
+      "http://127.0.0.1:52911/js/input.js",
+      "http://127.0.0.1:52911/js/game.js",
+      "http://127.0.0.1:52911/js/ui.js",
+      "http://127.0.0.1:52911/js/main.js",
+      "http://127.0.0.1:52911/icon-192.png"
+    ]
+  },
+  "assertions": {
+    "controlled": true,
+    "installCachePresent": true,
+    "noIllustratedInstallPrecache": true,
+    "offlineLoads": true,
+    "noErrors": true
+  },
+  "screenshot": ".omo/evidence/full-game-hifi/g2-maturity/stage6/pwa-offline-390x844.png"
+}

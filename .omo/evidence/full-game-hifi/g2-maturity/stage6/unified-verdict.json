@@ -1,0 +1,21 @@
+{
+  "verdict": "PASS",
+  "buckets": {
+    "visual": true,
+    "runtime": true,
+    "fallback": true,
+    "determinism": true,
+    "save": true,
+    "pwa": true,
+    "performance": true
+  },
+  "evidence": {
+    "visual": ["visual-matrix.json", "visual-qa.json"],
+    "runtime": ["visual-matrix.json", "mobile-input.json"],
+    "fallback": ["fallback.json"],
+    "determinism": ["determinism.json"],
+    "save": ["save-isolation.json"],
+    "pwa": ["pwa.json"],
+    "performance": ["performance.json"]
+  }
+}

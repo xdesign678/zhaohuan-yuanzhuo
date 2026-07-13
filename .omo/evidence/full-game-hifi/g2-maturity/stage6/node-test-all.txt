@@ -1,0 +1,479 @@
+TAP version 13
+# Subtest: illustrated frame cache downsizes each atlas rect only once
+ok 1 - illustrated frame cache downsizes each atlas rect only once
+  ---
+  duration_ms: 2.07641
+  type: 'test'
+  ...
+# Subtest: illustrated frame cache keys width and height independently
+ok 2 - illustrated frame cache keys width and height independently
+  ---
+  duration_ms: 1.771159
+  type: 'test'
+  ...
+# Subtest: illustrated frame cache rounds dimensions upward to reusable 8px buckets
+ok 3 - illustrated frame cache rounds dimensions upward to reusable 8px buckets
+  ---
+  duration_ms: 0.779989
+  type: 'test'
+  ...
+# Subtest: illustrated frame cache caps each target dimension at its source rect
+ok 4 - illustrated frame cache caps each target dimension at its source rect
+  ---
+  duration_ms: 0.71813
+  type: 'test'
+  ...
+# Subtest: illustrated frame cache refreshes hit recency before LRU eviction
+ok 5 - illustrated frame cache refreshes hit recency before LRU eviction
+  ---
+  duration_ms: 1.474969
+  type: 'test'
+  ...
+# Subtest: illustrated frame cache clear resets entries and diagnostics
+ok 6 - illustrated frame cache clear resets entries and diagnostics
+  ---
+  duration_ms: 1.42463
+  type: 'test'
+  ...
+# Subtest: illustrated frame cache stats is a detached read-only snapshot
+ok 7 - illustrated frame cache stats is a detached read-only snapshot
+  ---
+  duration_ms: 1.205226
+  type: 'test'
+  ...
+# Subtest: one-shot illustrated actions start at frame zero, honor durations, and clamp at the end
+ok 8 - one-shot illustrated actions start at frame zero, honor durations, and clamp at the end
+  ---
+  duration_ms: 5.66528
+  type: 'test'
+  ...
+# Subtest: looping actions use deterministic animKey phase and fallback idle keeps loop semantics
+ok 9 - looping actions use deterministic animKey phase and fallback idle keeps loop semantics
+  ---
+  duration_ms: 3.135062
+  type: 'test'
+  ...
+# Subtest: single-frame motion covers allies and enemies at reduced enemy amplitude, but multi-frame stays identity
+ok 10 - single-frame motion covers allies and enemies at reduced enemy amplitude, but multi-frame stays identity
+  ---
+  duration_ms: 1.813989
+  type: 'test'
+  ...
+# Subtest: pixel mode performs no illustrated asset requests
+ok 11 - pixel mode performs no illustrated asset requests
+  ---
+  duration_ms: 0.806667
+  type: 'test'
+  ...
+# Subtest: illustrated mode loads a ready pack and draws a production frame
+ok 12 - illustrated mode loads a ready pack and draws a production frame
+  ---
+  duration_ms: 1.230435
+  type: 'test'
+  ...
+# Subtest: manifest failure leaves the renderer in safe pixel fallback state
+ok 13 - manifest failure leaves the renderer in safe pixel fallback state
+  ---
+  duration_ms: 0.873646
+  type: 'test'
+  ...
+# Subtest: illustrated renderer requests the final physical footprint from getTransform
+ok 14 - illustrated renderer requests the final physical footprint from getTransform
+  ---
+  duration_ms: 1.158028
+  type: 'test'
+  ...
+# Subtest: illustrated renderer bypasses raster cache when OffscreenCanvas is unavailable
+ok 15 - illustrated renderer bypasses raster cache when OffscreenCanvas is unavailable
+  ---
+  duration_ms: 1.646023
+  type: 'test'
+  ...
+# Subtest: illustrated floor cache uses physical pixels but preserves logical destination size
+ok 16 - illustrated floor cache uses physical pixels but preserves logical destination size
+  ---
+  duration_ms: 1.927054
+  type: 'test'
+  ...
+# Subtest: illustrated floor atlas fallback preserves logical destination size
+ok 17 - illustrated floor atlas fallback preserves logical destination size
+  ---
+  duration_ms: 1.295503
+  type: 'test'
+  ...
+# Subtest: illustrated renderer publishes DOM loading before ready and failed after error
+ok 18 - illustrated renderer publishes DOM loading before ready and failed after error
+  ---
+  duration_ms: 3.24303
+  type: 'test'
+  ...
+# Subtest: illustrated renderer safely draws the atlas when getTransform is missing or throws
+ok 19 - illustrated renderer safely draws the atlas when getTransform is missing or throws
+  ---
+  duration_ms: 1.340291
+  type: 'test'
+  ...
+# Subtest: illustrated FX queue caps at 96, draws generated frames, expires, and rejects missing sequences
+ok 20 - illustrated FX queue caps at 96, draws generated frames, expires, and rejects missing sequences
+  ---
+  duration_ms: 2.069372
+  type: 'test'
+  ...
+# Subtest: fallback evidence exempts only the intentionally blocked heroes atlas
+ok 21 - fallback evidence exempts only the intentionally blocked heroes atlas
+  ---
+  duration_ms: 2.958568
+  type: 'test'
+  ...
+# Subtest: unified evidence flattener includes every error category
+ok 22 - unified evidence flattener includes every error category
+  ---
+  duration_ms: 0.265392
+  type: 'test'
+  ...
+# Subtest: capture matrix enumerates natural and showcase fixtures across every viewport and device scale factor
+ok 23 - capture matrix enumerates natural and showcase fixtures across every viewport and device scale factor
+  ---
+  duration_ms: 0.465367
+  type: 'test'
+  ...
+# Subtest: effective DPR clamps requested device scale factor three to two
+ok 24 - effective DPR clamps requested device scale factor three to two
+  ---
+  duration_ms: 0.176965
+  type: 'test'
+  ...
+# Subtest: visual gate reports every threshold, decor, cache, and freshness violation
+ok 25 - visual gate reports every threshold, decor, cache, and freshness violation
+  ---
+  duration_ms: 0.267373
+  type: 'test'
+  ...
+# Subtest: visual gate rejects NaN in each required metric family
+ok 26 - visual gate rejects NaN in each required metric family
+  ---
+  duration_ms: 0.247253
+  type: 'test'
+  ...
+# Subtest: visual gate rejects each missing required metric family
+ok 27 - visual gate rejects each missing required metric family
+  ---
+  duration_ms: 0.258103
+  type: 'test'
+  ...
+# Subtest: unified verdict passes only when every required evidence bucket passes
+ok 28 - unified verdict passes only when every required evidence bucket passes
+  ---
+  duration_ms: 0.138836
+  type: 'test'
+  ...
+# Subtest: unified verdict rejects failed or absent visual bucket
+ok 29 - unified verdict rejects failed or absent visual bucket
+  ---
+  duration_ms: 0.298301
+  type: 'test'
+  ...
+# Subtest: unified verdict rejects failed or absent runtime bucket
+ok 30 - unified verdict rejects failed or absent runtime bucket
+  ---
+  duration_ms: 0.37487
+  type: 'test'
+  ...
+# Subtest: unified verdict rejects failed or absent fallback bucket
+ok 31 - unified verdict rejects failed or absent fallback bucket
+  ---
+  duration_ms: 0.153116
+  type: 'test'
+  ...
+# Subtest: unified verdict rejects failed or absent determinism bucket
+ok 32 - unified verdict rejects failed or absent determinism bucket
+  ---
+  duration_ms: 0.075467
+  type: 'test'
+  ...
+# Subtest: unified verdict rejects failed or absent save bucket
+ok 33 - unified verdict rejects failed or absent save bucket
+  ---
+  duration_ms: 0.056348
+  type: 'test'
+  ...
+# Subtest: unified verdict rejects failed or absent pwa bucket
+ok 34 - unified verdict rejects failed or absent pwa bucket
+  ---
+  duration_ms: 0.049808
+  type: 'test'
+  ...
+# Subtest: unified verdict rejects failed or absent performance bucket
+ok 35 - unified verdict rejects failed or absent performance bucket
+  ---
+  duration_ms: 0.048089
+  type: 'test'
+  ...
+# Subtest: performance gate enforces FPS, frame time, runtime load, simulation duration, and stage
+ok 36 - performance gate enforces FPS, frame time, runtime load, simulation duration, and stage
+  ---
+  duration_ms: 0.279672
+  type: 'test'
+  ...
+# Subtest: performance gate rejects NaN in each required metric family
+ok 37 - performance gate rejects NaN in each required metric family
+  ---
+  duration_ms: 0.138766
+  type: 'test'
+  ...
+# Subtest: performance gate rejects each missing required metric family
+ok 38 - performance gate rejects each missing required metric family
+  ---
+  duration_ms: 0.116017
+  type: 'test'
+  ...
+# Subtest: game presentation state is stable until action changes and its id sequence resets per run
+ok 39 - game presentation state is stable until action changes and its id sequence resets per run
+  ---
+  duration_ms: 2.752773
+  type: 'test'
+  ...
+# Subtest: startRun resets the presentation id counter without persisting animation fields
+ok 40 - startRun resets the presentation id counter without persisting animation fields
+  ---
+  duration_ms: 1.370021
+  type: 'test'
+  ...
+# Subtest: successful player spell cast selects the six-frame presentation action without changing gameplay timing
+ok 41 - successful player spell cast selects the six-frame presentation action without changing gameplay timing
+  ---
+  duration_ms: 0.585904
+  type: 'test'
+  ...
+# Subtest: skeleton presentation selects attack, move, and idle from existing combat state
+ok 42 - skeleton presentation selects attack, move, and idle from existing combat state
+  ---
+  duration_ms: 0.438889
+  type: 'test'
+  ...
+# Subtest: fire sprite presentation uses movement between real projectile attacks
+ok 43 - fire sprite presentation uses movement between real projectile attacks
+  ---
+  duration_ms: 0.268262
+  type: 'test'
+  ...
+# Subtest: stage-four bitmap FX replace signature effects while preserving procedural fallback and telegraph layering
+ok 44 - stage-four bitmap FX replace signature effects while preserving procedural fallback and telegraph layering
+  ---
+  duration_ms: 0.969702
+  type: 'test'
+  ...
+# Subtest: explicit layout drives 2x2 processing, multi-frame atlas rects, and fx canvas fallback
+ok 45 - explicit layout drives 2x2 processing, multi-frame atlas rects, and fx canvas fallback
+  ---
+  duration_ms: 6998.186535
+  type: 'test'
+  ...
+# Subtest: explicit animation frames replace matching legacy single-frame actions
+ok 46 - explicit animation frames replace matching legacy single-frame actions
+  ---
+  duration_ms: 15002.217092
+  type: 'test'
+  ...
+# Subtest: explicit layout safely aligns source anchor drift above four runtime pixels
+ok 47 - explicit layout safely aligns source anchor drift above four runtime pixels
+  ---
+  duration_ms: 6906.937593
+  type: 'test'
+  ...
+# Subtest: explicit layout rejects alignment that exceeds the safe translation limit
+ok 48 - explicit layout rejects alignment that exceeds the safe translation limit
+  ---
+  duration_ms: 5283.434226
+  type: 'test'
+  ...
+# Subtest: explicit death frames use collapsed-silhouette alignment instead of standing foot detection
+ok 49 - explicit death frames use collapsed-silhouette alignment instead of standing foot detection
+  ---
+  duration_ms: 6914.986695
+  type: 'test'
+  ...
+# Subtest: explicit layout rejects malformed or incomplete cell mappings
+    # Subtest: length and grid coverage
+    ok 1 - length and grid coverage
+      ---
+      duration_ms: 100.335438
+      type: 'test'
+      ...
+    # Subtest: integer row
+    ok 2 - integer row
+      ---
+      duration_ms: 99.577119
+      type: 'test'
+      ...
+    # Subtest: row range
+    ok 3 - row range
+      ---
+      duration_ms: 96.115718
+      type: 'test'
+      ...
+    # Subtest: integer column
+    ok 4 - integer column
+      ---
+      duration_ms: 94.242929
+      type: 'test'
+      ...
+    # Subtest: column range
+    ok 5 - column range
+      ---
+      duration_ms: 95.716908
+      type: 'test'
+      ...
+    # Subtest: duplicate cell
+    ok 6 - duplicate cell
+      ---
+      duration_ms: 94.817034
+      type: 'test'
+      ...
+    # Subtest: non-empty entity
+    ok 7 - non-empty entity
+      ---
+      duration_ms: 93.615887
+      type: 'test'
+      ...
+    # Subtest: non-empty action
+    ok 8 - non-empty action
+      ---
+      duration_ms: 94.715697
+      type: 'test'
+      ...
+    # Subtest: non-negative integer frame
+    ok 9 - non-negative integer frame
+      ---
+      duration_ms: 94.530491
+      type: 'test'
+      ...
+    1..9
+ok 50 - explicit layout rejects malformed or incomplete cell mappings
+  ---
+  duration_ms: 866.152197
+  type: 'test'
+  ...
+# Subtest: legacy 4x4 and 4x2 source-manifest layouts retain runtime cell and safe-border behavior
+ok 51 - legacy 4x4 and 4x2 source-manifest layouts retain runtime cell and safe-border behavior
+  ---
+  duration_ms: 28660.744036
+  type: 'test'
+  ...
+# Subtest: stage-five environment library keeps the accepted 16 decals, 16 props, and four landmarks
+ok 52 - stage-five environment library keeps the accepted 16 decals, 16 props, and four landmarks
+  ---
+  duration_ms: 1.076489
+  type: 'test'
+  ...
+# Subtest: generated decals use the deterministic 96px ground layer and required performance degradation
+ok 53 - generated decals use the deterministic 96px ground layer and required performance degradation
+  ---
+  duration_ms: 0.517155
+  type: 'test'
+  ...
+# Subtest: medium props and rare landmarks remain deterministic and expose stage-five diagnostics
+ok 54 - medium props and rare landmarks remain deterministic and expose stage-five diagnostics
+  ---
+  duration_ms: 1.154198
+  type: 'test'
+  ...
+# Subtest: illustrated-ready graveyard applies the isolated atmosphere contract
+ok 55 - illustrated-ready graveyard applies the isolated atmosphere contract
+  ---
+  duration_ms: 3.759724
+  type: 'test'
+  ...
+# Subtest: summon UI icons use illustrated assets only while art is ready
+ok 56 - summon UI icons use illustrated assets only while art is ready
+  ---
+  duration_ms: 1.880756
+  type: 'test'
+  ...
+# Subtest: Manifest v2 schema declares every required visual-contract field
+ok 57 - Manifest v2 schema declares every required visual-contract field
+  ---
+  duration_ms: 1.975045
+  type: 'test'
+  ...
+# Subtest: in-production index, reference pack, and graveyard pack pass deterministic validation
+ok 58 - in-production index, reference pack, and graveyard pack pass deterministic validation
+  ---
+  duration_ms: 44.065391
+  type: 'test'
+  ...
+# Subtest: Manifest v2 rejects every missing required field
+ok 59 - Manifest v2 rejects every missing required field
+  ---
+  duration_ms: 83.969338
+  type: 'test'
+  ...
+# Subtest: Manifest v2 rejects duplicate sequence keys and discontinuous frames
+ok 60 - Manifest v2 rejects duplicate sequence keys and discontinuous frames
+  ---
+  duration_ms: 8.915349
+  type: 'test'
+  ...
+# Subtest: Manifest v2 accepts graveyard-local fx entities with canvas fallback
+ok 61 - Manifest v2 accepts graveyard-local fx entities with canvas fallback
+  ---
+  duration_ms: 4.842344
+  type: 'test'
+  ...
+# Subtest: Manifest v2 rejects unknown atlases, atlas overflow, and bad event frames
+ok 62 - Manifest v2 rejects unknown atlases, atlas overflow, and bad event frames
+  ---
+  duration_ms: 21.656131
+  type: 'test'
+  ...
+# Subtest: Manifest v2 rejects fallback chains without a valid pixel or canvas endpoint
+ok 63 - Manifest v2 rejects fallback chains without a valid pixel or canvas endpoint
+  ---
+  duration_ms: 19.850222
+  type: 'test'
+  ...
+# Subtest: catalog remains synchronized with formal runtime entity keys
+ok 64 - catalog remains synchronized with formal runtime entity keys
+  ---
+  duration_ms: 3.925899
+  type: 'test'
+  ...
+# Subtest: reference pack stays non-production while only graveyard is marked ready
+ok 65 - reference pack stays non-production while only graveyard is marked ready
+  ---
+  duration_ms: 0.730769
+  type: 'test'
+  ...
+# Subtest: graveyard production pack retains at least 127 sequences and full summon coverage with safe fallbacks
+ok 66 - graveyard production pack retains at least 127 sequences and full summon coverage with safe fallbacks
+  ---
+  duration_ms: 2.753553
+  type: 'test'
+  ...
+# Subtest: graveyard pack gives every stage-three enemy complete generated animation coverage
+ok 67 - graveyard pack gives every stage-three enemy complete generated animation coverage
+  ---
+  duration_ms: 2.514849
+  type: 'test'
+  ...
+# Subtest: graveyard pack gives the boss and signature FX complete stage-four coverage
+ok 68 - graveyard pack gives the boss and signature FX complete stage-four coverage
+  ---
+  duration_ms: 2.733223
+  type: 'test'
+  ...
+# Subtest: graveyard pack gives all 36 accepted stage-five environment assets generated coverage
+ok 69 - graveyard pack gives all 36 accepted stage-five environment assets generated coverage
+  ---
+  duration_ms: 2.965736
+  type: 'test'
+  ...
+1..69
+# tests 78
+# suites 0
+# pass 78
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 71410.232316
