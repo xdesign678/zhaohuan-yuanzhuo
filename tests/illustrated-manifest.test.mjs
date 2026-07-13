@@ -217,3 +217,25 @@ test('graveyard pack gives the boss and signature FX complete stage-four coverag
   assert.deepEqual(sourceManifest.sheets.filter((sheet) => stageFourSheetIds.includes(sheet.id))
     .map((sheet) => [sheet.id, sheet.qa]), stageFourSheetIds.map((id) => [id, 'pass-generated-machine-visual']));
 });
+
+test('graveyard pack gives all 36 accepted stage-five environment assets generated coverage', () => {
+  const pack = readJson('assets/illustrated-outline/packs/graveyard.v2.json');
+  const sourceManifest = readJson('assets/illustrated-outline/source-sheets/graveyard/source-manifest.json');
+  const sheets = sourceManifest.sheets.filter((sheet) => [
+    'environment-decals', 'environment-landmarks', 'environment-props',
+  ].includes(sheet.id));
+  const entities = sheets.flatMap((sheet) => sheet.layout.map((cell) => cell.entity));
+
+  assert.deepEqual(sheets.map((sheet) => [sheet.id, sheet.qa]), [
+    ['environment-decals', 'pass-generated-machine-visual'],
+    ['environment-landmarks', 'pass-generated-machine-visual'],
+    ['environment-props', 'pass-generated-machine-visual'],
+  ]);
+  assert.equal(entities.length, 36);
+  assert.equal(new Set(entities).size, 36);
+  for (const entity of entities) {
+    const animation = pack.animations.find((item) => item.entity === entity && item.action === 'idle');
+    assert.equal(animation?.frames.length, 1, entity);
+    assert.equal(animation?.fallback.at(-1).renderer, 'canvas', `${entity} fallback`);
+  }
+});

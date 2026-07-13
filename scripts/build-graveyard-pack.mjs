@@ -57,6 +57,7 @@ function relativeAssetPath(assetRoot, file) {
 function fallbackEndpoint(entity) {
   const [namespace, key] = entity.split(':', 2);
   if (namespace === 'fx') return { renderer: 'canvas', key: entity };
+  if (namespace === 'prop') return { renderer: 'canvas', key: `decor:${key}` };
   if (entity === 'pickup:union_token') return { renderer: 'canvas', key: 'pickup:union_token' };
   if (entity === 'pickup:soulmark') return { renderer: 'pixel', key: 'icon_banner' };
   if (entity === 'pickup:magnet') return { renderer: 'pixel', key: 'icon_magnet' };

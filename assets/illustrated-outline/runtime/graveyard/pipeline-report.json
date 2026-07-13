@@ -21293,6 +21293,1986 @@
       ]
     },
     {
+      "id": "environment-decals",
+      "layoutMode": "explicit",
+      "grid": [
+        4,
+        4
+      ],
+      "source": "assets/illustrated-outline/source-sheets/graveyard/environment-decals-4x4.png",
+      "sourceSha256": "b6e926c30eeb5515b7b7acf1acae53665b4420d2c1803bf27c7aa81ffbef6b7f",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "majorComponentCount": 16,
+      "ignoredSmallComponentCount": 1,
+      "anchorDrift": {
+        "enabled": true,
+        "tolerancePx": 4,
+        "coordinateSpace": "runtime-cell",
+        "groups": []
+      },
+      "cells": [
+        {
+          "id": "prop:decal_bone_pile_a:idle:0",
+          "entity": "prop:decal_bone_pile_a",
+          "action": "idle",
+          "frame": 0,
+          "row": 0,
+          "column": 0,
+          "file": "frames/prop-decal_bone_pile_a/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 207,
+            "height": 162
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 137.5,
+            "y": 233,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128.5,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.5,
+              "y": 240
+            }
+          },
+          "sourceComponent": 3,
+          "sourceBounds": {
+            "x": 34,
+            "y": 71,
+            "width": 207,
+            "height": 162
+          }
+        },
+        {
+          "id": "prop:decal_bone_pile_b:idle:0",
+          "entity": "prop:decal_bone_pile_b",
+          "action": "idle",
+          "frame": 0,
+          "row": 0,
+          "column": 1,
+          "file": "frames/prop-decal_bone_pile_b/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 194,
+            "height": 170
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 126,
+            "y": 234,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 2,
+          "sourceBounds": {
+            "x": 285,
+            "y": 64,
+            "width": 194,
+            "height": 170
+          }
+        },
+        {
+          "id": "prop:decal_skull:idle:0",
+          "entity": "prop:decal_skull",
+          "action": "idle",
+          "frame": 0,
+          "row": 0,
+          "column": 2,
+          "file": "frames/prop-decal_skull/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 170,
+            "height": 162
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 113,
+            "y": 234,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 4,
+          "sourceBounds": {
+            "x": 540,
+            "y": 72,
+            "width": 170,
+            "height": 162
+          }
+        },
+        {
+          "id": "prop:decal_cracked_slab_a:idle:0",
+          "entity": "prop:decal_cracked_slab_a",
+          "action": "idle",
+          "frame": 0,
+          "row": 0,
+          "column": 3,
+          "file": "frames/prop-decal_cracked_slab_a/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 214,
+            "height": 185
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 107,
+            "y": 248,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 1,
+          "sourceBounds": {
+            "x": 768,
+            "y": 63,
+            "width": 214,
+            "height": 185
+          }
+        },
+        {
+          "id": "prop:decal_cracked_slab_b:idle:0",
+          "entity": "prop:decal_cracked_slab_b",
+          "action": "idle",
+          "frame": 0,
+          "row": 1,
+          "column": 0,
+          "file": "frames/prop-decal_cracked_slab_b/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 219,
+            "height": 190
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 133.5,
+            "y": 236,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128.5,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.5,
+              "y": 240
+            }
+          },
+          "sourceComponent": 7,
+          "sourceBounds": {
+            "x": 24,
+            "y": 302,
+            "width": 219,
+            "height": 190
+          }
+        },
+        {
+          "id": "prop:decal_moss_a:idle:0",
+          "entity": "prop:decal_moss_a",
+          "action": "idle",
+          "frame": 0,
+          "row": 1,
+          "column": 1,
+          "file": "frames/prop-decal_moss_a/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 192,
+            "height": 166
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 128,
+            "y": 223,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 8,
+          "sourceBounds": {
+            "x": 288,
+            "y": 313,
+            "width": 192,
+            "height": 166
+          }
+        },
+        {
+          "id": "prop:decal_moss_b:idle:0",
+          "entity": "prop:decal_moss_b",
+          "action": "idle",
+          "frame": 0,
+          "row": 1,
+          "column": 2,
+          "file": "frames/prop-decal_moss_b/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 193,
+            "height": 160
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 117.5,
+            "y": 225,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128.5,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.5,
+              "y": 240
+            }
+          },
+          "sourceComponent": 10,
+          "sourceBounds": {
+            "x": 533,
+            "y": 321,
+            "width": 193,
+            "height": 160
+          }
+        },
+        {
+          "id": "prop:decal_grave_soil_a:idle:0",
+          "entity": "prop:decal_grave_soil_a",
+          "action": "idle",
+          "frame": 0,
+          "row": 1,
+          "column": 3,
+          "file": "frames/prop-decal_grave_soil_a/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 218,
+            "height": 166
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 109,
+            "y": 227,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 9,
+          "sourceBounds": {
+            "x": 768,
+            "y": 317,
+            "width": 218,
+            "height": 166
+          }
+        },
+        {
+          "id": "prop:decal_grave_soil_b:idle:0",
+          "entity": "prop:decal_grave_soil_b",
+          "action": "idle",
+          "frame": 0,
+          "row": 2,
+          "column": 0,
+          "file": "frames/prop-decal_grave_soil_b/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 224,
+            "height": 177
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 139,
+            "y": 206,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 13,
+          "sourceBounds": {
+            "x": 27,
+            "y": 541,
+            "width": 224,
+            "height": 177
+          }
+        },
+        {
+          "id": "prop:decal_dry_grass_a:idle:0",
+          "entity": "prop:decal_dry_grass_a",
+          "action": "idle",
+          "frame": 0,
+          "row": 2,
+          "column": 1,
+          "file": "frames/prop-decal_dry_grass_a/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 186,
+            "height": 186
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 129,
+            "y": 212,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 11,
+          "sourceBounds": {
+            "x": 292,
+            "y": 538,
+            "width": 186,
+            "height": 186
+          }
+        },
+        {
+          "id": "prop:decal_dry_grass_b:idle:0",
+          "entity": "prop:decal_dry_grass_b",
+          "action": "idle",
+          "frame": 0,
+          "row": 2,
+          "column": 2,
+          "file": "frames/prop-decal_dry_grass_b/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 180,
+            "height": 182
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 116,
+            "y": 209,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 12,
+          "sourceBounds": {
+            "x": 538,
+            "y": 539,
+            "width": 180,
+            "height": 182
+          }
+        },
+        {
+          "id": "prop:decal_rubble:idle:0",
+          "entity": "prop:decal_rubble",
+          "action": "idle",
+          "frame": 0,
+          "row": 2,
+          "column": 3,
+          "file": "frames/prop-decal_rubble/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 208,
+            "height": 167
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 109,
+            "y": 204,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 14,
+          "sourceBounds": {
+            "x": 773,
+            "y": 549,
+            "width": 208,
+            "height": 167
+          }
+        },
+        {
+          "id": "prop:decal_roots:idle:0",
+          "entity": "prop:decal_roots",
+          "action": "idle",
+          "frame": 0,
+          "row": 3,
+          "column": 0,
+          "file": "frames/prop-decal_roots/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 210,
+            "height": 170
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 132,
+            "y": 187,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 19,
+          "sourceBounds": {
+            "x": 27,
+            "y": 785,
+            "width": 210,
+            "height": 170
+          }
+        },
+        {
+          "id": "prop:decal_puddle:idle:0",
+          "entity": "prop:decal_puddle",
+          "action": "idle",
+          "frame": 0,
+          "row": 3,
+          "column": 1,
+          "file": "frames/prop-decal_puddle/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 209,
+            "height": 157
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 128.5,
+            "y": 183,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128.5,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.5,
+              "y": 240
+            }
+          },
+          "sourceComponent": 20,
+          "sourceBounds": {
+            "x": 280,
+            "y": 794,
+            "width": 209,
+            "height": 157
+          }
+        },
+        {
+          "id": "prop:decal_broken_branch:idle:0",
+          "entity": "prop:decal_broken_branch",
+          "action": "idle",
+          "frame": 0,
+          "row": 3,
+          "column": 2,
+          "file": "frames/prop-decal_broken_branch/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 185,
+            "height": 175
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 114.5,
+            "y": 183,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128.5,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.5,
+              "y": 240
+            }
+          },
+          "sourceComponent": 18,
+          "sourceBounds": {
+            "x": 534,
+            "y": 776,
+            "width": 185,
+            "height": 175
+          }
+        },
+        {
+          "id": "prop:decal_ash_ring:idle:0",
+          "entity": "prop:decal_ash_ring",
+          "action": "idle",
+          "frame": 0,
+          "row": 3,
+          "column": 3,
+          "file": "frames/prop-decal_ash_ring/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 229,
+            "height": 188
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 103.5,
+            "y": 192,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128.5,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.5,
+              "y": 240
+            }
+          },
+          "sourceComponent": 17,
+          "sourceBounds": {
+            "x": 757,
+            "y": 772,
+            "width": 229,
+            "height": 188
+          }
+        }
+      ]
+    },
+    {
+      "id": "environment-landmarks",
+      "layoutMode": "explicit",
+      "grid": [
+        2,
+        2
+      ],
+      "source": "assets/illustrated-outline/source-sheets/graveyard/environment-landmarks-2x2.png",
+      "sourceSha256": "0451942c8a7133242316c58e80db0a9453c4426a653c612c466a1252399ae090",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "majorComponentCount": 4,
+      "ignoredSmallComponentCount": 0,
+      "anchorDrift": {
+        "enabled": true,
+        "tolerancePx": 4,
+        "coordinateSpace": "runtime-cell",
+        "groups": []
+      },
+      "cells": [
+        {
+          "id": "prop:landmark_dead_tree:idle:0",
+          "entity": "prop:landmark_dead_tree",
+          "action": "idle",
+          "frame": 0,
+          "row": 0,
+          "column": 0,
+          "file": "frames/prop-landmark_dead_tree/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 182,
+            "height": 229
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 135,
+            "y": 244.5,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 1,
+          "sourceBounds": {
+            "x": 88,
+            "y": 31,
+            "width": 364,
+            "height": 458
+          }
+        },
+        {
+          "id": "prop:landmark_stone_arch:idle:0",
+          "entity": "prop:landmark_stone_arch",
+          "action": "idle",
+          "frame": 0,
+          "row": 0,
+          "column": 1,
+          "file": "frames/prop-landmark_stone_arch/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 217,
+            "height": 223
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 117.5,
+            "y": 243,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128.5,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.5,
+              "y": 240
+            }
+          },
+          "sourceComponent": 2,
+          "sourceBounds": {
+            "x": 530,
+            "y": 40,
+            "width": 434,
+            "height": 446
+          }
+        },
+        {
+          "id": "prop:landmark_broken_statue:idle:0",
+          "entity": "prop:landmark_broken_statue",
+          "action": "idle",
+          "frame": 0,
+          "row": 1,
+          "column": 0,
+          "file": "frames/prop-landmark_broken_statue/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 171,
+            "height": 230
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 128,
+            "y": 234,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128.5,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.5,
+              "y": 240
+            }
+          },
+          "sourceComponent": 6,
+          "sourceBounds": {
+            "x": 85,
+            "y": 521,
+            "width": 342,
+            "height": 459
+          }
+        },
+        {
+          "id": "prop:landmark_dry_well:idle:0",
+          "entity": "prop:landmark_dry_well",
+          "action": "idle",
+          "frame": 0,
+          "row": 1,
+          "column": 1,
+          "file": "frames/prop-landmark_dry_well/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 201,
+            "height": 214
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 114.75,
+            "y": 228.5,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128.5,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.5,
+              "y": 240
+            }
+          },
+          "sourceComponent": 7,
+          "sourceBounds": {
+            "x": 541,
+            "y": 542,
+            "width": 401,
+            "height": 427
+          }
+        }
+      ]
+    },
+    {
+      "id": "environment-props",
+      "layoutMode": "explicit",
+      "grid": [
+        4,
+        4
+      ],
+      "source": "assets/illustrated-outline/source-sheets/graveyard/environment-props-4x4.png",
+      "sourceSha256": "9bbdb60b25f5411603742fe316e070632947c7dbc2ce3f1abaf086a2d790ef7e",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "majorComponentCount": 16,
+      "ignoredSmallComponentCount": 1,
+      "anchorDrift": {
+        "enabled": true,
+        "tolerancePx": 4,
+        "coordinateSpace": "runtime-cell",
+        "groups": []
+      },
+      "cells": [
+        {
+          "id": "prop:tombstone_a:idle:0",
+          "entity": "prop:tombstone_a",
+          "action": "idle",
+          "frame": 0,
+          "row": 0,
+          "column": 0,
+          "file": "frames/prop-tombstone_a/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 179,
+            "height": 221
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 139.5,
+            "y": 256,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128.5,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.5,
+              "y": 240
+            }
+          },
+          "sourceComponent": 2,
+          "sourceBounds": {
+            "x": 50,
+            "y": 35,
+            "width": 179,
+            "height": 221
+          }
+        },
+        {
+          "id": "prop:tombstone_b:idle:0",
+          "entity": "prop:tombstone_b",
+          "action": "idle",
+          "frame": 0,
+          "row": 0,
+          "column": 1,
+          "file": "frames/prop-tombstone_b/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 164,
+            "height": 236
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 132,
+            "y": 259,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 1,
+          "sourceBounds": {
+            "x": 306,
+            "y": 23,
+            "width": 164,
+            "height": 236
+          }
+        },
+        {
+          "id": "prop:tombstone_c:idle:0",
+          "entity": "prop:tombstone_c",
+          "action": "idle",
+          "frame": 0,
+          "row": 0,
+          "column": 2,
+          "file": "frames/prop-tombstone_c/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 162,
+            "height": 217
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 122,
+            "y": 258,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 4,
+          "sourceBounds": {
+            "x": 553,
+            "y": 41,
+            "width": 162,
+            "height": 217
+          }
+        },
+        {
+          "id": "prop:tombstone_d:idle:0",
+          "entity": "prop:tombstone_d",
+          "action": "idle",
+          "frame": 0,
+          "row": 0,
+          "column": 3,
+          "file": "frames/prop-tombstone_d/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 174,
+            "height": 221
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 118,
+            "y": 259,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 3,
+          "sourceBounds": {
+            "x": 799,
+            "y": 38,
+            "width": 174,
+            "height": 221
+          }
+        },
+        {
+          "id": "prop:iron_fence_a:idle:0",
+          "entity": "prop:iron_fence_a",
+          "action": "idle",
+          "frame": 0,
+          "row": 1,
+          "column": 0,
+          "file": "frames/prop-iron_fence_a/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 187,
+            "height": 204
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 135.5,
+            "y": 237,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128.5,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.5,
+              "y": 240
+            }
+          },
+          "sourceComponent": 5,
+          "sourceBounds": {
+            "x": 42,
+            "y": 289,
+            "width": 187,
+            "height": 204
+          }
+        },
+        {
+          "id": "prop:iron_fence_b:idle:0",
+          "entity": "prop:iron_fence_b",
+          "action": "idle",
+          "frame": 0,
+          "row": 1,
+          "column": 1,
+          "file": "frames/prop-iron_fence_b/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 193,
+            "height": 204
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 132.5,
+            "y": 242,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128.5,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.5,
+              "y": 240
+            }
+          },
+          "sourceComponent": 6,
+          "sourceBounds": {
+            "x": 292,
+            "y": 294,
+            "width": 193,
+            "height": 204
+          }
+        },
+        {
+          "id": "prop:coffin:idle:0",
+          "entity": "prop:coffin",
+          "action": "idle",
+          "frame": 0,
+          "row": 1,
+          "column": 2,
+          "file": "frames/prop-coffin/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 182,
+            "height": 197
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 121,
+            "y": 243,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 7,
+          "sourceBounds": {
+            "x": 542,
+            "y": 302,
+            "width": 182,
+            "height": 197
+          }
+        },
+        {
+          "id": "prop:skull_heap:idle:0",
+          "entity": "prop:skull_heap",
+          "action": "idle",
+          "frame": 0,
+          "row": 1,
+          "column": 3,
+          "file": "frames/prop-skull_heap/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 206,
+            "height": 175
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 116,
+            "y": 236,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 8,
+          "sourceBounds": {
+            "x": 781,
+            "y": 317,
+            "width": 206,
+            "height": 175
+          }
+        },
+        {
+          "id": "prop:lamp_post:idle:0",
+          "entity": "prop:lamp_post",
+          "action": "idle",
+          "frame": 0,
+          "row": 2,
+          "column": 0,
+          "file": "frames/prop-lamp_post/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 116,
+            "height": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 132,
+            "y": 230,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 27,
+          "sourceBounds": {
+            "x": 74,
+            "y": 518,
+            "width": 116,
+            "height": 224
+          }
+        },
+        {
+          "id": "prop:tree_stump:idle:0",
+          "entity": "prop:tree_stump",
+          "action": "idle",
+          "frame": 0,
+          "row": 2,
+          "column": 1,
+          "file": "frames/prop-tree_stump/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 201,
+            "height": 204
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 127.5,
+            "y": 224,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128.5,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.5,
+              "y": 240
+            }
+          },
+          "sourceComponent": 28,
+          "sourceBounds": {
+            "x": 283,
+            "y": 532,
+            "width": 201,
+            "height": 204
+          }
+        },
+        {
+          "id": "prop:stone_pile_a:idle:0",
+          "entity": "prop:stone_pile_a",
+          "action": "idle",
+          "frame": 0,
+          "row": 2,
+          "column": 2,
+          "file": "frames/prop-stone_pile_a/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 194,
+            "height": 167
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 116,
+            "y": 213,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 30,
+          "sourceBounds": {
+            "x": 531,
+            "y": 558,
+            "width": 194,
+            "height": 167
+          }
+        },
+        {
+          "id": "prop:stone_pile_b:idle:0",
+          "entity": "prop:stone_pile_b",
+          "action": "idle",
+          "frame": 0,
+          "row": 2,
+          "column": 3,
+          "file": "frames/prop-stone_pile_b/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 203,
+            "height": 181
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 112.5,
+            "y": 219,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128.5,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.5,
+              "y": 240
+            }
+          },
+          "sourceComponent": 29,
+          "sourceBounds": {
+            "x": 779,
+            "y": 550,
+            "width": 203,
+            "height": 181
+          }
+        },
+        {
+          "id": "prop:amber_cluster_a:idle:0",
+          "entity": "prop:amber_cluster_a",
+          "action": "idle",
+          "frame": 0,
+          "row": 3,
+          "column": 0,
+          "file": "frames/prop-amber_cluster_a/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 172,
+            "height": 216
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 134,
+            "y": 214,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 34,
+          "sourceBounds": {
+            "x": 48,
+            "y": 766,
+            "width": 172,
+            "height": 216
+          }
+        },
+        {
+          "id": "prop:amber_cluster_b:idle:0",
+          "entity": "prop:amber_cluster_b",
+          "action": "idle",
+          "frame": 0,
+          "row": 3,
+          "column": 1,
+          "file": "frames/prop-amber_cluster_b/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 174,
+            "height": 222
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 123,
+            "y": 214,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 32,
+          "sourceBounds": {
+            "x": 292,
+            "y": 760,
+            "width": 174,
+            "height": 222
+          }
+        },
+        {
+          "id": "prop:burial_urn:idle:0",
+          "entity": "prop:burial_urn",
+          "action": "idle",
+          "frame": 0,
+          "row": 3,
+          "column": 2,
+          "file": "frames/prop-burial_urn/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 168,
+            "height": 228
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 114,
+            "y": 217,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 31,
+          "sourceBounds": {
+            "x": 542,
+            "y": 757,
+            "width": 168,
+            "height": 228
+          }
+        },
+        {
+          "id": "prop:signpost:idle:0",
+          "entity": "prop:signpost",
+          "action": "idle",
+          "frame": 0,
+          "row": 3,
+          "column": 3,
+          "file": "frames/prop-signpost/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 135,
+            "height": 222
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 108.5,
+            "y": 214,
+            "method": "component-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "component-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128.5,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.5,
+              "y": 240
+            }
+          },
+          "sourceComponent": 33,
+          "sourceBounds": {
+            "x": 809,
+            "y": 760,
+            "width": 135,
+            "height": 222
+          }
+        }
+      ]
+    },
+    {
       "id": "enemies-a-actions",
       "source": "assets/illustrated-outline/source-sheets/graveyard/enemies-a-actions-4x4.png",
       "sourceSha256": "4ac9542573136850b4182f3d865ee6e7ff99149b07f7a97b7716ee1ecc216f3e",

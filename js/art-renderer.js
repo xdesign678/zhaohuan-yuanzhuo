@@ -17,15 +17,26 @@
   let packStage = null;
   let startPromise = null;
   let decorCount = 0;
+  let decalCount = 0;
+  let landmarkCount = 0;
   const missingSequences = new Set();
   const unmappedSprites = new Set();
 
-  const decorEntities = Object.freeze([
-    'prop:dead_tree',
-    'prop:amber_crystal',
-    'prop:ruined_pillar',
-    'prop:thorn_bush',
-    'prop:stone_arch',
+  const decalEntities = Object.freeze([
+    'prop:decal_bone_pile_a', 'prop:decal_bone_pile_b', 'prop:decal_skull', 'prop:decal_cracked_slab_a',
+    'prop:decal_cracked_slab_b', 'prop:decal_moss_a', 'prop:decal_moss_b', 'prop:decal_grave_soil_a',
+    'prop:decal_grave_soil_b', 'prop:decal_dry_grass_a', 'prop:decal_dry_grass_b', 'prop:decal_rubble',
+    'prop:decal_roots', 'prop:decal_puddle', 'prop:decal_broken_branch', 'prop:decal_ash_ring',
+  ]);
+  const mediumDecorEntities = Object.freeze([
+    'prop:tombstone_a', 'prop:tombstone_b', 'prop:tombstone_c', 'prop:tombstone_d',
+    'prop:iron_fence_a', 'prop:iron_fence_b', 'prop:coffin', 'prop:skull_heap',
+    'prop:lamp_post', 'prop:tree_stump', 'prop:stone_pile_a', 'prop:stone_pile_b',
+    'prop:amber_cluster_a', 'prop:amber_cluster_b', 'prop:burial_urn', 'prop:signpost',
+  ]);
+  const landmarkEntities = Object.freeze([
+    'prop:landmark_dead_tree', 'prop:landmark_stone_arch',
+    'prop:landmark_broken_statue', 'prop:landmark_dry_well',
   ]);
 
   const spriteEntities = Object.freeze({
@@ -172,6 +183,8 @@
       atlasCount: images.size,
       cache: typeof frameCache?.stats === 'function' ? frameCache.stats() : null,
       decorCount,
+      decalCount,
+      landmarkCount,
       fxCount: fxEffects.length,
       missingSequences: Array.from(missingSequences),
       unmappedSprites: Array.from(unmappedSprites),
@@ -283,7 +296,11 @@
 
     const ctx = options.ctx;
     const baseSize = baseSizes[options.entity]
-      || (options.entity.startsWith('summon:union_') ? 42 : options.entity.startsWith('summon:') ? 35 : 30);
+      || (options.entity.startsWith('prop:landmark_') ? 128
+        : options.entity.startsWith('prop:decal_') ? 54
+          : options.entity.startsWith('prop:') ? 58
+            : options.entity.startsWith('summon:union_') ? 42
+              : options.entity.startsWith('summon:') ? 35 : 30);
     const size = baseSize * (options.scale ?? 1);
     const rect = frame.visualRect || frame.rect;
     const visualScale = size / Math.max(rect.width, rect.height);
@@ -341,9 +358,14 @@
     return value >>> 0;
   }
 
-  function drawDecor(options) {
+  function drawDecals(options) {
     if (state !== 'ready' || options?.stage !== packStage || !options.ctx) return false;
-    const cell = 192;
+    const perfStage = options.perfStage || 0;
+    if (perfStage >= 3) {
+      decalCount = 0;
+      return false;
+    }
+    const cell = 96;
     const x0 = Math.floor((options.cx - options.hw) / cell);
     const x1 = Math.floor((options.cx + options.hw) / cell);
     const y0 = Math.floor((options.cy - options.hh) / cell);
@@ -351,20 +373,67 @@
     let visibleCount = 0;
     for (let x = x0; x <= x1; x += 1) for (let y = y0; y <= y1; y += 1) {
       const hash = decorHash(x, y);
-      if ((hash & 3) === 0) continue;
-      const entity = decorEntities[(hash >>> 3) % decorEntities.length];
-      const offsetX = 28 + ((hash >>> 8) % 136);
-      const offsetY = 34 + ((hash >>> 16) % 124);
+      if ((hash & 1) !== 0 || (perfStage >= 2 && (hash & 4) !== 0)) continue;
+      const entity = decalEntities[(hash >>> 5) % decalEntities.length];
+      const offsetX = 18 + ((hash >>> 8) % 60);
+      const offsetY = 18 + ((hash >>> 16) % 60);
+      const scale = 0.72 + ((hash >>> 24) % 4) * 0.08;
+      visibleCount += 1;
+      draw({ ctx: options.ctx, entity, action: 'idle', frame: 0, stage: options.stage,
+        x: x * cell + offsetX, y: y * cell + offsetY, scale,
+        flip: !!(hash & 8), alpha: 0.92, sy: 1 });
+    }
+    decalCount = visibleCount;
+    return visibleCount > 0;
+  }
+
+  function drawDecor(options) {
+    if (state !== 'ready' || options?.stage !== packStage || !options.ctx) return false;
+    const cell = 160;
+    const x0 = Math.floor((options.cx - options.hw) / cell);
+    const x1 = Math.floor((options.cx + options.hw) / cell);
+    const y0 = Math.floor((options.cy - options.hh) / cell);
+    const y1 = Math.floor((options.cy + options.hh) / cell);
+    let mediumCount = 0;
+    for (let x = x0; x <= x1; x += 1) for (let y = y0; y <= y1; y += 1) {
+      const hash = decorHash(x, y);
+      if ((hash & 7) === 7) continue;
+      const entity = mediumDecorEntities[(hash >>> 3) % mediumDecorEntities.length];
+      const offsetX = 24 + ((hash >>> 8) % 112);
+      const offsetY = 28 + ((hash >>> 16) % 104);
       const scale = 0.82 + ((hash >>> 24) % 4) * 0.08;
       const worldY = y * cell + offsetY;
-      visibleCount += 1;
+      mediumCount += 1;
       if (options.layer === 'back' && worldY > options.cy) continue;
       if (options.layer === 'front' && worldY <= options.cy) continue;
       draw({ ctx: options.ctx, entity, action: 'idle', frame: 0, stage: options.stage,
         x: x * cell + offsetX, y: worldY, scale, flip: !!(hash & 4), alpha: 0.96, sy: 1 });
     }
-    decorCount = visibleCount;
-    return visibleCount > 0;
+
+    const landmarkCell = 960;
+    const lx0 = Math.floor((options.cx - options.hw) / landmarkCell);
+    const lx1 = Math.floor((options.cx + options.hw) / landmarkCell);
+    const ly0 = Math.floor((options.cy - options.hh) / landmarkCell);
+    const ly1 = Math.floor((options.cy + options.hh) / landmarkCell);
+    let visibleLandmarks = 0;
+    for (let x = lx0; x <= lx1; x += 1) for (let y = ly0; y <= ly1; y += 1) {
+      const hash = decorHash(x * 7 + 47, y * 11 - 83);
+      if ((hash & 7) !== 0) continue;
+      const entity = landmarkEntities[(hash >>> 4) % landmarkEntities.length];
+      const offsetX = 150 + ((hash >>> 8) % 660);
+      const offsetY = 170 + ((hash >>> 16) % 620);
+      const scale = 0.92 + ((hash >>> 24) % 4) * 0.08;
+      const worldY = y * landmarkCell + offsetY;
+      visibleLandmarks += 1;
+      if (options.layer === 'back' && worldY > options.cy) continue;
+      if (options.layer === 'front' && worldY <= options.cy) continue;
+      draw({ ctx: options.ctx, entity, action: 'idle', frame: 0, stage: options.stage,
+        x: x * landmarkCell + offsetX, y: worldY, scale,
+        flip: !!(hash & 4), alpha: 0.98, sy: 1 });
+    }
+    landmarkCount = visibleLandmarks;
+    decorCount = mediumCount + visibleLandmarks;
+    return decorCount > 0;
   }
 
   function topOffset(entity, scale = 1, stage = packStage) {
@@ -445,6 +514,6 @@
   }
 
   notify();
-  global.IllustratedArt = Object.freeze({ mode, start, status, draw, drawFloor, drawDecor, topOffset,
+  global.IllustratedArt = Object.freeze({ mode, start, status, draw, drawFloor, drawDecals, drawDecor, topOffset,
     spawnDeath, drawDeaths, spawnFx, drawFx, resetEffects, entityForSprite });
 })(window);

@@ -6,7 +6,7 @@
   "pack": {
     "id": "graveyard",
     "stage": "graveyard",
-    "revision": "459a7dba8d808225fc4e7660b27918442c3867f1ec417cfe289b4d1428580595"
+    "revision": "b8ce3a539e65fc25f9c73d617887c316d7eafaa4da67132356880c263b58ce6d"
   },
   "source": {
     "manifest": "assets/illustrated-outline/source-sheets/graveyard/source-manifest.json",
@@ -227,6 +227,33 @@
       "height": 1024,
       "bytes": 170318,
       "sha256": "0c015aa78eb000a350316f8caa1e1208999cf2fcffec710a642ba348826b6f72",
+      "format": "webp",
+      "qualityTier": "high"
+    },
+    "graveyard-environment-decals": {
+      "src": "runtime/graveyard/atlases/environment-decals.webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 750760,
+      "sha256": "675f73df84c8b87e872c636800ade2922696649d30452fe174478c1ba32c571b",
+      "format": "webp",
+      "qualityTier": "high"
+    },
+    "graveyard-environment-landmarks": {
+      "src": "runtime/graveyard/atlases/environment-landmarks.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 181232,
+      "sha256": "20509e317810d6b9e7d4ba46b92a0246a132bc716b5c24e02e6135d600799815",
+      "format": "webp",
+      "qualityTier": "high"
+    },
+    "graveyard-environment-props": {
+      "src": "runtime/graveyard/atlases/environment-props.webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 678174,
+      "sha256": "800520695c0b97a24a62bef1d83a6b58dfd8d133be507ec5b9567bdf882673d5",
       "format": "webp",
       "qualityTier": "high"
     },
@@ -9905,6 +9932,96 @@
       ]
     },
     {
+      "entity": "prop:amber_cluster_a",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "decor:amber_cluster_a"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "environment-props:r4c1",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-environment-props",
+          "rect": {
+            "x": 0,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 42,
+            "y": 792,
+            "width": 172,
+            "height": 216
+          }
+        }
+      ]
+    },
+    {
+      "entity": "prop:amber_cluster_b",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "decor:amber_cluster_b"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "environment-props:r4c2",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-environment-props",
+          "rect": {
+            "x": 256,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 297,
+            "y": 786,
+            "width": 174,
+            "height": 222
+          }
+        }
+      ]
+    },
+    {
       "entity": "prop:amber_crystal",
       "skin": "illustrated-outline",
       "action": "idle",
@@ -9945,6 +10062,96 @@
             "y": 402,
             "width": 223,
             "height": 238
+          }
+        }
+      ]
+    },
+    {
+      "entity": "prop:burial_urn",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "decor:burial_urn"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "environment-props:r4c3",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-environment-props",
+          "rect": {
+            "x": 512,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 556,
+            "y": 780,
+            "width": 168,
+            "height": 228
+          }
+        }
+      ]
+    },
+    {
+      "entity": "prop:coffin",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "decor:coffin"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "environment-props:r2c3",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-environment-props",
+          "rect": {
+            "x": 512,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 549,
+            "y": 299,
+            "width": 182,
+            "height": 197
           }
         }
       ]
@@ -9995,6 +10202,1041 @@
       ]
     },
     {
+      "entity": "prop:decal_ash_ring",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "decor:decal_ash_ring"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "environment-decals:r4c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-environment-decals",
+          "rect": {
+            "x": 768,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 782,
+            "y": 820,
+            "width": 229,
+            "height": 188
+          }
+        }
+      ]
+    },
+    {
+      "entity": "prop:decal_bone_pile_a",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "decor:decal_bone_pile_a"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "environment-decals:r1c1",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-environment-decals",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 25,
+            "y": 78,
+            "width": 207,
+            "height": 162
+          }
+        }
+      ]
+    },
+    {
+      "entity": "prop:decal_bone_pile_b",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "decor:decal_bone_pile_b"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "environment-decals:r1c2",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-environment-decals",
+          "rect": {
+            "x": 256,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 287,
+            "y": 70,
+            "width": 194,
+            "height": 170
+          }
+        }
+      ]
+    },
+    {
+      "entity": "prop:decal_broken_branch",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "decor:decal_broken_branch"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "environment-decals:r4c3",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-environment-decals",
+          "rect": {
+            "x": 512,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 548,
+            "y": 833,
+            "width": 185,
+            "height": 175
+          }
+        }
+      ]
+    },
+    {
+      "entity": "prop:decal_cracked_slab_a",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "decor:decal_cracked_slab_a"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "environment-decals:r1c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-environment-decals",
+          "rect": {
+            "x": 768,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 789,
+            "y": 55,
+            "width": 214,
+            "height": 185
+          }
+        }
+      ]
+    },
+    {
+      "entity": "prop:decal_cracked_slab_b",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "decor:decal_cracked_slab_b"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "environment-decals:r2c1",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-environment-decals",
+          "rect": {
+            "x": 0,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 19,
+            "y": 306,
+            "width": 219,
+            "height": 190
+          }
+        }
+      ]
+    },
+    {
+      "entity": "prop:decal_dry_grass_a",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "decor:decal_dry_grass_a"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "environment-decals:r3c2",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-environment-decals",
+          "rect": {
+            "x": 256,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 291,
+            "y": 566,
+            "width": 186,
+            "height": 186
+          }
+        }
+      ]
+    },
+    {
+      "entity": "prop:decal_dry_grass_b",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "decor:decal_dry_grass_b"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "environment-decals:r3c3",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-environment-decals",
+          "rect": {
+            "x": 512,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 550,
+            "y": 570,
+            "width": 180,
+            "height": 182
+          }
+        }
+      ]
+    },
+    {
+      "entity": "prop:decal_grave_soil_a",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "decor:decal_grave_soil_a"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "environment-decals:r2c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-environment-decals",
+          "rect": {
+            "x": 768,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 787,
+            "y": 330,
+            "width": 218,
+            "height": 166
+          }
+        }
+      ]
+    },
+    {
+      "entity": "prop:decal_grave_soil_b",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "decor:decal_grave_soil_b"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "environment-decals:r3c1",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-environment-decals",
+          "rect": {
+            "x": 0,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 16,
+            "y": 575,
+            "width": 224,
+            "height": 177
+          }
+        }
+      ]
+    },
+    {
+      "entity": "prop:decal_moss_a",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "decor:decal_moss_a"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "environment-decals:r2c2",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-environment-decals",
+          "rect": {
+            "x": 256,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 288,
+            "y": 330,
+            "width": 192,
+            "height": 166
+          }
+        }
+      ]
+    },
+    {
+      "entity": "prop:decal_moss_b",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "decor:decal_moss_b"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "environment-decals:r2c3",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-environment-decals",
+          "rect": {
+            "x": 512,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 544,
+            "y": 336,
+            "width": 193,
+            "height": 160
+          }
+        }
+      ]
+    },
+    {
+      "entity": "prop:decal_puddle",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "decor:decal_puddle"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "environment-decals:r4c2",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-environment-decals",
+          "rect": {
+            "x": 256,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 280,
+            "y": 851,
+            "width": 209,
+            "height": 157
+          }
+        }
+      ]
+    },
+    {
+      "entity": "prop:decal_roots",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "decor:decal_roots"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "environment-decals:r4c1",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-environment-decals",
+          "rect": {
+            "x": 0,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 23,
+            "y": 838,
+            "width": 210,
+            "height": 170
+          }
+        }
+      ]
+    },
+    {
+      "entity": "prop:decal_rubble",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "decor:decal_rubble"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "environment-decals:r3c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-environment-decals",
+          "rect": {
+            "x": 768,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 792,
+            "y": 585,
+            "width": 208,
+            "height": 167
+          }
+        }
+      ]
+    },
+    {
+      "entity": "prop:decal_skull",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "decor:decal_skull"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "environment-decals:r1c3",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-environment-decals",
+          "rect": {
+            "x": 512,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 555,
+            "y": 78,
+            "width": 170,
+            "height": 162
+          }
+        }
+      ]
+    },
+    {
+      "entity": "prop:iron_fence_a",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "decor:iron_fence_a"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "environment-props:r2c1",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-environment-props",
+          "rect": {
+            "x": 0,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 35,
+            "y": 292,
+            "width": 187,
+            "height": 204
+          }
+        }
+      ]
+    },
+    {
+      "entity": "prop:iron_fence_b",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "decor:iron_fence_b"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "environment-props:r2c2",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-environment-props",
+          "rect": {
+            "x": 256,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 288,
+            "y": 292,
+            "width": 193,
+            "height": 204
+          }
+        }
+      ]
+    },
+    {
+      "entity": "prop:lamp_post",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "decor:lamp_post"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "environment-props:r3c1",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-environment-props",
+          "rect": {
+            "x": 0,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 70,
+            "y": 528,
+            "width": 116,
+            "height": 224
+          }
+        }
+      ]
+    },
+    {
+      "entity": "prop:landmark_broken_statue",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "decor:landmark_broken_statue"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "environment-landmarks:r2c1",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-environment-landmarks",
+          "rect": {
+            "x": 0,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 43,
+            "y": 266,
+            "width": 171,
+            "height": 230
+          }
+        }
+      ]
+    },
+    {
+      "entity": "prop:landmark_dead_tree",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "decor:landmark_dead_tree"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "environment-landmarks:r1c1",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-environment-landmarks",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 37,
+            "y": 11,
+            "width": 182,
+            "height": 229
+          }
+        }
+      ]
+    },
+    {
+      "entity": "prop:landmark_dry_well",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "decor:landmark_dry_well"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "environment-landmarks:r2c2",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-environment-landmarks",
+          "rect": {
+            "x": 256,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 284,
+            "y": 282,
+            "width": 201,
+            "height": 214
+          }
+        }
+      ]
+    },
+    {
+      "entity": "prop:landmark_stone_arch",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "decor:landmark_stone_arch"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "environment-landmarks:r1c2",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-environment-landmarks",
+          "rect": {
+            "x": 256,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 276,
+            "y": 17,
+            "width": 217,
+            "height": 223
+          }
+        }
+      ]
+    },
+    {
       "entity": "prop:ruined_pillar",
       "skin": "illustrated-outline",
       "action": "idle",
@@ -10035,6 +11277,96 @@
             "y": 348,
             "width": 248,
             "height": 292
+          }
+        }
+      ]
+    },
+    {
+      "entity": "prop:signpost",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "decor:signpost"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "environment-props:r4c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-environment-props",
+          "rect": {
+            "x": 768,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 829,
+            "y": 786,
+            "width": 135,
+            "height": 222
+          }
+        }
+      ]
+    },
+    {
+      "entity": "prop:skull_heap",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "decor:skull_heap"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "environment-props:r2c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-environment-props",
+          "rect": {
+            "x": 768,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 793,
+            "y": 321,
+            "width": 206,
+            "height": 175
           }
         }
       ]
@@ -10085,6 +11417,96 @@
       ]
     },
     {
+      "entity": "prop:stone_pile_a",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "decor:stone_pile_a"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "environment-props:r3c3",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-environment-props",
+          "rect": {
+            "x": 512,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 543,
+            "y": 585,
+            "width": 194,
+            "height": 167
+          }
+        }
+      ]
+    },
+    {
+      "entity": "prop:stone_pile_b",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "decor:stone_pile_b"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "environment-props:r3c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-environment-props",
+          "rect": {
+            "x": 768,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 795,
+            "y": 571,
+            "width": 203,
+            "height": 181
+          }
+        }
+      ]
+    },
+    {
       "entity": "prop:thorn_bush",
       "skin": "illustrated-outline",
       "action": "idle",
@@ -10125,6 +11547,231 @@
             "y": 369,
             "width": 292,
             "height": 271
+          }
+        }
+      ]
+    },
+    {
+      "entity": "prop:tombstone_a",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "decor:tombstone_a"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "environment-props:r1c1",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-environment-props",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 39,
+            "y": 19,
+            "width": 179,
+            "height": 221
+          }
+        }
+      ]
+    },
+    {
+      "entity": "prop:tombstone_b",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "decor:tombstone_b"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "environment-props:r1c2",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-environment-props",
+          "rect": {
+            "x": 256,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 302,
+            "y": 4,
+            "width": 164,
+            "height": 236
+          }
+        }
+      ]
+    },
+    {
+      "entity": "prop:tombstone_c",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "decor:tombstone_c"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "environment-props:r1c3",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-environment-props",
+          "rect": {
+            "x": 512,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 559,
+            "y": 23,
+            "width": 162,
+            "height": 217
+          }
+        }
+      ]
+    },
+    {
+      "entity": "prop:tombstone_d",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "decor:tombstone_d"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "environment-props:r1c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-environment-props",
+          "rect": {
+            "x": 768,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 809,
+            "y": 19,
+            "width": 174,
+            "height": 221
+          }
+        }
+      ]
+    },
+    {
+      "entity": "prop:tree_stump",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "decor:tree_stump"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "environment-props:r3c2",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 1000,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-environment-props",
+          "rect": {
+            "x": 256,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 284,
+            "y": 548,
+            "width": 201,
+            "height": 204
           }
         }
       ]

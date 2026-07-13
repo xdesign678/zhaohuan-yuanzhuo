@@ -7287,9 +7287,14 @@ function glow(x, y, r, rgb, alpha = 1) {
 
 // 地面装饰物层：按 64px 网格哈希摆放主题小物件（草/花/石/蘑菇/骨/水晶）
 function drawGroundDecor(cx, cy, hw, hh) {
-  if (typeof IllustratedArt !== 'undefined' && IllustratedArt.drawDecor({
-    ctx, stage: G.stageKey, cx, cy, hw, hh, layer: 'back',
-  })) return;
+  if (typeof IllustratedArt !== 'undefined') {
+    IllustratedArt.drawDecals({
+      ctx, stage: G.stageKey, cx, cy, hw, hh, perfStage: G.perf.stage,
+    });
+    if (IllustratedArt.drawDecor({
+      ctx, stage: G.stageKey, cx, cy, hw, hh, layer: 'back',
+    })) return;
+  }
   if (!DecorSprites || !DecorSprites.length) return;
   if (G.perf.stage >= 3) return;
   const C = 64;

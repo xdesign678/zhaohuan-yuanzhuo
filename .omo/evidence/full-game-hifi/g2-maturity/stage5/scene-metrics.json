@@ -1,0 +1,33 @@
+{
+  "verdict": "PASS",
+  "method": {
+    "edgeDensity": "ImageMagick grayscale edge radius 1, threshold 10%, normalized mean",
+    "grayscaleSd": "ImageMagick grayscale normalized standard deviation"
+  },
+  "captures": [
+    {
+      "width": 390,
+      "height": 844,
+      "edgeDensity": 0.189488,
+      "grayscaleSd": 0.072058,
+      "thresholds": { "edgeDensity": 0.075 },
+      "pass": true
+    },
+    {
+      "width": 768,
+      "height": 900,
+      "edgeDensity": 0.209073,
+      "grayscaleSd": 0.0813047,
+      "thresholds": {},
+      "pass": true
+    },
+    {
+      "width": 1280,
+      "height": 900,
+      "edgeDensity": 0.187516,
+      "grayscaleSd": 0.0753899,
+      "thresholds": { "edgeDensity": 0.045, "grayscaleSd": 0.075 },
+      "pass": true
+    }
+  ]
+}

@@ -1,0 +1,284 @@
+{
+  "verdict": "PASS",
+  "results": [
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "screenshot": ".omo/evidence/full-game-hifi/g2-maturity/stage5/scene-390x844.png",
+      "runtime": {
+        "state": "paused",
+        "perfStage": 0,
+        "art": {
+          "mode": "illustrated",
+          "state": "ready",
+          "stage": "graveyard",
+          "error": null,
+          "requestedUrls": [
+            "assets/illustrated-outline/manifest.v2.json",
+            "assets/illustrated-outline/packs/graveyard.v2.json",
+            "assets/illustrated-outline/runtime/graveyard/atlases/heroes-actions.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/player-default-sheet-a.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/player-default-sheet-b.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summon-skeleton-sheet-a.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summon-skeleton-sheet-b.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summon-firesprite-sheet-a.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summon-firesprite-sheet-b.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summon-wolf-sheet-a.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summon-wolf-sheet-b.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemy-bat-sheet.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemy-zombie-sheet.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemy-slime-sheet.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemy-ghost-sheet.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemy-brute-sheet.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemy-demon-sheet.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemy-goblin-sheet.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemy-archer-sheet.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemy-bomber-sheet.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemy-splitter-sheet.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemy-splitling-sheet.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemy-boss-sheet-a.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemy-boss-sheet-b.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/fx-a-sheet.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/fx-b-sheet.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/environment-decals.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/environment-landmarks.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/environment-props.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemies-a-actions.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemies-b-actions.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemies-c-actions.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/death-actions.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/drops.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/boss-specials.webp",
+            "assets/illustrated-outline/atlases/reference/props-atlas.webp",
+            "assets/illustrated-outline/atlases/reference/floors-atlas.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-a.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-b.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-c.webp"
+          ],
+          "sequenceCount": 189,
+          "atlasCount": 38,
+          "cache": {
+            "entries": 97,
+            "hits": 5151,
+            "misses": 97,
+            "evictions": 0
+          },
+          "decorCount": 17,
+          "decalCount": 16,
+          "landmarkCount": 1,
+          "fxCount": 1,
+          "missingSequences": [],
+          "unmappedSprites": []
+        },
+        "decalPerfCounts": {
+          "stage0": 72,
+          "stage2": 39,
+          "stage3": 0
+        }
+      },
+      "diagnostics": {
+        "console": [],
+        "page": [],
+        "network": []
+      },
+      "assertions": {
+        "decalsVisible": true,
+        "decorVisible": true,
+        "canonicalDensity": true,
+        "rareLandmarks": true,
+        "decalPerformanceDegrades": true,
+        "cacheBounded": true,
+        "noMissingSequence": true,
+        "noErrors": true
+      }
+    },
+    {
+      "viewport": {
+        "width": 768,
+        "height": 900
+      },
+      "screenshot": ".omo/evidence/full-game-hifi/g2-maturity/stage5/scene-768x900.png",
+      "runtime": {
+        "state": "paused",
+        "perfStage": 0,
+        "art": {
+          "mode": "illustrated",
+          "state": "ready",
+          "stage": "graveyard",
+          "error": null,
+          "requestedUrls": [
+            "assets/illustrated-outline/manifest.v2.json",
+            "assets/illustrated-outline/packs/graveyard.v2.json",
+            "assets/illustrated-outline/runtime/graveyard/atlases/heroes-actions.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/player-default-sheet-a.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/player-default-sheet-b.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summon-skeleton-sheet-a.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summon-skeleton-sheet-b.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summon-firesprite-sheet-a.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summon-firesprite-sheet-b.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summon-wolf-sheet-a.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summon-wolf-sheet-b.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemy-bat-sheet.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemy-zombie-sheet.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemy-slime-sheet.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemy-ghost-sheet.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemy-brute-sheet.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemy-demon-sheet.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemy-goblin-sheet.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemy-archer-sheet.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemy-bomber-sheet.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemy-splitter-sheet.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemy-splitling-sheet.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemy-boss-sheet-a.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemy-boss-sheet-b.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/fx-a-sheet.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/fx-b-sheet.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/environment-decals.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/environment-landmarks.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/environment-props.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemies-a-actions.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemies-b-actions.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemies-c-actions.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/death-actions.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/drops.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/boss-specials.webp",
+            "assets/illustrated-outline/atlases/reference/props-atlas.webp",
+            "assets/illustrated-outline/atlases/reference/floors-atlas.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-a.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-b.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-c.webp"
+          ],
+          "sequenceCount": 189,
+          "atlasCount": 38,
+          "cache": {
+            "entries": 101,
+            "hits": 4515,
+            "misses": 101,
+            "evictions": 0
+          },
+          "decorCount": 12,
+          "decalCount": 8,
+          "landmarkCount": 1,
+          "fxCount": 1,
+          "missingSequences": [],
+          "unmappedSprites": []
+        },
+        "decalPerfCounts": {
+          "stage0": 72,
+          "stage2": 39,
+          "stage3": 0
+        }
+      },
+      "diagnostics": {
+        "console": [],
+        "page": [],
+        "network": []
+      },
+      "assertions": {
+        "decalsVisible": true,
+        "decorVisible": true,
+        "canonicalDensity": true,
+        "rareLandmarks": true,
+        "decalPerformanceDegrades": true,
+        "cacheBounded": true,
+        "noMissingSequence": true,
+        "noErrors": true
+      }
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "screenshot": ".omo/evidence/full-game-hifi/g2-maturity/stage5/scene-1280x900.png",
+      "runtime": {
+        "state": "paused",
+        "perfStage": 0,
+        "art": {
+          "mode": "illustrated",
+          "state": "ready",
+          "stage": "graveyard",
+          "error": null,
+          "requestedUrls": [
+            "assets/illustrated-outline/manifest.v2.json",
+            "assets/illustrated-outline/packs/graveyard.v2.json",
+            "assets/illustrated-outline/runtime/graveyard/atlases/heroes-actions.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/player-default-sheet-a.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/player-default-sheet-b.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summon-skeleton-sheet-a.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summon-skeleton-sheet-b.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summon-firesprite-sheet-a.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summon-firesprite-sheet-b.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summon-wolf-sheet-a.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summon-wolf-sheet-b.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemy-bat-sheet.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemy-zombie-sheet.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemy-slime-sheet.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemy-ghost-sheet.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemy-brute-sheet.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemy-demon-sheet.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemy-goblin-sheet.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemy-archer-sheet.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemy-bomber-sheet.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemy-splitter-sheet.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemy-splitling-sheet.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemy-boss-sheet-a.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemy-boss-sheet-b.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/fx-a-sheet.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/fx-b-sheet.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/environment-decals.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/environment-landmarks.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/environment-props.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemies-a-actions.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemies-b-actions.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/enemies-c-actions.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/death-actions.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/drops.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/boss-specials.webp",
+            "assets/illustrated-outline/atlases/reference/props-atlas.webp",
+            "assets/illustrated-outline/atlases/reference/floors-atlas.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-a.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-b.webp",
+            "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-c.webp"
+          ],
+          "sequenceCount": 189,
+          "atlasCount": 38,
+          "cache": {
+            "entries": 101,
+            "hits": 3961,
+            "misses": 101,
+            "evictions": 0
+          },
+          "decorCount": 11,
+          "decalCount": 12,
+          "landmarkCount": 1,
+          "fxCount": 1,
+          "missingSequences": [],
+          "unmappedSprites": []
+        },
+        "decalPerfCounts": {
+          "stage0": 72,
+          "stage2": 39,
+          "stage3": 0
+        }
+      },
+      "diagnostics": {
+        "console": [],
+        "page": [],
+        "network": []
+      },
+      "assertions": {
+        "decalsVisible": true,
+        "decorVisible": true,
+        "canonicalDensity": true,
+        "rareLandmarks": true,
+        "decalPerformanceDegrades": true,
+        "cacheBounded": true,
+        "noMissingSequence": true,
+        "noErrors": true
+      }
+    }
+  ]
+}
