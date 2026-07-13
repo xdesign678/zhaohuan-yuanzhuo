@@ -1,0 +1,920 @@
+{
+  "version": 1,
+  "stage": "graveyard",
+  "normalizedSheetSize": [
+    1024,
+    1024
+  ],
+  "cellSize": [
+    256,
+    256
+  ],
+  "chromaProcessor": "auto-border-soft-matte-despill-edge-contract-1",
+  "sheets": [
+    {
+      "id": "enemy-splitter-sheet",
+      "layoutMode": "explicit",
+      "grid": [
+        4,
+        4
+      ],
+      "source": "assets/illustrated-outline/source-sheets/graveyard/enemy-splitter-sheet-4x4.png",
+      "sourceSha256": "18d369ec0662178986d8322bd237489139a20c26e1e49c2675406a2946ecee4e",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "majorComponentCount": 16,
+      "ignoredSmallComponentCount": 0,
+      "anchorDrift": {
+        "enabled": true,
+        "tolerancePx": 4,
+        "coordinateSpace": "runtime-cell",
+        "groups": [
+          {
+            "entity": "enemy:splitter",
+            "action": "idle",
+            "maxDriftX": 0.09999999999999432,
+            "maxDriftY": 0,
+            "sourceMaxDriftX": 10.900000000000006,
+            "sourceMaxDriftY": 0
+          },
+          {
+            "entity": "enemy:splitter",
+            "action": "move",
+            "maxDriftX": 0.29999999999998295,
+            "maxDriftY": 0,
+            "sourceMaxDriftX": 32.80000000000004,
+            "sourceMaxDriftY": 1
+          },
+          {
+            "entity": "enemy:splitter",
+            "action": "attack",
+            "maxDriftX": 0.4000000000000057,
+            "maxDriftY": 0,
+            "sourceMaxDriftX": 31.89999999999995,
+            "sourceMaxDriftY": 4
+          },
+          {
+            "entity": "enemy:splitter",
+            "action": "death",
+            "maxDriftX": 0,
+            "maxDriftY": 0,
+            "sourceMaxDriftX": 40,
+            "sourceMaxDriftY": 4
+          }
+        ]
+      },
+      "cells": [
+        {
+          "id": "enemy:splitter:idle:0",
+          "entity": "enemy:splitter",
+          "action": "idle",
+          "frame": 0,
+          "row": 0,
+          "column": 0,
+          "file": "frames/enemy-splitter/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 184,
+            "height": 161
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 137.4,
+            "y": 257,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 122.4,
+              "y": 240
+            },
+            "translation": {
+              "x": 6,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.4,
+              "y": 240
+            }
+          },
+          "sourceComponent": 2,
+          "sourceBounds": {
+            "x": 51,
+            "y": 96,
+            "width": 184,
+            "height": 161
+          }
+        },
+        {
+          "id": "enemy:splitter:idle:1",
+          "entity": "enemy:splitter",
+          "action": "idle",
+          "frame": 1,
+          "row": 0,
+          "column": 1,
+          "file": "frames/enemy-splitter/idle-1.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 194,
+            "height": 129
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 126.5,
+            "y": 257,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 126.5,
+              "y": 240
+            },
+            "translation": {
+              "x": 2,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.5,
+              "y": 240
+            }
+          },
+          "sourceComponent": 4,
+          "sourceBounds": {
+            "x": 287,
+            "y": 128,
+            "width": 194,
+            "height": 129
+          }
+        },
+        {
+          "id": "enemy:splitter:hit:0",
+          "entity": "enemy:splitter",
+          "action": "hit",
+          "frame": 0,
+          "row": 0,
+          "column": 2,
+          "file": "frames/enemy-splitter/hit-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 158,
+            "height": 131
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 116.20000000000005,
+            "y": 257,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 130.20000000000005,
+              "y": 240
+            },
+            "translation": {
+              "x": -2,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.20000000000005,
+              "y": 240
+            }
+          },
+          "sourceComponent": 3,
+          "sourceBounds": {
+            "x": 547,
+            "y": 126,
+            "width": 158,
+            "height": 131
+          }
+        },
+        {
+          "id": "enemy:splitter:phase:0",
+          "entity": "enemy:splitter",
+          "action": "phase",
+          "frame": 0,
+          "row": 0,
+          "column": 3,
+          "file": "frames/enemy-splitter/phase-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 181,
+            "height": 186
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 104.60000000000002,
+            "y": 257,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 139.60000000000002,
+              "y": 240
+            },
+            "translation": {
+              "x": -12,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 127.60000000000002,
+              "y": 240
+            }
+          },
+          "sourceComponent": 1,
+          "sourceBounds": {
+            "x": 771,
+            "y": 71,
+            "width": 181,
+            "height": 186
+          }
+        },
+        {
+          "id": "enemy:splitter:move:0",
+          "entity": "enemy:splitter",
+          "action": "move",
+          "frame": 0,
+          "row": 1,
+          "column": 0,
+          "file": "frames/enemy-splitter/move-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 181,
+            "height": 130
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 137.1,
+            "y": 214,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 127.1,
+              "y": 240
+            },
+            "translation": {
+              "x": 1,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.1,
+              "y": 240
+            }
+          },
+          "sourceComponent": 5,
+          "sourceBounds": {
+            "x": 48,
+            "y": 340,
+            "width": 181,
+            "height": 130
+          }
+        },
+        {
+          "id": "enemy:splitter:move:1",
+          "entity": "enemy:splitter",
+          "action": "move",
+          "frame": 1,
+          "row": 1,
+          "column": 1,
+          "file": "frames/enemy-splitter/move-1.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 186,
+            "height": 127
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 121.10000000000002,
+            "y": 215,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 131.10000000000002,
+              "y": 240
+            },
+            "translation": {
+              "x": -3,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.10000000000002,
+              "y": 240
+            }
+          },
+          "sourceComponent": 7,
+          "sourceBounds": {
+            "x": 281,
+            "y": 344,
+            "width": 186,
+            "height": 127
+          }
+        },
+        {
+          "id": "enemy:splitter:move:2",
+          "entity": "enemy:splitter",
+          "action": "move",
+          "frame": 2,
+          "row": 1,
+          "column": 2,
+          "file": "frames/enemy-splitter/move-2.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 179,
+            "height": 124
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 113.39999999999998,
+            "y": 214,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 135.39999999999998,
+              "y": 240
+            },
+            "translation": {
+              "x": -7,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.39999999999998,
+              "y": 240
+            }
+          },
+          "sourceComponent": 8,
+          "sourceBounds": {
+            "x": 529,
+            "y": 346,
+            "width": 179,
+            "height": 124
+          }
+        },
+        {
+          "id": "enemy:splitter:move:3",
+          "entity": "enemy:splitter",
+          "action": "move",
+          "frame": 3,
+          "row": 1,
+          "column": 3,
+          "file": "frames/enemy-splitter/move-3.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 184,
+            "height": 127
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 104.29999999999995,
+            "y": 214,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 144.29999999999995,
+              "y": 240
+            },
+            "translation": {
+              "x": -16,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.29999999999995,
+              "y": 240
+            }
+          },
+          "sourceComponent": 6,
+          "sourceBounds": {
+            "x": 764,
+            "y": 343,
+            "width": 184,
+            "height": 127
+          }
+        },
+        {
+          "id": "enemy:splitter:attack:0",
+          "entity": "enemy:splitter",
+          "action": "attack",
+          "frame": 0,
+          "row": 2,
+          "column": 0,
+          "file": "frames/enemy-splitter/attack-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 195,
+            "height": 133
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 135.1,
+            "y": 196,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 121.1,
+              "y": 240
+            },
+            "translation": {
+              "x": 7,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.1,
+              "y": 240
+            }
+          },
+          "sourceComponent": 11,
+          "sourceBounds": {
+            "x": 45,
+            "y": 575,
+            "width": 195,
+            "height": 133
+          }
+        },
+        {
+          "id": "enemy:splitter:attack:1",
+          "entity": "enemy:splitter",
+          "action": "attack",
+          "frame": 1,
+          "row": 2,
+          "column": 1,
+          "file": "frames/enemy-splitter/attack-1.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 195,
+            "height": 154
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 123.5,
+            "y": 197,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128.5,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.5,
+              "y": 240
+            }
+          },
+          "sourceComponent": 9,
+          "sourceBounds": {
+            "x": 282,
+            "y": 555,
+            "width": 195,
+            "height": 154
+          }
+        },
+        {
+          "id": "enemy:splitter:attack:2",
+          "entity": "enemy:splitter",
+          "action": "attack",
+          "frame": 2,
+          "row": 2,
+          "column": 2,
+          "file": "frames/enemy-splitter/attack-2.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 177,
+            "height": 154
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 110.39999999999998,
+            "y": 200,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 131.39999999999998,
+              "y": 240
+            },
+            "translation": {
+              "x": -3,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.39999999999998,
+              "y": 240
+            }
+          },
+          "sourceComponent": 10,
+          "sourceBounds": {
+            "x": 531,
+            "y": 558,
+            "width": 177,
+            "height": 154
+          }
+        },
+        {
+          "id": "enemy:splitter:attack:3",
+          "entity": "enemy:splitter",
+          "action": "attack",
+          "frame": 3,
+          "row": 2,
+          "column": 3,
+          "file": "frames/enemy-splitter/attack-3.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 189,
+            "height": 102
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 103.20000000000005,
+            "y": 200,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 146.20000000000005,
+              "y": 240
+            },
+            "translation": {
+              "x": -18,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.20000000000005,
+              "y": 240
+            }
+          },
+          "sourceComponent": 12,
+          "sourceBounds": {
+            "x": 759,
+            "y": 610,
+            "width": 189,
+            "height": 102
+          }
+        },
+        {
+          "id": "enemy:splitter:death:0",
+          "entity": "enemy:splitter",
+          "action": "death",
+          "frame": 0,
+          "row": 3,
+          "column": 0,
+          "file": "frames/enemy-splitter/death-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 183,
+            "height": 139
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 136.5,
+            "y": 179,
+            "method": "collapsed-silhouette-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "collapsed-silhouette-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128.5,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.5,
+              "y": 240
+            }
+          },
+          "sourceComponent": 13,
+          "sourceBounds": {
+            "x": 45,
+            "y": 808,
+            "width": 183,
+            "height": 139
+          }
+        },
+        {
+          "id": "enemy:splitter:death:1",
+          "entity": "enemy:splitter",
+          "action": "death",
+          "frame": 1,
+          "row": 3,
+          "column": 1,
+          "file": "frames/enemy-splitter/death-1.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 179,
+            "height": 129
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 117.5,
+            "y": 180,
+            "method": "collapsed-silhouette-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "collapsed-silhouette-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128.5,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.5,
+              "y": 240
+            }
+          },
+          "sourceComponent": 14,
+          "sourceBounds": {
+            "x": 284,
+            "y": 819,
+            "width": 179,
+            "height": 129
+          }
+        },
+        {
+          "id": "enemy:splitter:death:2",
+          "entity": "enemy:splitter",
+          "action": "death",
+          "frame": 2,
+          "row": 3,
+          "column": 2,
+          "file": "frames/enemy-splitter/death-2.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 191,
+            "height": 66
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 98.5,
+            "y": 176,
+            "method": "collapsed-silhouette-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "collapsed-silhouette-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128.5,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.5,
+              "y": 240
+            }
+          },
+          "sourceComponent": 15,
+          "sourceBounds": {
+            "x": 515,
+            "y": 878,
+            "width": 191,
+            "height": 66
+          }
+        },
+        {
+          "id": "enemy:splitter:death:3",
+          "entity": "enemy:splitter",
+          "action": "death",
+          "frame": 3,
+          "row": 3,
+          "column": 3,
+          "file": "frames/enemy-splitter/death-3.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 205,
+            "height": 61
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 96.5,
+            "y": 180,
+            "method": "collapsed-silhouette-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "collapsed-silhouette-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128.5,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.5,
+              "y": 240
+            }
+          },
+          "sourceComponent": 16,
+          "sourceBounds": {
+            "x": 762,
+            "y": 887,
+            "width": 205,
+            "height": 61
+          }
+        }
+      ]
+    }
+  ]
+}

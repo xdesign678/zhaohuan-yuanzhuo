@@ -1,0 +1,920 @@
+{
+  "version": 1,
+  "stage": "graveyard",
+  "normalizedSheetSize": [
+    1024,
+    1024
+  ],
+  "cellSize": [
+    256,
+    256
+  ],
+  "chromaProcessor": "auto-border-soft-matte-despill-edge-contract-1",
+  "sheets": [
+    {
+      "id": "enemy-bomber-sheet",
+      "layoutMode": "explicit",
+      "grid": [
+        4,
+        4
+      ],
+      "source": "assets/illustrated-outline/source-sheets/graveyard/enemy-bomber-sheet-4x4.png",
+      "sourceSha256": "866202af003bf0781993c27c6a1041fbc515e6d5dd6197d4c31cc5eaf34a837b",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "majorComponentCount": 16,
+      "ignoredSmallComponentCount": 54,
+      "anchorDrift": {
+        "enabled": true,
+        "tolerancePx": 4,
+        "coordinateSpace": "runtime-cell",
+        "groups": [
+          {
+            "entity": "enemy:bomber",
+            "action": "idle",
+            "maxDriftX": 0.37247776365947516,
+            "maxDriftY": 0,
+            "sourceMaxDriftX": 38.627522236340525,
+            "sourceMaxDriftY": 0
+          },
+          {
+            "entity": "enemy:bomber",
+            "action": "move",
+            "maxDriftX": 0.5000000000000568,
+            "maxDriftY": 0,
+            "sourceMaxDriftX": 44.708425531914855,
+            "sourceMaxDriftY": 5
+          },
+          {
+            "entity": "enemy:bomber",
+            "action": "attack",
+            "maxDriftX": 0.5999999999999659,
+            "maxDriftY": 0,
+            "sourceMaxDriftX": 42.60000000000005,
+            "sourceMaxDriftY": 1
+          },
+          {
+            "entity": "enemy:bomber",
+            "action": "death",
+            "maxDriftX": 0.5,
+            "maxDriftY": 0,
+            "sourceMaxDriftX": 23.5,
+            "sourceMaxDriftY": 6
+          }
+        ]
+      },
+      "cells": [
+        {
+          "id": "enemy:bomber:idle:0",
+          "entity": "enemy:bomber",
+          "action": "idle",
+          "frame": 0,
+          "row": 0,
+          "column": 0,
+          "file": "frames/enemy-bomber/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 151,
+            "height": 171
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 150.12752223634052,
+            "y": 241,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 124.12752223634052,
+              "y": 240
+            },
+            "translation": {
+              "x": 4,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.12752223634052,
+              "y": 240
+            }
+          },
+          "sourceComponent": 1,
+          "sourceBounds": {
+            "x": 79,
+            "y": 70,
+            "width": 151,
+            "height": 171
+          }
+        },
+        {
+          "id": "enemy:bomber:idle:1",
+          "entity": "enemy:bomber",
+          "action": "idle",
+          "frame": 1,
+          "row": 0,
+          "column": 1,
+          "file": "frames/enemy-bomber/idle-1.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 146,
+            "height": 170
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 111.5,
+            "y": 241,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 118.5,
+              "y": 240
+            },
+            "translation": {
+              "x": 10,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.5,
+              "y": 240
+            }
+          },
+          "sourceComponent": 2,
+          "sourceBounds": {
+            "x": 304,
+            "y": 71,
+            "width": 146,
+            "height": 170
+          }
+        },
+        {
+          "id": "enemy:bomber:hit:0",
+          "entity": "enemy:bomber",
+          "action": "hit",
+          "frame": 0,
+          "row": 0,
+          "column": 2,
+          "file": "frames/enemy-bomber/hit-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 144,
+            "height": 161
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 115,
+            "y": 243,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 127,
+              "y": 240
+            },
+            "translation": {
+              "x": 1,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 6,
+          "sourceBounds": {
+            "x": 556,
+            "y": 82,
+            "width": 144,
+            "height": 161
+          }
+        },
+        {
+          "id": "enemy:bomber:phase:0",
+          "entity": "enemy:bomber",
+          "action": "phase",
+          "frame": 0,
+          "row": 0,
+          "column": 3,
+          "file": "frames/enemy-bomber/phase-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 158,
+            "height": 163
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 108.10000000000002,
+            "y": 242,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 127.10000000000002,
+              "y": 240
+            },
+            "translation": {
+              "x": 1,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.10000000000002,
+              "y": 240
+            }
+          },
+          "sourceComponent": 3,
+          "sourceBounds": {
+            "x": 798,
+            "y": 79,
+            "width": 158,
+            "height": 163
+          }
+        },
+        {
+          "id": "enemy:bomber:move:0",
+          "entity": "enemy:bomber",
+          "action": "move",
+          "frame": 0,
+          "row": 1,
+          "column": 0,
+          "file": "frames/enemy-bomber/move-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 149,
+            "height": 160
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 143.9084255319149,
+            "y": 222,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 127.9084255319149,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 127.9084255319149,
+              "y": 240
+            }
+          },
+          "sourceComponent": 30,
+          "sourceBounds": {
+            "x": 70,
+            "y": 318,
+            "width": 149,
+            "height": 160
+          }
+        },
+        {
+          "id": "enemy:bomber:move:1",
+          "entity": "enemy:bomber",
+          "action": "move",
+          "frame": 1,
+          "row": 1,
+          "column": 1,
+          "file": "frames/enemy-bomber/move-1.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 151,
+            "height": 162
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 117.69999999999999,
+            "y": 225,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 124.69999999999999,
+              "y": 240
+            },
+            "translation": {
+              "x": 3,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 127.69999999999999,
+              "y": 240
+            }
+          },
+          "sourceComponent": 32,
+          "sourceBounds": {
+            "x": 302,
+            "y": 319,
+            "width": 151,
+            "height": 162
+          }
+        },
+        {
+          "id": "enemy:bomber:move:2",
+          "entity": "enemy:bomber",
+          "action": "move",
+          "frame": 2,
+          "row": 1,
+          "column": 2,
+          "file": "frames/enemy-bomber/move-2.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 148,
+            "height": 160
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 113,
+            "y": 221,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 131,
+              "y": 240
+            },
+            "translation": {
+              "x": -3,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 29,
+          "sourceBounds": {
+            "x": 548,
+            "y": 317,
+            "width": 148,
+            "height": 160
+          }
+        },
+        {
+          "id": "enemy:bomber:move:3",
+          "entity": "enemy:bomber",
+          "action": "move",
+          "frame": 3,
+          "row": 1,
+          "column": 3,
+          "file": "frames/enemy-bomber/move-3.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 147,
+            "height": 164
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 99.20000000000005,
+            "y": 226,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 125.20000000000005,
+              "y": 240
+            },
+            "translation": {
+              "x": 3,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.20000000000005,
+              "y": 240
+            }
+          },
+          "sourceComponent": 31,
+          "sourceBounds": {
+            "x": 797,
+            "y": 318,
+            "width": 147,
+            "height": 164
+          }
+        },
+        {
+          "id": "enemy:bomber:attack:0",
+          "entity": "enemy:bomber",
+          "action": "attack",
+          "frame": 0,
+          "row": 2,
+          "column": 0,
+          "file": "frames/enemy-bomber/attack-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 163,
+            "height": 161
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 137.9,
+            "y": 204,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 123.9,
+              "y": 240
+            },
+            "translation": {
+              "x": 4,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 127.9,
+              "y": 240
+            }
+          },
+          "sourceComponent": 65,
+          "sourceBounds": {
+            "x": 61,
+            "y": 555,
+            "width": 163,
+            "height": 161
+          }
+        },
+        {
+          "id": "enemy:bomber:attack:1",
+          "entity": "enemy:bomber",
+          "action": "attack",
+          "frame": 1,
+          "row": 2,
+          "column": 1,
+          "file": "frames/enemy-bomber/attack-1.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 160,
+            "height": 172
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 129.8,
+            "y": 203,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 131.8,
+              "y": 240
+            },
+            "translation": {
+              "x": -4,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 127.80000000000001,
+              "y": 240
+            }
+          },
+          "sourceComponent": 60,
+          "sourceBounds": {
+            "x": 302,
+            "y": 543,
+            "width": 160,
+            "height": 172
+          }
+        },
+        {
+          "id": "enemy:bomber:attack:2",
+          "entity": "enemy:bomber",
+          "action": "attack",
+          "frame": 2,
+          "row": 2,
+          "column": 2,
+          "file": "frames/enemy-bomber/attack-2.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 164,
+            "height": 171
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 111.39999999999998,
+            "y": 204,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 127.39999999999998,
+              "y": 240
+            },
+            "translation": {
+              "x": 1,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.39999999999998,
+              "y": 240
+            }
+          },
+          "sourceComponent": 61,
+          "sourceBounds": {
+            "x": 542,
+            "y": 545,
+            "width": 164,
+            "height": 171
+          }
+        },
+        {
+          "id": "enemy:bomber:attack:3",
+          "entity": "enemy:bomber",
+          "action": "attack",
+          "frame": 3,
+          "row": 2,
+          "column": 3,
+          "file": "frames/enemy-bomber/attack-3.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 164,
+            "height": 176
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 95.29999999999995,
+            "y": 204,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 130.29999999999995,
+              "y": 240
+            },
+            "translation": {
+              "x": -2,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.29999999999995,
+              "y": 240
+            }
+          },
+          "sourceComponent": 59,
+          "sourceBounds": {
+            "x": 779,
+            "y": 540,
+            "width": 164,
+            "height": 176
+          }
+        },
+        {
+          "id": "enemy:bomber:death:0",
+          "entity": "enemy:bomber",
+          "action": "death",
+          "frame": 0,
+          "row": 3,
+          "column": 0,
+          "file": "frames/enemy-bomber/death-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 179,
+            "height": 174
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 128.5,
+            "y": 192,
+            "method": "collapsed-silhouette-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "collapsed-silhouette-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128.5,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.5,
+              "y": 240
+            }
+          },
+          "sourceComponent": 81,
+          "sourceBounds": {
+            "x": 39,
+            "y": 786,
+            "width": 179,
+            "height": 174
+          }
+        },
+        {
+          "id": "enemy:bomber:death:1",
+          "entity": "enemy:bomber",
+          "action": "death",
+          "frame": 1,
+          "row": 3,
+          "column": 1,
+          "file": "frames/enemy-bomber/death-1.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 168,
+            "height": 145
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 119,
+            "y": 196,
+            "method": "collapsed-silhouette-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "collapsed-silhouette-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 87,
+          "sourceBounds": {
+            "x": 291,
+            "y": 819,
+            "width": 168,
+            "height": 145
+          }
+        },
+        {
+          "id": "enemy:bomber:death:2",
+          "entity": "enemy:bomber",
+          "action": "death",
+          "frame": 2,
+          "row": 3,
+          "column": 2,
+          "file": "frames/enemy-bomber/death-2.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 191,
+            "height": 177
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 110.5,
+            "y": 198,
+            "method": "collapsed-silhouette-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "collapsed-silhouette-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128.5,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.5,
+              "y": 240
+            }
+          },
+          "sourceComponent": 82,
+          "sourceBounds": {
+            "x": 527,
+            "y": 789,
+            "width": 191,
+            "height": 177
+          }
+        },
+        {
+          "id": "enemy:bomber:death:3",
+          "entity": "enemy:bomber",
+          "action": "death",
+          "frame": 3,
+          "row": 3,
+          "column": 3,
+          "file": "frames/enemy-bomber/death-3.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 174,
+            "height": 93
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 105,
+            "y": 195,
+            "method": "collapsed-silhouette-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "collapsed-silhouette-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 108,
+          "sourceBounds": {
+            "x": 786,
+            "y": 870,
+            "width": 174,
+            "height": 93
+          }
+        }
+      ]
+    }
+  ]
+}

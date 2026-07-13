@@ -1,0 +1,920 @@
+{
+  "version": 1,
+  "stage": "graveyard",
+  "normalizedSheetSize": [
+    1024,
+    1024
+  ],
+  "cellSize": [
+    256,
+    256
+  ],
+  "chromaProcessor": "auto-border-soft-matte-despill-edge-contract-1",
+  "sheets": [
+    {
+      "id": "enemy-goblin-sheet",
+      "layoutMode": "explicit",
+      "grid": [
+        4,
+        4
+      ],
+      "source": "assets/illustrated-outline/source-sheets/graveyard/enemy-goblin-sheet-4x4.png",
+      "sourceSha256": "5b76eef214d51a56756f0928c03d2eb351d283297e92c51e8676b6f6f72b4c12",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "majorComponentCount": 16,
+      "ignoredSmallComponentCount": 17,
+      "anchorDrift": {
+        "enabled": true,
+        "tolerancePx": 4,
+        "coordinateSpace": "runtime-cell",
+        "groups": [
+          {
+            "entity": "enemy:goblin",
+            "action": "idle",
+            "maxDriftX": 0.29999999999998295,
+            "maxDriftY": 0,
+            "sourceMaxDriftX": 4.299999999999983,
+            "sourceMaxDriftY": 0
+          },
+          {
+            "entity": "enemy:goblin",
+            "action": "move",
+            "maxDriftX": 0.6740725967292178,
+            "maxDriftY": 0,
+            "sourceMaxDriftX": 13.674072596729204,
+            "sourceMaxDriftY": 1
+          },
+          {
+            "entity": "enemy:goblin",
+            "action": "attack",
+            "maxDriftX": 0.3551797792808884,
+            "maxDriftY": 0,
+            "sourceMaxDriftX": 25.838117444822046,
+            "sourceMaxDriftY": 2
+          },
+          {
+            "entity": "enemy:goblin",
+            "action": "death",
+            "maxDriftX": 0,
+            "maxDriftY": 0,
+            "sourceMaxDriftX": 15,
+            "sourceMaxDriftY": 15
+          }
+        ]
+      },
+      "cells": [
+        {
+          "id": "enemy:goblin:idle:0",
+          "entity": "enemy:goblin",
+          "action": "idle",
+          "frame": 0,
+          "row": 0,
+          "column": 0,
+          "file": "frames/enemy-goblin/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 130,
+            "height": 161
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 130.4,
+            "y": 228,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 119.4,
+              "y": 240
+            },
+            "translation": {
+              "x": 9,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.4,
+              "y": 240
+            }
+          },
+          "sourceComponent": 4,
+          "sourceBounds": {
+            "x": 74,
+            "y": 67,
+            "width": 130,
+            "height": 161
+          }
+        },
+        {
+          "id": "enemy:goblin:idle:1",
+          "entity": "enemy:goblin",
+          "action": "idle",
+          "frame": 1,
+          "row": 0,
+          "column": 1,
+          "file": "frames/enemy-goblin/idle-1.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 127,
+            "height": 164
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 126.10000000000002,
+            "y": 228,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 125.10000000000002,
+              "y": 240
+            },
+            "translation": {
+              "x": 3,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.10000000000002,
+              "y": 240
+            }
+          },
+          "sourceComponent": 1,
+          "sourceBounds": {
+            "x": 322,
+            "y": 64,
+            "width": 127,
+            "height": 164
+          }
+        },
+        {
+          "id": "enemy:goblin:hit:0",
+          "entity": "enemy:goblin",
+          "action": "hit",
+          "frame": 0,
+          "row": 0,
+          "column": 2,
+          "file": "frames/enemy-goblin/hit-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 124,
+            "height": 163
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 120.60613861386139,
+            "y": 229,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 126.60613861386139,
+              "y": 240
+            },
+            "translation": {
+              "x": 1,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 127.60613861386139,
+              "y": 240
+            }
+          },
+          "sourceComponent": 3,
+          "sourceBounds": {
+            "x": 572,
+            "y": 66,
+            "width": 124,
+            "height": 163
+          }
+        },
+        {
+          "id": "enemy:goblin:phase:0",
+          "entity": "enemy:goblin",
+          "action": "phase",
+          "frame": 0,
+          "row": 0,
+          "column": 3,
+          "file": "frames/enemy-goblin/phase-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 128,
+            "height": 164
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 112.89999999999998,
+            "y": 229,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 120.89999999999998,
+              "y": 240
+            },
+            "translation": {
+              "x": 7,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 127.89999999999998,
+              "y": 240
+            }
+          },
+          "sourceComponent": 2,
+          "sourceBounds": {
+            "x": 824,
+            "y": 65,
+            "width": 128,
+            "height": 164
+          }
+        },
+        {
+          "id": "enemy:goblin:move:0",
+          "entity": "enemy:goblin",
+          "action": "move",
+          "frame": 0,
+          "row": 1,
+          "column": 0,
+          "file": "frames/enemy-goblin/move-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 144,
+            "height": 152
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 127.47407259672916,
+            "y": 203,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 118.47407259672916,
+              "y": 240
+            },
+            "translation": {
+              "x": 10,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.47407259672917,
+              "y": 240
+            }
+          },
+          "sourceComponent": 13,
+          "sourceBounds": {
+            "x": 65,
+            "y": 307,
+            "width": 144,
+            "height": 152
+          }
+        },
+        {
+          "id": "enemy:goblin:move:1",
+          "entity": "enemy:goblin",
+          "action": "move",
+          "frame": 1,
+          "row": 1,
+          "column": 1,
+          "file": "frames/enemy-goblin/move-1.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 129,
+            "height": 153
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 122.89999999999998,
+            "y": 203,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 121.89999999999998,
+              "y": 240
+            },
+            "translation": {
+              "x": 6,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 127.89999999999998,
+              "y": 240
+            }
+          },
+          "sourceComponent": 12,
+          "sourceBounds": {
+            "x": 321,
+            "y": 306,
+            "width": 129,
+            "height": 153
+          }
+        },
+        {
+          "id": "enemy:goblin:move:2",
+          "entity": "enemy:goblin",
+          "action": "move",
+          "frame": 2,
+          "row": 1,
+          "column": 2,
+          "file": "frames/enemy-goblin/move-2.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 136,
+            "height": 151
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 125.39999999999998,
+            "y": 204,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 125.39999999999998,
+              "y": 240
+            },
+            "translation": {
+              "x": 3,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.39999999999998,
+              "y": 240
+            }
+          },
+          "sourceComponent": 15,
+          "sourceBounds": {
+            "x": 572,
+            "y": 309,
+            "width": 136,
+            "height": 151
+          }
+        },
+        {
+          "id": "enemy:goblin:move:3",
+          "entity": "enemy:goblin",
+          "action": "move",
+          "frame": 3,
+          "row": 1,
+          "column": 3,
+          "file": "frames/enemy-goblin/move-3.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 139,
+            "height": 152
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 113.79999999999995,
+            "y": 204,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 126.79999999999995,
+              "y": 240
+            },
+            "translation": {
+              "x": 1,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 127.79999999999995,
+              "y": 240
+            }
+          },
+          "sourceComponent": 14,
+          "sourceBounds": {
+            "x": 814,
+            "y": 308,
+            "width": 139,
+            "height": 152
+          }
+        },
+        {
+          "id": "enemy:goblin:attack:0",
+          "entity": "enemy:goblin",
+          "action": "attack",
+          "frame": 0,
+          "row": 2,
+          "column": 0,
+          "file": "frames/enemy-goblin/attack-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 130,
+            "height": 145
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 128.6448202207191,
+            "y": 182,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 118.64482022071911,
+              "y": 240
+            },
+            "translation": {
+              "x": 9,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 127.64482022071911,
+              "y": 240
+            }
+          },
+          "sourceComponent": 18,
+          "sourceBounds": {
+            "x": 73,
+            "y": 549,
+            "width": 130,
+            "height": 145
+          }
+        },
+        {
+          "id": "enemy:goblin:attack:1",
+          "entity": "enemy:goblin",
+          "action": "attack",
+          "frame": 1,
+          "row": 2,
+          "column": 1,
+          "file": "frames/enemy-goblin/attack-1.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 149,
+            "height": 150
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 123.94361702127662,
+            "y": 184,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 123.94361702127662,
+              "y": 240
+            },
+            "translation": {
+              "x": 4,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 127.94361702127662,
+              "y": 240
+            }
+          },
+          "sourceComponent": 17,
+          "sourceBounds": {
+            "x": 310,
+            "y": 546,
+            "width": 149,
+            "height": 150
+          }
+        },
+        {
+          "id": "enemy:goblin:attack:2",
+          "entity": "enemy:goblin",
+          "action": "attack",
+          "frame": 2,
+          "row": 2,
+          "column": 2,
+          "file": "frames/enemy-goblin/attack-2.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 179,
+            "height": 146
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 102.80670277589707,
+            "y": 183,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 104.80670277589707,
+              "y": 240
+            },
+            "translation": {
+              "x": 23,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 127.80670277589707,
+              "y": 240
+            }
+          },
+          "sourceComponent": 19,
+          "sourceBounds": {
+            "x": 549,
+            "y": 549,
+            "width": 179,
+            "height": 146
+          }
+        },
+        {
+          "id": "enemy:goblin:attack:3",
+          "entity": "enemy:goblin",
+          "action": "attack",
+          "frame": 3,
+          "row": 2,
+          "column": 3,
+          "file": "frames/enemy-goblin/attack-3.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 133,
+            "height": 140
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 103,
+            "y": 184,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 115,
+              "y": 240
+            },
+            "translation": {
+              "x": 13,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 20,
+          "sourceBounds": {
+            "x": 818,
+            "y": 556,
+            "width": 133,
+            "height": 140
+          }
+        },
+        {
+          "id": "enemy:goblin:death:0",
+          "entity": "enemy:goblin",
+          "action": "death",
+          "frame": 0,
+          "row": 3,
+          "column": 0,
+          "file": "frames/enemy-goblin/death-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 160,
+            "height": 168
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 134,
+            "y": 176,
+            "method": "collapsed-silhouette-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "collapsed-silhouette-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 27,
+          "sourceBounds": {
+            "x": 54,
+            "y": 776,
+            "width": 160,
+            "height": 168
+          }
+        },
+        {
+          "id": "enemy:goblin:death:1",
+          "entity": "enemy:goblin",
+          "action": "death",
+          "frame": 1,
+          "row": 3,
+          "column": 1,
+          "file": "frames/enemy-goblin/death-1.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 158,
+            "height": 125
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 132,
+            "y": 172,
+            "method": "collapsed-silhouette-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "collapsed-silhouette-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 30,
+          "sourceBounds": {
+            "x": 309,
+            "y": 815,
+            "width": 158,
+            "height": 125
+          }
+        },
+        {
+          "id": "enemy:goblin:death:2",
+          "entity": "enemy:goblin",
+          "action": "death",
+          "frame": 2,
+          "row": 3,
+          "column": 2,
+          "file": "frames/enemy-goblin/death-2.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 138,
+            "height": 123
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 119,
+            "y": 175,
+            "method": "collapsed-silhouette-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "collapsed-silhouette-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 31,
+          "sourceBounds": {
+            "x": 562,
+            "y": 820,
+            "width": 138,
+            "height": 123
+          }
+        },
+        {
+          "id": "enemy:goblin:death:3",
+          "entity": "enemy:goblin",
+          "action": "death",
+          "frame": 3,
+          "row": 3,
+          "column": 3,
+          "file": "frames/enemy-goblin/death-3.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 176,
+            "height": 98
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 122,
+            "y": 187,
+            "method": "collapsed-silhouette-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "collapsed-silhouette-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 32,
+          "sourceBounds": {
+            "x": 802,
+            "y": 857,
+            "width": 176,
+            "height": 98
+          }
+        }
+      ]
+    }
+  ]
+}

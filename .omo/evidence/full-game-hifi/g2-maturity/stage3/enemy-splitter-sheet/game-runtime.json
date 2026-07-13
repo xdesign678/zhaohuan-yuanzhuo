@@ -1,0 +1,199 @@
+{
+  "verdict": "PASS",
+  "entity": "enemy:splitter",
+  "viewport": {
+    "width": 768,
+    "height": 900
+  },
+  "packCheck": {
+    "actions": {
+      "attack": {
+        "count": 4,
+        "durations": [
+          70,
+          70,
+          70,
+          70
+        ],
+        "eventFrame": {
+          "impact": 3
+        }
+      },
+      "death": {
+        "count": 4,
+        "durations": [
+          100,
+          100,
+          100,
+          150
+        ],
+        "eventFrame": {
+          "complete": 3
+        }
+      },
+      "hit": {
+        "count": 1,
+        "durations": [
+          180
+        ],
+        "eventFrame": {
+          "impact": 0
+        }
+      },
+      "idle": {
+        "count": 2,
+        "durations": [
+          200,
+          200
+        ],
+        "eventFrame": {}
+      },
+      "move": {
+        "count": 4,
+        "durations": [
+          100,
+          100,
+          100,
+          100
+        ],
+        "eventFrame": {}
+      },
+      "phase": {
+        "count": 1,
+        "durations": [
+          240
+        ],
+        "eventFrame": {
+          "change": 0
+        }
+      }
+    },
+    "totalAnimations": 145
+  },
+  "explicitFrameDigests": {
+    "idle": {
+      "drawn": true,
+      "uniqueFrames": 2
+    },
+    "hit": {
+      "drawn": true,
+      "uniqueFrames": 1
+    },
+    "phase": {
+      "drawn": true,
+      "uniqueFrames": 1
+    },
+    "move": {
+      "drawn": true,
+      "uniqueFrames": 4
+    },
+    "attack": {
+      "drawn": true,
+      "uniqueFrames": 4
+    },
+    "death": {
+      "drawn": true,
+      "uniqueFrames": 4
+    }
+  },
+  "deathSpawned": true,
+  "runtime": {
+    "state": "playing",
+    "actions": [
+      {
+        "action": "move",
+        "time": 0.39999999999999997,
+        "start": 0.36666666666666664
+      },
+      {
+        "action": "hit",
+        "time": 0.6000000000000002,
+        "start": 0.6000000000000002
+      },
+      {
+        "action": "attack",
+        "time": 0.6666666666666671,
+        "start": 0.6500000000000004
+      },
+      {
+        "action": "hit",
+        "time": 0.7166666666666672,
+        "start": 0.7000000000000005
+      }
+    ],
+    "art": {
+      "mode": "illustrated",
+      "state": "ready",
+      "stage": "graveyard",
+      "error": null,
+      "requestedUrls": [
+        "assets/illustrated-outline/manifest.v2.json",
+        "assets/illustrated-outline/packs/graveyard.v2.json",
+        "assets/illustrated-outline/runtime/graveyard/atlases/heroes-actions.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/player-default-sheet-a.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/player-default-sheet-b.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/summon-skeleton-sheet-a.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/summon-skeleton-sheet-b.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/summon-firesprite-sheet-a.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/summon-firesprite-sheet-b.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/summon-wolf-sheet-a.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/summon-wolf-sheet-b.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/enemy-bat-sheet.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/enemy-zombie-sheet.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/enemy-slime-sheet.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/enemy-ghost-sheet.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/enemy-brute-sheet.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/enemy-demon-sheet.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/enemy-goblin-sheet.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/enemy-archer-sheet.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/enemy-bomber-sheet.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/enemy-splitter-sheet.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/enemies-a-actions.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/enemies-b-actions.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/enemies-c-actions.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/death-actions.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/drops.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/boss-specials.webp",
+        "assets/illustrated-outline/atlases/reference/props-atlas.webp",
+        "assets/illustrated-outline/atlases/reference/floors-atlas.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-a.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-b.webp",
+        "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-c.webp"
+      ],
+      "sequenceCount": 145,
+      "atlasCount": 30,
+      "cache": {
+        "entries": 63,
+        "hits": 2477,
+        "misses": 63,
+        "evictions": 0
+      },
+      "decorCount": 3,
+      "missingSequences": [],
+      "unmappedSprites": []
+    },
+    "targetDead": true,
+    "cacheHitRate": 0.9751968503937007
+  },
+  "diagnostics": {
+    "console": [],
+    "page": [],
+    "network": []
+  },
+  "assertions": {
+    "packFrames": true,
+    "durations": true,
+    "events": true,
+    "explicitFramesDrawn": true,
+    "realMove": true,
+    "realAttack": true,
+    "realHit": true,
+    "battlefieldDeathSpawned": true,
+    "stillPlaying": true,
+    "cacheBounded": true,
+    "cacheHitRate": true,
+    "noMissingSequence": true,
+    "noErrors": true
+  },
+  "screenshot": ".omo/evidence/full-game-hifi/g2-maturity/stage3/enemy-splitter-sheet/game-death-768x900.png"
+}

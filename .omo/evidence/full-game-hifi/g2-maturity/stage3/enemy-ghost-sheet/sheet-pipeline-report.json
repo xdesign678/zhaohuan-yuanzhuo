@@ -1,0 +1,920 @@
+{
+  "version": 1,
+  "stage": "graveyard",
+  "normalizedSheetSize": [
+    1024,
+    1024
+  ],
+  "cellSize": [
+    256,
+    256
+  ],
+  "chromaProcessor": "auto-border-soft-matte-despill-edge-contract-1",
+  "sheets": [
+    {
+      "id": "enemy-ghost-sheet",
+      "layoutMode": "explicit",
+      "grid": [
+        4,
+        4
+      ],
+      "source": "assets/illustrated-outline/source-sheets/graveyard/enemy-ghost-sheet-4x4.png",
+      "sourceSha256": "f82e7afac675ff76808c6b33fd555199a36e7c4210ef06c770ad24de72891ace",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "majorComponentCount": 16,
+      "ignoredSmallComponentCount": 30,
+      "anchorDrift": {
+        "enabled": true,
+        "tolerancePx": 4,
+        "coordinateSpace": "runtime-cell",
+        "groups": [
+          {
+            "entity": "enemy:ghost",
+            "action": "idle",
+            "maxDriftX": 0.3707433089620622,
+            "maxDriftY": 0,
+            "sourceMaxDriftX": 13.370743308962062,
+            "sourceMaxDriftY": 0
+          },
+          {
+            "entity": "enemy:ghost",
+            "action": "move",
+            "maxDriftX": 0.6136260408781311,
+            "maxDriftY": 0,
+            "sourceMaxDriftX": 54.899145888946435,
+            "sourceMaxDriftY": 2
+          },
+          {
+            "entity": "enemy:ghost",
+            "action": "attack",
+            "maxDriftX": 0.1463479415671145,
+            "maxDriftY": 0,
+            "sourceMaxDriftX": 53.995952930742845,
+            "sourceMaxDriftY": 2
+          },
+          {
+            "entity": "enemy:ghost",
+            "action": "death",
+            "maxDriftX": 0.5,
+            "maxDriftY": 0,
+            "sourceMaxDriftX": 59,
+            "sourceMaxDriftY": 8
+          }
+        ]
+      },
+      "cells": [
+        {
+          "id": "enemy:ghost:idle:0",
+          "entity": "enemy:ghost",
+          "action": "idle",
+          "frame": 0,
+          "row": 0,
+          "column": 0,
+          "file": "frames/enemy-ghost/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 108,
+            "height": 158
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 148.34937127729978,
+            "y": 246,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 126.34937127729978,
+              "y": 240
+            },
+            "translation": {
+              "x": 2,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.34937127729978,
+              "y": 240
+            }
+          },
+          "sourceComponent": 2,
+          "sourceBounds": {
+            "x": 96,
+            "y": 88,
+            "width": 108,
+            "height": 158
+          }
+        },
+        {
+          "id": "enemy:ghost:idle:1",
+          "entity": "enemy:ghost",
+          "action": "idle",
+          "frame": 1,
+          "row": 0,
+          "column": 1,
+          "file": "frames/enemy-ghost/idle-1.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 107,
+            "height": 160
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 134.97862796833772,
+            "y": 246,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 126.97862796833772,
+              "y": 240
+            },
+            "translation": {
+              "x": 1,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 127.97862796833772,
+              "y": 240
+            }
+          },
+          "sourceComponent": 1,
+          "sourceBounds": {
+            "x": 339,
+            "y": 86,
+            "width": 107,
+            "height": 160
+          }
+        },
+        {
+          "id": "enemy:ghost:hit:0",
+          "entity": "enemy:ghost",
+          "action": "hit",
+          "frame": 0,
+          "row": 0,
+          "column": 2,
+          "file": "frames/enemy-ghost/hit-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 120,
+            "height": 148
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 114.44840294840299,
+            "y": 247,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 126.44840294840299,
+              "y": 240
+            },
+            "translation": {
+              "x": 2,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.448402948403,
+              "y": 240
+            }
+          },
+          "sourceComponent": 4,
+          "sourceBounds": {
+            "x": 568,
+            "y": 99,
+            "width": 120,
+            "height": 148
+          }
+        },
+        {
+          "id": "enemy:ghost:phase:0",
+          "entity": "enemy:ghost",
+          "action": "phase",
+          "frame": 0,
+          "row": 0,
+          "column": 3,
+          "file": "frames/enemy-ghost/phase-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 116,
+            "height": 159
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 92.54405874499332,
+            "y": 247,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 122.54405874499332,
+              "y": 240
+            },
+            "translation": {
+              "x": 5,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 127.54405874499332,
+              "y": 240
+            }
+          },
+          "sourceComponent": 3,
+          "sourceBounds": {
+            "x": 808,
+            "y": 88,
+            "width": 116,
+            "height": 159
+          }
+        },
+        {
+          "id": "enemy:ghost:move:0",
+          "entity": "enemy:ghost",
+          "action": "move",
+          "frame": 0,
+          "row": 1,
+          "column": 0,
+          "file": "frames/enemy-ghost/move-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 117,
+            "height": 141
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 127.88637395912187,
+            "y": 215,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 104.88637395912187,
+              "y": 240
+            },
+            "translation": {
+              "x": 23,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 127.88637395912187,
+              "y": 240
+            }
+          },
+          "sourceComponent": 11,
+          "sourceBounds": {
+            "x": 93,
+            "y": 330,
+            "width": 117,
+            "height": 141
+          }
+        },
+        {
+          "id": "enemy:ghost:move:1",
+          "entity": "enemy:ghost",
+          "action": "move",
+          "frame": 1,
+          "row": 1,
+          "column": 1,
+          "file": "frames/enemy-ghost/move-1.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 122,
+            "height": 139
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 104.07294789436116,
+            "y": 214,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 105.07294789436116,
+              "y": 240
+            },
+            "translation": {
+              "x": 23,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.07294789436116,
+              "y": 240
+            }
+          },
+          "sourceComponent": 12,
+          "sourceBounds": {
+            "x": 322,
+            "y": 331,
+            "width": 122,
+            "height": 139
+          }
+        },
+        {
+          "id": "enemy:ghost:move:2",
+          "entity": "enemy:ghost",
+          "action": "move",
+          "frame": 2,
+          "row": 1,
+          "column": 2,
+          "file": "frames/enemy-ghost/move-2.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 124,
+            "height": 138
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 84.5,
+            "y": 214,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 106.5,
+              "y": 240
+            },
+            "translation": {
+              "x": 22,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.5,
+              "y": 240
+            }
+          },
+          "sourceComponent": 14,
+          "sourceBounds": {
+            "x": 556,
+            "y": 332,
+            "width": 124,
+            "height": 138
+          }
+        },
+        {
+          "id": "enemy:ghost:move:3",
+          "entity": "enemy:ghost",
+          "action": "move",
+          "frame": 3,
+          "row": 1,
+          "column": 3,
+          "file": "frames/enemy-ghost/move-3.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 110,
+            "height": 141
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 72.98722807017543,
+            "y": 216,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 117.98722807017543,
+              "y": 240
+            },
+            "translation": {
+              "x": 10,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 127.98722807017543,
+              "y": 240
+            }
+          },
+          "sourceComponent": 13,
+          "sourceBounds": {
+            "x": 796,
+            "y": 331,
+            "width": 110,
+            "height": 141
+          }
+        },
+        {
+          "id": "enemy:ghost:attack:0",
+          "entity": "enemy:ghost",
+          "action": "attack",
+          "frame": 0,
+          "row": 2,
+          "column": 0,
+          "file": "frames/enemy-ghost/attack-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 105,
+            "height": 158
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 142.0364505119454,
+            "y": 202,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 120.03645051194539,
+              "y": 240
+            },
+            "translation": {
+              "x": 8,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.0364505119454,
+              "y": 240
+            }
+          },
+          "sourceComponent": 16,
+          "sourceBounds": {
+            "x": 98,
+            "y": 556,
+            "width": 105,
+            "height": 158
+          }
+        },
+        {
+          "id": "enemy:ghost:attack:1",
+          "entity": "enemy:ghost",
+          "action": "attack",
+          "frame": 1,
+          "row": 2,
+          "column": 1,
+          "file": "frames/enemy-ghost/attack-1.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 89,
+            "height": 159
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 125.89999999999998,
+            "y": 204,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 126.89999999999998,
+              "y": 240
+            },
+            "translation": {
+              "x": 1,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 127.89999999999998,
+              "y": 240
+            }
+          },
+          "sourceComponent": 18,
+          "sourceBounds": {
+            "x": 339,
+            "y": 557,
+            "width": 89,
+            "height": 159
+          }
+        },
+        {
+          "id": "enemy:ghost:attack:2",
+          "entity": "enemy:ghost",
+          "action": "attack",
+          "frame": 2,
+          "row": 2,
+          "column": 2,
+          "file": "frames/enemy-ghost/attack-2.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 131,
+            "height": 147
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 105.04634794156709,
+            "y": 202,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 110.04634794156709,
+              "y": 240
+            },
+            "translation": {
+              "x": 18,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.0463479415671,
+              "y": 240
+            }
+          },
+          "sourceComponent": 19,
+          "sourceBounds": {
+            "x": 570,
+            "y": 567,
+            "width": 131,
+            "height": 147
+          }
+        },
+        {
+          "id": "enemy:ghost:attack:3",
+          "entity": "enemy:ghost",
+          "action": "attack",
+          "frame": 3,
+          "row": 2,
+          "column": 3,
+          "file": "frames/enemy-ghost/attack-3.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 92,
+            "height": 159
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 88.04049758120254,
+            "y": 203,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 127.04049758120254,
+              "y": 240
+            },
+            "translation": {
+              "x": 1,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.04049758120254,
+              "y": 240
+            }
+          },
+          "sourceComponent": 17,
+          "sourceBounds": {
+            "x": 811,
+            "y": 556,
+            "width": 92,
+            "height": 159
+          }
+        },
+        {
+          "id": "enemy:ghost:death:0",
+          "entity": "enemy:ghost",
+          "action": "death",
+          "frame": 0,
+          "row": 3,
+          "column": 0,
+          "file": "frames/enemy-ghost/death-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 116,
+            "height": 143
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 146,
+            "y": 162,
+            "method": "collapsed-silhouette-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "collapsed-silhouette-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 21,
+          "sourceBounds": {
+            "x": 88,
+            "y": 787,
+            "width": 116,
+            "height": 143
+          }
+        },
+        {
+          "id": "enemy:ghost:death:1",
+          "entity": "enemy:ghost",
+          "action": "death",
+          "frame": 1,
+          "row": 3,
+          "column": 1,
+          "file": "frames/enemy-ghost/death-1.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 93,
+            "height": 127
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 121.5,
+            "y": 162,
+            "method": "collapsed-silhouette-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "collapsed-silhouette-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128.5,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.5,
+              "y": 240
+            }
+          },
+          "sourceComponent": 25,
+          "sourceBounds": {
+            "x": 331,
+            "y": 803,
+            "width": 93,
+            "height": 127
+          }
+        },
+        {
+          "id": "enemy:ghost:death:2",
+          "entity": "enemy:ghost",
+          "action": "death",
+          "frame": 2,
+          "row": 3,
+          "column": 2,
+          "file": "frames/enemy-ghost/death-2.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 69,
+            "height": 130
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 107.5,
+            "y": 162,
+            "method": "collapsed-silhouette-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "collapsed-silhouette-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128.5,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.5,
+              "y": 240
+            }
+          },
+          "sourceComponent": 24,
+          "sourceBounds": {
+            "x": 585,
+            "y": 800,
+            "width": 69,
+            "height": 130
+          }
+        },
+        {
+          "id": "enemy:ghost:death:3",
+          "entity": "enemy:ghost",
+          "action": "death",
+          "frame": 3,
+          "row": 3,
+          "column": 3,
+          "file": "frames/enemy-ghost/death-3.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 62,
+            "height": 89
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 87,
+            "y": 154,
+            "method": "collapsed-silhouette-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "collapsed-silhouette-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 29,
+          "sourceBounds": {
+            "x": 824,
+            "y": 833,
+            "width": 62,
+            "height": 89
+          }
+        }
+      ]
+    }
+  ]
+}

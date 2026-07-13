@@ -1,0 +1,920 @@
+{
+  "version": 1,
+  "stage": "graveyard",
+  "normalizedSheetSize": [
+    1024,
+    1024
+  ],
+  "cellSize": [
+    256,
+    256
+  ],
+  "chromaProcessor": "auto-border-soft-matte-despill-edge-contract-1",
+  "sheets": [
+    {
+      "id": "enemy-zombie-sheet",
+      "layoutMode": "explicit",
+      "grid": [
+        4,
+        4
+      ],
+      "source": "assets/illustrated-outline/source-sheets/graveyard/enemy-zombie-sheet-4x4.png",
+      "sourceSha256": "839035f7045a82e057127b55178b537266b0a6338c9992eb7acc5bba10deb58f",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "majorComponentCount": 16,
+      "ignoredSmallComponentCount": 9,
+      "anchorDrift": {
+        "enabled": true,
+        "tolerancePx": 4,
+        "coordinateSpace": "runtime-cell",
+        "groups": [
+          {
+            "entity": "enemy:zombie",
+            "action": "idle",
+            "maxDriftX": 0.5000000000000284,
+            "maxDriftY": 0,
+            "sourceMaxDriftX": 1.5000000000000284,
+            "sourceMaxDriftY": 9
+          },
+          {
+            "entity": "enemy:zombie",
+            "action": "move",
+            "maxDriftX": 0.7022200227502253,
+            "maxDriftY": 0,
+            "sourceMaxDriftX": 23.37693039510856,
+            "sourceMaxDriftY": 1
+          },
+          {
+            "entity": "enemy:zombie",
+            "action": "attack",
+            "maxDriftX": 0.5999999999999659,
+            "maxDriftY": 0,
+            "sourceMaxDriftX": 12.800000000000068,
+            "sourceMaxDriftY": 10
+          },
+          {
+            "entity": "enemy:zombie",
+            "action": "death",
+            "maxDriftX": 0.5,
+            "maxDriftY": 0,
+            "sourceMaxDriftX": 32.5,
+            "sourceMaxDriftY": 25
+          }
+        ]
+      },
+      "cells": [
+        {
+          "id": "enemy:zombie:idle:0",
+          "entity": "enemy:zombie",
+          "action": "idle",
+          "frame": 0,
+          "row": 0,
+          "column": 0,
+          "file": "frames/enemy-zombie/idle-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 168,
+            "height": 184
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 130.4,
+            "y": 261,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 118.4,
+              "y": 240
+            },
+            "translation": {
+              "x": 10,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.4,
+              "y": 240
+            }
+          },
+          "sourceComponent": 3,
+          "sourceBounds": {
+            "x": 56,
+            "y": 77,
+            "width": 168,
+            "height": 184
+          }
+        },
+        {
+          "id": "enemy:zombie:idle:1",
+          "entity": "enemy:zombie",
+          "action": "idle",
+          "frame": 1,
+          "row": 0,
+          "column": 1,
+          "file": "frames/enemy-zombie/idle-1.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 170,
+            "height": 185
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 128.89999999999998,
+            "y": 252,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 115.89999999999998,
+              "y": 240
+            },
+            "translation": {
+              "x": 12,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 127.89999999999998,
+              "y": 240
+            }
+          },
+          "sourceComponent": 1,
+          "sourceBounds": {
+            "x": 312,
+            "y": 67,
+            "width": 170,
+            "height": 185
+          }
+        },
+        {
+          "id": "enemy:zombie:hit:0",
+          "entity": "enemy:zombie",
+          "action": "hit",
+          "frame": 0,
+          "row": 0,
+          "column": 2,
+          "file": "frames/enemy-zombie/hit-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 191,
+            "height": 171
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 127.68824049513705,
+            "y": 256,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 120.68824049513705,
+              "y": 240
+            },
+            "translation": {
+              "x": 7,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 127.68824049513705,
+              "y": 240
+            }
+          },
+          "sourceComponent": 4,
+          "sourceBounds": {
+            "x": 552,
+            "y": 85,
+            "width": 191,
+            "height": 171
+          }
+        },
+        {
+          "id": "enemy:zombie:phase:0",
+          "entity": "enemy:zombie",
+          "action": "phase",
+          "frame": 0,
+          "row": 0,
+          "column": 3,
+          "file": "frames/enemy-zombie/phase-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 169,
+            "height": 182
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 109.70000000000005,
+            "y": 257,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 116.70000000000005,
+              "y": 240
+            },
+            "translation": {
+              "x": 11,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 127.70000000000005,
+              "y": 240
+            }
+          },
+          "sourceComponent": 2,
+          "sourceBounds": {
+            "x": 805,
+            "y": 75,
+            "width": 169,
+            "height": 182
+          }
+        },
+        {
+          "id": "enemy:zombie:move:0",
+          "entity": "enemy:zombie",
+          "action": "move",
+          "frame": 0,
+          "row": 1,
+          "column": 0,
+          "file": "frames/enemy-zombie/move-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 172,
+            "height": 176
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 119.05014961101136,
+            "y": 224,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 111.05014961101136,
+              "y": 240
+            },
+            "translation": {
+              "x": 17,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.05014961101136,
+              "y": 240
+            }
+          },
+          "sourceComponent": 8,
+          "sourceBounds": {
+            "x": 50,
+            "y": 304,
+            "width": 172,
+            "height": 176
+          }
+        },
+        {
+          "id": "enemy:zombie:move:1",
+          "entity": "enemy:zombie",
+          "action": "move",
+          "frame": 1,
+          "row": 1,
+          "column": 1,
+          "file": "frames/enemy-zombie/move-1.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 175,
+            "height": 176
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 111.87476263399697,
+            "y": 224,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 110.87476263399697,
+              "y": 240
+            },
+            "translation": {
+              "x": 17,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 127.87476263399697,
+              "y": 240
+            }
+          },
+          "sourceComponent": 9,
+          "sourceBounds": {
+            "x": 298,
+            "y": 304,
+            "width": 175,
+            "height": 176
+          }
+        },
+        {
+          "id": "enemy:zombie:move:2",
+          "entity": "enemy:zombie",
+          "action": "move",
+          "frame": 2,
+          "row": 1,
+          "column": 2,
+          "file": "frames/enemy-zombie/move-2.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 178,
+            "height": 176
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 105.37543923865303,
+            "y": 224,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 110.37543923865303,
+              "y": 240
+            },
+            "translation": {
+              "x": 18,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.37543923865303,
+              "y": 240
+            }
+          },
+          "sourceComponent": 10,
+          "sourceBounds": {
+            "x": 546,
+            "y": 304,
+            "width": 178,
+            "height": 176
+          }
+        },
+        {
+          "id": "enemy:zombie:move:3",
+          "entity": "enemy:zombie",
+          "action": "move",
+          "frame": 3,
+          "row": 1,
+          "column": 3,
+          "file": "frames/enemy-zombie/move-3.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 173,
+            "height": 171
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 95.6732192159028,
+            "y": 223,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 117.6732192159028,
+              "y": 240
+            },
+            "translation": {
+              "x": 10,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 127.6732192159028,
+              "y": 240
+            }
+          },
+          "sourceComponent": 11,
+          "sourceBounds": {
+            "x": 788,
+            "y": 308,
+            "width": 173,
+            "height": 171
+          }
+        },
+        {
+          "id": "enemy:zombie:attack:0",
+          "entity": "enemy:zombie",
+          "action": "attack",
+          "frame": 0,
+          "row": 2,
+          "column": 0,
+          "file": "frames/enemy-zombie/attack-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 184,
+            "height": 155
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 125.16046755975835,
+            "y": 213,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 141.16046755975833,
+              "y": 240
+            },
+            "translation": {
+              "x": -13,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.16046755975833,
+              "y": 240
+            }
+          },
+          "sourceComponent": 15,
+          "sourceBounds": {
+            "x": 20,
+            "y": 570,
+            "width": 184,
+            "height": 155
+          }
+        },
+        {
+          "id": "enemy:zombie:attack:1",
+          "entity": "enemy:zombie",
+          "action": "attack",
+          "frame": 1,
+          "row": 2,
+          "column": 1,
+          "file": "frames/enemy-zombie/attack-1.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 118,
+            "height": 204
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 121.80000000000001,
+            "y": 213,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 126.80000000000001,
+              "y": 240
+            },
+            "translation": {
+              "x": 1,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 127.80000000000001,
+              "y": 240
+            }
+          },
+          "sourceComponent": 14,
+          "sourceBounds": {
+            "x": 320,
+            "y": 521,
+            "width": 118,
+            "height": 204
+          }
+        },
+        {
+          "id": "enemy:zombie:attack:2",
+          "entity": "enemy:zombie",
+          "action": "attack",
+          "frame": 2,
+          "row": 2,
+          "column": 2,
+          "file": "frames/enemy-zombie/attack-2.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 158,
+            "height": 154
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 115.39999999999998,
+            "y": 223,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 139.39999999999998,
+              "y": 240
+            },
+            "translation": {
+              "x": -11,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.39999999999998,
+              "y": 240
+            }
+          },
+          "sourceComponent": 17,
+          "sourceBounds": {
+            "x": 537,
+            "y": 581,
+            "width": 158,
+            "height": 154
+          }
+        },
+        {
+          "id": "enemy:zombie:attack:3",
+          "entity": "enemy:zombie",
+          "action": "attack",
+          "frame": 3,
+          "row": 2,
+          "column": 3,
+          "file": "frames/enemy-zombie/attack-3.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 176,
+            "height": 160
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 128.20000000000005,
+            "y": 221,
+            "method": "lower-central-28pct-area-centroid",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "lower-central-28pct-area-centroid",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 137.20000000000005,
+              "y": 240
+            },
+            "translation": {
+              "x": -9,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.20000000000005,
+              "y": 240
+            }
+          },
+          "sourceComponent": 16,
+          "sourceBounds": {
+            "x": 799,
+            "y": 573,
+            "width": 176,
+            "height": 160
+          }
+        },
+        {
+          "id": "enemy:zombie:death:0",
+          "entity": "enemy:zombie",
+          "action": "death",
+          "frame": 0,
+          "row": 3,
+          "column": 0,
+          "file": "frames/enemy-zombie/death-0.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 160,
+            "height": 165
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 141,
+            "y": 191,
+            "method": "collapsed-silhouette-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "collapsed-silhouette-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 25,
+          "sourceBounds": {
+            "x": 61,
+            "y": 794,
+            "width": 160,
+            "height": 165
+          }
+        },
+        {
+          "id": "enemy:zombie:death:1",
+          "entity": "enemy:zombie",
+          "action": "death",
+          "frame": 1,
+          "row": 3,
+          "column": 1,
+          "file": "frames/enemy-zombie/death-1.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 167,
+            "height": 138
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 123.5,
+            "y": 191,
+            "method": "collapsed-silhouette-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "collapsed-silhouette-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128.5,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.5,
+              "y": 240
+            }
+          },
+          "sourceComponent": 26,
+          "sourceBounds": {
+            "x": 296,
+            "y": 821,
+            "width": 167,
+            "height": 138
+          }
+        },
+        {
+          "id": "enemy:zombie:death:2",
+          "entity": "enemy:zombie",
+          "action": "death",
+          "frame": 2,
+          "row": 3,
+          "column": 2,
+          "file": "frames/enemy-zombie/death-2.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 181,
+            "height": 132
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 108.5,
+            "y": 199,
+            "method": "collapsed-silhouette-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "collapsed-silhouette-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128.5,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128.5,
+              "y": 240
+            }
+          },
+          "sourceComponent": 27,
+          "sourceBounds": {
+            "x": 530,
+            "y": 835,
+            "width": 181,
+            "height": 132
+          }
+        },
+        {
+          "id": "enemy:zombie:death:3",
+          "entity": "enemy:zombie",
+          "action": "death",
+          "frame": 3,
+          "row": 3,
+          "column": 3,
+          "file": "frames/enemy-zombie/death-3.png",
+          "canvas": [
+            256,
+            256
+          ],
+          "content": {
+            "width": 196,
+            "height": 93
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "sourceFootpoint": {
+            "x": 110,
+            "y": 216,
+            "method": "collapsed-silhouette-bottom-center",
+            "coordinateSpace": "runtime-cell"
+          },
+          "alignment": {
+            "enabled": true,
+            "method": "collapsed-silhouette-bottom-center",
+            "scaleMode": "sheet-cell-preserving",
+            "translationLimitPx": 32,
+            "safeBorderPx": 4,
+            "preAlignmentFootpoint": {
+              "x": 128,
+              "y": 240
+            },
+            "translation": {
+              "x": 0,
+              "y": 0
+            },
+            "alignedFootpoint": {
+              "x": 128,
+              "y": 240
+            }
+          },
+          "sourceComponent": 28,
+          "sourceBounds": {
+            "x": 780,
+            "y": 891,
+            "width": 196,
+            "height": 93
+          }
+        }
+      ]
+    }
+  ]
+}

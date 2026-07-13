@@ -153,3 +153,25 @@ test('graveyard production pack retains at least 127 sequences and full summon c
   assert.ok(pack.animations.filter((animation) => /^(player|summon|enemy):/.test(animation.entity))
     .every((animation) => animation.fallback.at(-1).renderer === 'pixel'));
 });
+
+test('graveyard pack gives every stage-three enemy complete generated animation coverage', () => {
+  // Given: the eleven ordinary enemy types required by maturity-plan stage 3.
+  const pack = readJson('assets/illustrated-outline/packs/graveyard.v2.json');
+  const enemyTypes = [
+    'bat', 'zombie', 'slime', 'ghost', 'brute', 'demon',
+    'goblin', 'archer', 'bomber', 'splitter', 'splitling',
+  ];
+  const requiredFrames = { idle: 2, hit: 1, phase: 1, move: 4, attack: 4, death: 4 };
+
+  // When: each required sequence is read from the production pack.
+  const coverage = enemyTypes.map((type) => {
+    const entity = `enemy:${type}`;
+    return Object.fromEntries(Object.keys(requiredFrames).map((action) => {
+      const sequence = pack.animations.find((animation) => animation.entity === entity && animation.action === action);
+      return [action, sequence?.frames.length ?? 0];
+    }));
+  });
+
+  // Then: no enemy can silently regress to a missing or single-frame core action.
+  assert.deepEqual(coverage, enemyTypes.map(() => requiredFrames));
+});

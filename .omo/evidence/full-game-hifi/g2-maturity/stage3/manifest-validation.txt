@@ -1,0 +1,26 @@
+{
+  "ok": true,
+  "checks": {
+    "schema": {
+      "ok": true,
+      "errors": []
+    },
+    "index": {
+      "ok": true,
+      "errors": []
+    },
+    "referencePack": {
+      "ok": true,
+      "errors": []
+    },
+    "graveyardPack": {
+      "ok": true,
+      "errors": []
+    },
+    "catalog": {
+      "ok": true,
+      "errors": []
+    }
+  },
+  "errors": []
+}
