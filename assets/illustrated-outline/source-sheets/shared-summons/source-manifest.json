@@ -1,0 +1,6978 @@
+{
+  "version": 1,
+  "stage": "shared",
+  "assetFamily": "shared-summons",
+  "entityCount": 27,
+  "sheetCount": 54,
+  "chromaKey": "#ff00ff",
+  "normalizedSheetSize": [
+    1024,
+    1024
+  ],
+  "cellSize": [
+    256,
+    256
+  ],
+  "visualContract": "docs/assets/art-direction-selection/01-illustrated-outline.webp",
+  "sheets": [
+    {
+      "id": "summon-hawk-sheet-a",
+      "file": "summon-hawk-sheet-a-4x4.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sha256": "58795aee5274b1aa4955dbe915de19c19a039e1ca6b0e8986d46168843f653d0",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:hawk",
+          "action": "move",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:hawk",
+          "action": "move",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:hawk",
+          "action": "move",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:hawk",
+          "action": "move",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:hawk",
+          "action": "move",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:hawk",
+          "action": "move",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:hawk",
+          "action": "idle",
+          "frame": 0
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:hawk",
+          "action": "idle",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:hawk",
+          "action": "attack",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:hawk",
+          "action": "attack",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:hawk",
+          "action": "attack",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:hawk",
+          "action": "attack",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:hawk",
+          "action": "attack",
+          "frame": 4
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:hawk",
+          "action": "attack",
+          "frame": 5
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:hawk",
+          "action": "hit",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:hawk",
+          "action": "hit",
+          "frame": 1
+        }
+      ],
+      "sourceSha256": "58795aee5274b1aa4955dbe915de19c19a039e1ca6b0e8986d46168843f653d0",
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-hawk-sheet-b",
+      "file": "summon-hawk-sheet-b-4x4.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sha256": "2321e14d3c1929d1ccb0f6ba2420697c2d45017809addc57b63b7982074eea9d",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:hawk",
+          "action": "death",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:hawk",
+          "action": "death",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:hawk",
+          "action": "death",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:hawk",
+          "action": "death",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:hawk",
+          "action": "death",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:hawk",
+          "action": "death",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:hawk",
+          "action": "idle",
+          "frame": 2
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:hawk",
+          "action": "idle",
+          "frame": 3
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:hawk",
+          "action": "spawn",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:hawk",
+          "action": "spawn",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:hawk",
+          "action": "spawn",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:hawk",
+          "action": "spawn",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:hawk",
+          "action": "phase",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:hawk",
+          "action": "phase",
+          "frame": 1
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:hawk",
+          "action": "phase",
+          "frame": 2
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:hawk",
+          "action": "phase",
+          "frame": 3
+        }
+      ],
+      "sourceSha256": "2321e14d3c1929d1ccb0f6ba2420697c2d45017809addc57b63b7982074eea9d",
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-turtle-sheet-a",
+      "file": "summon-turtle-sheet-a-4x4.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sha256": "ba42310386179c15b17b4572999ff497f936224a4c69e883345b16258d09fae4",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:turtle",
+          "action": "move",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:turtle",
+          "action": "move",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:turtle",
+          "action": "move",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:turtle",
+          "action": "move",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:turtle",
+          "action": "move",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:turtle",
+          "action": "move",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:turtle",
+          "action": "idle",
+          "frame": 0
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:turtle",
+          "action": "idle",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:turtle",
+          "action": "attack",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:turtle",
+          "action": "attack",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:turtle",
+          "action": "attack",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:turtle",
+          "action": "attack",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:turtle",
+          "action": "attack",
+          "frame": 4
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:turtle",
+          "action": "attack",
+          "frame": 5
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:turtle",
+          "action": "hit",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:turtle",
+          "action": "hit",
+          "frame": 1
+        }
+      ],
+      "sourceSha256": "ba42310386179c15b17b4572999ff497f936224a4c69e883345b16258d09fae4",
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-turtle-sheet-b",
+      "file": "summon-turtle-sheet-b-4x4.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sha256": "8014c257532ca3703959d58fd38b9f32efa8ecb68e85505ac3abb1380590de70",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:turtle",
+          "action": "death",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:turtle",
+          "action": "death",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:turtle",
+          "action": "death",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:turtle",
+          "action": "death",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:turtle",
+          "action": "death",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:turtle",
+          "action": "death",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:turtle",
+          "action": "idle",
+          "frame": 2
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:turtle",
+          "action": "idle",
+          "frame": 3
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:turtle",
+          "action": "spawn",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:turtle",
+          "action": "spawn",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:turtle",
+          "action": "spawn",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:turtle",
+          "action": "spawn",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:turtle",
+          "action": "phase",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:turtle",
+          "action": "phase",
+          "frame": 1
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:turtle",
+          "action": "phase",
+          "frame": 2
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:turtle",
+          "action": "phase",
+          "frame": 3
+        }
+      ],
+      "sourceSha256": "8014c257532ca3703959d58fd38b9f32efa8ecb68e85505ac3abb1380590de70",
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-butterfly-sheet-a",
+      "file": "summon-butterfly-sheet-a-4x4.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sha256": "fdfda960da7f792aa6d77c8085477ff30345c97171cfd025e17097510b9c7a78",
+      "qa": "pass-generated-machine-visual",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:butterfly",
+          "action": "move",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:butterfly",
+          "action": "move",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:butterfly",
+          "action": "move",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:butterfly",
+          "action": "move",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:butterfly",
+          "action": "move",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:butterfly",
+          "action": "move",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:butterfly",
+          "action": "idle",
+          "frame": 0
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:butterfly",
+          "action": "idle",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:butterfly",
+          "action": "attack",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:butterfly",
+          "action": "attack",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:butterfly",
+          "action": "attack",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:butterfly",
+          "action": "attack",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:butterfly",
+          "action": "attack",
+          "frame": 4
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:butterfly",
+          "action": "attack",
+          "frame": 5
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:butterfly",
+          "action": "hit",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:butterfly",
+          "action": "hit",
+          "frame": 1
+        }
+      ],
+      "sourceSha256": "fdfda960da7f792aa6d77c8085477ff30345c97171cfd025e17097510b9c7a78"
+    },
+    {
+      "id": "summon-butterfly-sheet-b",
+      "file": "summon-butterfly-sheet-b-4x4.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sha256": "bb406d9c218c8dadb4a76501009e7fe6bf52d12c37d440d8b458a61a562d2623",
+      "qa": "pass-generated-machine-visual",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:butterfly",
+          "action": "death",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:butterfly",
+          "action": "death",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:butterfly",
+          "action": "death",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:butterfly",
+          "action": "death",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:butterfly",
+          "action": "death",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:butterfly",
+          "action": "death",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:butterfly",
+          "action": "idle",
+          "frame": 2
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:butterfly",
+          "action": "idle",
+          "frame": 3
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:butterfly",
+          "action": "spawn",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:butterfly",
+          "action": "spawn",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:butterfly",
+          "action": "spawn",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:butterfly",
+          "action": "spawn",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:butterfly",
+          "action": "phase",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:butterfly",
+          "action": "phase",
+          "frame": 1
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:butterfly",
+          "action": "phase",
+          "frame": 2
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:butterfly",
+          "action": "phase",
+          "frame": 3
+        }
+      ],
+      "sourceSha256": "bb406d9c218c8dadb4a76501009e7fe6bf52d12c37d440d8b458a61a562d2623"
+    },
+    {
+      "id": "summon-orbitblade-sheet-a",
+      "file": "summon-orbitblade-sheet-a-4x4.png",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:orbitblade",
+          "action": "move",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:orbitblade",
+          "action": "move",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:orbitblade",
+          "action": "move",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:orbitblade",
+          "action": "move",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:orbitblade",
+          "action": "move",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:orbitblade",
+          "action": "move",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:orbitblade",
+          "action": "idle",
+          "frame": 0
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:orbitblade",
+          "action": "idle",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:orbitblade",
+          "action": "attack",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:orbitblade",
+          "action": "attack",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:orbitblade",
+          "action": "attack",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:orbitblade",
+          "action": "attack",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:orbitblade",
+          "action": "attack",
+          "frame": 4
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:orbitblade",
+          "action": "attack",
+          "frame": 5
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:orbitblade",
+          "action": "hit",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:orbitblade",
+          "action": "hit",
+          "frame": 1
+        }
+      ],
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sourceSha256": "588665109f886223fc3a339211e80df39320b023102347c5a2a2b47b0eb98c19",
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-orbitblade-sheet-b",
+      "file": "summon-orbitblade-sheet-b-4x4.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sourceSha256": "6d91fd5900644ab35166bb51362d0ca61fba2a6cea51c4e206e9e6665459704f",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:orbitblade",
+          "action": "death",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:orbitblade",
+          "action": "death",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:orbitblade",
+          "action": "death",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:orbitblade",
+          "action": "death",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:orbitblade",
+          "action": "death",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:orbitblade",
+          "action": "death",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:orbitblade",
+          "action": "idle",
+          "frame": 2
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:orbitblade",
+          "action": "idle",
+          "frame": 3
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:orbitblade",
+          "action": "spawn",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:orbitblade",
+          "action": "spawn",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:orbitblade",
+          "action": "spawn",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:orbitblade",
+          "action": "spawn",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:orbitblade",
+          "action": "phase",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:orbitblade",
+          "action": "phase",
+          "frame": 1
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:orbitblade",
+          "action": "phase",
+          "frame": 2
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:orbitblade",
+          "action": "phase",
+          "frame": 3
+        }
+      ],
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-golem-sheet-a",
+      "file": "summon-golem-sheet-a-4x4.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sha256": "7d35838cf5664326118345000f0fefbda19d272a1edef5c0398ac4908bcef390",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:golem",
+          "action": "move",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:golem",
+          "action": "move",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:golem",
+          "action": "move",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:golem",
+          "action": "move",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:golem",
+          "action": "move",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:golem",
+          "action": "move",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:golem",
+          "action": "idle",
+          "frame": 0
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:golem",
+          "action": "idle",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:golem",
+          "action": "attack",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:golem",
+          "action": "attack",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:golem",
+          "action": "attack",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:golem",
+          "action": "attack",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:golem",
+          "action": "attack",
+          "frame": 4
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:golem",
+          "action": "attack",
+          "frame": 5
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:golem",
+          "action": "hit",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:golem",
+          "action": "hit",
+          "frame": 1
+        }
+      ],
+      "sourceSha256": "7d35838cf5664326118345000f0fefbda19d272a1edef5c0398ac4908bcef390",
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-golem-sheet-b",
+      "file": "summon-golem-sheet-b-4x4.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sha256": "d0dab3750fc78ed69dfb51aa5d3644f9a7d051bcb6c0a5ed348b80af5130c033",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:golem",
+          "action": "death",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:golem",
+          "action": "death",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:golem",
+          "action": "death",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:golem",
+          "action": "death",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:golem",
+          "action": "death",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:golem",
+          "action": "death",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:golem",
+          "action": "idle",
+          "frame": 2
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:golem",
+          "action": "idle",
+          "frame": 3
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:golem",
+          "action": "spawn",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:golem",
+          "action": "spawn",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:golem",
+          "action": "spawn",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:golem",
+          "action": "spawn",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:golem",
+          "action": "phase",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:golem",
+          "action": "phase",
+          "frame": 1
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:golem",
+          "action": "phase",
+          "frame": 2
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:golem",
+          "action": "phase",
+          "frame": 3
+        }
+      ],
+      "sourceSha256": "d0dab3750fc78ed69dfb51aa5d3644f9a7d051bcb6c0a5ed348b80af5130c033",
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-frog-sheet-a",
+      "file": "summon-frog-sheet-a-4x4.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sha256": "00cf3ebd1d9dc82392557c068f177c2421f51024e84b4f22839f25bceeb6c77f",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:frog",
+          "action": "move",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:frog",
+          "action": "move",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:frog",
+          "action": "move",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:frog",
+          "action": "move",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:frog",
+          "action": "move",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:frog",
+          "action": "move",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:frog",
+          "action": "idle",
+          "frame": 0
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:frog",
+          "action": "idle",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:frog",
+          "action": "attack",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:frog",
+          "action": "attack",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:frog",
+          "action": "attack",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:frog",
+          "action": "attack",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:frog",
+          "action": "attack",
+          "frame": 4
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:frog",
+          "action": "attack",
+          "frame": 5
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:frog",
+          "action": "hit",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:frog",
+          "action": "hit",
+          "frame": 1
+        }
+      ],
+      "sourceSha256": "00cf3ebd1d9dc82392557c068f177c2421f51024e84b4f22839f25bceeb6c77f",
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-frog-sheet-b",
+      "file": "summon-frog-sheet-b-4x4.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sha256": "415ed50afb40a97d346b78e550adff1599529f90f9eb9b8d44d488964ad14e6c",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:frog",
+          "action": "death",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:frog",
+          "action": "death",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:frog",
+          "action": "death",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:frog",
+          "action": "death",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:frog",
+          "action": "death",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:frog",
+          "action": "death",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:frog",
+          "action": "idle",
+          "frame": 2
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:frog",
+          "action": "idle",
+          "frame": 3
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:frog",
+          "action": "spawn",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:frog",
+          "action": "spawn",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:frog",
+          "action": "spawn",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:frog",
+          "action": "spawn",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:frog",
+          "action": "phase",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:frog",
+          "action": "phase",
+          "frame": 1
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:frog",
+          "action": "phase",
+          "frame": 2
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:frog",
+          "action": "phase",
+          "frame": 3
+        }
+      ],
+      "sourceSha256": "415ed50afb40a97d346b78e550adff1599529f90f9eb9b8d44d488964ad14e6c",
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-reaper-sheet-a",
+      "file": "summon-reaper-sheet-a-4x4.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sha256": "b627c4473b3d063b5c2f1df80e170ecf078fe87671f1e395365d8b3a14df5fe7",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:reaper",
+          "action": "move",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:reaper",
+          "action": "move",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:reaper",
+          "action": "move",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:reaper",
+          "action": "move",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:reaper",
+          "action": "move",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:reaper",
+          "action": "move",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:reaper",
+          "action": "idle",
+          "frame": 0
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:reaper",
+          "action": "idle",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:reaper",
+          "action": "attack",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:reaper",
+          "action": "attack",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:reaper",
+          "action": "attack",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:reaper",
+          "action": "attack",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:reaper",
+          "action": "attack",
+          "frame": 4
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:reaper",
+          "action": "attack",
+          "frame": 5
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:reaper",
+          "action": "hit",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:reaper",
+          "action": "hit",
+          "frame": 1
+        }
+      ],
+      "sourceSha256": "b627c4473b3d063b5c2f1df80e170ecf078fe87671f1e395365d8b3a14df5fe7",
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-reaper-sheet-b",
+      "file": "summon-reaper-sheet-b-4x4.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sha256": "6b8d18b5e764423a1383087b93b0a0fc009223633b299ec2745c1896dcffd9b3",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:reaper",
+          "action": "death",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:reaper",
+          "action": "death",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:reaper",
+          "action": "death",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:reaper",
+          "action": "death",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:reaper",
+          "action": "death",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:reaper",
+          "action": "death",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:reaper",
+          "action": "idle",
+          "frame": 2
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:reaper",
+          "action": "idle",
+          "frame": 3
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:reaper",
+          "action": "spawn",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:reaper",
+          "action": "spawn",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:reaper",
+          "action": "spawn",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:reaper",
+          "action": "spawn",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:reaper",
+          "action": "phase",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:reaper",
+          "action": "phase",
+          "frame": 1
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:reaper",
+          "action": "phase",
+          "frame": 2
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:reaper",
+          "action": "phase",
+          "frame": 3
+        }
+      ],
+      "sourceSha256": "6b8d18b5e764423a1383087b93b0a0fc009223633b299ec2745c1896dcffd9b3",
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-flameguard-sheet-a",
+      "file": "summon-flameguard-sheet-a-4x4.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sha256": "5fbec064f17789ad4090420066336787051f068545f2716ec73712e27dd03807",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:flameguard",
+          "action": "move",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:flameguard",
+          "action": "move",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:flameguard",
+          "action": "move",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:flameguard",
+          "action": "move",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:flameguard",
+          "action": "move",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:flameguard",
+          "action": "move",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:flameguard",
+          "action": "idle",
+          "frame": 0
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:flameguard",
+          "action": "idle",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:flameguard",
+          "action": "attack",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:flameguard",
+          "action": "attack",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:flameguard",
+          "action": "attack",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:flameguard",
+          "action": "attack",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:flameguard",
+          "action": "attack",
+          "frame": 4
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:flameguard",
+          "action": "attack",
+          "frame": 5
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:flameguard",
+          "action": "hit",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:flameguard",
+          "action": "hit",
+          "frame": 1
+        }
+      ],
+      "sourceSha256": "5fbec064f17789ad4090420066336787051f068545f2716ec73712e27dd03807",
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-flameguard-sheet-b",
+      "file": "summon-flameguard-sheet-b-4x4.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sha256": "335e9953bdda050448907d44496b333531e69c15980308abe4f0ef82b13ed18c",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:flameguard",
+          "action": "death",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:flameguard",
+          "action": "death",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:flameguard",
+          "action": "death",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:flameguard",
+          "action": "death",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:flameguard",
+          "action": "death",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:flameguard",
+          "action": "death",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:flameguard",
+          "action": "idle",
+          "frame": 2
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:flameguard",
+          "action": "idle",
+          "frame": 3
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:flameguard",
+          "action": "spawn",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:flameguard",
+          "action": "spawn",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:flameguard",
+          "action": "spawn",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:flameguard",
+          "action": "spawn",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:flameguard",
+          "action": "phase",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:flameguard",
+          "action": "phase",
+          "frame": 1
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:flameguard",
+          "action": "phase",
+          "frame": 2
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:flameguard",
+          "action": "phase",
+          "frame": 3
+        }
+      ],
+      "sourceSha256": "335e9953bdda050448907d44496b333531e69c15980308abe4f0ef82b13ed18c",
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-pyromancer-sheet-a",
+      "file": "summon-pyromancer-sheet-a-4x4.png",
+      "revision": "A-7",
+      "sourceSha256": "deffce7a93021a8c1d5445bd38620f69c95e8845a9f36f44feb42b8b289414ec",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:pyromancer",
+          "action": "move",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:pyromancer",
+          "action": "move",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:pyromancer",
+          "action": "move",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:pyromancer",
+          "action": "move",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:pyromancer",
+          "action": "move",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:pyromancer",
+          "action": "move",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:pyromancer",
+          "action": "idle",
+          "frame": 0
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:pyromancer",
+          "action": "idle",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:pyromancer",
+          "action": "attack",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:pyromancer",
+          "action": "attack",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:pyromancer",
+          "action": "attack",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:pyromancer",
+          "action": "attack",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:pyromancer",
+          "action": "attack",
+          "frame": 4
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:pyromancer",
+          "action": "attack",
+          "frame": 5
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:pyromancer",
+          "action": "hit",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:pyromancer",
+          "action": "hit",
+          "frame": 1
+        }
+      ],
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-pyromancer-sheet-b",
+      "file": "summon-pyromancer-sheet-b-4x4.png",
+      "revision": "B-1",
+      "sourceSha256": "6e90c09d8830c7f8c89e32c202d41e4e041648f66f67f23c3fc17dfb652afe9b",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:pyromancer",
+          "action": "death",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:pyromancer",
+          "action": "death",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:pyromancer",
+          "action": "death",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:pyromancer",
+          "action": "death",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:pyromancer",
+          "action": "death",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:pyromancer",
+          "action": "death",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:pyromancer",
+          "action": "idle",
+          "frame": 2
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:pyromancer",
+          "action": "idle",
+          "frame": 3
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:pyromancer",
+          "action": "spawn",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:pyromancer",
+          "action": "spawn",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:pyromancer",
+          "action": "spawn",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:pyromancer",
+          "action": "spawn",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:pyromancer",
+          "action": "phase",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:pyromancer",
+          "action": "phase",
+          "frame": 1
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:pyromancer",
+          "action": "phase",
+          "frame": 2
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:pyromancer",
+          "action": "phase",
+          "frame": 3
+        }
+      ],
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-stormseer-sheet-a",
+      "file": "summon-stormseer-sheet-a-4x4.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sha256": "7f2152a862264a5990427c10bc642d688078fa5d8f71927e73c9908930cc121e",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:stormseer",
+          "action": "move",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:stormseer",
+          "action": "move",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:stormseer",
+          "action": "move",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:stormseer",
+          "action": "move",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:stormseer",
+          "action": "move",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:stormseer",
+          "action": "move",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:stormseer",
+          "action": "idle",
+          "frame": 0
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:stormseer",
+          "action": "idle",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:stormseer",
+          "action": "attack",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:stormseer",
+          "action": "attack",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:stormseer",
+          "action": "attack",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:stormseer",
+          "action": "attack",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:stormseer",
+          "action": "attack",
+          "frame": 4
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:stormseer",
+          "action": "attack",
+          "frame": 5
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:stormseer",
+          "action": "hit",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:stormseer",
+          "action": "hit",
+          "frame": 1
+        }
+      ],
+      "sourceSha256": "7f2152a862264a5990427c10bc642d688078fa5d8f71927e73c9908930cc121e",
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-stormseer-sheet-b",
+      "file": "summon-stormseer-sheet-b-4x4.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sha256": "94cbd147786e960bff73d825dd631ec9af274664ba8a6bbb67b13c6d5d2fd159",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:stormseer",
+          "action": "death",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:stormseer",
+          "action": "death",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:stormseer",
+          "action": "death",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:stormseer",
+          "action": "death",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:stormseer",
+          "action": "death",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:stormseer",
+          "action": "death",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:stormseer",
+          "action": "idle",
+          "frame": 2
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:stormseer",
+          "action": "idle",
+          "frame": 3
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:stormseer",
+          "action": "spawn",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:stormseer",
+          "action": "spawn",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:stormseer",
+          "action": "spawn",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:stormseer",
+          "action": "spawn",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:stormseer",
+          "action": "phase",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:stormseer",
+          "action": "phase",
+          "frame": 1
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:stormseer",
+          "action": "phase",
+          "frame": 2
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:stormseer",
+          "action": "phase",
+          "frame": 3
+        }
+      ],
+      "sourceSha256": "94cbd147786e960bff73d825dd631ec9af274664ba8a6bbb67b13c6d5d2fd159",
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-frostarcher-sheet-a",
+      "file": "summon-frostarcher-sheet-a-4x4.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sha256": "4ce087d9a188c7d38843308289e1e25486f3ea9400a4a23026c68d01ee2ac983",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:frostarcher",
+          "action": "move",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:frostarcher",
+          "action": "move",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:frostarcher",
+          "action": "move",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:frostarcher",
+          "action": "move",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:frostarcher",
+          "action": "move",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:frostarcher",
+          "action": "move",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:frostarcher",
+          "action": "idle",
+          "frame": 0
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:frostarcher",
+          "action": "idle",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:frostarcher",
+          "action": "attack",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:frostarcher",
+          "action": "attack",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:frostarcher",
+          "action": "attack",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:frostarcher",
+          "action": "attack",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:frostarcher",
+          "action": "attack",
+          "frame": 4
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:frostarcher",
+          "action": "attack",
+          "frame": 5
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:frostarcher",
+          "action": "hit",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:frostarcher",
+          "action": "hit",
+          "frame": 1
+        }
+      ],
+      "sourceSha256": "4ce087d9a188c7d38843308289e1e25486f3ea9400a4a23026c68d01ee2ac983",
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-frostarcher-sheet-b",
+      "file": "summon-frostarcher-sheet-b-4x4.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sha256": "2ef31ed210f0f44133a424cf129e77585388a430c9761971fb5eaa3d1bb7f11f",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:frostarcher",
+          "action": "death",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:frostarcher",
+          "action": "death",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:frostarcher",
+          "action": "death",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:frostarcher",
+          "action": "death",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:frostarcher",
+          "action": "death",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:frostarcher",
+          "action": "death",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:frostarcher",
+          "action": "idle",
+          "frame": 2
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:frostarcher",
+          "action": "idle",
+          "frame": 3
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:frostarcher",
+          "action": "spawn",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:frostarcher",
+          "action": "spawn",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:frostarcher",
+          "action": "spawn",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:frostarcher",
+          "action": "spawn",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:frostarcher",
+          "action": "phase",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:frostarcher",
+          "action": "phase",
+          "frame": 1
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:frostarcher",
+          "action": "phase",
+          "frame": 2
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:frostarcher",
+          "action": "phase",
+          "frame": 3
+        }
+      ],
+      "sourceSha256": "2ef31ed210f0f44133a424cf129e77585388a430c9761971fb5eaa3d1bb7f11f",
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-templar-sheet-a",
+      "file": "summon-templar-sheet-a-4x4.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sha256": "0288a281843d5b8a96d7979b164f6e754991abb6668aa8dd4a53bc77a474a9ea",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:templar",
+          "action": "move",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:templar",
+          "action": "move",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:templar",
+          "action": "move",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:templar",
+          "action": "move",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:templar",
+          "action": "move",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:templar",
+          "action": "move",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:templar",
+          "action": "idle",
+          "frame": 0
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:templar",
+          "action": "idle",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:templar",
+          "action": "attack",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:templar",
+          "action": "attack",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:templar",
+          "action": "attack",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:templar",
+          "action": "attack",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:templar",
+          "action": "attack",
+          "frame": 4
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:templar",
+          "action": "attack",
+          "frame": 5
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:templar",
+          "action": "hit",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:templar",
+          "action": "hit",
+          "frame": 1
+        }
+      ],
+      "sourceSha256": "0288a281843d5b8a96d7979b164f6e754991abb6668aa8dd4a53bc77a474a9ea",
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-templar-sheet-b",
+      "file": "summon-templar-sheet-b-4x4.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sha256": "06b6fd11846d368c6027d9675d52afddb6d7bb39319f2aa07f7c38886b9d9ff0",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:templar",
+          "action": "death",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:templar",
+          "action": "death",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:templar",
+          "action": "death",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:templar",
+          "action": "death",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:templar",
+          "action": "death",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:templar",
+          "action": "death",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:templar",
+          "action": "idle",
+          "frame": 2
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:templar",
+          "action": "idle",
+          "frame": 3
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:templar",
+          "action": "spawn",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:templar",
+          "action": "spawn",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:templar",
+          "action": "spawn",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:templar",
+          "action": "spawn",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:templar",
+          "action": "phase",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:templar",
+          "action": "phase",
+          "frame": 1
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:templar",
+          "action": "phase",
+          "frame": 2
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:templar",
+          "action": "phase",
+          "frame": 3
+        }
+      ],
+      "sourceSha256": "06b6fd11846d368c6027d9675d52afddb6d7bb39319f2aa07f7c38886b9d9ff0",
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-plaguewitch-sheet-a",
+      "file": "summon-plaguewitch-sheet-a-4x4.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sha256": "9c58de5011d975b103e6f6b608f2f33b01d115f9f64e00f63dd054bd320bb1f4",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:plaguewitch",
+          "action": "move",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:plaguewitch",
+          "action": "move",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:plaguewitch",
+          "action": "move",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:plaguewitch",
+          "action": "move",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:plaguewitch",
+          "action": "move",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:plaguewitch",
+          "action": "move",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:plaguewitch",
+          "action": "idle",
+          "frame": 0
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:plaguewitch",
+          "action": "idle",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:plaguewitch",
+          "action": "attack",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:plaguewitch",
+          "action": "attack",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:plaguewitch",
+          "action": "attack",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:plaguewitch",
+          "action": "attack",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:plaguewitch",
+          "action": "attack",
+          "frame": 4
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:plaguewitch",
+          "action": "attack",
+          "frame": 5
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:plaguewitch",
+          "action": "hit",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:plaguewitch",
+          "action": "hit",
+          "frame": 1
+        }
+      ],
+      "sourceSha256": "9c58de5011d975b103e6f6b608f2f33b01d115f9f64e00f63dd054bd320bb1f4",
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-plaguewitch-sheet-b",
+      "file": "summon-plaguewitch-sheet-b-4x4.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sha256": "4b78f7d006cde1d930ff5cd4cb0f2036c69600847c4dc7de9d5b5d3e498d8be4",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:plaguewitch",
+          "action": "death",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:plaguewitch",
+          "action": "death",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:plaguewitch",
+          "action": "death",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:plaguewitch",
+          "action": "death",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:plaguewitch",
+          "action": "death",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:plaguewitch",
+          "action": "death",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:plaguewitch",
+          "action": "idle",
+          "frame": 2
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:plaguewitch",
+          "action": "idle",
+          "frame": 3
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:plaguewitch",
+          "action": "spawn",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:plaguewitch",
+          "action": "spawn",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:plaguewitch",
+          "action": "spawn",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:plaguewitch",
+          "action": "spawn",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:plaguewitch",
+          "action": "phase",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:plaguewitch",
+          "action": "phase",
+          "frame": 1
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:plaguewitch",
+          "action": "phase",
+          "frame": 2
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:plaguewitch",
+          "action": "phase",
+          "frame": 3
+        }
+      ],
+      "sourceSha256": "4b78f7d006cde1d930ff5cd4cb0f2036c69600847c4dc7de9d5b5d3e498d8be4",
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-bonearcher-sheet-a",
+      "file": "summon-bonearcher-sheet-a-4x4.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sha256": "d9252ffd76e4e5dd73bc58729da53d88ced294d0f93463fbec58828c0ea1898c",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:bonearcher",
+          "action": "move",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:bonearcher",
+          "action": "move",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:bonearcher",
+          "action": "move",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:bonearcher",
+          "action": "move",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:bonearcher",
+          "action": "move",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:bonearcher",
+          "action": "move",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:bonearcher",
+          "action": "idle",
+          "frame": 0
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:bonearcher",
+          "action": "idle",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:bonearcher",
+          "action": "attack",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:bonearcher",
+          "action": "attack",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:bonearcher",
+          "action": "attack",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:bonearcher",
+          "action": "attack",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:bonearcher",
+          "action": "attack",
+          "frame": 4
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:bonearcher",
+          "action": "attack",
+          "frame": 5
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:bonearcher",
+          "action": "hit",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:bonearcher",
+          "action": "hit",
+          "frame": 1
+        }
+      ],
+      "sourceSha256": "d9252ffd76e4e5dd73bc58729da53d88ced294d0f93463fbec58828c0ea1898c",
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-bonearcher-sheet-b",
+      "file": "summon-bonearcher-sheet-b-4x4.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sha256": "810396d6180e46e237f05d97ed097348dedc0035b15174d6eac1182d694d33c7",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:bonearcher",
+          "action": "death",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:bonearcher",
+          "action": "death",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:bonearcher",
+          "action": "death",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:bonearcher",
+          "action": "death",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:bonearcher",
+          "action": "death",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:bonearcher",
+          "action": "death",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:bonearcher",
+          "action": "idle",
+          "frame": 2
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:bonearcher",
+          "action": "idle",
+          "frame": 3
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:bonearcher",
+          "action": "spawn",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:bonearcher",
+          "action": "spawn",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:bonearcher",
+          "action": "spawn",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:bonearcher",
+          "action": "spawn",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:bonearcher",
+          "action": "phase",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:bonearcher",
+          "action": "phase",
+          "frame": 1
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:bonearcher",
+          "action": "phase",
+          "frame": 2
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:bonearcher",
+          "action": "phase",
+          "frame": 3
+        }
+      ],
+      "sourceSha256": "810396d6180e46e237f05d97ed097348dedc0035b15174d6eac1182d694d33c7",
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-lightpriest-sheet-a",
+      "file": "summon-lightpriest-sheet-a-4x4.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sha256": "b43528275b8585d67549328335491f937726efcfc43f3ca3decd6007237fc6dc",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:lightpriest",
+          "action": "move",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:lightpriest",
+          "action": "move",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:lightpriest",
+          "action": "move",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:lightpriest",
+          "action": "move",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:lightpriest",
+          "action": "move",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:lightpriest",
+          "action": "move",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:lightpriest",
+          "action": "idle",
+          "frame": 0
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:lightpriest",
+          "action": "idle",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:lightpriest",
+          "action": "attack",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:lightpriest",
+          "action": "attack",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:lightpriest",
+          "action": "attack",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:lightpriest",
+          "action": "attack",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:lightpriest",
+          "action": "attack",
+          "frame": 4
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:lightpriest",
+          "action": "attack",
+          "frame": 5
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:lightpriest",
+          "action": "hit",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:lightpriest",
+          "action": "hit",
+          "frame": 1
+        }
+      ],
+      "sourceSha256": "b43528275b8585d67549328335491f937726efcfc43f3ca3decd6007237fc6dc",
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-lightpriest-sheet-b",
+      "file": "summon-lightpriest-sheet-b-4x4.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sha256": "b47d216b79784dbedeb1753a1aa8567092e694d59aae081e7779affbcf0788f2",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:lightpriest",
+          "action": "death",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:lightpriest",
+          "action": "death",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:lightpriest",
+          "action": "death",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:lightpriest",
+          "action": "death",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:lightpriest",
+          "action": "death",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:lightpriest",
+          "action": "death",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:lightpriest",
+          "action": "idle",
+          "frame": 2
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:lightpriest",
+          "action": "idle",
+          "frame": 3
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:lightpriest",
+          "action": "spawn",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:lightpriest",
+          "action": "spawn",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:lightpriest",
+          "action": "spawn",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:lightpriest",
+          "action": "spawn",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:lightpriest",
+          "action": "phase",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:lightpriest",
+          "action": "phase",
+          "frame": 1
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:lightpriest",
+          "action": "phase",
+          "frame": 2
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:lightpriest",
+          "action": "phase",
+          "frame": 3
+        }
+      ],
+      "sourceSha256": "b47d216b79784dbedeb1753a1aa8567092e694d59aae081e7779affbcf0788f2",
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-icegolem-sheet-a",
+      "file": "summon-icegolem-sheet-a-4x4.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sha256": "9e6591e21535004cb0a579e044670cce6ad89f3b98ca514d3975faa3fcb4acfd",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:icegolem",
+          "action": "move",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:icegolem",
+          "action": "move",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:icegolem",
+          "action": "move",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:icegolem",
+          "action": "move",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:icegolem",
+          "action": "move",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:icegolem",
+          "action": "move",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:icegolem",
+          "action": "idle",
+          "frame": 0
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:icegolem",
+          "action": "idle",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:icegolem",
+          "action": "attack",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:icegolem",
+          "action": "attack",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:icegolem",
+          "action": "attack",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:icegolem",
+          "action": "attack",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:icegolem",
+          "action": "attack",
+          "frame": 4
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:icegolem",
+          "action": "attack",
+          "frame": 5
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:icegolem",
+          "action": "hit",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:icegolem",
+          "action": "hit",
+          "frame": 1
+        }
+      ],
+      "sourceSha256": "9e6591e21535004cb0a579e044670cce6ad89f3b98ca514d3975faa3fcb4acfd",
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-icegolem-sheet-b",
+      "file": "summon-icegolem-sheet-b-4x4.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sha256": "cbb5d92435ef3f9c66f8bc98201b1068bf6f46da9d5e29626d8b2ceb2a73e8eb",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:icegolem",
+          "action": "death",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:icegolem",
+          "action": "death",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:icegolem",
+          "action": "death",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:icegolem",
+          "action": "death",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:icegolem",
+          "action": "death",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:icegolem",
+          "action": "death",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:icegolem",
+          "action": "idle",
+          "frame": 2
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:icegolem",
+          "action": "idle",
+          "frame": 3
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:icegolem",
+          "action": "spawn",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:icegolem",
+          "action": "spawn",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:icegolem",
+          "action": "spawn",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:icegolem",
+          "action": "spawn",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:icegolem",
+          "action": "phase",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:icegolem",
+          "action": "phase",
+          "frame": 1
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:icegolem",
+          "action": "phase",
+          "frame": 2
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:icegolem",
+          "action": "phase",
+          "frame": 3
+        }
+      ],
+      "sourceSha256": "cbb5d92435ef3f9c66f8bc98201b1068bf6f46da9d5e29626d8b2ceb2a73e8eb",
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-queenbee-sheet-a",
+      "file": "summon-queenbee-sheet-a-4x4.png",
+      "sourceSha256": "4bfc8e1d78f3dd95bcd530cc673b69e50bc7c2001d0f00077d15f2e738a7afcc",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:queenbee",
+          "action": "move",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:queenbee",
+          "action": "move",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:queenbee",
+          "action": "move",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:queenbee",
+          "action": "move",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:queenbee",
+          "action": "move",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:queenbee",
+          "action": "move",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:queenbee",
+          "action": "idle",
+          "frame": 0
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:queenbee",
+          "action": "idle",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:queenbee",
+          "action": "attack",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:queenbee",
+          "action": "attack",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:queenbee",
+          "action": "attack",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:queenbee",
+          "action": "attack",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:queenbee",
+          "action": "attack",
+          "frame": 4
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:queenbee",
+          "action": "attack",
+          "frame": 5
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:queenbee",
+          "action": "hit",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:queenbee",
+          "action": "hit",
+          "frame": 1
+        }
+      ],
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-queenbee-sheet-b",
+      "file": "summon-queenbee-sheet-b-4x4.png",
+      "sourceSha256": "cda1d9a6939087cef9dec66fcfbc89d71a1a7d9149f8e3c2280d622703bc545a",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:queenbee",
+          "action": "death",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:queenbee",
+          "action": "death",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:queenbee",
+          "action": "death",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:queenbee",
+          "action": "death",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:queenbee",
+          "action": "death",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:queenbee",
+          "action": "death",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:queenbee",
+          "action": "idle",
+          "frame": 2
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:queenbee",
+          "action": "idle",
+          "frame": 3
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:queenbee",
+          "action": "spawn",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:queenbee",
+          "action": "spawn",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:queenbee",
+          "action": "spawn",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:queenbee",
+          "action": "spawn",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:queenbee",
+          "action": "phase",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:queenbee",
+          "action": "phase",
+          "frame": 1
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:queenbee",
+          "action": "phase",
+          "frame": 2
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:queenbee",
+          "action": "phase",
+          "frame": 3
+        }
+      ],
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-windsong-sheet-a",
+      "file": "summon-windsong-sheet-a-4x4.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sha256": "6426294290bc8f6d735dd160ecf81e5957ce5ec146274b3907761cbbb0aa7918",
+      "qa": "pass-generated-machine-visual",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:windsong",
+          "action": "move",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:windsong",
+          "action": "move",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:windsong",
+          "action": "move",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:windsong",
+          "action": "move",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:windsong",
+          "action": "move",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:windsong",
+          "action": "move",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:windsong",
+          "action": "idle",
+          "frame": 0
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:windsong",
+          "action": "idle",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:windsong",
+          "action": "attack",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:windsong",
+          "action": "attack",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:windsong",
+          "action": "attack",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:windsong",
+          "action": "attack",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:windsong",
+          "action": "attack",
+          "frame": 4
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:windsong",
+          "action": "attack",
+          "frame": 5
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:windsong",
+          "action": "hit",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:windsong",
+          "action": "hit",
+          "frame": 1
+        }
+      ],
+      "sourceSha256": "6426294290bc8f6d735dd160ecf81e5957ce5ec146274b3907761cbbb0aa7918"
+    },
+    {
+      "id": "summon-windsong-sheet-b",
+      "file": "summon-windsong-sheet-b-4x4.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sha256": "b16d01ad5f7c6ccb713452c0b9c1faa3b5559506af6f508737a5eec32cf6583e",
+      "qa": "pass-generated-machine-visual",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:windsong",
+          "action": "death",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:windsong",
+          "action": "death",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:windsong",
+          "action": "death",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:windsong",
+          "action": "death",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:windsong",
+          "action": "death",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:windsong",
+          "action": "death",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:windsong",
+          "action": "idle",
+          "frame": 2
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:windsong",
+          "action": "idle",
+          "frame": 3
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:windsong",
+          "action": "spawn",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:windsong",
+          "action": "spawn",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:windsong",
+          "action": "spawn",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:windsong",
+          "action": "spawn",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:windsong",
+          "action": "phase",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:windsong",
+          "action": "phase",
+          "frame": 1
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:windsong",
+          "action": "phase",
+          "frame": 2
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:windsong",
+          "action": "phase",
+          "frame": 3
+        }
+      ],
+      "sourceSha256": "b16d01ad5f7c6ccb713452c0b9c1faa3b5559506af6f508737a5eec32cf6583e"
+    },
+    {
+      "id": "summon-corruptbeast-sheet-a",
+      "file": "summon-corruptbeast-sheet-a-4x4.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sha256": "a4f552bc893342b97c741761cb79e5d042eb18e94654940f166f691e97181912",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:corruptbeast",
+          "action": "move",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:corruptbeast",
+          "action": "move",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:corruptbeast",
+          "action": "move",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:corruptbeast",
+          "action": "move",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:corruptbeast",
+          "action": "move",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:corruptbeast",
+          "action": "move",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:corruptbeast",
+          "action": "idle",
+          "frame": 0
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:corruptbeast",
+          "action": "idle",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:corruptbeast",
+          "action": "attack",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:corruptbeast",
+          "action": "attack",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:corruptbeast",
+          "action": "attack",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:corruptbeast",
+          "action": "attack",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:corruptbeast",
+          "action": "attack",
+          "frame": 4
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:corruptbeast",
+          "action": "attack",
+          "frame": 5
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:corruptbeast",
+          "action": "hit",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:corruptbeast",
+          "action": "hit",
+          "frame": 1
+        }
+      ],
+      "sourceSha256": "a4f552bc893342b97c741761cb79e5d042eb18e94654940f166f691e97181912",
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-corruptbeast-sheet-b",
+      "file": "summon-corruptbeast-sheet-b-4x4.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sha256": "84fa49c62af060a98557371538b68e566d640d4fd0aa6b7b944ee96b854c7f59",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:corruptbeast",
+          "action": "death",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:corruptbeast",
+          "action": "death",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:corruptbeast",
+          "action": "death",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:corruptbeast",
+          "action": "death",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:corruptbeast",
+          "action": "death",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:corruptbeast",
+          "action": "death",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:corruptbeast",
+          "action": "idle",
+          "frame": 2
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:corruptbeast",
+          "action": "idle",
+          "frame": 3
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:corruptbeast",
+          "action": "spawn",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:corruptbeast",
+          "action": "spawn",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:corruptbeast",
+          "action": "spawn",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:corruptbeast",
+          "action": "spawn",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:corruptbeast",
+          "action": "phase",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:corruptbeast",
+          "action": "phase",
+          "frame": 1
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:corruptbeast",
+          "action": "phase",
+          "frame": 2
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:corruptbeast",
+          "action": "phase",
+          "frame": 3
+        }
+      ],
+      "sourceSha256": "84fa49c62af060a98557371538b68e566d640d4fd0aa6b7b944ee96b854c7f59",
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-emberbound-sheet-a",
+      "file": "summon-emberbound-sheet-a-4x4.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sha256": "05ddf5a41612191f19a7cdf0df39a5abe5cfa432597e08b6bfa90ab899caa579",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:emberbound",
+          "action": "move",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:emberbound",
+          "action": "move",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:emberbound",
+          "action": "move",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:emberbound",
+          "action": "move",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:emberbound",
+          "action": "move",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:emberbound",
+          "action": "move",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:emberbound",
+          "action": "idle",
+          "frame": 0
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:emberbound",
+          "action": "idle",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:emberbound",
+          "action": "attack",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:emberbound",
+          "action": "attack",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:emberbound",
+          "action": "attack",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:emberbound",
+          "action": "attack",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:emberbound",
+          "action": "attack",
+          "frame": 4
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:emberbound",
+          "action": "attack",
+          "frame": 5
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:emberbound",
+          "action": "hit",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:emberbound",
+          "action": "hit",
+          "frame": 1
+        }
+      ],
+      "sourceSha256": "05ddf5a41612191f19a7cdf0df39a5abe5cfa432597e08b6bfa90ab899caa579",
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-emberbound-sheet-b",
+      "file": "summon-emberbound-sheet-b-4x4.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sha256": "ec9d8c93f4e5e20ebc5844581b0ce5fe3e842029e8c3f15b7d72e720df4ec6b5",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:emberbound",
+          "action": "death",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:emberbound",
+          "action": "death",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:emberbound",
+          "action": "death",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:emberbound",
+          "action": "death",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:emberbound",
+          "action": "death",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:emberbound",
+          "action": "death",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:emberbound",
+          "action": "idle",
+          "frame": 2
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:emberbound",
+          "action": "idle",
+          "frame": 3
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:emberbound",
+          "action": "spawn",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:emberbound",
+          "action": "spawn",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:emberbound",
+          "action": "spawn",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:emberbound",
+          "action": "spawn",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:emberbound",
+          "action": "phase",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:emberbound",
+          "action": "phase",
+          "frame": 1
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:emberbound",
+          "action": "phase",
+          "frame": 2
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:emberbound",
+          "action": "phase",
+          "frame": 3
+        }
+      ],
+      "sourceSha256": "ec9d8c93f4e5e20ebc5844581b0ce5fe3e842029e8c3f15b7d72e720df4ec6b5",
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-union_deathguard-sheet-a",
+      "file": "summon-union_deathguard-sheet-a-4x4.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sha256": "933d79b9243a747d7b97bbeba4c0d90edad7bc793b8bb02448e39ec29a5bd26b",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:union_deathguard",
+          "action": "move",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:union_deathguard",
+          "action": "move",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:union_deathguard",
+          "action": "move",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:union_deathguard",
+          "action": "move",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:union_deathguard",
+          "action": "move",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:union_deathguard",
+          "action": "move",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:union_deathguard",
+          "action": "idle",
+          "frame": 0
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:union_deathguard",
+          "action": "idle",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:union_deathguard",
+          "action": "attack",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:union_deathguard",
+          "action": "attack",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:union_deathguard",
+          "action": "attack",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:union_deathguard",
+          "action": "attack",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:union_deathguard",
+          "action": "attack",
+          "frame": 4
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:union_deathguard",
+          "action": "attack",
+          "frame": 5
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:union_deathguard",
+          "action": "hit",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:union_deathguard",
+          "action": "hit",
+          "frame": 1
+        }
+      ],
+      "sourceSha256": "933d79b9243a747d7b97bbeba4c0d90edad7bc793b8bb02448e39ec29a5bd26b",
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-union_deathguard-sheet-b",
+      "file": "summon-union_deathguard-sheet-b-4x4.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sha256": "edabe3f877ca8ae0e1cc752143b7167cf19561f50ca8b3442f687230ee682aa0",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:union_deathguard",
+          "action": "death",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:union_deathguard",
+          "action": "death",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:union_deathguard",
+          "action": "death",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:union_deathguard",
+          "action": "death",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:union_deathguard",
+          "action": "death",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:union_deathguard",
+          "action": "death",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:union_deathguard",
+          "action": "idle",
+          "frame": 2
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:union_deathguard",
+          "action": "idle",
+          "frame": 3
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:union_deathguard",
+          "action": "spawn",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:union_deathguard",
+          "action": "spawn",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:union_deathguard",
+          "action": "spawn",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:union_deathguard",
+          "action": "spawn",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:union_deathguard",
+          "action": "phase",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:union_deathguard",
+          "action": "phase",
+          "frame": 1
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:union_deathguard",
+          "action": "phase",
+          "frame": 2
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:union_deathguard",
+          "action": "phase",
+          "frame": 3
+        }
+      ],
+      "sourceSha256": "edabe3f877ca8ae0e1cc752143b7167cf19561f50ca8b3442f687230ee682aa0",
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-union_stormfire-sheet-a",
+      "file": "summon-union_stormfire-sheet-a-4x4.png",
+      "sha256": "bf0d08e0879874e231e3091352f270e61baafd5b47d7396bda1006b741efb61b",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:union_stormfire",
+          "action": "move",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:union_stormfire",
+          "action": "move",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:union_stormfire",
+          "action": "move",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:union_stormfire",
+          "action": "move",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:union_stormfire",
+          "action": "move",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:union_stormfire",
+          "action": "move",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:union_stormfire",
+          "action": "idle",
+          "frame": 0
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:union_stormfire",
+          "action": "idle",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:union_stormfire",
+          "action": "attack",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:union_stormfire",
+          "action": "attack",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:union_stormfire",
+          "action": "attack",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:union_stormfire",
+          "action": "attack",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:union_stormfire",
+          "action": "attack",
+          "frame": 4
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:union_stormfire",
+          "action": "attack",
+          "frame": 5
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:union_stormfire",
+          "action": "hit",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:union_stormfire",
+          "action": "hit",
+          "frame": 1
+        }
+      ],
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sourceSha256": "bf0d08e0879874e231e3091352f270e61baafd5b47d7396bda1006b741efb61b",
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-union_stormfire-sheet-b",
+      "file": "summon-union_stormfire-sheet-b-4x4.png",
+      "sha256": "c83c9d38ba0877fc9b1e246535da329a2fef97eb94725ffdb80d58857b1e827d",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:union_stormfire",
+          "action": "death",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:union_stormfire",
+          "action": "death",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:union_stormfire",
+          "action": "death",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:union_stormfire",
+          "action": "death",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:union_stormfire",
+          "action": "death",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:union_stormfire",
+          "action": "death",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:union_stormfire",
+          "action": "idle",
+          "frame": 2
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:union_stormfire",
+          "action": "idle",
+          "frame": 3
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:union_stormfire",
+          "action": "spawn",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:union_stormfire",
+          "action": "spawn",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:union_stormfire",
+          "action": "spawn",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:union_stormfire",
+          "action": "spawn",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:union_stormfire",
+          "action": "phase",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:union_stormfire",
+          "action": "phase",
+          "frame": 1
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:union_stormfire",
+          "action": "phase",
+          "frame": 2
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:union_stormfire",
+          "action": "phase",
+          "frame": 3
+        }
+      ],
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sourceSha256": "c83c9d38ba0877fc9b1e246535da329a2fef97eb94725ffdb80d58857b1e827d",
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-union_swarmhunt-sheet-a",
+      "file": "summon-union_swarmhunt-sheet-a-4x4.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sha256": "d3eae4f021e6c4c42056639896d699a108380ae8309665869a37d183457e3e2e",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:union_swarmhunt",
+          "action": "move",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:union_swarmhunt",
+          "action": "move",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:union_swarmhunt",
+          "action": "move",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:union_swarmhunt",
+          "action": "move",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:union_swarmhunt",
+          "action": "move",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:union_swarmhunt",
+          "action": "move",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:union_swarmhunt",
+          "action": "idle",
+          "frame": 0
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:union_swarmhunt",
+          "action": "idle",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:union_swarmhunt",
+          "action": "attack",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:union_swarmhunt",
+          "action": "attack",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:union_swarmhunt",
+          "action": "attack",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:union_swarmhunt",
+          "action": "attack",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:union_swarmhunt",
+          "action": "attack",
+          "frame": 4
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:union_swarmhunt",
+          "action": "attack",
+          "frame": 5
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:union_swarmhunt",
+          "action": "hit",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:union_swarmhunt",
+          "action": "hit",
+          "frame": 1
+        }
+      ],
+      "sourceSha256": "d3eae4f021e6c4c42056639896d699a108380ae8309665869a37d183457e3e2e",
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-union_swarmhunt-sheet-b",
+      "file": "summon-union_swarmhunt-sheet-b-4x4.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sha256": "6df562e0d6b760f1492b3b871f0891ca21a183b5e2f9c584b5a4249dbd5472f2",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:union_swarmhunt",
+          "action": "death",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:union_swarmhunt",
+          "action": "death",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:union_swarmhunt",
+          "action": "death",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:union_swarmhunt",
+          "action": "death",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:union_swarmhunt",
+          "action": "death",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:union_swarmhunt",
+          "action": "death",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:union_swarmhunt",
+          "action": "idle",
+          "frame": 2
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:union_swarmhunt",
+          "action": "idle",
+          "frame": 3
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:union_swarmhunt",
+          "action": "spawn",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:union_swarmhunt",
+          "action": "spawn",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:union_swarmhunt",
+          "action": "spawn",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:union_swarmhunt",
+          "action": "spawn",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:union_swarmhunt",
+          "action": "phase",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:union_swarmhunt",
+          "action": "phase",
+          "frame": 1
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:union_swarmhunt",
+          "action": "phase",
+          "frame": 2
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:union_swarmhunt",
+          "action": "phase",
+          "frame": 3
+        }
+      ],
+      "sourceSha256": "6df562e0d6b760f1492b3b871f0891ca21a183b5e2f9c584b5a4249dbd5472f2",
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-union_lifedeath-sheet-a",
+      "file": "summon-union_lifedeath-sheet-a-4x4.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sha256": "db9ff7394f1fa3105c4295d0dc5623e6e28ccaa2064f6a08060de41d5d7f07c3",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:union_lifedeath",
+          "action": "move",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:union_lifedeath",
+          "action": "move",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:union_lifedeath",
+          "action": "move",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:union_lifedeath",
+          "action": "move",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:union_lifedeath",
+          "action": "move",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:union_lifedeath",
+          "action": "move",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:union_lifedeath",
+          "action": "idle",
+          "frame": 0
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:union_lifedeath",
+          "action": "idle",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:union_lifedeath",
+          "action": "attack",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:union_lifedeath",
+          "action": "attack",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:union_lifedeath",
+          "action": "attack",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:union_lifedeath",
+          "action": "attack",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:union_lifedeath",
+          "action": "attack",
+          "frame": 4
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:union_lifedeath",
+          "action": "attack",
+          "frame": 5
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:union_lifedeath",
+          "action": "hit",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:union_lifedeath",
+          "action": "hit",
+          "frame": 1
+        }
+      ],
+      "sourceSha256": "db9ff7394f1fa3105c4295d0dc5623e6e28ccaa2064f6a08060de41d5d7f07c3",
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-union_lifedeath-sheet-b",
+      "file": "summon-union_lifedeath-sheet-b-4x4.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sha256": "605bbe08f32d19190f2a91b5ed0f671738a0f07ba2cd7ce69e27cbfa70893b8c",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:union_lifedeath",
+          "action": "death",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:union_lifedeath",
+          "action": "death",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:union_lifedeath",
+          "action": "death",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:union_lifedeath",
+          "action": "death",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:union_lifedeath",
+          "action": "death",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:union_lifedeath",
+          "action": "death",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:union_lifedeath",
+          "action": "idle",
+          "frame": 2
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:union_lifedeath",
+          "action": "idle",
+          "frame": 3
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:union_lifedeath",
+          "action": "spawn",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:union_lifedeath",
+          "action": "spawn",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:union_lifedeath",
+          "action": "spawn",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:union_lifedeath",
+          "action": "spawn",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:union_lifedeath",
+          "action": "phase",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:union_lifedeath",
+          "action": "phase",
+          "frame": 1
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:union_lifedeath",
+          "action": "phase",
+          "frame": 2
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:union_lifedeath",
+          "action": "phase",
+          "frame": 3
+        }
+      ],
+      "sourceSha256": "605bbe08f32d19190f2a91b5ed0f671738a0f07ba2cd7ce69e27cbfa70893b8c",
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-union_holyblade-sheet-a",
+      "file": "summon-union_holyblade-sheet-a-4x4.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sha256": "583b122ce65c9c617518bf684ef8184ea665f52f0952c496a5456246566faa1c",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:union_holyblade",
+          "action": "move",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:union_holyblade",
+          "action": "move",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:union_holyblade",
+          "action": "move",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:union_holyblade",
+          "action": "move",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:union_holyblade",
+          "action": "move",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:union_holyblade",
+          "action": "move",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:union_holyblade",
+          "action": "idle",
+          "frame": 0
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:union_holyblade",
+          "action": "idle",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:union_holyblade",
+          "action": "attack",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:union_holyblade",
+          "action": "attack",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:union_holyblade",
+          "action": "attack",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:union_holyblade",
+          "action": "attack",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:union_holyblade",
+          "action": "attack",
+          "frame": 4
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:union_holyblade",
+          "action": "attack",
+          "frame": 5
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:union_holyblade",
+          "action": "hit",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:union_holyblade",
+          "action": "hit",
+          "frame": 1
+        }
+      ],
+      "sourceSha256": "583b122ce65c9c617518bf684ef8184ea665f52f0952c496a5456246566faa1c",
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-union_holyblade-sheet-b",
+      "file": "summon-union_holyblade-sheet-b-4x4.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sha256": "6360dc19ec5d32bc9e4a23da0ab10ee261f981b6effb164727f14770ef4504f8",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:union_holyblade",
+          "action": "death",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:union_holyblade",
+          "action": "death",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:union_holyblade",
+          "action": "death",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:union_holyblade",
+          "action": "death",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:union_holyblade",
+          "action": "death",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:union_holyblade",
+          "action": "death",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:union_holyblade",
+          "action": "idle",
+          "frame": 2
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:union_holyblade",
+          "action": "idle",
+          "frame": 3
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:union_holyblade",
+          "action": "spawn",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:union_holyblade",
+          "action": "spawn",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:union_holyblade",
+          "action": "spawn",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:union_holyblade",
+          "action": "spawn",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:union_holyblade",
+          "action": "phase",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:union_holyblade",
+          "action": "phase",
+          "frame": 1
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:union_holyblade",
+          "action": "phase",
+          "frame": 2
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:union_holyblade",
+          "action": "phase",
+          "frame": 3
+        }
+      ],
+      "sourceSha256": "6360dc19ec5d32bc9e4a23da0ab10ee261f981b6effb164727f14770ef4504f8",
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-union_glacialwall-sheet-a",
+      "file": "summon-union_glacialwall-sheet-a-4x4.png",
+      "sourceSha256": "ad5622eb288232fbfbaf7f5ec7703f0687038124b07e400d336b605e7c8c8b8a",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:union_glacialwall",
+          "action": "move",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:union_glacialwall",
+          "action": "move",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:union_glacialwall",
+          "action": "move",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:union_glacialwall",
+          "action": "move",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:union_glacialwall",
+          "action": "move",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:union_glacialwall",
+          "action": "move",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:union_glacialwall",
+          "action": "idle",
+          "frame": 0
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:union_glacialwall",
+          "action": "idle",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:union_glacialwall",
+          "action": "attack",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:union_glacialwall",
+          "action": "attack",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:union_glacialwall",
+          "action": "attack",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:union_glacialwall",
+          "action": "attack",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:union_glacialwall",
+          "action": "attack",
+          "frame": 4
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:union_glacialwall",
+          "action": "attack",
+          "frame": 5
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:union_glacialwall",
+          "action": "hit",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:union_glacialwall",
+          "action": "hit",
+          "frame": 1
+        }
+      ],
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-union_glacialwall-sheet-b",
+      "file": "summon-union_glacialwall-sheet-b-4x4.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sha256": "fc1aaf98e6ee2a4ac6c145c2f3c4d682e09f1d93f658bb1490ca5556bc51356e",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:union_glacialwall",
+          "action": "death",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:union_glacialwall",
+          "action": "death",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:union_glacialwall",
+          "action": "death",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:union_glacialwall",
+          "action": "death",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:union_glacialwall",
+          "action": "death",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:union_glacialwall",
+          "action": "death",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:union_glacialwall",
+          "action": "idle",
+          "frame": 2
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:union_glacialwall",
+          "action": "idle",
+          "frame": 3
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:union_glacialwall",
+          "action": "spawn",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:union_glacialwall",
+          "action": "spawn",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:union_glacialwall",
+          "action": "spawn",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:union_glacialwall",
+          "action": "spawn",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:union_glacialwall",
+          "action": "phase",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:union_glacialwall",
+          "action": "phase",
+          "frame": 1
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:union_glacialwall",
+          "action": "phase",
+          "frame": 2
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:union_glacialwall",
+          "action": "phase",
+          "frame": 3
+        }
+      ],
+      "sourceSha256": "fc1aaf98e6ee2a4ac6c145c2f3c4d682e09f1d93f658bb1490ca5556bc51356e",
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-deathcleric-sheet-a",
+      "file": "summon-deathcleric-sheet-a-4x4.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sourceSha256": "a1e24da9c36c8c0e0ef11b5a33165205ee70d2138e68b1753aea76b14fd37457",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:deathcleric",
+          "action": "move",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:deathcleric",
+          "action": "move",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:deathcleric",
+          "action": "move",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:deathcleric",
+          "action": "move",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:deathcleric",
+          "action": "move",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:deathcleric",
+          "action": "move",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:deathcleric",
+          "action": "idle",
+          "frame": 0
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:deathcleric",
+          "action": "idle",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:deathcleric",
+          "action": "attack",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:deathcleric",
+          "action": "attack",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:deathcleric",
+          "action": "attack",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:deathcleric",
+          "action": "attack",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:deathcleric",
+          "action": "attack",
+          "frame": 4
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:deathcleric",
+          "action": "attack",
+          "frame": 5
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:deathcleric",
+          "action": "hit",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:deathcleric",
+          "action": "hit",
+          "frame": 1
+        }
+      ],
+      "qa": "pass-generated-machine-visual"
+    },
+    {
+      "id": "summon-deathcleric-sheet-b",
+      "file": "summon-deathcleric-sheet-b-4x4.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "sourceSha256": "5003fd1e74faecd03eccbf1b679c3871c9a5c46e6161f3e69877da589f516c0d",
+      "grid": [
+        4,
+        4
+      ],
+      "layout": [
+        {
+          "row": 0,
+          "column": 0,
+          "entity": "summon:deathcleric",
+          "action": "death",
+          "frame": 0
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "entity": "summon:deathcleric",
+          "action": "death",
+          "frame": 1
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "entity": "summon:deathcleric",
+          "action": "death",
+          "frame": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "entity": "summon:deathcleric",
+          "action": "death",
+          "frame": 3
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "entity": "summon:deathcleric",
+          "action": "death",
+          "frame": 4
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "entity": "summon:deathcleric",
+          "action": "death",
+          "frame": 5
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "entity": "summon:deathcleric",
+          "action": "idle",
+          "frame": 2
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "entity": "summon:deathcleric",
+          "action": "idle",
+          "frame": 3
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "entity": "summon:deathcleric",
+          "action": "spawn",
+          "frame": 0
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "entity": "summon:deathcleric",
+          "action": "spawn",
+          "frame": 1
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "entity": "summon:deathcleric",
+          "action": "spawn",
+          "frame": 2
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "entity": "summon:deathcleric",
+          "action": "spawn",
+          "frame": 3
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "entity": "summon:deathcleric",
+          "action": "phase",
+          "frame": 0
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "entity": "summon:deathcleric",
+          "action": "phase",
+          "frame": 1
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "entity": "summon:deathcleric",
+          "action": "phase",
+          "frame": 2
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "entity": "summon:deathcleric",
+          "action": "phase",
+          "frame": 3
+        }
+      ],
+      "qa": "pass-generated-machine-visual"
+    }
+  ]
+}

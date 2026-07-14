@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#d8c297">
+  <meta name="description" content="召唤幸存者中国剪纸水墨战斗可行性样板">
+  <title>纸上召灵 · 剪纸水墨战斗样板</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23a63f32' d='M2 2h28v28H2z'/%3E%3Cpath fill='%23ead9b3' d='M7 7h18v18H7z'/%3E%3Cpath fill='%23a63f32' d='M10 10h12v12H10z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="sheet">
+    <header class="masthead paper-panel">
+      <div class="title-lockup">
+        <svg class="seal" viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M5 5h38v38H5zM12 12h24v24H12zM18 9v30M9 18h30M9 30h30M30 9v30"/>
+        </svg>
+        <div>
+          <p class="kicker">召唤幸存者 · 实机可行性切片</p>
+          <h1>纸上召灵</h1>
+          <p class="subtitle">宣纸为场，朱砂示警，墨影成军</p>
+        </div>
+      </div>
+      <div class="actions" aria-label="演示控制">
+        <button id="pause-btn" class="seal-button" type="button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+          <span>暂停</span>
+        </button>
+        <button id="restart-btn" class="seal-button secondary" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8V4m0 0h4M5 4l3 3a7 7 0 1 1-2 8"/></svg>
+          <span>重开</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="battle-card paper-panel" aria-labelledby="battle-title">
+      <div class="battle-heading">
+        <div>
+          <p class="chapter">卷一 · 枯庭围猎</p>
+          <h2 id="battle-title">剪纸水墨 Canvas 2D</h2>
+        </div>
+        <div class="metric-strip" aria-label="实时性能指标">
+          <span><b id="fps-value">--</b><small>FPS</small></span>
+          <span><b id="ms-value">--</b><small>MS</small></span>
+          <span><b id="enemy-value">44</b><small>敌影</small></span>
+          <span class="renderer"><b>2D</b><small>渲染</small></span>
+        </div>
+      </div>
+
+      <div class="stage-wrap">
+        <canvas id="battle-canvas" width="480" height="300" aria-label="可操作的剪纸水墨战斗场景；使用方向键、WASD 或下方触控方向键移动"></canvas>
+        <div class="stage-vignette" aria-hidden="true"></div>
+        <div class="player-card" aria-hidden="true">
+          <span class="portrait">召</span>
+          <div><strong>无名召灵师</strong><div class="hp-track"><i id="hp-bar"></i></div></div>
+        </div>
+        <div class="nova-clock" aria-hidden="true"><i id="nova-hand"></i><span>灵印</span></div>
+        <div id="pause-curtain" class="pause-curtain" hidden><strong>墨止</strong><span>战局已暂停</span></div>
+      </div>
+
+      <div class="control-row">
+        <p class="control-hint"><strong>移动</strong> WASD / 方向键 · <strong>暂停</strong> P / 空格 · <strong>重开</strong> R</p>
+        <div class="dpad" aria-label="触控方向键">
+          <button class="direction up" type="button" data-code="ArrowUp" aria-label="向上">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>
+          </button>
+          <button class="direction left" type="button" data-code="ArrowLeft" aria-label="向左">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+          </button>
+          <button class="direction down" type="button" data-code="ArrowDown" aria-label="向下">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <button class="direction right" type="button" data-code="ArrowRight" aria-label="向右">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="feasibility paper-panel" aria-labelledby="feasibility-title">
+      <span class="ink-mark" aria-hidden="true"></span>
+      <div>
+        <h2 id="feasibility-title">落地判断</h2>
+        <p><strong>可行：</strong>战斗主体可用 Canvas 路径与分层纸片实时绘制，当前 44–96 敌人负载保持完整。量产时应把英雄、召唤物与敌人轮廓改为美术预制的矢量/图集；宣纸纹理、朱砂法阵和碎纸粒子仍可程序化复用。</p>
+      </div>
+      <div class="legend" aria-label="视觉图例">
+        <span><i class="swatch ink"></i>墨影 · 敌</span>
+        <span><i class="swatch jade"></i>青玉 · 友</span>
+        <span><i class="swatch red"></i>朱砂 · 危</span>
+      </div>
+    </aside>
+  </main>
+  <script src="demo.js"></script>
+</body>
+</html>

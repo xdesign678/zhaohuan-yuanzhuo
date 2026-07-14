@@ -9,6 +9,7 @@ import {
   validateCatalog,
   validateIndex,
   validatePack,
+  validatePackSet,
   validateSchemaContract,
 } from '../scripts/validate-illustrated-manifest.mjs';
 
@@ -33,13 +34,16 @@ test('Manifest v2 schema declares every required visual-contract field', () => {
   assert.deepEqual(validateSchemaContract(schema), { ok: true, errors: [] });
 });
 
-test('in-production index, reference pack, and graveyard pack pass deterministic validation', () => {
+test('in-production index, reference pack, shared pack, and graveyard pack pass deterministic validation', () => {
   const index = readJson('assets/illustrated-outline/manifest.v2.json');
   const referencePack = readJson('assets/illustrated-outline/packs/reference-prototype.v2.json');
+  const sharedPack = readJson('assets/illustrated-outline/packs/shared.v2.json');
   const graveyardPack = readJson('assets/illustrated-outline/packs/graveyard.v2.json');
   assert.deepEqual(validateIndex(index, ASSET_ROOT), { ok: true, errors: [] });
   assert.deepEqual(validatePack(referencePack, ASSET_ROOT), { ok: true, errors: [] });
+  assert.deepEqual(validatePack(sharedPack, ASSET_ROOT), { ok: true, errors: [] });
   assert.deepEqual(validatePack(graveyardPack, ASSET_ROOT), { ok: true, errors: [] });
+  assert.deepEqual(validatePackSet([sharedPack, graveyardPack]), { ok: true, errors: [] });
 });
 
 test('Manifest v2 rejects every missing required field', () => {
@@ -144,27 +148,57 @@ test('catalog remains synchronized with formal runtime entity keys', () => {
   assert.deepEqual(validateCatalog(catalog, runtime), { ok: true, errors: [] });
 });
 
-test('reference pack stays non-production while only graveyard is marked ready', () => {
+test('reference pack stays non-production while shared and graveyard are marked ready', () => {
   const index = readJson('assets/illustrated-outline/manifest.v2.json');
   const pack = readJson('assets/illustrated-outline/packs/reference-prototype.v2.json');
   assert.equal(index.releaseStatus, 'in-production');
   assert.equal(pack.releaseStatus, 'reference-prototype');
   assert.ok(pack.animations.every((animation) => animation.action === 'idle'));
   assert.ok(pack.animations.every((animation) => animation.productionReady === false));
+  assert.equal(index.packs.find((entry) => entry.id === 'shared').status, 'ready');
   assert.equal(index.packs.find((entry) => entry.id === 'graveyard').status, 'ready');
   assert.ok(index.packs.filter((entry) => !['shared', 'graveyard'].includes(entry.id)).every((entry) => entry.status === 'planned'));
 });
 
-test('graveyard production pack retains at least 127 sequences and full summon coverage with safe fallbacks', () => {
-  const pack = readJson('assets/illustrated-outline/packs/graveyard.v2.json');
-  assert.equal(pack.releaseStatus, 'production');
-  assert.ok(pack.animations.length >= 127);
-  assert.equal(new Set(pack.animations.filter((animation) => animation.entity.startsWith('summon:'))
-    .map((animation) => animation.entity)).size, 30);
-  assert.ok(pack.animations.every((animation) => animation.productionReady));
-  assert.ok(pack.animations.every((animation) => ['pixel', 'canvas'].includes(animation.fallback.at(-1).renderer)));
-  assert.ok(pack.animations.filter((animation) => /^(player|summon|enemy):/.test(animation.entity))
-    .every((animation) => animation.fallback.at(-1).renderer === 'pixel'));
+test('shared and graveyard production packs provide disjoint full summon coverage with safe fallbacks', () => {
+  const shared = readJson('assets/illustrated-outline/packs/shared.v2.json');
+  const graveyard = readJson('assets/illustrated-outline/packs/graveyard.v2.json');
+  const sourceManifest = readJson('assets/illustrated-outline/source-sheets/shared-summons/source-manifest.json');
+  const provenance = readJson('assets/illustrated-outline/source-sheets/shared-summons/source-provenance.json');
+  const runtime = extractRuntimeCatalog(ROOT);
+  const baseSummons = new Set(['skeleton', 'firesprite', 'wolf']);
+  const expectedShared = Array.from(runtime.summons).filter((key) => !baseSummons.has(key)).sort();
+  const sharedEntities = [...new Set(shared.animations.map((animation) => animation.entity.slice('summon:'.length)))].sort();
+  const graveyardSummons = [...new Set(graveyard.animations.filter((animation) => animation.entity.startsWith('summon:'))
+    .map((animation) => animation.entity.slice('summon:'.length)))].sort();
+
+  assert.equal(shared.releaseStatus, 'production');
+  assert.equal(graveyard.releaseStatus, 'production');
+  assert.deepEqual(sharedEntities, expectedShared);
+  assert.deepEqual(graveyardSummons, [...baseSummons].sort());
+  assert.equal(shared.animations.length, 27 * 7);
+  assert.equal(sourceManifest.entityCount, 27);
+  assert.equal(sourceManifest.sheetCount, 54);
+  assert.equal(sourceManifest.sheets.length, 54);
+  assert.ok(sourceManifest.sheets.every((sheet) => sheet.qa === 'pass-generated-machine-visual'));
+  assert.equal(provenance.entries.length, 54);
+  assert.deepEqual(validatePackSet([shared, graveyard]), { ok: true, errors: [] });
+  for (const pack of [shared, graveyard]) {
+    const referencedAtlases = new Set(pack.animations.flatMap((animation) => animation.frames.map((frame) => frame.atlas)));
+    assert.deepEqual(Object.keys(pack.atlases).sort(), [...referencedAtlases].sort());
+    assert.ok(pack.animations.every((animation) => animation.productionReady));
+    assert.ok(pack.animations.every((animation) => ['pixel', 'canvas'].includes(animation.fallback.at(-1).renderer)));
+    assert.ok(pack.animations.filter((animation) => /^(player|summon|enemy):/.test(animation.entity))
+      .every((animation) => animation.fallback.at(-1).renderer === 'pixel'));
+  }
+
+  const requiredFrames = { idle: 4, move: 6, attack: 6, hit: 2, death: 6, spawn: 4, phase: 4 };
+  for (const key of expectedShared) {
+    for (const [action, count] of Object.entries(requiredFrames)) {
+      const sequence = shared.animations.find((animation) => animation.entity === `summon:${key}` && animation.action === action);
+      assert.equal(sequence?.frames.length, count, `${key}|${action}`);
+    }
+  }
 });
 
 test('graveyard pack gives every stage-three enemy complete generated animation coverage', () => {

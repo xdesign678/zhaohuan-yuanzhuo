@@ -43,6 +43,56 @@ function animation(entity, action, durations) {
   };
 }
 
+function sharedFixturePack() {
+  return {
+    releaseStatus: 'production',
+    pack: { stage: 'shared' },
+    atlases: {
+      'shared-hawk': { src: 'runtime/shared/atlases/hawk.webp' },
+    },
+    animations: [{
+      entity: 'summon:hawk', action: 'idle', productionReady: true,
+      frames: [{ frame: 0, duration: 200, anchor: { x: 0.5, y: 0.9375 },
+        atlas: 'shared-hawk', rect: { x: 0, y: 0, width: 256, height: 256 } }],
+    }],
+  };
+}
+
+function sharedTimingFixturePack() {
+  return {
+    releaseStatus: 'production',
+    pack: { stage: 'shared' },
+    atlases: {
+      'shared-hawk-a': { src: 'runtime/shared/atlases/hawk-a.webp' },
+      'shared-hawk-b': { src: 'runtime/shared/atlases/hawk-b.webp' },
+    },
+    animations: [
+      {
+        entity: 'summon:hawk', action: 'idle', productionReady: true,
+        eventFrame: {},
+        frames: [
+          { frame: 0, duration: 200, anchor: { x: 0.5, y: 0.9375 },
+            atlas: 'shared-hawk-a', rect: { x: 0, y: 0, width: 256, height: 256 } },
+          { frame: 1, duration: 200, anchor: { x: 0.5, y: 0.9375 },
+            atlas: 'shared-hawk-b', rect: { x: 0, y: 0, width: 256, height: 256 } },
+        ],
+      },
+      {
+        entity: 'summon:hawk', action: 'attack', productionReady: true,
+        eventFrame: { impact: 1 },
+        frames: [
+          { frame: 0, duration: 70, anchor: { x: 0.5, y: 0.9375 },
+            atlas: 'shared-hawk-a', rect: { x: 0, y: 0, width: 256, height: 256 } },
+          { frame: 1, duration: 100, anchor: { x: 0.5, y: 0.9375 },
+            atlas: 'shared-hawk-a', rect: { x: 256, y: 0, width: 256, height: 256 } },
+          { frame: 2, duration: 250, anchor: { x: 0.5, y: 0.9375 },
+            atlas: 'shared-hawk-b', rect: { x: 256, y: 0, width: 256, height: 256 } },
+        ],
+      },
+    ],
+  };
+}
+
 function drawSnapshot(renderer, options) {
   const snapshot = { draw: null, translate: null, rotations: [], scales: [] };
   const ctx = {
@@ -74,11 +124,13 @@ function loadRenderer(search, fetchImpl, options = {}) {
   class FakeImage {
     set src(value) { this._src = value; requests.push(value); }
     get src() { return this._src; }
-    decode() { return Promise.resolve(); }
+    decode() { return options.imageDecode ? options.imageDecode(this._src) : Promise.resolve(); }
   }
   const context = {
     URLSearchParams,
-    performance: { now: () => options.performanceNow ?? 0 },
+    performance: { now: () => typeof options.performanceNow === 'function'
+      ? options.performanceNow()
+      : options.performanceNow ?? 0 },
     location: { search },
     Image: FakeImage,
     CustomEvent: class CustomEvent { constructor(type, init) { this.type = type; this.detail = init.detail; } },
@@ -278,6 +330,122 @@ test('illustrated mode loads a ready pack and draws a production frame', async (
   assert.equal(calls.filter(Array.isArray).length, 1);
 });
 
+test('shared summon atlases load lazily and retry transient decode failures with bounded backoff', async () => {
+  const graveyard = fixturePack();
+  const shared = sharedFixturePack();
+  const index = { packs: [
+    { id: 'shared', status: 'ready', src: 'packs/shared.v2.json' },
+    { id: 'graveyard', status: 'ready', src: 'packs/graveyard.v2.json' },
+  ] };
+  const response = url => ({
+    ok: true,
+    json: async () => url.endsWith('manifest.v2.json') ? index
+      : url.endsWith('shared.v2.json') ? shared : graveyard,
+  });
+  const success = loadRenderer('?art=illustrated', response);
+  assert.equal(await success.renderer.start(), true);
+  assert.equal(success.renderer.status().state, 'ready');
+  assert.equal(success.renderer.status().atlasCount, 1);
+  assert.equal(success.renderer.status().atlasDescriptorCount, 2);
+  assert.equal(success.requests.some((url) => url.endsWith('/hawk.webp')), false);
+  const ctx = {
+    imageSmoothingEnabled: false, globalAlpha: 1,
+    save() {}, restore() {}, translate() {}, scale() {}, drawImage() {},
+  };
+  assert.equal(success.renderer.draw({ ctx, entity: 'summon:hawk', action: 'idle', stage: 'graveyard', x: 0, y: 0 }), false);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(success.requests.filter((url) => url.endsWith('/hawk.webp')).length, 1);
+  assert.equal(success.renderer.draw({ ctx, entity: 'summon:hawk', action: 'idle', stage: 'graveyard', x: 0, y: 0 }), true);
+  assert.equal(success.renderer.entityForSprite('union_glacialwall_a'), 'summon:union_glacialwall');
+
+  let failureCacheClears = 0;
+  let failureAttempts = 0;
+  let now = 0;
+  const failure = loadRenderer('?art=illustrated', response, {
+    performanceNow: () => now,
+    imageDecode: url => {
+      if (!url.endsWith('/hawk.webp')) return Promise.resolve();
+      failureAttempts += 1;
+      return failureAttempts === 1 ? Promise.reject(new Error('decode failed')) : Promise.resolve();
+    },
+    frameCache: { clear() { failureCacheClears += 1; } },
+  });
+  assert.equal(await failure.renderer.start(), true);
+  assert.equal(failure.renderer.draw({ ctx, entity: 'summon:hawk', action: 'idle', stage: 'graveyard', x: 0, y: 0 }), false);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(failure.renderer.status().state, 'ready');
+  assert.deepEqual(Array.from(failure.renderer.status().failedAtlases), ['shared-hawk']);
+  assert.equal(failureCacheClears, 1);
+  assert.equal(failure.renderer.draw({ ctx, entity: 'summon:hawk', action: 'idle', stage: 'graveyard', x: 0, y: 0 }), false);
+  assert.equal(failure.requests.filter((url) => url.endsWith('/hawk.webp')).length, 1);
+  now = 999;
+  assert.equal(failure.renderer.draw({ ctx, entity: 'summon:hawk', action: 'idle', stage: 'graveyard', x: 0, y: 0 }), false);
+  assert.equal(failure.requests.filter((url) => url.endsWith('/hawk.webp')).length, 1);
+  now = 1000;
+  assert.equal(failure.renderer.draw({ ctx, entity: 'summon:hawk', action: 'idle', stage: 'graveyard', x: 0, y: 0 }), false);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(failure.requests.filter((url) => url.endsWith('/hawk.webp')).length, 2);
+  assert.deepEqual(Array.from(failure.renderer.status().failedAtlases), []);
+  assert.equal(failure.renderer.draw({ ctx, entity: 'summon:hawk', action: 'idle', stage: 'graveyard', x: 0, y: 0 }), true);
+
+  let persistentNow = 0;
+  const persistent = loadRenderer('?art=illustrated', response, {
+    performanceNow: () => persistentNow,
+    imageDecode: url => url.endsWith('/hawk.webp')
+      ? Promise.reject(new Error('still unavailable'))
+      : Promise.resolve(),
+  });
+  assert.equal(await persistent.renderer.start(), true);
+  const drawPersistent = () => persistent.renderer.draw({
+    ctx, entity: 'summon:hawk', action: 'idle', stage: 'graveyard', x: 0, y: 0,
+  });
+  assert.equal(drawPersistent(), false);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(persistent.requests.filter((url) => url.endsWith('/hawk.webp')).length, 1);
+  persistentNow = 1000;
+  assert.equal(drawPersistent(), false);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(persistent.requests.filter((url) => url.endsWith('/hawk.webp')).length, 2);
+  assert.deepEqual(
+    Array.from(persistent.renderer.status().atlasRetries, retry => [retry.id, retry.attempts, retry.retryAt]),
+    [['shared-hawk', 2, 3000]],
+  );
+  persistentNow = 2999;
+  assert.equal(drawPersistent(), false);
+  assert.equal(persistent.requests.filter((url) => url.endsWith('/hawk.webp')).length, 2);
+  persistentNow = 3000;
+  assert.equal(drawPersistent(), false);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(persistent.requests.filter((url) => url.endsWith('/hawk.webp')).length, 3);
+});
+
+test('shared summon presentation exposes event timing and can preload every hot atlas before combat', async () => {
+  const graveyard = fixturePack();
+  const shared = sharedTimingFixturePack();
+  const index = { packs: [
+    { id: 'shared', status: 'ready', src: 'packs/shared.v2.json' },
+    { id: 'graveyard', status: 'ready', src: 'packs/graveyard.v2.json' },
+  ] };
+  const { renderer, requests } = loadRenderer('?art=illustrated', (url) => ({
+    ok: true,
+    json: async () => url.endsWith('manifest.v2.json') ? index
+      : url.endsWith('shared.v2.json') ? shared : graveyard,
+  }));
+  assert.equal(await renderer.start(), true);
+
+  const timing = renderer.actionTiming('summon:hawk', 'attack');
+  assert.equal(timing.duration, 0.42);
+  assert.equal(timing.events.impact, 0.07);
+  assert.equal(requests.some((url) => url.endsWith('/hawk-a.webp')), false);
+  assert.equal(requests.some((url) => url.endsWith('/hawk-b.webp')), false);
+
+  assert.equal(await renderer.preloadEntity('summon:hawk'), true);
+  assert.equal(requests.filter((url) => url.endsWith('/hawk-a.webp')).length, 1);
+  assert.equal(requests.filter((url) => url.endsWith('/hawk-b.webp')).length, 1);
+  assert.equal(renderer.status().pendingAtlasCount, 0);
+  assert.equal(renderer.status().atlasCount, 3);
+});
+
 test('manifest failure leaves the renderer in safe pixel fallback state', async () => {
   const { renderer } = loadRenderer('?art=illustrated', async () => ({ ok: false, status: 503 }));
   assert.equal(await renderer.start(), false);
@@ -311,6 +479,12 @@ test('illustrated renderer requests the final physical footprint from getTransfo
   assert.equal(cacheRequests.length, 1);
   assert.equal(cacheRequests[0][3], 107);
   assert.equal(cacheRequests[0][4], 76);
+  assert.equal(renderer.draw({
+    ctx, entity: 'player:default', action: 'idle', stage: 'graveyard',
+    x: 10, y: 20, rasterScale: 0.5,
+  }), true);
+  assert.equal(cacheRequests[1][3], 54);
+  assert.equal(cacheRequests[1][4], 38);
 });
 
 test('illustrated renderer bypasses raster cache when OffscreenCanvas is unavailable', async () => {
@@ -496,6 +670,10 @@ test('illustrated FX queue caps at 96, draws generated frames, expires, and reje
     save() {}, restore() {}, translate() {}, scale() {},
     drawImage(...args) { drawCalls.push(args); },
   };
+  renderer.drawFx(ctx, 'graveyard', 0.08, { cx: 50, cy: 20, hw: 10, hh: 5, margin: 0 });
+  assert.equal(drawCalls.length, 21);
+  assert.equal(renderer.status().fxCount, 96);
+  drawCalls.length = 0;
   renderer.drawFx(ctx, 'graveyard', 0.08);
   assert.equal(drawCalls.length, 96);
   assert.equal(renderer.spawnFx({ entity: 'fx:missing', action: 'hit', stage: 'graveyard',

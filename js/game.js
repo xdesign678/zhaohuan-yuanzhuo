@@ -100,12 +100,69 @@ const G = {
 
 let artAnimId = 0;
 const PLAYER_CAST_PRESENTATION_DURATION = 6 * 0.14;
+const ILLUSTRATED_ACTION_FALLBACK = Object.freeze({
+  attack: { duration: 0.42, impact: 0.21 },
+  hit: { duration: 0.24, impact: 0.12 },
+  spawn: { duration: 0.56, impact: 0 },
+  phase: { duration: 1.16, impact: 0.72 },
+});
+
+function illustratedActionTiming(entity, action, event) {
+  const timing = typeof IllustratedArt !== 'undefined' && typeof IllustratedArt.actionTiming === 'function'
+    ? IllustratedArt.actionTiming(entity, action)
+    : null;
+  const fallback = ILLUSTRATED_ACTION_FALLBACK[action] || { duration: 0.42, impact: 0 };
+  return {
+    duration: timing?.duration ?? fallback.duration,
+    eventAt: timing?.events?.[event] ?? fallback[event] ?? 0,
+  };
+}
+
+function triggerIllustratedAction(target, entity, action, event = 'impact') {
+  if (!target || typeof target !== 'object') return;
+  if (typeof IllustratedArt === 'undefined' || IllustratedArt.mode !== 'illustrated') return;
+  const timing = illustratedActionTiming(entity, action, event);
+  target._artActionName = action;
+  target._artActionStart = G.time - timing.eventAt;
+  target._artActionUntil = G.time + Math.max(1 / 60, timing.duration - timing.eventAt);
+  target._artActionRevision = (target._artActionRevision || 0) + 1;
+}
+
+function illustratedPresentationAction(target, fallback) {
+  if (target && target._artActionName && G.time < target._artActionUntil) return target._artActionName;
+  return fallback;
+}
+
+function illustratedMovementAction(target, fallback) {
+  if (fallback !== 'idle' || !target) return fallback;
+  if (![target.x, target.y, target._px, target._py].every(Number.isFinite)) return fallback;
+  return dist2(target.x, target.y, target._px, target._py) > 0.01 ? 'move' : fallback;
+}
+
+function preloadIllustratedSummon(key) {
+  if (typeof IllustratedArt === 'undefined' || typeof IllustratedArt.preloadEntity !== 'function') {
+    return Promise.resolve(false);
+  }
+  return IllustratedArt.preloadEntity(`summon:${key}`);
+}
+
+function prepareIllustratedSummon(summon) {
+  if (!summon) return Promise.resolve(false);
+  const pending = preloadIllustratedSummon(summon.key);
+  triggerIllustratedAction(summon, `summon:${summon.key}`, 'spawn', 'impact');
+  return pending;
+}
+
 function illustratedAnimationState(target, action) {
   if (!target || typeof target !== 'object') return { animKey: null, actionStart: null };
   if (!target._artAnimKey) target._artAnimKey = 'art-' + (++artAnimId);
-  if (target._actionName !== action) {
+  const revision = target._artActionRevision || 0;
+  if (target._actionName !== action || (target._actionRevision || 0) !== revision) {
     target._actionName = action;
-    target._actionStart = G.time;
+    target._actionStart = target._artActionName === action && Number.isFinite(target._artActionStart)
+      ? target._artActionStart
+      : G.time;
+    if (revision) target._actionRevision = revision;
   }
   return { animKey: target._artAnimKey, actionStart: target._actionStart };
 }
@@ -344,6 +401,12 @@ function curStage() { return STAGE_DEFS[G.stageKey] || STAGE_DEFS.graveyard; }
 function illustratedReady() {
   const root = document.documentElement;
   return root.dataset.artMode === 'illustrated' && root.dataset.artState === 'ready';
+}
+
+function renderPerfStage() {
+  const stage = G.perf?.stage || 0;
+  const threshold = BALANCE.p6?.readability?.enemyPartThresh || 300;
+  return G.enemies.length > threshold ? Math.max(stage, 3) : stage;
 }
 
 function plv(key) { return G.passives[key] || 0; }
@@ -588,7 +651,24 @@ function nearestEnemyMarked(x, y, maxR, visited, mark) {
 }
 
 // ---------- 伤害与击杀 ----------
-function damageEnemy(e, dmg, kx = 0, ky = 0, color = '#fff', src = null) {
+function presentationSummonForSource(src) {
+  if (!src || !SUMMON_DEFS[src]) return null;
+  return getSummon(src) || G.summons.find(s => s.parentA?.key === src || s.parentB?.key === src) || null;
+}
+
+function triggerSummonAttackPresentation(src, event = 'impact') {
+  const summon = presentationSummonForSource(src);
+  if (!summon || G.time < (summon._artAttackThrottleUntil || 0)) return;
+  triggerIllustratedAction(summon, `summon:${summon.key}`, 'attack', event);
+  summon._artAttackThrottleUntil = Math.max(G.time + 0.12, summon._artActionUntil || 0);
+}
+
+function triggerDamagePresentation(e, src) {
+  triggerIllustratedAction(e, `enemy:${e.type}`, 'hit', 'impact');
+  triggerSummonAttackPresentation(src);
+}
+
+function damageEnemy(e, dmg, kx = 0, ky = 0, color = '#fff', src = null, grantCxp = true) {
   if (e.dead || e.gone || e.charmT > 0) return;
   // P4.4 Boss 转阶段无敌
   if (e.boss && (e.phaseInvuln || 0) > 0) return;
@@ -622,6 +702,7 @@ function damageEnemy(e, dmg, kx = 0, ky = 0, color = '#fff', src = null) {
     dmg -= ab;
     if (dmg <= 0.5) {
       e.jit = 0.1;
+      triggerDamagePresentation(e, src);
       pushText(e.x + rand(-4, 4), e.y - e.r - 4, '盾', 0.5, 0.5, '#7de4ff', 5.5);
       sfxThrottled('hit_shield');
       return;
@@ -630,6 +711,7 @@ function damageEnemy(e, dmg, kx = 0, ky = 0, color = '#fff', src = null) {
   const hpBefore = e.hp;
   e.hp -= dmg;
   e.jit = 0.1;
+  triggerDamagePresentation(e, src);
   if (src) G.dmgStats[src] = (G.dmgStats[src] || 0) + dmg;
   if (!e.boss && !e.mini) {
     const km = (e.elite && e.affixes && e.affixes.indexOf('magnet') >= 0) ? 0.3 : 1;
@@ -656,7 +738,7 @@ function damageEnemy(e, dmg, kx = 0, ky = 0, color = '#fff', src = null) {
   if (src) {
     if (e.dead) G.killStats[src] = (G.killStats[src] || 0) + 1;
     const s = getSummon(src);
-    if (s && s.gainCXP) {
+    if (grantCxp && s && s.gainCXP) {
       const v = Math.min(hpBefore, dmg) * 0.9 + (e.dead ? 6 + e.xp * 2 : 0);
       s.gainCXP(v);
       for (const o of G.summons) if (o !== s) o.gainCXP(v * CXP_SHARE);
@@ -698,7 +780,7 @@ function damageEnemy(e, dmg, kx = 0, ky = 0, color = '#fff', src = null) {
       soulSplashDepth++;
       Grid.query(e.x, e.y, SS.splashR, e2 => {
         if (e2 === e || e2.dead || e2.gone) return;
-        damageEnemy(e2, sd, 0, 0, '#ff8c4a', src);
+        damageEnemy(e2, sd, 0, 0, '#ff8c4a', src, grantCxp);
       });
       soulSplashDepth--;
     }
@@ -1104,7 +1186,11 @@ function damagePlayer(dmg, attacker) {
   if (p.shield > 0) {
     const ab = Math.min(p.shield, dmg);
     p.shield -= ab; dmg -= ab;
-    if (dmg <= 0.5) { p.iframes = 0.5; Sfx.hit(); return; }
+    if (dmg <= 0.5) {
+      if (attacker) triggerIllustratedAction(attacker, 'enemy:' + attacker.type, 'attack', 'impact');
+      triggerIllustratedAction(p, 'player:default', 'hit', 'impact');
+      p.iframes = 0.5; Sfx.hit(); return;
+    }
   }
   // 天使守护：挡下致命伤
   if (p.hp - dmg <= 0) {
@@ -1120,6 +1206,8 @@ function damagePlayer(dmg, attacker) {
     }
   }
   p.hp -= dmg;
+  if (attacker) triggerIllustratedAction(attacker, 'enemy:' + attacker.type, 'attack', 'impact');
+  triggerIllustratedAction(p, 'player:default', 'hit', 'impact');
   p.iframes = 0.6;
   G.shake = 0.18;
   Sfx.hurt();
@@ -1520,6 +1608,7 @@ function applyUnionChoice(recipe) {
   if (cls) {
     const union = new cls(sa, sb);
     G.summons.push(union);
+    prepareIllustratedSummon(union);
   }
   // 图鉴解锁
   Save.unlockCodex(recipe.result);
@@ -1545,7 +1634,7 @@ function overflowBurst(s) {
   G.effects.push({ type: 'enova', x: a.x, y: a.y, t: 0.4, ttl: 0.4, r: 90, col: '255,216,102' });
   Grid.query(a.x, a.y, 90, e => {
     const dd = Math.hypot(e.x - a.x, e.y - a.y) || 1;
-    damageEnemy(e, 35 * G.dmgMulV, (e.x - a.x) / dd * 140, (e.y - a.y) / dd * 140, '#ffd866', s.key);
+    damageEnemy(e, 35 * G.dmgMulV, (e.x - a.x) / dd * 140, (e.y - a.y) / dd * 140, '#ffd866', s.key, false);
   });
   const gold = Math.round(3 * goldMul());
   G.goldRun += gold;
@@ -4068,6 +4157,8 @@ class UnionSummon extends BaseSummon {
     // 同步位置：跟随玩家
     const p = G.player;
     const dx = p.x - this.x, dy = p.y - this.y, d = Math.hypot(dx, dy) || 1;
+    this._artMoving = d > 10;
+    if (dx !== 0) this.face = dx > 0 ? 1 : -1;
     if (d > 10) { this.x += dx / d * 80 * dt; this.y += dy / d * 80 * dt; }
     // 驱动两个 parent 的 update（从同一位置发出）
     this.parentA.x = this.x; this.parentA.y = this.y;
@@ -4077,6 +4168,16 @@ class UnionSummon extends BaseSummon {
     // 收集 parent 产生的 projectiles/effects 不需要额外处理（parent 直接 push 到全局数组）
   }
   draw() {
+    if (illustratedReady()) {
+      const action = illustratedPresentationAction(this, this._artMoving ? 'move' : 'idle');
+      const animation = illustratedAnimationState(this, action);
+      if (IllustratedArt.draw({
+        ctx, entity: 'summon:' + this.key, action,
+        animKey: animation.animKey, actionStart: animation.actionStart,
+        time: G.time, stage: G.stageKey, x: this.x, y: this.y,
+        scale: 1, flip: this.face < 0, alpha: 1, sy: 1,
+      })) return;
+    }
     // 驱动两个 parent 的 draw
     this.parentA.x = this.x; this.parentA.y = this.y;
     this.parentB.x = this.x; this.parentB.y = this.y;
@@ -4705,6 +4806,7 @@ function startRun(starterKey, stageKey = 'graveyard', endless = false, spellKey 
   buildGround(curStage().theme);
   generateTerrain();
   G.state = 'playing';
+  if (typeof PerfScaler !== 'undefined' && typeof PerfScaler.beginRun === 'function') PerfScaler.beginRun();
   G.time = 0; G.kills = 0; G.goldRun = 0;
   const hp = 100 + 10 * Save.shopLvl('hp');
   G.player = { x: 0, y: 0, hp, maxhp: hp, shield: 0, iframes: 0, face: 1, moving: false, vx: 0, vy: 0 };
@@ -4767,6 +4869,7 @@ function startRun(starterKey, stageKey = 'graveyard', endless = false, spellKey 
   G.camera.x = 0; G.camera.y = 0;
   const starter = new SUMMON_CLASSES[starterKey]();
   G.summons.push(starter);
+  prepareIllustratedSummon(starter);
   if (starter.units) {
     for (const unit of starter.units) spawnSmokeFx(unit.x, unit.y, 0.8);
   } else if (starter.x !== undefined && starter.y !== undefined) {
@@ -4882,7 +4985,9 @@ function startAdventure(advId) {
   startRun(starters[0], adv.stages[0], false, DEFAULT_SPELL);
   // 补充其余起始随从（冒险固定阵容）
   for (let i = 1; i < starters.length && usedSlots() < G.maxSlots; i++) {
-    G.summons.push(new SUMMON_CLASSES[starters[i]]());
+    const summon = new SUMMON_CLASSES[starters[i]]();
+    G.summons.push(summon);
+    prepareIllustratedSummon(summon);
     Save.unlockStarter(starters[i]);
   }
   UI.updateSummonBar();
@@ -4904,7 +5009,9 @@ function startAdventureNextStage() {
   G.presetHyper = (adv.rules && adv.rules.hyper) || false;
   startRun(starters[0], stageKey, false, DEFAULT_SPELL);
   for (let i = 1; i < starters.length && usedSlots() < G.maxSlots; i++) {
-    G.summons.push(new SUMMON_CLASSES[starters[i]]());
+    const summon = new SUMMON_CLASSES[starters[i]]();
+    G.summons.push(summon);
+    prepareIllustratedSummon(summon);
   }
   UI.updateSummonBar();
   banner('⚔ 冒险：' + adv.name + '  第 ' + (G.adventureStageIdx + 1) + '/' + adv.stages.length + ' 关', 1);
@@ -5253,6 +5360,7 @@ function bossSkillUpdate(e, dt) {
               const a = i / n * Math.PI * 2 + w.angle;
               G.eprojectiles.push({ x: e.x, y: e.y, vx: Math.cos(a) * BOSS_SKILLS.radial.projSpd, vy: Math.sin(a) * BOSS_SKILLS.radial.projSpd, dmg: e.dmg * 0.6, life: 4, r: 5 });
             }
+            triggerIllustratedAction(e, `enemy:${e.type}`, 'attack', 'start');
           }
           G.effects.push({ type: 'enova', x: e.x, y: e.y, t: 0.3, ttl: 0.3, r: 30, col: '255,100,60' });
           Sfx.shoot();
@@ -5876,6 +5984,7 @@ function applyChoice(opt) {
       {
         const summon = new SUMMON_CLASSES[opt.key]();
         G.summons.push(summon);
+        prepareIllustratedSummon(summon);
         if (summon.units) {
           for (const unit of summon.units) spawnSmokeFx(unit.x, unit.y, 0.8);
         } else if (summon.x !== undefined && summon.y !== undefined) {
@@ -6344,6 +6453,10 @@ function update(dt) {
 
   // 投射物
   for (const pr of G.projectiles) {
+    if (typeof IllustratedArt !== 'undefined' && IllustratedArt.mode === 'illustrated' && !pr._artPresented) {
+      pr._artPresented = true;
+      triggerSummonAttackPresentation(pr.src, 'start');
+    }
     // 蜂兵追踪
     if (pr.home !== undefined && pr.home !== null) {
       if (pr.home.dead || pr.home.gone) pr.home = nearestEnemy(pr.x, pr.y, 220);
@@ -6615,6 +6728,7 @@ function update(dt) {
         e.shootCd = rand(2, 3.2);
         const sp = 155;
         G.eprojectiles.push({ x: e.x, y: e.y - 4, vx: dxp / dp * sp, vy: dyp / dp * sp, dmg: e.dmg, life: 3, r: 4 });
+        triggerIllustratedAction(e, `enemy:${e.type}`, 'attack', 'start');
         G.effects.push({ type: 'spark', x: e.x, y: e.y - 4, col: '200,150,255', r: 7, t: 0.16, ttl: 0.16 });
         Sfx.arrow();
       }
@@ -6847,7 +6961,9 @@ function update(dt) {
       Save.unlockCodex(ts.key);
       Save.flush();
       if (usedSlots() < G.maxSlots && !getSummon(ts.key)) {
-        G.summons.push(new SUMMON_CLASSES[ts.key]());
+        const summon = new SUMMON_CLASSES[ts.key]();
+        G.summons.push(summon);
+        prepareIllustratedSummon(summon);
         refreshCombos(); refreshClanBonds();
         UI.updateSummonBar();
       }
@@ -7126,9 +7242,12 @@ function drawSpriteCache(cached, x, y, flip, alpha, sy = 1) {
 function drawSprite(name, x, y, scale = 1, flip = false, alpha = 1, white = false, sy = 1, artEntity = null, artAction = null, artFrame = null, artTarget = null) {
   if (typeof IllustratedArt !== 'undefined') {
     const entity = artEntity || IllustratedArt.entityForSprite(name);
-    const action = artAction || (white ? 'hit' : 'idle');
+    const action = illustratedPresentationAction(artTarget, artAction || (white ? 'hit' : 'idle'));
     const animation = illustratedAnimationState(artTarget, action);
-    if (entity && IllustratedArt.draw({ ctx, entity, action, frame: artFrame, animKey: animation.animKey, actionStart: animation.actionStart, time: G.time, stage: G.stageKey, x, y, scale, flip, alpha, sy })) return;
+    const rasterScale = entity?.startsWith('enemy:') && G.enemies.length > 300 && !artTarget?.boss && !artTarget?.elite && !artTarget?.mini
+      ? 0.5
+      : 1;
+    if (entity && IllustratedArt.draw({ ctx, entity, action, frame: artFrame, animKey: animation.animKey, actionStart: animation.actionStart, time: G.time, stage: G.stageKey, x, y, scale, flip, alpha, sy, rasterScale })) return;
   }
   const cached = buildSpriteSizeCache(name, scale, white ? 'white' : 'normal');
   if (!cached) return;
@@ -7162,6 +7281,7 @@ function illustratedSummonEntity(name) {
 function drawAlly(name, x, y, scale = 1, flip = false, alpha = 1, action = 'idle', artFrame = null, artTarget = null) {
   scale *= (G._curSoloMul || 1); // P2.8 独宠体型放大
   if (typeof IllustratedArt !== 'undefined') {
+    action = illustratedPresentationAction(artTarget, illustratedMovementAction(artTarget, action));
     const entity = illustratedSummonEntity(name) || IllustratedArt.entityForSprite(name);
     const animation = illustratedAnimationState(artTarget, action);
     if (entity && IllustratedArt.draw({ ctx, entity, action, frame: artFrame, animKey: animation.animKey, actionStart: animation.actionStart, time: G.time, stage: G.stageKey, x, y, scale, flip, alpha, sy: 1 })) {
@@ -7287,16 +7407,17 @@ function glow(x, y, r, rgb, alpha = 1) {
 
 // 地面装饰物层：按 64px 网格哈希摆放主题小物件（草/花/石/蘑菇/骨/水晶）
 function drawGroundDecor(cx, cy, hw, hh) {
+  const perfStage = renderPerfStage();
   if (typeof IllustratedArt !== 'undefined') {
     IllustratedArt.drawDecals({
-      ctx, stage: G.stageKey, cx, cy, hw, hh, perfStage: G.perf.stage,
+      ctx, stage: G.stageKey, cx, cy, hw, hh, perfStage,
     });
     if (IllustratedArt.drawDecor({
       ctx, stage: G.stageKey, cx, cy, hw, hh, layer: 'back',
     })) return;
   }
   if (!DecorSprites || !DecorSprites.length) return;
-  if (G.perf.stage >= 3) return;
+  if (perfStage >= 3) return;
   const C = 64;
   const x0 = Math.floor((cx - hw) / C), x1 = Math.floor((cx + hw) / C);
   const y0 = Math.floor((cy - hh) / C), y1 = Math.floor((cy + hh) / C);
@@ -7362,7 +7483,7 @@ function atmosphereDarkness() {
 }
 function renderAtmosphere() {
   const T = GroundTheme || {};
-  const stage = G.perf.stage || 0;
+  const stage = renderPerfStage();
   const artStatus = typeof IllustratedArt !== 'undefined' ? IllustratedArt.status() : null;
   const illustratedGraveyard = G.stageKey === 'graveyard' && artStatus?.mode === 'illustrated' && artStatus.state === 'ready';
   // 主题色调层（soft-light 全屏一笔，低端档跳过）
@@ -7631,9 +7752,9 @@ function enemyIllustratedPose(e, player) {
   }
   if (e.boss && e.charging > 0) return 'attack';
   if (e.def.bomber && e.fuse > 0) return 'attack';
-  if (e.def.ranged && e.shootCd > 2.6) return 'attack';
   const contact = e.r + 9;
-  if (!e.flee && dist2(e.x, e.y, player.x, player.y) < contact * contact) return 'attack';
+  if (!e.flee && dist2(e.x, e.y, player.x, player.y) < contact * contact) return 'idle';
+  if (e.def.ranged) return 'idle';
   return 'move';
 }
 
@@ -7648,6 +7769,13 @@ function renderFrame(alpha = 1) {
   if (G.shake > 0) { sx = rand(-3, 3); sy = rand(-3, 3); }
   const cx = G.camera.x + sx, cy = G.camera.y + sy;
   const worldHalfWidth = VW / z / 2, worldHalfHeight = VH / z / 2;
+  const viewLeft = cx - worldHalfWidth;
+  const viewRight = cx + worldHalfWidth;
+  const viewTop = cy - worldHalfHeight;
+  const viewBottom = cy + worldHalfHeight;
+  const visible = (x, y, margin = 32) => x >= viewLeft - margin && x <= viewRight + margin
+    && y >= viewTop - margin && y <= viewBottom + margin;
+  const denseBattle = G.enemies.length > (BALANCE.p6?.readability?.enemyPartThresh || 300);
   ctx.setTransform(DPR * z, 0, 0, DPR * z, DPR * (VW / 2 - cx * z), DPR * (VH / 2 - cy * z));
 
   // 地面（坐标哈希挑选变体贴图，打破平铺重复感）
@@ -7680,10 +7808,13 @@ function renderFrame(alpha = 1) {
   renderTerrain();
 
   // 狼王轨迹
-  for (const tr of G.trails) blob(tr.x, tr.y, 9, `rgba(150,80,255,${0.30 * tr.t / tr.ttl})`);
+  for (const tr of G.trails) {
+    if (visible(tr.x, tr.y, 12)) blob(tr.x, tr.y, 9, `rgba(150,80,255,${0.30 * tr.t / tr.ttl})`);
+  }
 
   // 地面池（绿=毒池 / 橙=裂地带）
   for (const pl of G.pools) {
+    if (!visible(pl.x, pl.y, pl.r + 8)) continue;
     const a = Math.min(1, pl.t / 0.6);
     const artAlpha = illustratedReady() ? 0.24 : 1;
     const org = pl.hue === 'orange';
@@ -7697,6 +7828,7 @@ function renderFrame(alpha = 1) {
 
   // 宝石
   for (const g of G.gems) {
+    if (!visible(g.x, g.y, 16)) continue;
     const big = g.v >= 10;
     const img = Sprites.gem;
     const s = big ? 1.5 : 1;
@@ -7708,6 +7840,7 @@ function renderFrame(alpha = 1) {
   }
   // 掉落物
   for (const it of G.items) {
+    if (!visible(it.x, it.y, 36)) continue;
     const bobY = Math.sin(G.time * 4 + it.bob) * 2;
     const isShrine = it.type === 'shrine' || it.type === 'cursedshrine';
     if (it.type === 'chest') glow(it.x, it.y, 16, '255,216,102', 0.4);
@@ -7807,8 +7940,9 @@ function renderFrame(alpha = 1) {
   }
 
   // Boss 技能预警 & 精英爆炸词缀预警（地面层，敌人之下）
-  if (typeof IllustratedArt !== 'undefined') IllustratedArt.drawDeaths(ctx, G.stageKey, G.time);
-  if (typeof IllustratedArt !== 'undefined') IllustratedArt.drawFx(ctx, G.stageKey, G.time);
+  const artViewport = { cx, cy, hw: worldHalfWidth, hh: worldHalfHeight, margin: 64 };
+  if (typeof IllustratedArt !== 'undefined') IllustratedArt.drawDeaths(ctx, G.stageKey, G.time, artViewport);
+  if (typeof IllustratedArt !== 'undefined') IllustratedArt.drawFx(ctx, G.stageKey, G.time, artViewport);
   for (const e of G.enemies) {
     if (e.warns && e.warns.length) {
       for (const w of e.warns) {
@@ -7857,9 +7991,10 @@ function renderFrame(alpha = 1) {
   // 敌人（按 y 排序压个简单深度；原地排序避免每帧拷贝数组，逻辑不依赖顺序）
   G.enemies.sort((a, b) => a.y - b.y);
   for (const e of G.enemies) {
+    if (!visible(e.x, e.y, 32)) continue;
     const jx = e.jit > 0 ? rand(-1.5, 1.5) : 0;
     if (e.charmT > 0) friendMark(e.x, e.y, e.r * 0.9 + 1);
-    shadow(e.x, e.y, e.r * 0.9);
+    if (!denseBattle || e.boss || e.elite || e.mini) shadow(e.x, e.y, e.r * 0.9);
     // Boss 狂暴染色
     if (e.boss && e.enraged) blob(e.x, e.y, e.r + 4, 'rgba(255,40,20,0.2)');
     const sc = e.mini ? 2.2 : e.elite ? 1.5 : 1;
@@ -7872,7 +8007,8 @@ function renderFrame(alpha = 1) {
     const illustratedEnemyEntity = typeof IllustratedArt !== 'undefined'
       ? (IllustratedArt.entityForSprite(e.def.sprite) || ('enemy:' + e.type))
       : ('enemy:' + e.type);
-    drawSprite(e.def.sprite, e.x + jx, e.y + Math.sin(e.bob) * 1.2, sc, e.face < 0, al, e.jit > 0.05, esy, illustratedEnemyEntity, artAction, null, e);
+    const denseFrame = denseBattle && !e.boss && !e.elite && !e.mini ? 0 : null;
+    drawSprite(e.def.sprite, e.x + jx, e.y + Math.sin(e.bob) * 1.2, sc, e.face < 0, al, e.jit > 0.05, esy, illustratedEnemyEntity, artAction, denseFrame, e);
     const illustratedTop = typeof IllustratedArt !== 'undefined'
       ? IllustratedArt.topOffset(illustratedEnemyEntity, sc, G.stageKey)
       : 0;
@@ -8019,6 +8155,7 @@ function renderFrame(alpha = 1) {
 
   // 投射物 & 火焰
   for (const pr of G.projectiles) {
+    if (!visible(pr.x, pr.y, 24)) continue;
     if (pr.kind === 'bee') {
       const wing = ((G.time * 20) | 0) % 2 === 0;
       blob(pr.x, pr.y - 2, wing ? 2 : 1.4, 'rgba(223,234,255,0.8)');
@@ -8034,9 +8171,9 @@ function renderFrame(alpha = 1) {
       blob(pr.x, pr.y, 4, '#bfe6ff');
       blob(pr.x, pr.y, 2.5, '#dff5ff');
     } else {
-      if (!G.perf.reduceParticles) glow(pr.x, pr.y, 9, '255,140,26', 0.5);
+      if (!G.perf.reduceParticles && !denseBattle) glow(pr.x, pr.y, 9, '255,140,26', 0.5);
       const drewProjectile = typeof IllustratedArt !== 'undefined' && IllustratedArt.draw({
-        ctx, entity: 'fx:spell_projectile', action: 'move',
+        ctx, entity: 'fx:spell_projectile', action: 'move', frame: denseBattle ? 0 : undefined,
         ...illustratedAnimationState(pr, 'move'), stage: G.stageKey,
         x: pr.x, y: pr.y + 7, scale: 0.55, flip: pr.vx < 0, alpha: 1, sy: 1,
       });
@@ -8048,16 +8185,18 @@ function renderFrame(alpha = 1) {
   }
   // 敌方弹丸
   for (const pr of G.eprojectiles) {
-    if (!G.perf.reduceParticles) glow(pr.x, pr.y, pr.r + 6, '200,80,220', 0.5);
+    if (!visible(pr.x, pr.y, 24)) continue;
+    if (!G.perf.reduceParticles && !denseBattle) glow(pr.x, pr.y, pr.r + 6, '200,80,220', 0.5);
     else blob(pr.x, pr.y, pr.r + 1.5, 'rgba(180,60,200,0.35)');
     blob(pr.x, pr.y, pr.r, '#c84ad0');
     blob(pr.x, pr.y, pr.r * 0.5, '#ffd0ff');
   }
   for (const f of G.flames) {
+    if (!visible(f.x, f.y, 24)) continue;
     const fk = f.t / f.ttl;
-    if (!G.perf.reduceParticles) glow(f.x, f.y, 10 * fk + 3, '255,120,30', 0.45 * fk);
+    if (!G.perf.reduceParticles && !denseBattle) glow(f.x, f.y, 10 * fk + 3, '255,120,30', 0.45 * fk);
     const drewFlame = typeof IllustratedArt !== 'undefined' && IllustratedArt.draw({
-      ctx, entity: 'fx:flame', action: 'idle',
+      ctx, entity: 'fx:flame', action: 'idle', frame: denseBattle ? 0 : undefined,
       ...illustratedAnimationState(f, 'idle'), stage: G.stageKey,
       x: f.x, y: f.y + 8, scale: 0.45 + fk * 0.25, flip: false, alpha: fk, sy: 1,
     });
@@ -8068,6 +8207,7 @@ function renderFrame(alpha = 1) {
 
   // 特效
   for (const fx of G.effects) {
+    if (Number.isFinite(fx.x) && Number.isFinite(fx.y) && !visible(fx.x, fx.y, Math.max(48, fx.r || 0))) continue;
     const k = fx.t / fx.ttl;
     if (fx.type === 'lightning') {
       ctx.save();

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090b12">
+  <title>召唤幸存者 · 战斗渲染 A/B 样板</title>
+  <link rel="icon" href="icon-192.png">
+  <link rel="stylesheet" href="battle-render-comparison.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">✦</span>
+      <div>
+        <h1>战斗渲染 A/B 样板</h1>
+        <p>同一战斗逻辑 · 同一套像素精灵 · 两种渲染管线</p>
+      </div>
+    </div>
+
+    <div class="toolbar" aria-label="样板控制">
+      <div class="view-switch" role="group" aria-label="显示模式">
+        <button type="button" class="active" data-view-mode="split" aria-pressed="true">并排</button>
+        <button type="button" data-view-mode="canvas" aria-pressed="false">原版</button>
+        <button type="button" data-view-mode="pixi" aria-pressed="false">增强</button>
+      </div>
+      <button type="button" id="pause-btn" class="tool-btn">暂停</button>
+      <button type="button" id="restart-btn" class="tool-btn">重新演示</button>
+    </div>
+  </header>
+
+  <main id="comparison" class="comparison mode-split">
+    <section class="render-card baseline-card" data-render-card="canvas">
+      <div class="card-heading">
+        <div>
+          <span class="eyebrow">CANVAS 2D</span>
+          <h2>基线画面</h2>
+        </div>
+        <div class="metric-strip" aria-label="Canvas 2D 性能">
+          <span><b id="canvas-fps">--</b> FPS</span>
+          <span><b id="canvas-ms">--</b> ms</span>
+        </div>
+      </div>
+
+      <div class="viewport-shell">
+        <canvas id="baseline-canvas" aria-label="Canvas 2D 基线战斗画面"></canvas>
+        <div class="corner-badge">当前像素风格</div>
+        <div class="battle-hud" aria-hidden="true">
+          <div class="hp"><i id="canvas-hp"></i></div>
+          <strong>召唤师 Lv. 12</strong>
+          <span id="canvas-count">0 敌人</span>
+        </div>
+        <div class="spell-badge" aria-hidden="true"><span>✦</span><small>灵魂爆发</small></div>
+      </div>
+
+      <ul class="feature-list muted-list">
+        <li>Canvas 逐帧绘制</li>
+        <li>基础阴影与粒子</li>
+        <li>保留当前像素观感</li>
+      </ul>
+    </section>
+
+    <section class="render-card enhanced-card" data-render-card="pixi">
+      <div class="card-heading">
+        <div>
+          <span class="eyebrow accent">PIXIJS · WEBGL</span>
+          <h2>增强画面</h2>
+        </div>
+        <div class="metric-strip accent-strip" aria-label="PixiJS 性能">
+          <span><b id="pixi-fps">--</b> FPS</span>
+          <span><b id="pixi-ms">--</b> ms</span>
+        </div>
+      </div>
+
+      <div class="viewport-shell enhanced-shell">
+        <div id="pixi-host" role="img" aria-label="PixiJS WebGL 增强战斗画面"></div>
+        <div class="fx-haze" aria-hidden="true"></div>
+        <div class="corner-badge enhanced-badge" id="renderer-badge">正在初始化 WebGL</div>
+        <div class="battle-hud enhanced-hud" aria-hidden="true">
+          <div class="hp"><i id="pixi-hp"></i></div>
+          <strong>召唤师 Lv. 12</strong>
+          <span id="pixi-count">0 敌人</span>
+        </div>
+        <div class="spell-badge enhanced-spell" aria-hidden="true"><span>✦</span><small>灵魂爆发</small></div>
+        <div id="pixi-error" class="load-error hidden">
+          PixiJS 未能载入，请检查网络后刷新。
+        </div>
+      </div>
+
+      <ul class="feature-list">
+        <li>GPU 批量渲染</li>
+        <li>加色光晕与柔化阴影</li>
+        <li>分层地面、动态雾与高密度粒子</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="footnote">
+    <div class="sync-state"><i></i><span id="sync-label">同步演示运行中</span></div>
+    <p>这是渲染技术样板，不是完整关卡。使用 WASD / 方向键可同时控制两边的召唤师。</p>
+  </footer>
+
+  <script src="js/sprites.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pixi.js@8.19.0/dist/pixi.min.js" crossorigin="anonymous"></script>
+  <script src="js/battle-render-comparison.js"></script>
+</body>
+</html>

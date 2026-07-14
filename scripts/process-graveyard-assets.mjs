@@ -38,6 +38,7 @@ function run(command, args) {
 
 function parseArgs(argv) {
   const options = {
+    stage: 'graveyard',
     sourceRoot: DEFAULT_SOURCE_ROOT,
     chromaProcessor: DEFAULT_CHROMA_PROCESSOR,
     outputRoot: path.join(ROOT, 'assets/illustrated-outline/runtime/graveyard'),
@@ -45,12 +46,14 @@ function parseArgs(argv) {
   };
   for (let index = 0; index < argv.length; index += 1) {
     const argument = argv[index];
-    if (argument === '--source-root') options.sourceRoot = path.resolve(argv[++index] ?? '');
+    if (argument === '--stage') options.stage = argv[++index] ?? '';
+    else if (argument === '--source-root') options.sourceRoot = path.resolve(argv[++index] ?? '');
     else if (argument === '--chroma-processor') options.chromaProcessor = path.resolve(argv[++index] ?? '');
     else if (argument === '--output-root') options.outputRoot = path.resolve(argv[++index] ?? '');
     else if (argument === '--sheet') options.sheets.push(argv[++index] ?? '');
     else fail(`Unknown argument: ${argument}`);
   }
+  if (!/^[a-z][a-z0-9_-]*$/.test(options.stage)) fail('Stage must be a non-empty lowercase identifier');
   return options;
 }
 
@@ -157,6 +160,13 @@ function safeName(value) {
 
 function imageSize(file) {
   return run('identify', ['-format', '%w %h', file]).trim().split(/\s+/).map(Number);
+}
+
+function projectRelative(file) {
+  const relative = path.relative(ROOT, file);
+  return relative.startsWith('..') || path.isAbsolute(relative)
+    ? file.split(path.sep).join('/')
+    : relative.split(path.sep).join('/');
 }
 
 function processSheet(sheet, options, tempRoot) {
@@ -324,7 +334,7 @@ function processSheet(sheet, options, tempRoot) {
     id: sheet.id,
     layoutMode: Object.hasOwn(sheet, 'layout') ? 'explicit' : 'legacy',
     grid: sheet.grid,
-    source: path.posix.join('assets/illustrated-outline/source-sheets/graveyard', sheet.file),
+    source: projectRelative(source),
     sourceSha256: sha256(source),
     rawSize: [rawWidth, rawHeight],
     majorComponentCount: major.length,
@@ -344,7 +354,7 @@ const selected = options.sheets.length
 if (selected.length !== (options.sheets.length || selected.length)) fail('One or more requested sheet ids are unknown');
 for (const sheet of selected) cellDescriptors(sheet);
 fs.mkdirSync(options.outputRoot, { recursive: true });
-const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'graveyard-pipeline-'));
+const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), `${options.stage}-pipeline-`));
 try {
   const reportPath = path.join(options.outputRoot, 'pipeline-report.json');
   const processedSheets = selected.map((sheet) => processSheet(sheet, options, tempRoot));
@@ -364,14 +374,14 @@ try {
   }
   const report = {
     version: 1,
-    stage: 'graveyard',
+    stage: options.stage,
     normalizedSheetSize: [1024, 1024],
     cellSize: [CELL_SIZE, CELL_SIZE],
     chromaProcessor: 'auto-border-soft-matte-despill-edge-contract-1',
     sheets: reportSheets,
   };
   fs.writeFileSync(reportPath, `${JSON.stringify(report, null, 2)}\n`);
-  console.log(`Processed ${processedSheets.length} graveyard source sheet(s); report contains ${report.sheets.length} sheet(s)`);
+  console.log(`Processed ${processedSheets.length} ${options.stage} source sheet(s); report contains ${report.sheets.length} sheet(s)`);
 } finally {
   fs.rmSync(tempRoot, { recursive: true, force: true });
 }

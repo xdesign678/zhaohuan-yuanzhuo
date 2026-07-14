@@ -18,8 +18,19 @@ const PerfScaler = {
   badMs: 0,
   goodMs: 0,
   lockMs: 0,
+  graceMs: 0,
   renderFlip: false,
   dprScales: [1, 0.75, 0.5, 0.5],
+  beginRun() {
+    this.samples.fill(0);
+    this.idx = 0;
+    this.count = 0;
+    this.sum = 0;
+    this.avgMs = 16;
+    this.badMs = 0;
+    this.goodMs = 0;
+    this.graceMs = 5000;
+  },
   setStage(stage) {
     stage = Math.max(0, Math.min(3, stage | 0));
     if (G.perf.stage === stage) return;
@@ -45,6 +56,12 @@ const PerfScaler = {
     this.avgMs = this.sum / this.count;
     if (G.state !== 'playing') { this.badMs = 0; this.goodMs = 0; return; }
     const e = Math.min(250, Math.max(0, elapsed * 1000));
+    if (this.graceMs > 0) {
+      this.graceMs -= e;
+      this.badMs = 0;
+      this.goodMs = 0;
+      return;
+    }
     if (this.lockMs > 0) {
       this.lockMs -= e;
       // 冷却期内仅在严重恶化（>2 帧预算）时放行紧急降级
@@ -166,16 +183,24 @@ window.addEventListener('load', () => {
   ctx = canvas.getContext('2d', { alpha: false, desynchronized: true }) || canvas.getContext('2d');
   buildSprites();
   buildGround();
-  if (typeof IllustratedArt !== 'undefined') IllustratedArt.start();
+  const illustratedStart = typeof IllustratedArt !== 'undefined'
+    ? IllustratedArt.start()
+    : Promise.resolve(false);
   Input.init(canvas);
   UI.init();
   resize();
   window.addEventListener('resize', resize);
   window.addEventListener('orientationchange', () => setTimeout(resize, 100));
   loadBenchScript(() => {
-    if (window.BenchMode && window.BenchMode.start) window.BenchMode.start();
-    FrameLoop.lastT = performance.now();
-    requestAnimationFrame(frame);
+    const startLoop = () => {
+      if (window.BenchMode && window.BenchMode.start) window.BenchMode.start();
+      FrameLoop.lastT = performance.now();
+      requestAnimationFrame(frame);
+    };
+    // The illustrated stress benchmark measures steady-state combat, not atlas
+    // fetch/decode startup. Normal play still starts immediately with pixel fallback.
+    if (benchRequested()) Promise.resolve(illustratedStart).finally(startLoop);
+    else startLoop();
   });
   // PWA：离线缓存
   if ('serviceWorker' in navigator) {

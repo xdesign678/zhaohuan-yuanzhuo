@@ -30,17 +30,27 @@ function run(command, args) {
 function parseArgs(argv) {
   const options = {
     assetRoot: DEFAULT_ASSET_ROOT,
+    packId: 'graveyard',
+    stage: 'graveyard',
+    sourceManifest: path.join(DEFAULT_ASSET_ROOT, 'source-sheets/graveyard/source-manifest.json'),
     runtimeRoot: path.join(DEFAULT_ASSET_ROOT, 'runtime/graveyard'),
     packOut: path.join(DEFAULT_ASSET_ROOT, 'packs/graveyard.v2.json'),
+    excludePack: '',
   };
   for (let index = 0; index < argv.length; index += 1) {
     const value = argv[++index];
     if (!value) fail(`Missing value for ${argv[index - 1]}`);
     if (argv[index - 1] === '--asset-root') options.assetRoot = path.resolve(value);
+    else if (argv[index - 1] === '--pack-id') options.packId = value;
+    else if (argv[index - 1] === '--stage') options.stage = value;
+    else if (argv[index - 1] === '--source-manifest') options.sourceManifest = path.resolve(value);
     else if (argv[index - 1] === '--runtime-root') options.runtimeRoot = path.resolve(value);
     else if (argv[index - 1] === '--pack-out') options.packOut = path.resolve(value);
+    else if (argv[index - 1] === '--exclude-pack') options.excludePack = path.resolve(value);
     else fail(`Unknown argument: ${argv[index - 1]}`);
   }
+  if (!/^[a-z][a-z0-9_-]*$/.test(options.packId)) fail('Pack id must be a lowercase identifier');
+  if (!/^[a-z][a-z0-9_-]*$/.test(options.stage)) fail('Stage must be a lowercase identifier');
   return options;
 }
 
@@ -52,6 +62,14 @@ function relativeAssetPath(assetRoot, file) {
   const relative = path.relative(assetRoot, file);
   if (relative.startsWith('..') || path.isAbsolute(relative)) fail(`${file} is outside asset root`);
   return relative.split(path.sep).join('/');
+}
+
+function sourceManifestReference(options) {
+  const projectRelative = path.relative(ROOT, options.sourceManifest);
+  if (!projectRelative.startsWith('..') && !path.isAbsolute(projectRelative)) {
+    return projectRelative.split(path.sep).join('/');
+  }
+  return relativeAssetPath(options.assetRoot, options.sourceManifest);
 }
 
 function fallbackEndpoint(entity) {
@@ -110,7 +128,7 @@ function buildAtlases(report, options, tempRoot) {
   for (const sheet of report.sheets) {
     const [columns, rows] = sheet.grid ?? [];
     if (!Number.isInteger(columns) || !Number.isInteger(rows)) fail(`Missing report grid for ${sheet.id}`);
-    const atlasId = `graveyard-${sheet.id}`;
+    const atlasId = `${options.packId}-${sheet.id}`;
     const png = path.join(tempRoot, `${sheet.id}.png`);
     const webp = path.join(atlasRoot, `${sheet.id}.webp`);
     const rebuild = sheet.layoutMode === 'explicit' || !fs.existsSync(webp);
@@ -218,19 +236,28 @@ function addEnvironment(atlases, animations) {
   return animations.concat(floor, props);
 }
 
-function preserveSupplementalPack(previousPack, atlases, animations) {
+function preserveSupplementalPack(previousPack, atlases, animations, excludedKeys) {
   if (!previousPack?.atlases || !Array.isArray(previousPack.animations)) return;
   const supplementalAtlases = new Set(Object.keys(previousPack.atlases)
     .filter((id) => id.startsWith('summons-mobile-')));
-  for (const id of supplementalAtlases) atlases[id] = previousPack.atlases[id];
   const generatedKeys = new Set(animations.map((animation) => `${animation.entity}|${animation.action}`));
+  const preservedAtlases = new Set();
   for (const animation of previousPack.animations) {
     if (!animation.frames.some((frame) => supplementalAtlases.has(frame.atlas))) continue;
     const key = `${animation.entity}|${animation.action}`;
-    if (!generatedKeys.has(key)) {
+    if (!generatedKeys.has(key) && !excludedKeys.has(key)) {
       animations.push(animation);
       generatedKeys.add(key);
+      for (const frame of animation.frames) preservedAtlases.add(frame.atlas);
     }
+  }
+  for (const id of preservedAtlases) atlases[id] = previousPack.atlases[id];
+}
+
+function pruneUnusedAtlases(atlases, animations) {
+  const used = new Set(animations.flatMap((animation) => animation.frames.map((frame) => frame.atlas)));
+  for (const id of Object.keys(atlases)) {
+    if (!used.has(id)) delete atlases[id];
   }
 }
 
@@ -256,14 +283,28 @@ const options = parseArgs(process.argv.slice(2));
 const reportPath = path.join(options.runtimeRoot, 'pipeline-report.json');
 if (!fs.existsSync(reportPath)) fail(`Missing pipeline report: ${reportPath}`);
 const report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
+if (report.stage && report.stage !== options.stage) {
+  fail(`Pipeline report stage ${report.stage} does not match requested stage ${options.stage}`);
+}
+if (!fs.existsSync(options.sourceManifest)) fail(`Missing source manifest: ${options.sourceManifest}`);
 const previousPack = fs.existsSync(options.packOut)
   ? JSON.parse(fs.readFileSync(options.packOut, 'utf8'))
   : null;
-const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'graveyard-atlases-'));
+if (options.excludePack && !fs.existsSync(options.excludePack)) fail(`Missing excluded pack: ${options.excludePack}`);
+const excludedPack = options.excludePack
+  ? JSON.parse(fs.readFileSync(options.excludePack, 'utf8'))
+  : null;
+const excludedKeys = new Set((excludedPack?.animations ?? [])
+  .map((animation) => `${animation.entity}|${animation.action}`));
+const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), `${options.packId}-atlases-`));
 try {
   const atlases = buildAtlases(report, options, tempRoot);
-  const animations = addEnvironment(atlases, buildAnimations(report));
-  preserveSupplementalPack(previousPack, atlases, animations);
+  const generatedAnimations = buildAnimations(report);
+  const animations = options.stage === 'graveyard'
+    ? addEnvironment(atlases, generatedAnimations)
+    : generatedAnimations;
+  if (options.stage === 'graveyard') preserveSupplementalPack(previousPack, atlases, animations, excludedKeys);
+  pruneUnusedAtlases(atlases, animations);
   addVisualRects(atlases, animations, options);
   animations.sort((left, right) => {
     const leftKey = `${left.entity}:${left.action}`;
@@ -276,11 +317,13 @@ try {
     kind: 'pack',
     version: 2,
     releaseStatus: 'production',
-    pack: { id: 'graveyard', stage: 'graveyard', revision },
+    pack: { id: options.packId, stage: options.stage, revision },
     source: {
-      manifest: 'assets/illustrated-outline/source-sheets/graveyard/source-manifest.json',
+      manifest: sourceManifestReference(options),
       visualContract: 'docs/assets/art-direction-selection/01-illustrated-outline.webp',
-      note: 'G2 graveyard production entity pack; gameplay timing remains owned by the pixel-era simulation.',
+      note: options.stage === 'shared'
+        ? 'Shared production summon pack; atlases are loaded on demand and gameplay timing remains owned by the pixel-era simulation.'
+        : `${options.stage} production entity pack; gameplay timing remains owned by the pixel-era simulation.`,
     },
     atlases,
     animations,

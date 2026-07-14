@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111716">
+  <title>限色黑绘 · 战斗可行性样板</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="demo-shell">
+    <header class="masthead">
+      <div>
+        <p class="kicker">ART DIRECTION 02 / LIVE FEASIBILITY SLICE</p>
+        <h1>限色黑绘</h1>
+      </div>
+      <div class="actions">
+        <button id="pause" type="button" aria-pressed="false">暂停</button>
+        <button id="restart" type="button">重启</button>
+      </div>
+    </header>
+
+    <section class="stage-card" aria-label="可操作战斗样板">
+      <div class="metric-bar">
+        <span><b id="fps">--</b> FPS</span>
+        <span><b id="ms">--</b> ms</span>
+        <span><b id="enemies">44</b> 敌人</span>
+        <span class="renderer">CANVAS 2D · INK LINES</span>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="game" width="480" height="300" aria-label="限色黑绘实时战斗"></canvas>
+        <div class="status">
+          <div class="hp"><i id="hp"></i></div>
+          <strong>召唤师</strong><span>自动索敌</span>
+        </div>
+        <div class="legend" aria-hidden="true"><i></i>朱砂表示危险范围</div>
+      </div>
+    </section>
+
+    <section class="lower-grid">
+      <div class="dpad" aria-label="移动控制">
+        <button type="button" data-key="ArrowUp" aria-label="向上">↑</button>
+        <button type="button" data-key="ArrowLeft" aria-label="向左">←</button>
+        <span aria-hidden="true">移</span>
+        <button type="button" data-key="ArrowRight" aria-label="向右">→</button>
+        <button type="button" data-key="ArrowDown" aria-label="向下">↓</button>
+      </div>
+      <aside class="feasibility">
+        <p class="eyebrow">可行性结论</p>
+        <p><strong>实时可行。</strong>角色、描边、危险圈与粒子均由 Canvas 程序化绘制；当前是轮廓语言验证，不是最终逐帧美术。</p>
+        <small>WASD / 方向键移动 · 空闲时自动巡航 · P 暂停 · R 重启</small>
+      </aside>
+    </section>
+  </main>
+  <script src="simulation.js"></script>
+  <script src="renderer.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

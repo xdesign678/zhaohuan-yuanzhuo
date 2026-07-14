@@ -14,9 +14,20 @@ function sourceBetween(source, startMarker, endMarker) {
 }
 
 function animationStateHarness() {
-  const context = { G: { time: 3 } };
+  const context = {
+    G: { time: 3 },
+    IllustratedArt: {
+      mode: 'illustrated',
+      actionTiming(entity, action) {
+        if (entity === 'summon:hawk' && action === 'attack') {
+          return { duration: 0.42, events: { impact: 0.21 } };
+        }
+        return null;
+      },
+    },
+  };
   const source = sourceBetween(GAME_SOURCE, 'let artAnimId = 0;', '// 定帧：');
-  vm.runInNewContext(`${source}\nthis.animationState = illustratedAnimationState; this.resetIds = () => { artAnimId = 0; };`, context);
+  vm.runInNewContext(`${source}\nthis.animationState = illustratedAnimationState; this.triggerAction = triggerIllustratedAction; this.presentationAction = illustratedPresentationAction; this.resetIds = () => { artAnimId = 0; };`, context);
   return context;
 }
 
@@ -46,6 +57,51 @@ test('game presentation state is stable until action changes and its id sequence
   assert.deepEqual({ ...changed }, { animKey: 'art-1', actionStart: 5 });
   assert.deepEqual({ ...next }, { animKey: 'art-2', actionStart: 5 });
   assert.deepEqual({ ...afterReset }, { animKey: 'art-1', actionStart: 5 });
+});
+
+test('same-name combat presentation retriggers and aligns its impact frame without changing gameplay time', () => {
+  const harness = animationStateHarness();
+  const target = {};
+
+  harness.G.time = 10;
+  harness.triggerAction(target, 'summon:hawk', 'attack', 'impact');
+  const first = harness.animationState(target, harness.presentationAction(target, 'idle'));
+  assert.equal(first.actionStart, 9.79);
+  assert.equal(target._artActionRevision, 1);
+  assert.equal(target._artActionUntil, 10.21);
+
+  harness.G.time = 10.05;
+  harness.triggerAction(target, 'summon:hawk', 'attack', 'impact');
+  const repeated = harness.animationState(target, harness.presentationAction(target, 'idle'));
+  assert.equal(repeated.actionStart, 9.84);
+  assert.equal(target._artActionRevision, 2);
+
+  harness.G.time = 10.27;
+  assert.equal(harness.presentationAction(target, 'move'), 'move');
+});
+
+test('damage presentation hooks cover repeated hits, summon attacks, enemy attacks, and overflow recursion', () => {
+  const damageEnemy = sourceBetween(GAME_SOURCE, 'function damageEnemy(', 'function killEnemy(');
+  const damagePlayer = sourceBetween(GAME_SOURCE, 'function damagePlayer(', '// ===================== 召唤物 =====================');
+  const overflow = sourceBetween(GAME_SOURCE, 'function overflowBurst(', '// ---------- 羁绊连携 ----------');
+  const allyDraw = sourceBetween(GAME_SOURCE, 'function drawAlly(', 'function blob(');
+  const union = sourceBetween(GAME_SOURCE, 'class UnionSummon', 'class UnionDeathGuardSummon');
+
+  assert.match(damageEnemy, /triggerDamagePresentation\(e,\s*src\)/);
+  assert.match(damagePlayer, /triggerIllustratedAction\(attacker,\s*['"]enemy:/);
+  assert.match(damagePlayer, /triggerIllustratedAction\(p,\s*['"]player:default['"],\s*['"]hit['"]/);
+  assert.match(allyDraw, /illustratedPresentationAction\(artTarget,\s*illustratedMovementAction\(artTarget,\s*action\)\)/);
+  assert.match(union, /entity:\s*['"]summon:['"]\s*\+\s*this\.key/);
+  assert.match(overflow, /damageEnemy\([\s\S]*?s\.key,\s*false\)/);
+  assert.match(damageEnemy, /if\s*\(grantCxp\s*&&\s*s\s*&&\s*s\.gainCXP\)/);
+});
+
+test('new summon choices preload illustrated atlases while the level-up overlay is paused', () => {
+  const uiSource = fs.readFileSync(new URL('../js/ui.js', import.meta.url), 'utf8');
+  const showLevelUp = sourceBetween(uiSource, 'function showLevelUp(opts)', '// ---------- 召唤物技能二选一 ----------');
+  assert.match(showLevelUp, /let choosing = false/);
+  assert.match(showLevelUp, /if \(choosing\) return;[\s\S]*?choosing = true/);
+  assert.match(showLevelUp, /opt\.kind\s*===\s*['"]snew['"][\s\S]*?preloadIllustratedSummon\(opt\.key\)/);
 });
 
 test('startRun resets the presentation id counter without persisting animation fields', () => {

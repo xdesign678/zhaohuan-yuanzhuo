@@ -12,6 +12,7 @@
   let frames = [];
   let degradeEvents = [];
   let patchedSave = false;
+  let savedGainXP = null;
   const savedMethods = {};
   const patchNames = ['flush', 'addGold', 'spend', 'buyShop', 'unlockCodex', 'unlockStarter',
     'addMastery', 'setStageClear', 'setEndlessBest', 'setMutationBest', 'unlockAch',
@@ -31,6 +32,18 @@
     if (!patchedSave || typeof Save === 'undefined') return;
     for (let i = 0; i < patchNames.length; i++) Save[patchNames[i]] = savedMethods[patchNames[i]];
     patchedSave = false;
+  }
+
+  function patchProgression() {
+    if (savedGainXP || typeof gainXP !== 'function') return;
+    savedGainXP = gainXP;
+    gainXP = function () {};
+  }
+
+  function restoreProgression() {
+    if (!savedGainXP) return;
+    gainXP = savedGainXP;
+    savedGainXP = null;
   }
 
   function hideOverlays() {
@@ -68,18 +81,21 @@
 
   function loadSummons() {
     G.summons.length = 0;
+    const preloads = [];
     for (let i = 0; i < summonLoadout.length; i++) {
       const key = summonLoadout[i];
       if (!SUMMON_CLASSES[key]) continue;
       const s = new SUMMON_CLASSES[key]();
       maxSummon(s);
       G.summons.push(s);
+      if (typeof preloadIllustratedSummon === 'function') preloads.push(preloadIllustratedSummon(key));
     }
     G.passives = {};
     for (const key in PASSIVE_DEFS) G.passives[key] = PASSIVE_DEFS[key].max || 5;
     G.ultCharge = ULT_KILLS;
     G.rageT = 9999;
     UI.updateSummonBar();
+    return Promise.all(preloads);
   }
 
   function spawnBenchEnemy() {
@@ -101,6 +117,11 @@
     G.player.hp = G.player.maxhp;
     G.player.shield = Math.max(G.player.shield, 9999);
     G.spawnAcc = 0;
+    // Progression drops are outside the 400-enemy + barrage workload. Leaving
+    // them uncollected makes the benchmark grow hundreds of gems/chests per
+    // minute and measures pickup accumulation instead of combat throughput.
+    G.gems.length = 0;
+    G.items.length = 0;
     while (G.enemies.length < target) spawnBenchEnemy();
     if (G.enemies.length > target) G.enemies.length = target;
     if (G.projectiles.length > target * 2) G.projectiles.length = target * 2;
@@ -116,6 +137,7 @@
   function finish() {
     active = false;
     restoreSave();
+    restoreProgression();
     G.bench = null;
     G.state = 'paused';
     if (typeof Music !== 'undefined') Music.stop();
@@ -153,9 +175,10 @@
   }
 
   window.BenchMode = {
-    start() {
+    async start() {
       if (active) return;
       patchSave();
+      patchProgression();
       buildEnemyList();
       startRun('skeleton', 'graveyard', false, DEFAULT_SPELL);
       G.bench = { lockEnemies: true, target };
@@ -166,7 +189,7 @@
       G.goblinTimer = 9999;
       G.shrineTimer = 9999;
       G.merchantTimer = 9999;
-      loadSummons();
+      await loadSummons();
       hideOverlays();
       frames = [];
       degradeEvents = [];
@@ -189,6 +212,9 @@
       if (!active) return;
       degradeEvents.push({ t: Math.round((performance.now() - startMs) / 100) / 10, stage });
     },
-    restore: restoreSave
+    restore() {
+      restoreSave();
+      restoreProgression();
+    }
   };
 })();

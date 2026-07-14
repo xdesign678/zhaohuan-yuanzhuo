@@ -73,9 +73,11 @@ function atmosphereHarness() {
     VW: 390,
     VH: 844,
     GroundTheme: { grade: '#665533', night: '#04081a', nightBase: 0.1, nightGain: 0.15 },
+    BALANCE: { p6: { readability: { enemyPartThresh: 300 } } },
     G: {
       stageKey: 'graveyard',
       perf: { stage: 0 },
+      enemies: [],
       time: 0,
       camera: { zoom: 1, x: 0, y: 0 },
       player: null,
@@ -102,11 +104,10 @@ function atmosphereHarness() {
       },
     },
   };
-  vm.runInNewContext(sourceBetween(
-    GAME_SOURCE,
-    'let VignetteTex = null',
-    '// P4.1 死神程序化绘制',
-  ), context);
+  vm.runInNewContext([
+    sourceBetween(GAME_SOURCE, 'function renderPerfStage()', 'function plv('),
+    sourceBetween(GAME_SOURCE, 'let VignetteTex = null', '// P4.1 死神程序化绘制'),
+  ].join('\n'), context);
   return { canvases, context, mainEvents, status };
 }
 
@@ -160,6 +161,27 @@ test('illustrated-ready graveyard applies the isolated atmosphere contract', () 
     .filter(event => event.kind === 'fillRect' && event.style === '#04081a')
     .slice(1);
   assert.deepEqual(fallbackDarkness.map(event => event.alpha), [0.1, 0.1, 0.1, 0.1]);
+});
+
+test('dense battle raises only the visual render stage while ordinary play follows PerfScaler', () => {
+  const context = {
+    BALANCE: { p6: { readability: { enemyPartThresh: 300 } } },
+    G: { perf: { stage: 0 }, enemies: [] },
+  };
+  vm.runInNewContext(
+    sourceBetween(GAME_SOURCE, 'function renderPerfStage()', 'function plv('),
+    context,
+  );
+
+  assert.equal(context.renderPerfStage(), 0);
+  context.G.perf.stage = 2;
+  assert.equal(context.renderPerfStage(), 2);
+  context.G.perf.stage = 0;
+  context.G.enemies = Array.from({ length: 300 });
+  assert.equal(context.renderPerfStage(), 0);
+  context.G.enemies.push({});
+  assert.equal(context.renderPerfStage(), 3);
+  assert.equal(context.G.perf.stage, 0, 'visual LOD must not mutate the PerfScaler stage');
 });
 
 test('summon UI icons use illustrated assets only while art is ready', () => {

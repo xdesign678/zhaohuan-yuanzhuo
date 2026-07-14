@@ -141,11 +141,12 @@ const UI = (() => {
   function showLevelUp(opts) {
     const wrap = $('lvupcards');
     wrap.innerHTML = '';
+    let choosing = false;
     for (const opt of opts) {
       const info = optionInfo(opt);
       const card = makeCard({
         ...info,
-        onClick() {
+        async onClick() {
           if (banishMode) {
             if (G.banishes > 0) {
               G.banishes--;
@@ -154,6 +155,15 @@ const UI = (() => {
               showLevelUp(buildOptions());
             }
             return;
+          }
+          if (choosing) return;
+          choosing = true;
+          if (opt.kind === 'snew' && typeof preloadIllustratedSummon === 'function') {
+            card.disabled = true;
+            await Promise.race([
+              preloadIllustratedSummon(opt.key),
+              new Promise(resolve => setTimeout(resolve, 1200)),
+            ]);
           }
           G.pendingLv--;
           applyChoice(opt);

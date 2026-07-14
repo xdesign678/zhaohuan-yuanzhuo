@@ -284,6 +284,38 @@ test('explicit layout rejects malformed or incomplete cell mappings', async (t) 
   }
 });
 
+test('processor and builder support an environment-free shared production pack', () => {
+  const sheet = { id: 'shared-sheet', file: 'shared-sheet.png', grid: [2, 2], layout: explicitLayout };
+  const fixture = createFixture(sheet, explicitLayout);
+  expectSuccess(invoke(process.execPath, [
+    PROCESSOR,
+    '--stage', 'shared',
+    '--source-root', fixture.sourceRoot,
+    '--output-root', fixture.runtimeRoot,
+    '--sheet', sheet.id,
+  ]));
+  const packPath = path.join(fixture.root, 'shared.v2.json');
+  expectSuccess(invoke(process.execPath, [
+    BUILDER,
+    '--asset-root', fixture.root,
+    '--pack-id', 'shared',
+    '--stage', 'shared',
+    '--source-manifest', path.join(fixture.sourceRoot, 'source-manifest.json'),
+    '--runtime-root', fixture.runtimeRoot,
+    '--pack-out', packPath,
+  ]));
+
+  const report = JSON.parse(fs.readFileSync(path.join(fixture.runtimeRoot, 'pipeline-report.json'), 'utf8'));
+  const pack = JSON.parse(fs.readFileSync(packPath, 'utf8'));
+  assert.equal(report.stage, 'shared');
+  assert.deepEqual(pack.pack, { id: 'shared', stage: 'shared', revision: pack.pack.revision });
+  assert.deepEqual(Object.keys(pack.atlases), ['shared-shared-sheet']);
+  assert.equal(pack.animations.length, 1);
+  assert.equal(pack.animations[0].entity, 'fx:soulfire');
+  assert.equal(pack.source.manifest, 'source/source-manifest.json');
+  assert.ok(pack.animations.every((animation) => !animation.entity.startsWith('floor:')));
+});
+
 test('legacy 4x4 and 4x2 source-manifest layouts retain runtime cell and safe-border behavior', () => {
   // Given: the repository's unchanged columns/rows and cellsRowMajor source manifest.
   const outputRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'graveyard-legacy-test-'));

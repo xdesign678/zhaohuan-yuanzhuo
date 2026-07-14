@@ -1,0 +1,62 @@
+{
+  "generatedAt": "2026-07-12T09:46:10.085Z",
+  "sheets": [
+    {
+      "id": "summons-mobile-a",
+      "source": "assets/illustrated-outline/source-sheets/graveyard/summons-mobile-a-3x3.png",
+      "runtime": "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-a.webp",
+      "entities": [
+        "hawk",
+        "turtle",
+        "butterfly",
+        "orbitblade",
+        "golem",
+        "frog",
+        "reaper",
+        "queenbee",
+        "flameguard"
+      ],
+      "dimensions": "768x768",
+      "bytes": 127200,
+      "sha256": "8016b7d11bbf49113f12f26d91a0ad7f8671b945fe06a91432e611d45e80295c"
+    },
+    {
+      "id": "summons-mobile-b",
+      "source": "assets/illustrated-outline/source-sheets/graveyard/summons-mobile-b-3x3.png",
+      "runtime": "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-b.webp",
+      "entities": [
+        "pyromancer",
+        "stormseer",
+        "frostarcher",
+        "templar",
+        "plaguewitch",
+        "bonearcher",
+        "lightpriest",
+        "icegolem",
+        "windsong"
+      ],
+      "dimensions": "768x768",
+      "bytes": 111390,
+      "sha256": "53e7493767f466d380b94525481ee9737267fdf5dba7889246ded98c046f7fa3"
+    },
+    {
+      "id": "summons-mobile-c",
+      "source": "assets/illustrated-outline/source-sheets/graveyard/summons-mobile-c-3x3.png",
+      "runtime": "assets/illustrated-outline/runtime/graveyard/atlases/summons-mobile-c.webp",
+      "entities": [
+        "corruptbeast",
+        "deathcleric",
+        "emberbound",
+        "union_deathguard",
+        "union_stormfire",
+        "union_glacialwall",
+        "union_swarmhunt",
+        "union_lifedeath",
+        "union_holyblade"
+      ],
+      "dimensions": "768x768",
+      "bytes": 141834,
+      "sha256": "1a1994f6290a6bbdb243abfe924e049b4ef6978dce7b62a97f482e14750e938c"
+    }
+  ]
+}

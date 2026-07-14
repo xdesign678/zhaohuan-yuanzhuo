@@ -1,0 +1,440 @@
+{
+  "version": 1,
+  "stage": "shared",
+  "generatedWith": "OpenAI built-in image generation",
+  "selectionPolicy": "Only whole sheets with accepted machine and human visual evidence are promoted.",
+  "entries": [
+    {
+      "entity": "summon:hawk",
+      "sheet": "a",
+      "source": ".staging-art/shared-summons-wave-1/hawk/source/summon-hawk-sheet-a-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-1/hawk/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-1/hawk/handoff.json",
+      "sourceSha256": "58795aee5274b1aa4955dbe915de19c19a039e1ca6b0e8986d46168843f653d0"
+    },
+    {
+      "entity": "summon:hawk",
+      "sheet": "b",
+      "source": ".staging-art/shared-summons-wave-1/hawk/source/summon-hawk-sheet-b-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-1/hawk/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-1/hawk/handoff.json",
+      "sourceSha256": "2321e14d3c1929d1ccb0f6ba2420697c2d45017809addc57b63b7982074eea9d"
+    },
+    {
+      "entity": "summon:turtle",
+      "sheet": "a",
+      "source": ".staging-art/shared-summons-wave-1/turtle/source/summon-turtle-sheet-a-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-1/turtle/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-1/turtle/handoff.json",
+      "sourceSha256": "ba42310386179c15b17b4572999ff497f936224a4c69e883345b16258d09fae4"
+    },
+    {
+      "entity": "summon:turtle",
+      "sheet": "b",
+      "source": ".staging-art/shared-summons-wave-1/turtle/source/summon-turtle-sheet-b-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-1/turtle/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-1/turtle/handoff.json",
+      "sourceSha256": "8014c257532ca3703959d58fd38b9f32efa8ecb68e85505ac3abb1380590de70"
+    },
+    {
+      "entity": "summon:butterfly",
+      "sheet": "a",
+      "source": ".staging-art/shared-summons-wave-1/butterfly/source/summon-butterfly-sheet-a-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-1/butterfly/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-1/butterfly/handoff.json",
+      "sourceSha256": "fdfda960da7f792aa6d77c8085477ff30345c97171cfd025e17097510b9c7a78"
+    },
+    {
+      "entity": "summon:butterfly",
+      "sheet": "b",
+      "source": ".staging-art/shared-summons-wave-1/butterfly/source/summon-butterfly-sheet-b-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-1/butterfly/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-1/butterfly/handoff.json",
+      "sourceSha256": "bb406d9c218c8dadb4a76501009e7fe6bf52d12c37d440d8b458a61a562d2623"
+    },
+    {
+      "entity": "summon:orbitblade",
+      "sheet": "a",
+      "source": ".staging-art/shared-summons-wave-1/orbitblade/source/summon-orbitblade-sheet-a-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-1/orbitblade/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-1/orbitblade/handoff.json",
+      "sourceSha256": "588665109f886223fc3a339211e80df39320b023102347c5a2a2b47b0eb98c19"
+    },
+    {
+      "entity": "summon:orbitblade",
+      "sheet": "b",
+      "source": ".staging-art/shared-summons-completion-wave-1/orbitblade/source/summon-orbitblade-sheet-b-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-completion-wave-1/orbitblade/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-completion-wave-1/orbitblade/handoff.json",
+      "sourceSha256": "6d91fd5900644ab35166bb51362d0ca61fba2a6cea51c4e206e9e6665459704f"
+    },
+    {
+      "entity": "summon:golem",
+      "sheet": "a",
+      "source": ".staging-art/shared-summons-wave-2/golem/source/summon-golem-sheet-a-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-2/golem/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-2/golem/handoff.json",
+      "sourceSha256": "7d35838cf5664326118345000f0fefbda19d272a1edef5c0398ac4908bcef390"
+    },
+    {
+      "entity": "summon:golem",
+      "sheet": "b",
+      "source": ".staging-art/shared-summons-wave-2/golem/source/summon-golem-sheet-b-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-2/golem/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-2/golem/handoff.json",
+      "sourceSha256": "d0dab3750fc78ed69dfb51aa5d3644f9a7d051bcb6c0a5ed348b80af5130c033"
+    },
+    {
+      "entity": "summon:frog",
+      "sheet": "a",
+      "source": ".staging-art/shared-summons-wave-2/frog/source/summon-frog-sheet-a-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-2/frog/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-2/frog/handoff.json",
+      "sourceSha256": "00cf3ebd1d9dc82392557c068f177c2421f51024e84b4f22839f25bceeb6c77f"
+    },
+    {
+      "entity": "summon:frog",
+      "sheet": "b",
+      "source": ".staging-art/shared-summons-wave-2/frog/source/summon-frog-sheet-b-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-2/frog/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-2/frog/handoff.json",
+      "sourceSha256": "415ed50afb40a97d346b78e550adff1599529f90f9eb9b8d44d488964ad14e6c"
+    },
+    {
+      "entity": "summon:reaper",
+      "sheet": "a",
+      "source": ".staging-art/shared-summons-wave-2/reaper/source/summon-reaper-sheet-a-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-2/reaper/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-2/reaper/handoff.json",
+      "sourceSha256": "b627c4473b3d063b5c2f1df80e170ecf078fe87671f1e395365d8b3a14df5fe7"
+    },
+    {
+      "entity": "summon:reaper",
+      "sheet": "b",
+      "source": ".staging-art/shared-summons-wave-2/reaper/source/summon-reaper-sheet-b-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-2/reaper/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-2/reaper/handoff.json",
+      "sourceSha256": "6b8d18b5e764423a1383087b93b0a0fc009223633b299ec2745c1896dcffd9b3"
+    },
+    {
+      "entity": "summon:flameguard",
+      "sheet": "a",
+      "source": ".staging-art/shared-summons-wave-2/flameguard/source/summon-flameguard-sheet-a-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-2/flameguard/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-2/flameguard/handoff.json",
+      "sourceSha256": "5fbec064f17789ad4090420066336787051f068545f2716ec73712e27dd03807"
+    },
+    {
+      "entity": "summon:flameguard",
+      "sheet": "b",
+      "source": ".staging-art/shared-summons-wave-2/flameguard/source/summon-flameguard-sheet-b-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-2/flameguard/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-2/flameguard/handoff.json",
+      "sourceSha256": "335e9953bdda050448907d44496b333531e69c15980308abe4f0ef82b13ed18c"
+    },
+    {
+      "entity": "summon:pyromancer",
+      "sheet": "a",
+      "source": ".staging-art/shared-summons-wave-2/pyromancer/source/summon-pyromancer-sheet-a-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-2/pyromancer/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-2/pyromancer/handoff.json",
+      "sourceSha256": "deffce7a93021a8c1d5445bd38620f69c95e8845a9f36f44feb42b8b289414ec"
+    },
+    {
+      "entity": "summon:pyromancer",
+      "sheet": "b",
+      "source": ".staging-art/shared-summons-wave-2/pyromancer/source/summon-pyromancer-sheet-b-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-2/pyromancer/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-2/pyromancer/handoff.json",
+      "sourceSha256": "6e90c09d8830c7f8c89e32c202d41e4e041648f66f67f23c3fc17dfb652afe9b"
+    },
+    {
+      "entity": "summon:stormseer",
+      "sheet": "a",
+      "source": ".staging-art/shared-summons-wave-2/stormseer/source/summon-stormseer-sheet-a-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-2/stormseer/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-2/stormseer/handoff.json",
+      "sourceSha256": "7f2152a862264a5990427c10bc642d688078fa5d8f71927e73c9908930cc121e"
+    },
+    {
+      "entity": "summon:stormseer",
+      "sheet": "b",
+      "source": ".staging-art/shared-summons-wave-2/stormseer/source/summon-stormseer-sheet-b-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-2/stormseer/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-2/stormseer/handoff.json",
+      "sourceSha256": "94cbd147786e960bff73d825dd631ec9af274664ba8a6bbb67b13c6d5d2fd159"
+    },
+    {
+      "entity": "summon:frostarcher",
+      "sheet": "a",
+      "source": ".staging-art/shared-summons-wave-2/frostarcher/source/summon-frostarcher-sheet-a-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-2/frostarcher/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-2/frostarcher/handoff.json",
+      "sourceSha256": "4ce087d9a188c7d38843308289e1e25486f3ea9400a4a23026c68d01ee2ac983"
+    },
+    {
+      "entity": "summon:frostarcher",
+      "sheet": "b",
+      "source": ".staging-art/shared-summons-wave-2/frostarcher/source/summon-frostarcher-sheet-b-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-2/frostarcher/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-2/frostarcher/handoff.json",
+      "sourceSha256": "2ef31ed210f0f44133a424cf129e77585388a430c9761971fb5eaa3d1bb7f11f"
+    },
+    {
+      "entity": "summon:templar",
+      "sheet": "a",
+      "source": ".staging-art/shared-summons-wave-2/templar/source/summon-templar-sheet-a-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-2/templar/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-2/templar/handoff.json",
+      "sourceSha256": "0288a281843d5b8a96d7979b164f6e754991abb6668aa8dd4a53bc77a474a9ea"
+    },
+    {
+      "entity": "summon:templar",
+      "sheet": "b",
+      "source": ".staging-art/shared-summons-wave-2/templar/source/summon-templar-sheet-b-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-2/templar/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-2/templar/handoff.json",
+      "sourceSha256": "06b6fd11846d368c6027d9675d52afddb6d7bb39319f2aa07f7c38886b9d9ff0"
+    },
+    {
+      "entity": "summon:plaguewitch",
+      "sheet": "a",
+      "source": ".staging-art/shared-summons-wave-2/plaguewitch/source/summon-plaguewitch-sheet-a-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-2/plaguewitch/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-2/plaguewitch/handoff.json",
+      "sourceSha256": "9c58de5011d975b103e6f6b608f2f33b01d115f9f64e00f63dd054bd320bb1f4"
+    },
+    {
+      "entity": "summon:plaguewitch",
+      "sheet": "b",
+      "source": ".staging-art/shared-summons-wave-2/plaguewitch/source/summon-plaguewitch-sheet-b-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-2/plaguewitch/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-2/plaguewitch/handoff.json",
+      "sourceSha256": "4b78f7d006cde1d930ff5cd4cb0f2036c69600847c4dc7de9d5b5d3e498d8be4"
+    },
+    {
+      "entity": "summon:bonearcher",
+      "sheet": "a",
+      "source": ".staging-art/shared-summons-wave-2/bonearcher/source/summon-bonearcher-sheet-a-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-2/bonearcher/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-2/bonearcher/handoff.json",
+      "sourceSha256": "d9252ffd76e4e5dd73bc58729da53d88ced294d0f93463fbec58828c0ea1898c"
+    },
+    {
+      "entity": "summon:bonearcher",
+      "sheet": "b",
+      "source": ".staging-art/shared-summons-wave-2/bonearcher/source/summon-bonearcher-sheet-b-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-2/bonearcher/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-2/bonearcher/handoff.json",
+      "sourceSha256": "810396d6180e46e237f05d97ed097348dedc0035b15174d6eac1182d694d33c7"
+    },
+    {
+      "entity": "summon:lightpriest",
+      "sheet": "a",
+      "source": ".staging-art/shared-summons-wave-2/lightpriest/source/summon-lightpriest-sheet-a-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-2/lightpriest/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-2/lightpriest/handoff.json",
+      "sourceSha256": "b43528275b8585d67549328335491f937726efcfc43f3ca3decd6007237fc6dc"
+    },
+    {
+      "entity": "summon:lightpriest",
+      "sheet": "b",
+      "source": ".staging-art/shared-summons-wave-2/lightpriest/source/summon-lightpriest-sheet-b-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-2/lightpriest/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-2/lightpriest/handoff.json",
+      "sourceSha256": "b47d216b79784dbedeb1753a1aa8567092e694d59aae081e7779affbcf0788f2"
+    },
+    {
+      "entity": "summon:icegolem",
+      "sheet": "a",
+      "source": ".staging-art/shared-summons-wave-2/icegolem/source/summon-icegolem-sheet-a-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-2/icegolem/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-2/icegolem/handoff.json",
+      "sourceSha256": "9e6591e21535004cb0a579e044670cce6ad89f3b98ca514d3975faa3fcb4acfd"
+    },
+    {
+      "entity": "summon:icegolem",
+      "sheet": "b",
+      "source": ".staging-art/shared-summons-wave-2/icegolem/source/summon-icegolem-sheet-b-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-2/icegolem/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-2/icegolem/handoff.json",
+      "sourceSha256": "cbb5d92435ef3f9c66f8bc98201b1068bf6f46da9d5e29626d8b2ceb2a73e8eb"
+    },
+    {
+      "entity": "summon:queenbee",
+      "sheet": "a",
+      "source": ".staging-art/shared-summons-wave-3/queenbee/source/summon-queenbee-sheet-a-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-3/queenbee/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-3/queenbee/handoff.json",
+      "sourceSha256": "4bfc8e1d78f3dd95bcd530cc673b69e50bc7c2001d0f00077d15f2e738a7afcc"
+    },
+    {
+      "entity": "summon:queenbee",
+      "sheet": "b",
+      "source": ".staging-art/shared-summons-wave-3/queenbee/source/summon-queenbee-sheet-b-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-3/queenbee/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-3/queenbee/handoff.json",
+      "sourceSha256": "cda1d9a6939087cef9dec66fcfbc89d71a1a7d9149f8e3c2280d622703bc545a"
+    },
+    {
+      "entity": "summon:windsong",
+      "sheet": "a",
+      "source": ".staging-art/shared-summons-wave-3/windsong/source/summon-windsong-sheet-a-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-3/windsong/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-3/windsong/handoff.json",
+      "sourceSha256": "6426294290bc8f6d735dd160ecf81e5957ce5ec146274b3907761cbbb0aa7918"
+    },
+    {
+      "entity": "summon:windsong",
+      "sheet": "b",
+      "source": ".staging-art/shared-summons-wave-3/windsong/source/summon-windsong-sheet-b-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-3/windsong/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-3/windsong/handoff.json",
+      "sourceSha256": "b16d01ad5f7c6ccb713452c0b9c1faa3b5559506af6f508737a5eec32cf6583e"
+    },
+    {
+      "entity": "summon:corruptbeast",
+      "sheet": "a",
+      "source": ".staging-art/shared-summons-wave-3/corruptbeast/source/summon-corruptbeast-sheet-a-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-3/corruptbeast/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-3/corruptbeast/handoff.json",
+      "sourceSha256": "a4f552bc893342b97c741761cb79e5d042eb18e94654940f166f691e97181912"
+    },
+    {
+      "entity": "summon:corruptbeast",
+      "sheet": "b",
+      "source": ".staging-art/shared-summons-wave-3/corruptbeast/source/summon-corruptbeast-sheet-b-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-3/corruptbeast/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-3/corruptbeast/handoff.json",
+      "sourceSha256": "84fa49c62af060a98557371538b68e566d640d4fd0aa6b7b944ee96b854c7f59"
+    },
+    {
+      "entity": "summon:emberbound",
+      "sheet": "a",
+      "source": ".staging-art/shared-summons-wave-3/emberbound/source/summon-emberbound-sheet-a-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-3/emberbound/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-3/emberbound/handoff.json",
+      "sourceSha256": "05ddf5a41612191f19a7cdf0df39a5abe5cfa432597e08b6bfa90ab899caa579"
+    },
+    {
+      "entity": "summon:emberbound",
+      "sheet": "b",
+      "source": ".staging-art/shared-summons-wave-3/emberbound/source/summon-emberbound-sheet-b-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-3/emberbound/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-3/emberbound/handoff.json",
+      "sourceSha256": "ec9d8c93f4e5e20ebc5844581b0ce5fe3e842029e8c3f15b7d72e720df4ec6b5"
+    },
+    {
+      "entity": "summon:union_deathguard",
+      "sheet": "a",
+      "source": ".staging-art/shared-summons-wave-3/union_deathguard/source/summon-union_deathguard-sheet-a-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-3/union_deathguard/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-3/union_deathguard/handoff.json",
+      "sourceSha256": "933d79b9243a747d7b97bbeba4c0d90edad7bc793b8bb02448e39ec29a5bd26b"
+    },
+    {
+      "entity": "summon:union_deathguard",
+      "sheet": "b",
+      "source": ".staging-art/shared-summons-wave-3/union_deathguard/source/summon-union_deathguard-sheet-b-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-3/union_deathguard/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-3/union_deathguard/handoff.json",
+      "sourceSha256": "edabe3f877ca8ae0e1cc752143b7167cf19561f50ca8b3442f687230ee682aa0"
+    },
+    {
+      "entity": "summon:union_stormfire",
+      "sheet": "a",
+      "source": ".staging-art/shared-summons-wave-3/union_stormfire/source/summon-union_stormfire-sheet-a-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-3/union_stormfire/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-3/union_stormfire/handoff.json",
+      "sourceSha256": "bf0d08e0879874e231e3091352f270e61baafd5b47d7396bda1006b741efb61b"
+    },
+    {
+      "entity": "summon:union_stormfire",
+      "sheet": "b",
+      "source": ".staging-art/shared-summons-wave-3/union_stormfire/source/summon-union_stormfire-sheet-b-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-3/union_stormfire/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-3/union_stormfire/handoff.json",
+      "sourceSha256": "c83c9d38ba0877fc9b1e246535da329a2fef97eb94725ffdb80d58857b1e827d"
+    },
+    {
+      "entity": "summon:union_swarmhunt",
+      "sheet": "a",
+      "source": ".staging-art/shared-summons-wave-3/union_swarmhunt/source/summon-union_swarmhunt-sheet-a-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-3/union_swarmhunt/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-3/union_swarmhunt/handoff.json",
+      "sourceSha256": "d3eae4f021e6c4c42056639896d699a108380ae8309665869a37d183457e3e2e"
+    },
+    {
+      "entity": "summon:union_swarmhunt",
+      "sheet": "b",
+      "source": ".staging-art/shared-summons-wave-3/union_swarmhunt/source/summon-union_swarmhunt-sheet-b-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-3/union_swarmhunt/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-3/union_swarmhunt/handoff.json",
+      "sourceSha256": "6df562e0d6b760f1492b3b871f0891ca21a183b5e2f9c584b5a4249dbd5472f2"
+    },
+    {
+      "entity": "summon:union_lifedeath",
+      "sheet": "a",
+      "source": ".staging-art/shared-summons-wave-3/union_lifedeath/source/summon-union_lifedeath-sheet-a-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-3/union_lifedeath/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-3/union_lifedeath/handoff.json",
+      "sourceSha256": "db9ff7394f1fa3105c4295d0dc5623e6e28ccaa2064f6a08060de41d5d7f07c3"
+    },
+    {
+      "entity": "summon:union_lifedeath",
+      "sheet": "b",
+      "source": ".staging-art/shared-summons-wave-3/union_lifedeath/source/summon-union_lifedeath-sheet-b-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-3/union_lifedeath/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-3/union_lifedeath/handoff.json",
+      "sourceSha256": "605bbe08f32d19190f2a91b5ed0f671738a0f07ba2cd7ce69e27cbfa70893b8c"
+    },
+    {
+      "entity": "summon:union_holyblade",
+      "sheet": "a",
+      "source": ".staging-art/shared-summons-wave-3/union_holyblade/source/summon-union_holyblade-sheet-a-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-3/union_holyblade/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-3/union_holyblade/handoff.json",
+      "sourceSha256": "583b122ce65c9c617518bf684ef8184ea665f52f0952c496a5456246566faa1c"
+    },
+    {
+      "entity": "summon:union_holyblade",
+      "sheet": "b",
+      "source": ".staging-art/shared-summons-wave-3/union_holyblade/source/summon-union_holyblade-sheet-b-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-3/union_holyblade/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-3/union_holyblade/handoff.json",
+      "sourceSha256": "6360dc19ec5d32bc9e4a23da0ab10ee261f981b6effb164727f14770ef4504f8"
+    },
+    {
+      "entity": "summon:union_glacialwall",
+      "sheet": "a",
+      "source": ".staging-art/shared-summons-wave-3/union_glacialwall/source/summon-union_glacialwall-sheet-a-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-wave-3/union_glacialwall/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-wave-3/union_glacialwall/handoff.json",
+      "sourceSha256": "ad5622eb288232fbfbaf7f5ec7703f0687038124b07e400d336b605e7c8c8b8a"
+    },
+    {
+      "entity": "summon:union_glacialwall",
+      "sheet": "b",
+      "source": ".staging-art/shared-summons-completion-wave-1/union_glacialwall/source/summon-union_glacialwall-sheet-b-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-completion-wave-1/union_glacialwall/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-completion-wave-1/union_glacialwall/handoff.json",
+      "sourceSha256": "fc1aaf98e6ee2a4ac6c145c2f3c4d682e09f1d93f658bb1490ca5556bc51356e"
+    },
+    {
+      "entity": "summon:deathcleric",
+      "sheet": "a",
+      "source": ".staging-art/shared-summons-completion-wave-2/deathcleric/source/summon-deathcleric-sheet-a-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-completion-wave-2/deathcleric/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-completion-wave-2/deathcleric/handoff.json",
+      "sourceSha256": "a1e24da9c36c8c0e0ef11b5a33165205ee70d2138e68b1753aea76b14fd37457"
+    },
+    {
+      "entity": "summon:deathcleric",
+      "sheet": "b",
+      "source": ".staging-art/shared-summons-completion-wave-2/deathcleric/source/summon-deathcleric-sheet-b-4x4.png",
+      "sourceManifest": ".staging-art/shared-summons-completion-wave-2/deathcleric/source/source-manifest.json",
+      "handoff": ".staging-art/shared-summons-completion-wave-2/deathcleric/handoff.json",
+      "sourceSha256": "5003fd1e74faecd03eccbf1b679c3871c9a5c46e6161f3e69877da589f516c0d"
+    }
+  ]
+}

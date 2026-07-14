@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f5f4ed">
+  <meta name="description" content="四套召唤幸存者战斗美术方向的同负载可玩样板比较台。">
+  <title>战斗美术方向 · 实机比较台</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="launcher.css">
+</head>
+<body>
+  <a class="skip-link" href="#live-stage">跳到实机舞台</a>
+  <header class="site-header">
+    <a class="brand" href="../art-direction-selection.html">召唤幸存者 <span>／ 美术验证</span></a>
+    <p>同一模拟负载 · 四种渲染语言</p>
+  </header>
+
+  <main class="page-shell">
+    <section class="intro" aria-labelledby="page-title">
+      <p class="overline">PLAYABLE ART DIRECTION LAB · 2026-07-12</p>
+      <h1 id="page-title">把四张概念图，放进同一场战斗里。</h1>
+      <p class="lead">这里比较的是可运行的视觉管线，不是静帧。每次只启动一个样板，避免四套模拟同时运行干扰性能观察。</p>
+      <div class="neutral-note"><strong>尚未定案</strong><span>默认打开绘本粗描边，仅作为浏览起点，不代表最终胜出。</span></div>
+    </section>
+
+    <section class="live-stage" id="live-stage" aria-labelledby="stage-title">
+      <div class="stage-heading">
+        <div>
+          <p class="section-index">01 · LIVE STAGE</p>
+          <h2 id="stage-title">当前运行：<span id="active-name">绘本粗描边 · 高保真图集</span></h2>
+          <p id="active-note">ImageGen 真实角色、敌群、Boss、场景和地面图集验证小屏战斗质感。</p>
+        </div>
+        <a id="direct-link" class="direct-link" href="illustrated-outline-hifi/index.html">单独打开此样板 <span aria-hidden="true">↗</span></a>
+      </div>
+
+      <div class="direction-tabs" role="tablist" aria-label="选择实机美术方向">
+        <button id="tab-illustrated" type="button" role="tab" aria-selected="true" aria-controls="demo-frame" data-direction="illustrated">
+          <span>01</span><strong>绘本粗描边</strong>
+        </button>
+        <button id="tab-noir" type="button" role="tab" aria-selected="false" aria-controls="demo-frame" data-direction="noir" tabindex="-1">
+          <span>02</span><strong>限色黑绘</strong>
+        </button>
+        <button id="tab-gothic" type="button" role="tab" aria-selected="false" aria-controls="demo-frame" data-direction="gothic" tabindex="-1">
+          <span>03</span><strong>预渲染哥特</strong>
+        </button>
+        <button id="tab-paper" type="button" role="tab" aria-selected="false" aria-controls="demo-frame" data-direction="paper" tabindex="-1">
+          <span>04</span><strong>剪纸水墨</strong>
+        </button>
+      </div>
+
+      <div class="frame-shell" data-state="ready">
+        <div class="frame-status" aria-live="polite"><i></i><span id="frame-status">仅此样板正在运行</span></div>
+        <iframe id="demo-frame" name="combat-demo" role="tabpanel" aria-labelledby="tab-illustrated" title="绘本粗描边高保真图集可玩战斗样板" src="illustrated-outline-hifi/index.html" width="1040" height="844" loading="eager"></iframe>
+      </div>
+    </section>
+
+    <section class="evidence" aria-labelledby="evidence-title">
+      <div class="section-heading">
+        <p class="section-index">02 · FIELD NOTES</p>
+        <h2 id="evidence-title">四种方向，四种生产代价</h2>
+        <p>性能为同一台机器、390px 移动视口、Headless Chromium 软件渲染下的短时观察区间。它适合<span class="nowrap">横向查错</span>，不等同于真机承诺。</p>
+      </div>
+
+      <div class="direction-grid">
+        <article class="direction-card is-active" data-card="illustrated">
+          <img src="../assets/art-direction-selection/01-illustrated-outline.webp" width="1200" height="800" alt="绘本粗描边战斗概念，召唤师与三只召唤物被骨面敌群包围">
+          <div class="card-body">
+            <p class="card-number">01 · IMAGEGEN ATLAS</p><h3>绘本粗描边 · 高保真图集</h3>
+            <dl><div><dt>观察帧率</dt><dd>58–60 FPS</dd></div><div><dt>绘制耗时</dt><dd>0.47–0.78 ms</dd></div></dl>
+            <p class="boundary"><strong>量产边界</strong>真实角色、敌群、Boss、道具和地面图集已经接入；下一步仍需补齐方向动作、受击与死亡序列帧。</p>
+            <div class="card-actions"><button type="button" data-open="illustrated">在舞台运行</button><a href="illustrated-outline-hifi/index.html">独立页</a></div>
+          </div>
+        </article>
+
+        <article class="direction-card" data-card="noir">
+          <img src="../assets/art-direction-selection/02-limited-noir.webp" width="1200" height="800" alt="限色黑绘战斗概念，炭黑场地、骨白敌人、青绿法术与朱红危险圈">
+          <div class="card-body">
+            <p class="card-number">02 · LIMITED PALETTE</p><h3>限色黑绘</h3>
+            <dl><div><dt>观察帧率</dt><dd>60 FPS</dd></div><div><dt>绘制耗时</dt><dd>0.38–0.45 ms</dd></div></dl>
+            <p class="boundary"><strong>量产边界</strong>程序轮廓不是最终逐帧美术；需多方向剪影、线宽规范、攻击受击帧与缓存图集。</p>
+            <div class="card-actions"><button type="button" data-open="noir">在舞台运行</button><a href="limited-noir/index.html">独立页</a></div>
+          </div>
+        </article>
+
+        <article class="direction-card" data-card="gothic">
+          <img src="../assets/art-direction-selection/03-prerendered-gothic.webp" width="1200" height="800" alt="预渲染哥特战斗概念，雕刻石庭、烘焙体积和冷暖法术光">
+          <div class="card-body">
+            <p class="card-number">03 · BAKED VOLUME</p><h3>预渲染哥特 2.5D</h3>
+            <dl><div><dt>观察帧率</dt><dd>27–31 FPS</dd></div><div><dt>绘制耗时</dt><dd>0.93–1.21 ms</dd></div></dl>
+            <p class="boundary"><strong>量产边界</strong>当前为启动时离屏烘焙近似；正式方案需 DCC 多方向序列、遮挡数据、模块场景与图集工具链。</p>
+            <div class="card-actions"><button type="button" data-open="gothic">在舞台运行</button><a href="prerendered-gothic/index.html">独立页</a></div>
+          </div>
+        </article>
+
+        <article class="direction-card" data-card="paper">
+          <img src="../assets/art-direction-selection/04-paper-cut-ink.webp" width="1200" height="800" alt="剪纸水墨战斗概念，宣纸场地、墨影敌群、青玉法术与朱砂法阵">
+          <div class="card-body">
+            <p class="card-number">04 · PAPER LAYERS</p><h3>东方剪纸水墨</h3>
+            <dl><div><dt>观察帧率</dt><dd>60 FPS</dd></div><div><dt>绘制耗时</dt><dd>0.67–1.09 ms</dd></div></dl>
+            <p class="boundary"><strong>量产边界</strong>纸纹与法阵可程序复用；英雄和敌群仍需美术预制矢量轮廓、动作变体与烘焙图集。</p>
+            <div class="card-actions"><button type="button" data-open="paper">在舞台运行</button><a href="paper-cut-ink/index.html">独立页</a></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <aside class="method-note">
+      <p class="section-index">READING THE RESULT</p>
+      <h2>先看差异，再做选择。</h2>
+      <p>四套样板共享 480×300 世界、固定 1/60 步长、确定性种子、44 个初始敌人和 96 上限。当前页面不宣布赢家；请分别观察密集敌群、法术爆发和触屏控制，再结合资产生产成本判断。</p>
+      <a href="../art-direction-selection.html">返回概念与决策矩阵</a>
+    </aside>
+  </main>
+
+  <footer><p>本地离线样板 · 每次仅挂载一个 iframe · 性能数字仅为本机短时观察</p></footer>
+  <script src="launcher.js"></script>
+</body>
+</html>

@@ -269,6 +269,25 @@ export function validatePack(pack, assetRoot) {
   return result(errors);
 }
 
+export function validatePackSet(packs) {
+  const errors = [];
+  const atlasOwners = new Map();
+  const sequenceOwners = new Map();
+  for (const pack of packs) {
+    const id = pack?.pack?.id ?? 'unknown';
+    for (const atlas of Object.keys(pack?.atlases ?? {})) {
+      if (atlasOwners.has(atlas)) errors.push(`atlas ${atlas} is duplicated in ${atlasOwners.get(atlas)} and ${id}`);
+      else atlasOwners.set(atlas, id);
+    }
+    for (const animation of pack?.animations ?? []) {
+      const key = `${animation.entity}|${animation.action}`;
+      if (sequenceOwners.has(key)) errors.push(`sequence ${key} is duplicated in ${sequenceOwners.get(key)} and ${id}`);
+      else sequenceOwners.set(key, id);
+    }
+  }
+  return result(errors);
+}
+
 export function validateCatalog(catalog, runtime) {
   const errors = [];
   for (const field of ['summons', 'enemies', 'stages', 'terrain']) {
@@ -284,11 +303,15 @@ function loadJson(filePath) {
 function main() {
   const root = path.resolve(path.dirname(MODULE_PATH), '..');
   const assetRoot = path.join(root, 'assets/illustrated-outline');
+  const sharedPack = loadJson(path.join(assetRoot, 'packs/shared.v2.json'));
+  const graveyardPack = loadJson(path.join(assetRoot, 'packs/graveyard.v2.json'));
   const checks = {
     schema: validateSchemaContract(loadJson(path.join(assetRoot, 'manifest.v2.schema.json'))),
     index: validateIndex(loadJson(path.join(assetRoot, 'manifest.v2.json')), assetRoot),
     referencePack: validatePack(loadJson(path.join(assetRoot, 'packs/reference-prototype.v2.json')), assetRoot),
-    graveyardPack: validatePack(loadJson(path.join(assetRoot, 'packs/graveyard.v2.json')), assetRoot),
+    sharedPack: validatePack(sharedPack, assetRoot),
+    graveyardPack: validatePack(graveyardPack, assetRoot),
+    productionPackSet: validatePackSet([sharedPack, graveyardPack]),
     catalog: validateCatalog(loadJson(path.join(assetRoot, 'catalog.v2.json')), extractRuntimeCatalog(root)),
   };
   const errors = Object.entries(checks).flatMap(([name, check]) => check.errors.map((error) => `${name}: ${error}`));

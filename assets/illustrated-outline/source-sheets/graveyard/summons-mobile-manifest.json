@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "styleReference": "docs/combat-art-demos/illustrated-outline-hifi/assets/source-sheets/characters-2x2.png",
+  "grid": { "columns": 3, "rows": 3, "runtimeCell": 256 },
+  "chromaKey": "#ff00ff",
+  "sheets": [
+    {
+      "id": "summons-mobile-a",
+      "source": "summons-mobile-a-3x3.png",
+      "runtime": "runtime/graveyard/atlases/summons-mobile-a.webp",
+      "entities": ["hawk", "turtle", "butterfly", "orbitblade", "golem", "frog", "reaper", "queenbee", "flameguard"]
+    },
+    {
+      "id": "summons-mobile-b",
+      "source": "summons-mobile-b-3x3.png",
+      "runtime": "runtime/graveyard/atlases/summons-mobile-b.webp",
+      "entities": ["pyromancer", "stormseer", "frostarcher", "templar", "plaguewitch", "bonearcher", "lightpriest", "icegolem", "windsong"]
+    },
+    {
+      "id": "summons-mobile-c",
+      "source": "summons-mobile-c-3x3.png",
+      "runtime": "runtime/graveyard/atlases/summons-mobile-c.webp",
+      "entities": ["corruptbeast", "deathcleric", "emberbound", "union_deathguard", "union_stormfire", "union_glacialwall", "union_swarmhunt", "union_lifedeath", "union_holyblade"]
+    }
+  ]
+}

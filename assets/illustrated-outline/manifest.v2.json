@@ -10,8 +10,8 @@
     {
       "id": "shared",
       "stage": "shared",
-      "status": "reference",
-      "src": "packs/reference-prototype.v2.json",
+      "status": "ready",
+      "src": "packs/shared.v2.json",
       "preload": false
     },
     {

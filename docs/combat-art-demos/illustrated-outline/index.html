@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#20231a">
+  <meta name="description" content="厚描边绘本风战斗可行性样板，使用固定步长确定性模拟。">
+  <title>厚描边绘本战斗样板</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="page-shell">
+    <header class="masthead">
+      <div>
+        <p class="kicker">ART DIRECTION 01 · PLAYABLE SLICE</p>
+        <h1>荒庭召唤录</h1>
+        <p class="lede">厚描边绘本 2D · 同一战斗负载的视觉可行性验证</p>
+      </div>
+      <div class="status-chips" aria-label="运行信息">
+        <span>Canvas 2D</span>
+        <span>Seed 51A7CAFE</span>
+      </div>
+    </header>
+
+    <section class="metrics" aria-label="实时性能指标">
+      <div><small>帧率</small><strong id="fps">--</strong><span>FPS</span></div>
+      <div><small>绘制</small><strong id="frame-ms">--</strong><span>ms</span></div>
+      <div><small>敌群</small><strong id="enemy-count">44</strong><span>ENEMIES</span></div>
+      <div><small>渲染器</small><strong class="renderer-value">2D</strong><span>MATTE INK</span></div>
+    </section>
+
+    <section class="arena-frame" aria-label="战斗演示区域">
+      <canvas id="battle-canvas" width="960" height="600" aria-label="厚描边绘本风实时战斗，召唤师与三只召唤物自动对抗敌群"></canvas>
+      <div class="arena-hud" aria-hidden="true">
+        <div class="portrait-mark"><i></i></div>
+        <div class="health-block">
+          <span>巡夜召唤师 · 12</span>
+          <div class="health-track"><i id="health-fill"></i></div>
+        </div>
+        <div class="nova-timer">灵潮 <b id="nova-time">2.2</b></div>
+      </div>
+      <div id="pause-curtain" class="pause-curtain" hidden>战斗暂停</div>
+    </section>
+
+    <section class="controls" aria-label="战斗控制">
+      <div class="button-row">
+        <button id="pause-btn" type="button">暂停 <kbd>P</kbd></button>
+        <button id="restart-btn" type="button">重新开始 <kbd>R</kbd></button>
+      </div>
+      <div class="dpad" aria-label="触屏方向键">
+        <button type="button" data-key="ArrowUp" aria-label="向上">▲</button>
+        <button type="button" data-key="ArrowLeft" aria-label="向左">◀</button>
+        <button id="dpad-pause" type="button" aria-label="暂停或继续">Ⅱ</button>
+        <button type="button" data-key="ArrowRight" aria-label="向右">▶</button>
+        <button type="button" data-key="ArrowDown" aria-label="向下">▼</button>
+      </div>
+      <p class="control-hint">键盘 WASD / 方向键移动；空闲时自动巡游。P 或空格暂停，R 重开。</p>
+    </section>
+
+    <aside class="feasibility-note">
+      <p class="note-label">FEASIBILITY NOTE</p>
+      <h2>在当前负载下，风格成立</h2>
+      <p>单次 Canvas 2D 绘制可维持 44–96 个敌人、三只召唤物、弹体与受控粒子。此样板用程序化哑光色块验证轮廓层级；正式生产仍需分层原画、统一描边规范、方向动作与图集打包。</p>
+      <p id="live-status" class="live-status" aria-live="polite">战斗运行中</p>
+    </aside>
+  </main>
+  <script src="demo.js"></script>
+</body>
+</html>

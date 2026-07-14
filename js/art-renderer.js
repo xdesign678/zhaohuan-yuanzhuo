@@ -9,6 +9,10 @@
   const mode = requestedMode === 'illustrated' ? 'illustrated' : 'pixel';
   const sequences = new Map();
   const images = new Map();
+  const atlasDescriptors = new Map();
+  const atlasLoads = new Map();
+  const failedAtlases = new Set();
+  const atlasRetryState = new Map();
   const requestedUrls = [];
   const deathEffects = [];
   const fxEffects = [];
@@ -44,6 +48,33 @@
     skeleton: 'summon:skeleton',
     firesprite: 'summon:firesprite',
     wolf: 'summon:wolf',
+    hawk: 'summon:hawk',
+    turtle: 'summon:turtle',
+    butterfly: 'summon:butterfly',
+    orbitblade: 'summon:orbitblade',
+    golem: 'summon:golem',
+    frog: 'summon:frog',
+    reaper: 'summon:reaper',
+    flameguard: 'summon:flameguard',
+    pyromancer: 'summon:pyromancer',
+    stormseer: 'summon:stormseer',
+    frostarcher: 'summon:frostarcher',
+    templar: 'summon:templar',
+    plaguewitch: 'summon:plaguewitch',
+    bonearcher: 'summon:bonearcher',
+    lightpriest: 'summon:lightpriest',
+    icegolem: 'summon:icegolem',
+    queenbee: 'summon:queenbee',
+    windsong: 'summon:windsong',
+    corruptbeast: 'summon:corruptbeast',
+    emberbound: 'summon:emberbound',
+    deathcleric: 'summon:deathcleric',
+    union_deathguard: 'summon:union_deathguard',
+    union_stormfire: 'summon:union_stormfire',
+    union_glacialwall: 'summon:union_glacialwall',
+    union_swarmhunt: 'summon:union_swarmhunt',
+    union_lifedeath: 'summon:union_lifedeath',
+    union_holyblade: 'summon:union_holyblade',
     bat: 'enemy:bat',
     zombie: 'enemy:zombie',
     slime: 'enemy:slime',
@@ -130,32 +161,114 @@
     });
   }
 
+  function registerPack(pack, expectedStage) {
+    if (pack.releaseStatus !== 'production' || pack.pack?.stage !== expectedStage) {
+      throw new Error(`Invalid ${expectedStage} production pack`);
+    }
+    for (const [id, atlas] of Object.entries(pack.atlases ?? {})) {
+      if (atlasDescriptors.has(id)) throw new Error(`Duplicate illustrated atlas: ${id}`);
+      atlasDescriptors.set(id, { ...atlas, url: ASSET_ROOT + atlas.src, stage: expectedStage });
+    }
+    for (const animation of pack.animations ?? []) {
+      if (!animation.productionReady) continue;
+      const key = `${animation.entity}|${animation.action}`;
+      if (sequences.has(key)) throw new Error(`Duplicate illustrated sequence: ${key}`);
+      sequences.set(key, animation);
+    }
+  }
+
+  function ensureAtlas(id) {
+    if (images.has(id)) return Promise.resolve(true);
+    if (!atlasDescriptors.has(id)) return Promise.resolve(false);
+    const now = global.performance?.now?.() ?? Date.now();
+    const retry = atlasRetryState.get(id);
+    if (failedAtlases.has(id) && (!retry || now < retry.retryAt)) return Promise.resolve(false);
+    if (atlasLoads.has(id)) return atlasLoads.get(id);
+    failedAtlases.delete(id);
+    const descriptor = atlasDescriptors.get(id);
+    const pending = loadImage(descriptor.url).then((image) => {
+      images.set(id, image);
+      atlasLoads.delete(id);
+      failedAtlases.delete(id);
+      atlasRetryState.delete(id);
+      notify();
+      return true;
+    }).catch(() => {
+      atlasLoads.delete(id);
+      failedAtlases.add(id);
+      const attempts = (atlasRetryState.get(id)?.attempts ?? 0) + 1;
+      atlasRetryState.set(id, {
+        attempts,
+        retryAt: (global.performance?.now?.() ?? Date.now()) + Math.min(30_000, 1000 * (2 ** (attempts - 1))),
+      });
+      frameCache?.clear();
+      notify();
+      return false;
+    });
+    atlasLoads.set(id, pending);
+    return pending;
+  }
+
+  async function preloadEntity(entity) {
+    if (mode !== 'illustrated' || !entity) return false;
+    const atlases = new Set();
+    for (const sequence of sequences.values()) {
+      if (sequence.entity !== entity) continue;
+      for (const frame of sequence.frames) atlases.add(frame.atlas);
+    }
+    if (!atlases.size) return false;
+    const loaded = await Promise.all(Array.from(atlases, id => ensureAtlas(id)));
+    return loaded.every(Boolean);
+  }
+
+  function actionTiming(entity, action) {
+    const sequence = sequences.get(`${entity}|${action}`);
+    if (!sequence) return null;
+    const events = {};
+    for (const [name, eventFrame] of Object.entries(sequence.eventFrame ?? {})) {
+      const index = sequence.frames.findIndex(frame => frame.frame === eventFrame);
+      if (index < 0) continue;
+      events[name] = sequence.frames.slice(0, index)
+        .reduce((total, frame) => total + frame.duration, 0) / 1000;
+    }
+    return Object.freeze({
+      duration: sequence.frames.reduce((total, frame) => total + frame.duration, 0) / 1000,
+      events: Object.freeze(events),
+    });
+  }
+
   async function load() {
     state = 'loading';
+    error = null;
     notify();
     try {
       const index = await fetchJson(INDEX_URL);
-      const entry = index.packs?.find((item) => item.id === 'graveyard');
-      if (!entry || entry.status !== 'ready' || !entry.src) throw new Error('Graveyard illustrated pack is not ready');
-      const pack = await fetchJson(ASSET_ROOT + entry.src);
-      if (pack.releaseStatus !== 'production' || pack.pack?.stage !== 'graveyard') throw new Error('Invalid graveyard production pack');
-
-      const loaded = await Promise.all(Object.entries(pack.atlases).map(async ([id, atlas]) => {
-        const image = await loadImage(ASSET_ROOT + atlas.src);
-        return [id, image];
-      }));
-      for (const [id, image] of loaded) images.set(id, image);
-      for (const animation of pack.animations) {
-        if (!animation.productionReady) continue;
-        sequences.set(`${animation.entity}|${animation.action}`, animation);
+      const stageEntry = index.packs?.find((item) => item.id === 'graveyard');
+      const sharedEntry = index.packs?.find((item) => item.id === 'shared');
+      if (!stageEntry || stageEntry.status !== 'ready' || !stageEntry.src) {
+        throw new Error('Graveyard illustrated pack is not ready');
       }
-      packStage = pack.pack.stage;
+      const stagePack = await fetchJson(ASSET_ROOT + stageEntry.src);
+      const sharedPack = sharedEntry?.status === 'ready' && sharedEntry.src
+        ? await fetchJson(ASSET_ROOT + sharedEntry.src)
+        : null;
+      if (sharedPack) registerPack(sharedPack, 'shared');
+      registerPack(stagePack, 'graveyard');
+      await Promise.all(Object.keys(stagePack.atlases ?? {}).map((id) => ensureAtlas(id)));
+      if (Object.keys(stagePack.atlases ?? {}).some((id) => !images.has(id))) {
+        throw new Error('One or more graveyard atlases failed to decode');
+      }
+      packStage = stagePack.pack.stage;
       state = 'ready';
       notify();
       return true;
     } catch (cause) {
       images.clear();
       sequences.clear();
+      atlasDescriptors.clear();
+      atlasLoads.clear();
+      failedAtlases.clear();
+      atlasRetryState.clear();
       frameCache?.clear();
       deathEffects.length = 0;
       fxEffects.length = 0;
@@ -181,6 +294,10 @@
       requestedUrls: requestedUrls.slice(),
       sequenceCount: sequences.size,
       atlasCount: images.size,
+      atlasDescriptorCount: atlasDescriptors.size,
+      pendingAtlasCount: atlasLoads.size,
+      failedAtlases: Array.from(failedAtlases),
+      atlasRetries: Array.from(atlasRetryState, ([id, retry]) => ({ id, ...retry })),
       cache: typeof frameCache?.stats === 'function' ? frameCache.stats() : null,
       decorCount,
       decalCount,
@@ -292,7 +409,10 @@
     }
     const frame = pickFrame(sequence, options.frame, options);
     const image = images.get(frame.atlas);
-    if (!image) return false;
+    if (!image) {
+      void ensureAtlas(frame.atlas);
+      return false;
+    }
 
     const ctx = options.ctx;
     const baseSize = baseSizes[options.entity]
@@ -312,8 +432,8 @@
       key: `${options.entity}|${options.action}|${frame.atlas}|${frame.frame}`,
       image,
       rect,
-      logicalWidth: width,
-      logicalHeight: height,
+      logicalWidth: width * (options.rasterScale ?? 1),
+      logicalHeight: height * (options.rasterScale ?? 1),
     });
     ctx.save();
     const motion = singleFrameMotion(options, sequence);
@@ -449,7 +569,16 @@
     return true;
   }
 
-  function drawDeaths(ctx, stage, time) {
+  function insideViewport(effect, viewport) {
+    if (!viewport) return true;
+    const margin = viewport.margin ?? 64;
+    return effect.x >= viewport.cx - viewport.hw - margin
+      && effect.x <= viewport.cx + viewport.hw + margin
+      && effect.y >= viewport.cy - viewport.hh - margin
+      && effect.y <= viewport.cy + viewport.hh + margin;
+  }
+
+  function drawDeaths(ctx, stage, time, viewport) {
     if (state !== 'ready' || stage !== packStage) return;
     let write = 0;
     for (const effect of deathEffects) {
@@ -457,6 +586,10 @@
       const total = sequence.frames.reduce((sum, frame) => sum + frame.duration, 0) / 1000;
       const elapsed = time - effect.time;
       if (elapsed < 0 || elapsed > total) continue;
+      if (!insideViewport(effect, viewport)) {
+        deathEffects[write++] = effect;
+        continue;
+      }
       let cursor = elapsed * 1000;
       let frame = 0;
       for (let index = 0; index < sequence.frames.length; index += 1) {
@@ -480,7 +613,7 @@
     return true;
   }
 
-  function drawFx(ctx, stage, time) {
+  function drawFx(ctx, stage, time, viewport) {
     if (state !== 'ready' || stage !== packStage) return;
     let write = 0;
     for (const effect of fxEffects) {
@@ -493,6 +626,10 @@
         continue;
       }
       if (elapsed > total) continue;
+      if (!insideViewport(effect, viewport)) {
+        fxEffects[write++] = effect;
+        continue;
+      }
       let cursor = elapsed * 1000;
       let frame = 0;
       for (let index = 0; index < sequence.frames.length; index += 1) {
@@ -514,6 +651,6 @@
   }
 
   notify();
-  global.IllustratedArt = Object.freeze({ mode, start, status, draw, drawFloor, drawDecals, drawDecor, topOffset,
+  global.IllustratedArt = Object.freeze({ mode, start, status, preloadEntity, actionTiming, draw, drawFloor, drawDecals, drawDecor, topOffset,
     spawnDeath, drawDeaths, spawnFx, drawFx, resetEffects, entityForSprite });
 })(window);
