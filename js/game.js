@@ -6788,7 +6788,16 @@ function update(dt) {
   for (const e of G.enemies) {
     if (e.dead || e.gone) continue;
     if (e.jit > 0) e.jit -= dt;
-    if (e._dmgTextCd > 0) e._dmgTextCd -= dt;
+    if (e._dmgTextCd > 0) {
+      e._dmgTextCd -= dt;
+      // 合并窗口到期主动结清累计伤害，避免"最后一击后不再命中"漏字
+      if (e._dmgTextCd <= 0) {
+        if ((e._dmgAcc || 0) > 0.5 && illustratedReady() && !G.perf.reduceText) {
+          pushText(e.x + rand(-4, 4), e.y - e.r - 4, Math.round(e._dmgAcc), 0.5, 0.5, '#fff', 5.5);
+        }
+        e._dmgAcc = 0;
+      }
+    }
     if (e.bladeCd > 0) e.bladeCd -= dt;
     if (e.guardCd > 0) e.guardCd -= dt;
     if (e.tauntT > 0) e.tauntT -= dt;
