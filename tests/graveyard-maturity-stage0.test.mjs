@@ -188,7 +188,7 @@ test('dense battle raises only the visual render stage while ordinary play follo
   assert.equal(context.G.perf.stage, 0, 'visual LOD must not mutate the PerfScaler stage');
 });
 
-test('summon UI icons use illustrated assets only while art is ready', () => {
+test('summon UI icons switch immediately while illustrated art loads and fall back on failure', () => {
   // Given: the real spriteURL body with one illustrated summon and a tracing pixel fallback.
   const start = UI_SOURCE.indexOf('  const pixelSpriteURL');
   const end = UI_SOURCE.indexOf('\n\n  const SUMMON_COLORS', start);
@@ -218,16 +218,16 @@ test('summon UI icons use illustrated assets only while art is ready', () => {
   results.push(context.spriteURLUnderTest('coin', 18));
   results.push(context.spriteURLUnderTest('zombie', 34));
 
-  // Then: only illustrated-ready bypasses the original pixelSpriteURL.
+  // Then: illustrated loading is immediately visible, while failure safely returns to pixels.
   assert.deepEqual(results, [
     'assets/illustrated-outline/runtime/graveyard/ui/summons/skeleton.webp',
-    'pixel:skel:45',
+    'assets/illustrated-outline/runtime/graveyard/ui/summons/skeleton.webp',
     'pixel:skel:46',
     'pixel:skel:47',
     'pixel:coin:18',
     'assets/illustrated-outline/runtime/graveyard/frames/enemy-zombie/idle-0.png',
   ]);
-  assert.deepEqual(calls, [['skel', 45], ['skel', 46], ['skel', 47], ['coin', 18]]);
+  assert.deepEqual(calls, [['skel', 46], ['skel', 47], ['coin', 18]]);
 });
 
 test('illustrated startup refreshes the visible menu and PWA keeps the art mode', () => {
@@ -236,5 +236,5 @@ test('illustrated startup refreshes the visible menu and PWA keeps the art mode'
   assert.match(UI_SOURCE, /return \{ init, refreshArtAssets,/);
   assert.match(MAIN_SOURCE, /Promise\.resolve\(illustratedStart\)\.then\(\(\) => UI\.refreshArtAssets\(\)\)/);
   assert.equal(MANIFEST.start_url, './?art=illustrated');
-  assert.match(SERVICE_WORKER_SOURCE, /const CACHE = 'ss-v14';/);
+  assert.match(SERVICE_WORKER_SOURCE, /const CACHE = 'ss-v15';/);
 });

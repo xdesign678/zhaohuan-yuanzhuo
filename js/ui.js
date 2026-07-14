@@ -14,10 +14,10 @@ const UI = (() => {
   ]);
 
   function spriteURL(name, px) {
-    const illustratedReady = document.documentElement.dataset.artMode === 'illustrated'
-      && document.documentElement.dataset.artState === 'ready';
-    const illustratedKey = illustratedReady ? illustratedSummonIcons.get(name) : null;
-    const staticURL = illustratedReady ? illustratedStaticIcons.get(name) : null;
+    const illustratedRequested = document.documentElement.dataset.artMode === 'illustrated'
+      && document.documentElement.dataset.artState !== 'failed';
+    const illustratedKey = illustratedRequested ? illustratedSummonIcons.get(name) : null;
+    const staticURL = illustratedRequested ? illustratedStaticIcons.get(name) : null;
     if (staticURL) return staticURL;
     if (illustratedKey) return `assets/illustrated-outline/runtime/graveyard/ui/summons/${illustratedKey}.webp`;
     return pixelSpriteURL(name, px);
@@ -1253,8 +1253,7 @@ const UI = (() => {
   function refreshArtAssets() {
     updateArtModeBadge();
     const menu = $('menu');
-    if (document.documentElement.dataset.artState === 'ready'
-      && menu && !menu.classList.contains('hidden')) {
+    if (menu && !menu.classList.contains('hidden')) {
       refreshMenu();
     }
   }
