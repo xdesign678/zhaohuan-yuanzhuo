@@ -9,15 +9,18 @@ const UI = (() => {
       if (icon) illustratedSummonIcons.set(icon, key);
     }
   }
+  const illustratedStaticIcons = new Map([
+    ['zombie', 'assets/illustrated-outline/runtime/graveyard/frames/enemy-zombie/idle-0.png'],
+  ]);
 
   function spriteURL(name, px) {
-    const illustratedKey = document.documentElement.dataset.artMode === 'illustrated'
-      && document.documentElement.dataset.artState === 'ready'
-      ? illustratedSummonIcons.get(name)
-      : null;
-    return illustratedKey
-      ? `assets/illustrated-outline/runtime/graveyard/ui/summons/${illustratedKey}.webp`
-      : pixelSpriteURL(name, px);
+    const illustratedReady = document.documentElement.dataset.artMode === 'illustrated'
+      && document.documentElement.dataset.artState === 'ready';
+    const illustratedKey = illustratedReady ? illustratedSummonIcons.get(name) : null;
+    const staticURL = illustratedReady ? illustratedStaticIcons.get(name) : null;
+    if (staticURL) return staticURL;
+    if (illustratedKey) return `assets/illustrated-outline/runtime/graveyard/ui/summons/${illustratedKey}.webp`;
+    return pixelSpriteURL(name, px);
   }
 
   const SUMMON_COLORS = {
@@ -1232,6 +1235,30 @@ const UI = (() => {
     }
   }
 
+  function updateArtModeBadge() {
+    const badge = $('artmodebadge');
+    if (!badge) return;
+    const { artMode, artState } = document.documentElement.dataset;
+    const illustrated = artMode === 'illustrated';
+    badge.classList.toggle('hidden', !illustrated);
+    if (!illustrated) return;
+    badge.dataset.state = artState || 'loading';
+    badge.textContent = artState === 'ready'
+      ? '绘本模式 · 素材已加载'
+      : artState === 'failed'
+        ? '绘本模式加载失败 · 已回退像素'
+        : '绘本模式 · 素材加载中';
+  }
+
+  function refreshArtAssets() {
+    updateArtModeBadge();
+    const menu = $('menu');
+    if (document.documentElement.dataset.artState === 'ready'
+      && menu && !menu.classList.contains('hidden')) {
+      refreshMenu();
+    }
+  }
+
   // ---------- P5.4 冒险模式 ----------
   function refreshAdventureBtn() {
     const btn = $('adventurebtn');
@@ -1779,6 +1806,7 @@ const UI = (() => {
   function init() {
     // 开始菜单：初始随从（已解锁可选，未解锁灰显）
     refreshMenu();
+    updateArtModeBadge();
     ensureMutationBar();
     ensureBondsPanel();
 
@@ -2499,5 +2527,5 @@ const UI = (() => {
     }
   }
 
-  return { init, showLevelUp, showChest, showMerchant, updateSummonBar, updateHUD, updateMutationBar, updateBondsPanel, showOver, pauseGame, togglePause, optionInfo, showSkillPick, hideSkillPick, showEvoPick, hideEvoPick, showUnionPick, hideUnionPick, refreshCodex, refreshQuests, renderOverUnlocks, updateStanceBtn, showSacrifice, hideSacrifice, showSoloPick, hideSoloPick, showArcanaPick, hideArcanaPick, updateArcanaBar, showDeathPrompt, showAwakenPick, hideAwakenPick, showArchive, hideArchive, showSoulMarkPick, hideSoulMarkPick, showMutationPick, hideMutationPick };
+  return { init, refreshArtAssets, showLevelUp, showChest, showMerchant, updateSummonBar, updateHUD, updateMutationBar, updateBondsPanel, showOver, pauseGame, togglePause, optionInfo, showSkillPick, hideSkillPick, showEvoPick, hideEvoPick, showUnionPick, hideUnionPick, refreshCodex, refreshQuests, renderOverUnlocks, updateStanceBtn, showSacrifice, hideSacrifice, showSoloPick, hideSoloPick, showArcanaPick, hideArcanaPick, updateArcanaBar, showDeathPrompt, showAwakenPick, hideAwakenPick, showArchive, hideArchive, showSoulMarkPick, hideSoulMarkPick, showMutationPick, hideMutationPick };
 })();

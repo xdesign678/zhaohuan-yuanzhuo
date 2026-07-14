@@ -5,6 +5,10 @@ import vm from 'node:vm';
 
 const GAME_SOURCE = fs.readFileSync(new URL('../js/game.js', import.meta.url), 'utf8');
 const UI_SOURCE = fs.readFileSync(new URL('../js/ui.js', import.meta.url), 'utf8');
+const MAIN_SOURCE = fs.readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
+const INDEX_SOURCE = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const MANIFEST = JSON.parse(fs.readFileSync(new URL('../manifest.json', import.meta.url), 'utf8'));
+const SERVICE_WORKER_SOURCE = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
 
 function sourceBetween(source, startMarker, endMarker) {
   const start = source.indexOf(startMarker);
@@ -212,6 +216,7 @@ test('summon UI icons use illustrated assets only while art is ready', () => {
   dataset.artMode = 'illustrated';
   dataset.artState = 'ready';
   results.push(context.spriteURLUnderTest('coin', 18));
+  results.push(context.spriteURLUnderTest('zombie', 34));
 
   // Then: only illustrated-ready bypasses the original pixelSpriteURL.
   assert.deepEqual(results, [
@@ -220,6 +225,16 @@ test('summon UI icons use illustrated assets only while art is ready', () => {
     'pixel:skel:46',
     'pixel:skel:47',
     'pixel:coin:18',
+    'assets/illustrated-outline/runtime/graveyard/frames/enemy-zombie/idle-0.png',
   ]);
   assert.deepEqual(calls, [['skel', 45], ['skel', 46], ['skel', 47], ['coin', 18]]);
+});
+
+test('illustrated startup refreshes the visible menu and PWA keeps the art mode', () => {
+  assert.match(INDEX_SOURCE, /id="artmodebadge"[^>]*aria-live="polite"/);
+  assert.match(UI_SOURCE, /function refreshArtAssets\(\)/);
+  assert.match(UI_SOURCE, /return \{ init, refreshArtAssets,/);
+  assert.match(MAIN_SOURCE, /Promise\.resolve\(illustratedStart\)\.then\(\(\) => UI\.refreshArtAssets\(\)\)/);
+  assert.equal(MANIFEST.start_url, './?art=illustrated');
+  assert.match(SERVICE_WORKER_SOURCE, /const CACHE = 'ss-v14';/);
 });

@@ -1,8 +1,8 @@
 {
   "name": "召唤幸存者",
   "short_name": "召唤幸存者",
-  "description": "召唤师题材的幸存者类像素游戏",
-  "start_url": "./",
+  "description": "召唤师题材的绘本风幸存者游戏，支持像素素材安全回退",
+  "start_url": "./?art=illustrated",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",

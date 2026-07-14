@@ -188,6 +188,7 @@ window.addEventListener('load', () => {
     : Promise.resolve(false);
   Input.init(canvas);
   UI.init();
+  Promise.resolve(illustratedStart).then(() => UI.refreshArtAssets());
   resize();
   window.addEventListener('resize', resize);
   window.addEventListener('orientationchange', () => setTimeout(resize, 100));

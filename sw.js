@@ -1,5 +1,5 @@
 // 缓存优先、后台静默更新：弱网也能秒开，新版本在后台拉取、下次启动生效
-const CACHE = 'ss-v13';
+const CACHE = 'ss-v14';
 const ASSETS = [
   './', './index.html', './style.css', './manifest.json',
   './icon-192.png', './icon-512.png',
