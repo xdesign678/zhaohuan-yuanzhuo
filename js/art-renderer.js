@@ -339,9 +339,10 @@
     const time = animationTime(options);
     const looping = sequence.action === 'idle' || sequence.action === 'move';
     const actionStart = Number.isFinite(options.actionStart) ? options.actionStart : time;
+    const speed = options.speed > 0 ? options.speed : 1;
     let cursor = looping
       ? ((time * 1000 + stableHash(options.animKey) % duration) % duration + duration) % duration
-      : Math.max(0, time - actionStart) * 1000;
+      : Math.max(0, time - actionStart) * 1000 * speed;
     if (!looping && cursor >= duration) return sequence.frames.at(-1);
     for (const frame of sequence.frames) {
       cursor -= frame.duration;
@@ -394,7 +395,7 @@
       if (!(scaleX > 0) || !(scaleY > 0)) return null;
       const physicalWidth = Math.ceil(request.logicalWidth * scaleX);
       const physicalHeight = Math.ceil(request.logicalHeight * scaleY);
-      return frameCache.get(request.key, request.image, request.rect, physicalWidth, physicalHeight);
+      return frameCache.get(request.key, request.image, request.rect, physicalWidth, physicalHeight, request.tint);
     } catch (_) {
       return null;
     }
@@ -451,6 +452,22 @@
     ctx.imageSmoothingEnabled = true;
     if (cached) ctx.drawImage(cached, dx, dy, width, height);
     else ctx.drawImage(image, rect.x, rect.y, rect.width, rect.height, dx, dy, width, height);
+    // 受击白闪：叠一份白色剪影帧（仅表现，缓存失败时静默跳过）
+    const flash = options.flash > 0 ? Math.min(1, options.flash) : 0;
+    if (flash) {
+      const white = cacheFrame(ctx, {
+        key: `${options.entity}|${options.action}|${frame.atlas}|${frame.frame}|white`,
+        image,
+        rect,
+        logicalWidth: width * (options.rasterScale ?? 1),
+        logicalHeight: height * (options.rasterScale ?? 1),
+        tint: '#ffffff',
+      });
+      if (white) {
+        ctx.globalAlpha = (options.alpha ?? 1) * flash * 0.75;
+        ctx.drawImage(white, dx, dy, width, height);
+      }
+    }
     ctx.restore();
     return true;
   }

@@ -2555,6 +2555,11 @@ BALANCE.p6 = {
     evo:    0.50,
     union:  0.50,
   },
+  // 打击感表现参数：击退倍率影响敌人位移，其余纯视觉
+  feel: {
+    kbMul: 2.2,      // 击退倍率（作用于 damageEnemy 传入的击退向量）
+    shakeAmp: 22,    // 震屏最大幅度（世界像素，按 trauma 值线性缩放）
+  },
   // P6.2 开箱 reel-spin
   reel: {
     spinStart: 0.050,   // 初始切换间隔（秒），快速滚动

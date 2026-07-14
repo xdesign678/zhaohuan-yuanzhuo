@@ -77,6 +77,42 @@ const Sfx = (() => {
     fn();
   }
 
+  // 打击感：噪声冲击层（拳拳到肉的"沙"声），配合音高随机去除机枪式单调感
+  let noiseBuf = null;
+  function noiseBuffer(ctx) {
+    if (!noiseBuf) {
+      noiseBuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.22), ctx.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    return noiseBuf;
+  }
+
+  function noise(dur, vol, filterFreq, layer = 'hit', filterType = 'bandpass') {
+    if (muted) return;
+    const ctx = ensure();
+    if (!ctx) return;
+    const cfg = audioCfg();
+    const cap = cfg && cfg.maxVoices[layer];
+    if (cap && voices[layer] >= cap) return;
+    voices[layer]++;
+    const s = ctx.createBufferSource();
+    s.buffer = noiseBuffer(ctx);
+    const f = ctx.createBiquadFilter();
+    f.type = filterType;
+    f.frequency.value = filterFreq;
+    f.Q.value = 0.8;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(vol, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+    s.connect(f); f.connect(g); g.connect(layerNode(layer) || ctx.destination);
+    s.onended = () => { voices[layer] = Math.max(0, voices[layer] - 1); };
+    s.start(); s.stop(ctx.currentTime + dur);
+  }
+
+  // 音高随机 ±12%
+  const jitter = () => 0.88 + Math.random() * 0.24;
+
   // P6.4：关键时刻音乐 duck（压低音乐层，随后平滑恢复）
   function duck() {
     const ctx = ensure();
@@ -118,14 +154,27 @@ const Sfx = (() => {
     },
     click() { tone(660, 0.06, 'square', 0.08, 0, 'ui'); },
     pickup() { throttled('pk', 60, () => tone(880, 0.07, 'sine', 0.09, 300, 'pickup')); },
-    hit() { throttled('ht', 50, () => tone(160, 0.06, 'square', 0.07, -60, 'hit')); },
-    shoot() { throttled('sh', 80, () => tone(420, 0.07, 'triangle', 0.07, -180, 'hit')); },
-    arrow() { throttled('ar', 70, () => tone(540, 0.11, 'sawtooth', 0.06, -300, 'hit')); },
-    arrowhit() { throttled('ah', 50, () => tone(210, 0.07, 'square', 0.07, -100, 'hit')); },
+    hit() {
+      throttled('ht', 45, () => {
+        const j = jitter();
+        tone(150 * j, 0.07, 'triangle', 0.1, -70, 'hit');
+        noise(0.045, 0.09, 1400 * j);
+      });
+    },
+    // 暴击/重击：更低的砸击 + 更厚的噪声层
+    hitHeavy() {
+      const j = jitter();
+      tone(85 * j, 0.13, 'sine', 0.17, -30, 'hit');
+      tone(200 * j, 0.06, 'square', 0.07, -120, 'hit');
+      noise(0.09, 0.14, 700 * j, 'hit', 'lowpass');
+    },
+    shoot() { throttled('sh', 80, () => { const j = jitter(); tone(420 * j, 0.07, 'triangle', 0.07, -180, 'hit'); noise(0.03, 0.04, 2400 * j, 'hit', 'highpass'); }); },
+    arrow() { throttled('ar', 70, () => { const j = jitter(); tone(540 * j, 0.11, 'sawtooth', 0.06, -300, 'hit'); noise(0.05, 0.035, 3000 * j, 'hit', 'highpass'); }); },
+    arrowhit() { throttled('ah', 45, () => { const j = jitter(); tone(210 * j, 0.07, 'square', 0.07, -100, 'hit'); noise(0.04, 0.08, 1100 * j); }); },
     fuse() { throttled('fz', 90, () => { tone(300, 0.18, 'square', 0.06, 260, 'hit'); setTimeout(() => tone(520, 0.1, 'square', 0.05, 200, 'hit'), 120); }); },
-    splat() { throttled('sp', 60, () => { tone(190, 0.12, 'sawtooth', 0.08, -80, 'hit'); tone(90, 0.1, 'sine', 0.06, -30, 'hit'); }); },
+    splat() { throttled('sp', 55, () => { const j = jitter(); tone(190 * j, 0.12, 'sawtooth', 0.08, -80, 'hit'); tone(90 * j, 0.1, 'sine', 0.07, -30, 'hit'); noise(0.07, 0.1, 500 * j, 'hit', 'lowpass'); }); },
     zap() { throttled('zp', 120, () => tone(1200, 0.12, 'sawtooth', 0.06, -900, 'hit')); },
-    hurt() { throttled('hr', 200, () => tone(110, 0.18, 'sawtooth', 0.14, -50, 'hit')); },
+    hurt() { throttled('hr', 200, () => { tone(110, 0.18, 'sawtooth', 0.15, -50, 'hit'); noise(0.12, 0.12, 420, 'hit', 'lowpass'); }); },
     heal() { throttled('he', 400, () => tone(520, 0.15, 'sine', 0.08, 200, 'pickup')); },
     levelup() {
       duck();
@@ -155,8 +204,8 @@ const Sfx = (() => {
       [330, 277, 220, 165].forEach((f, i) => setTimeout(() => tone(f, 0.25, 'sawtooth', 0.1), i * 180));
     },
     coin() { throttled('cn', 70, () => tone(1320, 0.08, 'sine', 0.09, 500, 'pickup')); },
-    slam() { throttled('sl', 200, () => tone(70, 0.22, 'sawtooth', 0.16, -30, 'hit')); },
-    boom() { duck(); tone(60, 0.45, 'sawtooth', 0.2, -40, 'hit'); tone(220, 0.3, 'square', 0.1, -180, 'hit'); },
+    slam() { throttled('sl', 200, () => { tone(70, 0.22, 'sawtooth', 0.16, -30, 'hit'); noise(0.16, 0.15, 240, 'hit', 'lowpass'); }); },
+    boom() { duck(); tone(60, 0.45, 'sawtooth', 0.2, -40, 'hit'); tone(220, 0.3, 'square', 0.1, -180, 'hit'); noise(0.3, 0.18, 300, 'hit', 'lowpass'); },
     chest() {
       duck();
       [659, 784, 988, 1319].forEach((f, i) => setTimeout(() => tone(f, 0.12, 'square', 0.1), i * 90));

@@ -42,8 +42,8 @@ test('game presentation state is stable until action changes and its id sequence
   const unchanged = harness.animationState(target, 'idle');
 
   // Then: first draw allocates all fields and an unchanged action preserves its start.
-  assert.deepEqual({ ...initial }, { animKey: 'art-1', actionStart: 3 });
-  assert.deepEqual({ ...unchanged }, { animKey: 'art-1', actionStart: 3 });
+  assert.deepEqual({ ...initial }, { animKey: 'art-1', actionStart: 3, speed: 1 });
+  assert.deepEqual({ ...unchanged }, { animKey: 'art-1', actionStart: 3, speed: 1 });
   assert.deepEqual(target, { _artAnimKey: 'art-1', _actionName: 'idle', _actionStart: 3 });
 
   // When: the action changes, then a new run resets only the presentation id sequence.
@@ -54,26 +54,29 @@ test('game presentation state is stable until action changes and its id sequence
   const afterReset = harness.animationState({}, 'idle');
 
   // Then: actionStart tracks G.time and reset makes the next fresh object start at id one.
-  assert.deepEqual({ ...changed }, { animKey: 'art-1', actionStart: 5 });
-  assert.deepEqual({ ...next }, { animKey: 'art-2', actionStart: 5 });
-  assert.deepEqual({ ...afterReset }, { animKey: 'art-1', actionStart: 5 });
+  assert.deepEqual({ ...changed }, { animKey: 'art-1', actionStart: 5, speed: 1 });
+  assert.deepEqual({ ...next }, { animKey: 'art-2', actionStart: 5, speed: 1 });
+  assert.deepEqual({ ...afterReset }, { animKey: 'art-1', actionStart: 5, speed: 1 });
 });
 
 test('same-name combat presentation retriggers and aligns its impact frame without changing gameplay time', () => {
   const harness = animationStateHarness();
   const target = {};
+  // summon:hawk 的攻击节奏倍率（见 game.js ILLUSTRATED_ACTION_TEMPO）：播放加速但 impact 对齐语义不变
+  const TEMPO = 1.35;
 
   harness.G.time = 10;
   harness.triggerAction(target, 'summon:hawk', 'attack', 'impact');
   const first = harness.animationState(target, harness.presentationAction(target, 'idle'));
-  assert.equal(first.actionStart, 9.79);
+  assert.equal(first.actionStart, 10 - 0.21 / TEMPO);
+  assert.equal(first.speed, TEMPO);
   assert.equal(target._artActionRevision, 1);
-  assert.equal(target._artActionUntil, 10.21);
+  assert.equal(target._artActionUntil, 10 + (0.42 - 0.21) / TEMPO);
 
   harness.G.time = 10.05;
   harness.triggerAction(target, 'summon:hawk', 'attack', 'impact');
   const repeated = harness.animationState(target, harness.presentationAction(target, 'idle'));
-  assert.equal(repeated.actionStart, 9.84);
+  assert.equal(repeated.actionStart, 10.05 - 0.21 / TEMPO);
   assert.equal(target._artActionRevision, 2);
 
   harness.G.time = 10.27;

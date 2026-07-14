@@ -12,10 +12,10 @@
     return new global.OffscreenCanvas(width, height);
   }
 
-  function get(key, image, rect, width, height) {
+  function get(key, image, rect, width, height, tint) {
     const targetWidth = Math.min(rect.width, Math.max(1, Math.ceil(width / 8) * 8));
     const targetHeight = Math.min(rect.height, Math.max(1, Math.ceil(height / 8) * 8));
-    const sizedKey = `${key}|${targetWidth}x${targetHeight}`;
+    const sizedKey = `${key}|${targetWidth}x${targetHeight}${tint ? '|' + tint : ''}`;
     if (cache.has(sizedKey)) {
       const cached = cache.get(sizedKey);
       cache.delete(sizedKey);
@@ -33,6 +33,13 @@
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(image, rect.x, rect.y, rect.width, rect.height, 0, 0, canvas.width, canvas.height);
+      if (tint) {
+        // 受击白闪：用 source-in 把帧染成纯色剪影（保留 alpha 轮廓）
+        ctx.globalCompositeOperation = 'source-in';
+        ctx.fillStyle = tint;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.globalCompositeOperation = 'source-over';
+      }
       cache.set(sizedKey, canvas);
       if (cache.size > MAX_ENTRIES) {
         cache.delete(cache.keys().next().value);
