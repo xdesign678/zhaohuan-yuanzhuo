@@ -426,8 +426,11 @@
     const visualScale = size / Math.max(rect.width, rect.height);
     const width = rect.width * visualScale;
     const height = rect.height * visualScale * (options.sy ?? 1);
-    const dx = -width * 0.5;
-    const dy = -height;
+    const anchor = options.anchor || frame.anchor || { x: 0.5, y: 1 };
+    const anchorX = frame.rect.x + frame.rect.width * anchor.x - rect.x;
+    const anchorY = frame.rect.y + frame.rect.height * anchor.y - rect.y;
+    const dx = -anchorX * visualScale;
+    const dy = -anchorY * visualScale * (options.sy ?? 1);
     const cached = cacheFrame(ctx, {
       key: `${options.entity}|${options.action}|${frame.atlas}|${frame.frame}`,
       image,
@@ -438,6 +441,9 @@
     ctx.save();
     const motion = singleFrameMotion(options, sequence);
     ctx.translate(options.x, options.y + motion.bob);
+    if (Number.isFinite(options.rotation) && options.rotation !== 0 && typeof ctx.rotate === 'function') {
+      ctx.rotate(options.rotation);
+    }
     if (options.flip) ctx.scale(-1, 1);
     if (motion.rotate && typeof ctx.rotate === 'function') ctx.rotate(options.flip ? -motion.rotate : motion.rotate);
     if ((motion.scaleX !== 1 || motion.scaleY !== 1) && typeof ctx.scale === 'function') ctx.scale(motion.scaleX, motion.scaleY);
@@ -562,6 +568,16 @@
     return size * scale * 0.94;
   }
 
+  function groundRadius(entity, scale = 1) {
+    const size = baseSizes[entity]
+      || (entity.startsWith('summon:union_') ? 42
+        : entity.startsWith('summon:') ? 35
+          : entity.startsWith('enemy:') ? 30 : 0);
+    if (!(size > 0) || !(scale > 0)) return 0;
+    const aerial = /hawk|butterfly|bee|windsong|storm|firesprite/.test(entity);
+    return size * scale * (aerial ? 0.22 : 0.29);
+  }
+
   function spawnDeath(options) {
     if (state !== 'ready' || options.stage !== packStage || !sequences.has(`${options.entity}|death`)) return false;
     if (deathEffects.length >= 64) deathEffects.shift();
@@ -639,7 +655,8 @@
       }
       draw({ ctx, entity: effect.entity, action: effect.action, frame, stage,
         x: effect.x, y: effect.y, scale: effect.scale, flip: effect.flip,
-        alpha: effect.alpha ?? 1, sy: effect.sy ?? 1 });
+        alpha: effect.alpha ?? 1, sy: effect.sy ?? 1,
+        rotation: effect.rotation, anchor: effect.anchor });
       fxEffects[write++] = effect;
     }
     fxEffects.length = write;
@@ -651,6 +668,6 @@
   }
 
   notify();
-  global.IllustratedArt = Object.freeze({ mode, start, status, preloadEntity, actionTiming, draw, drawFloor, drawDecals, drawDecor, topOffset,
+  global.IllustratedArt = Object.freeze({ mode, start, status, preloadEntity, actionTiming, draw, drawFloor, drawDecals, drawDecor, topOffset, groundRadius,
     spawnDeath, drawDeaths, spawnFx, drawFx, resetEffects, entityForSprite });
 })(window);

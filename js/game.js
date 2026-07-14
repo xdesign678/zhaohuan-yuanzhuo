@@ -167,9 +167,86 @@ function illustratedAnimationState(target, action) {
   return { animKey: target._artAnimKey, actionStart: target._actionStart };
 }
 
+function illustratedProjectileEntity(projectile) {
+  if (!projectile || typeof projectile !== 'object') return 'fx:spell_projectile';
+  if (projectile.kind === 'bee') return 'fx:bee_projectile';
+  if (projectile.kind === 'glob') return 'fx:poison_glob';
+  if (projectile.kind === 'rock') return projectile.boneArrow ? 'fx:bone_projectile' : 'fx:rock_shard';
+  if (projectile.kind === 'frost') return 'fx:frost_shard';
+  if (projectile.kind === 'wave') return 'fx:blade_wave';
+  if (projectile.kind === 'holy' || projectile.kind === 'gold') return 'fx:holy_projectile';
+  return 'fx:spell_projectile';
+}
+
+function illustratedProjectileScale(projectile) {
+  if (projectile?.kind === 'wave') return 0.95;
+  if (projectile?.kind === 'holy' || projectile?.kind === 'gold') return 0.76;
+  if (projectile?.kind === 'frost') return 0.7;
+  if (projectile?.kind === 'bee') return 0.66;
+  if (projectile?.kind === 'glob') return 0.7;
+  if (projectile?.kind === 'rock') return projectile.boneArrow ? 0.76 : 0.68;
+  return 0.78;
+}
+
+function illustratedProjectileImpactEntity(projectile) {
+  if (projectile?.boomR) return 'fx:explosion';
+  if (projectile?.kind === 'glob') return 'fx:poison_burst';
+  if (projectile?.kind === 'frost') return 'fx:frost_burst';
+  if (projectile?.kind === 'holy' || projectile?.kind === 'gold') return 'fx:holy_burst';
+  if (projectile?.kind === 'wave') return 'fx:heavy_slash';
+  if (projectile?.kind === 'rock') return 'fx:heavy_impact';
+  return 'fx:impact';
+}
+
+function illustratedWorldFxEntity(effect) {
+  if (!effect || typeof effect !== 'object') return null;
+  if (effect.type === 'boom') return 'fx:explosion';
+  if (effect.type === 'bolt') return 'fx:lightning_hit';
+  if (effect.type === 'freeze') return 'fx:frost_burst';
+  if (effect.type === 'quake') return 'fx:heavy_impact';
+  if (effect.type === 'reapslash') return 'fx:heavy_slash';
+  if (effect.type === 'soul') return 'fx:soulfire';
+  if (effect.type === 'holy') return 'fx:holy_burst';
+  if (effect.type === 'shatter') return 'fx:death_burst';
+  if (effect.type === 'poof') return 'fx:spawn_smoke';
+  if (effect.type === 'slash') return 'fx:slash';
+  if (effect.type === 'spark') {
+    if (effect.col === '122,255,90') return 'fx:poison_burst';
+    if (effect.col === '110,231,255' || effect.col === '160,220,255') return 'fx:frost_burst';
+    return 'fx:impact';
+  }
+  return null;
+}
+
 function spawnIllustratedFx(entity, action, options) {
   if (typeof IllustratedArt === 'undefined' || typeof IllustratedArt.spawnFx !== 'function') return false;
   return IllustratedArt.spawnFx({ entity, action, ...options, stage: G.stageKey, time: G.time });
+}
+
+function drawIllustratedWorldFx(effect, denseBattle) {
+  const entity = illustratedWorldFxEntity(effect);
+  if (!entity || typeof IllustratedArt === 'undefined') return false;
+  if (!effect._artAnimKey) effect._artAnimKey = 'world-fx-' + (++artAnimId);
+  const action = entity === 'fx:soulfire' ? 'idle'
+    : entity === 'fx:spawn_smoke' ? 'spawn'
+      : (entity === 'fx:slash' || entity === 'fx:heavy_slash') ? 'attack' : 'hit';
+  const timing = typeof IllustratedArt.actionTiming === 'function'
+    ? IllustratedArt.actionTiming(entity, action)
+    : null;
+  const ttl = Math.max(0.001, effect.ttl || 0.2);
+  const elapsed = Math.max(0, ttl - Math.max(0, effect.t || 0));
+  const duration = timing?.duration || ttl;
+  const actionStart = G.time - elapsed / ttl * duration;
+  let scale = Math.max(0.55, Math.min(2.8, (effect.r || 15) / 18));
+  if (entity === 'fx:soulfire') scale *= 0.75;
+  if (entity === 'fx:heavy_slash') scale *= 1.15;
+  return IllustratedArt.draw({
+    ctx, entity, action, frame: denseBattle ? 0 : undefined,
+    animKey: effect._artAnimKey, actionStart, time: G.time, stage: G.stageKey,
+    x: effect.x, y: effect.y, scale,
+    rotation: effect.a || 0, anchor: { x: 0.5, y: 0.5 },
+    flip: false, alpha: Math.min(1, ((Number.isFinite(effect.t) ? effect.t : ttl) / ttl) * 3), sy: 1,
+  });
 }
 
 function spawnSmokeFx(x, y, scale = 1) {
@@ -179,16 +256,18 @@ function spawnSmokeFx(x, y, scale = 1) {
 }
 
 function spawnMeleeFx(x, y, angle) {
-  if (!spawnIllustratedFx('fx:slash', 'attack', { x, y, scale: 0.8, flip: Math.cos(angle) < 0 })) {
+  if (!spawnIllustratedFx('fx:slash', 'attack', {
+    x, y, scale: 0.8, flip: Math.cos(angle) < 0, rotation: angle, anchor: { x: 0.5, y: 0.5 },
+  })) {
     G.effects.push({ type: 'slash', x, y, t: 0.12, ttl: 0.12, a: angle });
   }
-  if (!spawnIllustratedFx('fx:impact', 'hit', { x, y, scale: 0.7 })) {
+  if (!spawnIllustratedFx('fx:impact', 'hit', { x, y, scale: 0.7, anchor: { x: 0.5, y: 0.5 } })) {
     G.effects.push({ type: 'spark', x, y, col: '255,246,200', r: 7, t: 0.16, ttl: 0.16 });
   }
 }
 
 function spawnPickupFlash(x, y) {
-  if (!spawnIllustratedFx('fx:pickup_flash', 'spawn', { x, y, scale: 0.9 })) {
+  if (!spawnIllustratedFx('fx:pickup_flash', 'spawn', { x, y, scale: 0.9, anchor: { x: 0.5, y: 0.5 } })) {
     G.effects.push({ type: 'holy', x, y, t: 0.7, ttl: 0.7 });
   }
 }
@@ -1189,6 +1268,9 @@ function damagePlayer(dmg, attacker) {
     if (dmg <= 0.5) {
       if (attacker) triggerIllustratedAction(attacker, 'enemy:' + attacker.type, 'attack', 'impact');
       triggerIllustratedAction(p, 'player:default', 'hit', 'impact');
+      spawnIllustratedFx('fx:player_hit', 'hit', {
+        x: p.x, y: p.y - 8, scale: 0.75, anchor: { x: 0.5, y: 0.5 },
+      });
       p.iframes = 0.5; Sfx.hit(); return;
     }
   }
@@ -1208,6 +1290,9 @@ function damagePlayer(dmg, attacker) {
   p.hp -= dmg;
   if (attacker) triggerIllustratedAction(attacker, 'enemy:' + attacker.type, 'attack', 'impact');
   triggerIllustratedAction(p, 'player:default', 'hit', 'impact');
+  spawnIllustratedFx('fx:player_hit', 'hit', {
+    x: p.x, y: p.y - 8, scale: 0.85, anchor: { x: 0.5, y: 0.5 },
+  });
   p.iframes = 0.6;
   G.shake = 0.18;
   Sfx.hurt();
@@ -1971,7 +2056,7 @@ function updateTempSkels(dt) {
 }
 function drawTempSkels() {
   for (const u of G.tempSkels) {
-    friendMark(u.x, u.y, 5);
+    friendMark(u.x, u.y, 5, 'summon:skeleton', 0.85);
     drawAlly('skeleton', u.x, u.y, 0.85, u.face < 0, 0.8, 'move', null, u);
   }
 }
@@ -3245,11 +3330,30 @@ class FlameGuardSummon extends BaseSummon {
       const k = Math.min(1, w.t / 0.6);
       const hx = w.x - Math.cos(w.a) * w.len * 0.5, hy = w.y - Math.sin(w.a) * w.len * 0.5;
       const tx = w.x + Math.cos(w.a) * w.len * 0.5, ty = w.y + Math.sin(w.a) * w.len * 0.5;
+      let drewWallArt = false;
+      if (typeof IllustratedArt !== 'undefined') {
+        const segments = Math.max(2, Math.ceil(w.len / 24));
+        const wallAnimation = illustratedAnimationState(w, 'idle');
+        for (let i = 0; i < segments; i++) {
+          const p = (i + 0.5) / segments - 0.5;
+          drewWallArt = IllustratedArt.draw({
+            ctx, entity: 'fx:firewall_segment', action: 'idle',
+            ...wallAnimation, animKey: `${wallAnimation.animKey}-${i}`, stage: G.stageKey,
+            x: w.x + Math.cos(w.a) * w.len * p,
+            y: w.y + Math.sin(w.a) * w.len * p,
+            scale: 0.9 * k, rotation: w.a, anchor: { x: 0.5, y: 0.72 },
+            flip: i % 2 === 1, alpha: k, sy: 0.9,
+          }) || drewWallArt;
+        }
+      }
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
-      ctx.strokeStyle = `rgba(255,${100 + k * 80 | 0},40,${0.5 * k})`;
-      ctx.lineWidth = 6;
-      ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(tx, ty); ctx.stroke();
+      if (!drewWallArt) {
+        ctx.strokeStyle = `rgba(255,${100 + k * 80 | 0},40,${0.5 * k})`;
+        ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(tx, ty); ctx.stroke();
+      }
+      // 细线只承担持续伤害边界提示，主体由正式素材负责。
       ctx.strokeStyle = `rgba(255,200,80,${0.6 * k})`;
       ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(tx, ty); ctx.stroke();
@@ -3258,7 +3362,13 @@ class FlameGuardSummon extends BaseSummon {
     // B 形态移动火域
     if (this.isB()) {
       const eb = BALANCE.evoB.flameguard;
-      blob(this.x, this.y, eb.wallR, 'rgba(255,100,40,0.10)');
+      const drewFieldArt = typeof IllustratedArt !== 'undefined' && IllustratedArt.draw({
+        ctx, entity: 'fx:fire_pool', action: 'idle',
+        ...illustratedAnimationState(this, 'idle'), stage: G.stageKey,
+        x: this.x, y: this.y, scale: eb.wallR * 2 / 30,
+        anchor: { x: 0.5, y: 0.5 }, flip: false, alpha: 0.72, sy: 0.58,
+      });
+      if (!drewFieldArt) blob(this.x, this.y, eb.wallR, 'rgba(255,100,40,0.10)');
       ctx.strokeStyle = 'rgba(255,140,40,0.3)'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.arc(this.x, this.y, eb.wallR, 0, Math.PI * 2); ctx.stroke();
     }
@@ -6483,6 +6593,13 @@ function update(dt) {
       const col = pr.kind === 'bee' ? '#ffd23f' : pr.kind === 'glob' ? '#9be84a' : pr.kind === 'rock' ? '#d8d8e8'
         : pr.kind === 'holy' ? '#fff6cf' : pr.kind === 'wave' ? '#bfe6ff' : pr.kind === 'frost' ? '#bfe6ff' : '#ffc060';
       damageEnemy(e, pr.dmg, pr.vx * 0.05, pr.vy * 0.05, col, pr.src || 'firesprite');
+      if (!pr.boomR) {
+        const impactEntity = illustratedProjectileImpactEntity(pr);
+        spawnIllustratedFx(impactEntity, impactEntity === 'fx:heavy_slash' ? 'attack' : 'hit', {
+          x: e.x, y: e.y, scale: 0.62, rotation: Math.atan2(pr.vy || 0, pr.vx || 1),
+          anchor: { x: 0.5, y: 0.5 },
+        });
+      }
       if (pr.burn) applyDot(e, pr.burn, pr.burnDur || 2, '#ff9040', pr.src, 'burn');
       if (pr.poison) applyDot(e, (pr.poisonMul || 1) * 5 * G.dmgMulV, pr.poisonDur || 2, '#9be84a', pr.src, 'poison');
       if (pr.bleed) applyDot(e, 5 * G.dmgMulV, 2, '#d8b0ff', pr.src, 'bleed');
@@ -7321,11 +7438,17 @@ function blob(x, y, r, color) {
   ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
 }
 // 友方脚下标记：阴影 + 绿圈
-function friendMark(x, y, r) {
-  shadow(x, y, r);
+function illustratedGroundRadius(entity, scale, fallback) {
+  if (!illustratedReady() || !entity || typeof IllustratedArt.groundRadius !== 'function') return fallback;
+  return IllustratedArt.groundRadius(entity, scale) || fallback;
+}
+function friendMark(x, y, r, entity = null, scale = 1) {
+  const groundR = illustratedGroundRadius(entity, scale, r);
+  shadow(x, y, groundR);
+  const markR = illustratedReady() ? Math.max(r, groundR * 0.72) : r;
   ctx.strokeStyle = 'rgba(120,255,170,0.4)';
   ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.ellipse(x, y + 2, r + 3, (r + 3) * 0.45, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(x, y + 2, markR + 3, (markR + 3) * 0.45, 0, 0, Math.PI * 2); ctx.stroke();
 }
 // 召唤物头顶战斗等级
 function drawSummonLevelAt(s, x, y, max) {
@@ -7360,12 +7483,20 @@ let ShadowTex = null;
 function shadow(x, y, r) {
   if (!ShadowTex) {
     ShadowTex = document.createElement('canvas');
-    ShadowTex.width = 32; ShadowTex.height = 16;
+    ShadowTex.width = 64; ShadowTex.height = 32;
     const s = ShadowTex.getContext('2d');
-    s.fillStyle = 'rgba(0,0,0,0.28)';
-    s.beginPath(); s.ellipse(16, 8, 15, 7, 0, 0, Math.PI * 2); s.fill();
+    s.save();
+    s.translate(32, 16);
+    s.scale(1, 0.35);
+    const gradient = s.createRadialGradient(0, 0, 0, 0, 0, 30);
+    gradient.addColorStop(0, 'rgba(0,0,0,0.34)');
+    gradient.addColorStop(0.55, 'rgba(0,0,0,0.22)');
+    gradient.addColorStop(1, 'rgba(0,0,0,0)');
+    s.fillStyle = gradient;
+    s.beginPath(); s.arc(0, 0, 30, 0, Math.PI * 2); s.fill();
+    s.restore();
   }
-  ctx.drawImage(ShadowTex, (x - r) | 0, (y + 3 - r * 0.45) | 0, r * 2, r * 0.9);
+  ctx.drawImage(ShadowTex, x - r, y - r * 0.4, r * 2, r);
 }
 
 // ===================== 画质增强：柔光/装饰/光照/暗角 =====================
@@ -7816,10 +7947,19 @@ function renderFrame(alpha = 1) {
   for (const pl of G.pools) {
     if (!visible(pl.x, pl.y, pl.r + 8)) continue;
     const a = Math.min(1, pl.t / 0.6);
-    const artAlpha = illustratedReady() ? 0.24 : 1;
     const org = pl.hue === 'orange';
-    blob(pl.x, pl.y, pl.r, org ? `rgba(230,130,40,${0.14 * a * artAlpha})` : `rgba(110,200,60,${0.14 * a * artAlpha})`);
-    ctx.strokeStyle = org ? `rgba(255,170,80,${0.3 * a * artAlpha})` : `rgba(140,230,90,${0.3 * a * artAlpha})`;
+    const poolEntity = org ? 'fx:fire_pool' : 'fx:poison_pool';
+    const drewPoolArt = typeof IllustratedArt !== 'undefined' && IllustratedArt.draw({
+      ctx, entity: poolEntity, action: 'idle', frame: denseBattle ? 0 : undefined,
+      ...illustratedAnimationState(pl, 'idle'), stage: G.stageKey,
+      x: pl.x, y: pl.y, scale: pl.r * 2 / 30,
+      anchor: { x: 0.5, y: 0.5 }, flip: false, alpha: 0.78 * a, sy: 0.58,
+    });
+    if (!drewPoolArt) {
+      blob(pl.x, pl.y, pl.r, org ? `rgba(230,130,40,${0.14 * a})` : `rgba(110,200,60,${0.14 * a})`);
+    }
+    // 保留一圈轻量边界提示，确保伤害范围始终可读。
+    ctx.strokeStyle = org ? `rgba(255,170,80,${0.34 * a})` : `rgba(140,230,90,${0.34 * a})`;
     ctx.lineWidth = 1;
     ctx.beginPath(); ctx.arc(pl.x, pl.y, pl.r, 0, Math.PI * 2); ctx.stroke();
     const bx = pl.x + Math.sin(G.time * 3 + pl.r) * pl.r * 0.4;
@@ -7943,6 +8083,12 @@ function renderFrame(alpha = 1) {
   const artViewport = { cx, cy, hw: worldHalfWidth, hh: worldHalfHeight, margin: 64 };
   if (typeof IllustratedArt !== 'undefined') IllustratedArt.drawDeaths(ctx, G.stageKey, G.time, artViewport);
   if (typeof IllustratedArt !== 'undefined') IllustratedArt.drawFx(ctx, G.stageKey, G.time, artViewport);
+  const illustratedWorldFxDrawn = new Set();
+  for (const fx of G.effects) {
+    if (!Number.isFinite(fx.x) || !Number.isFinite(fx.y)) continue;
+    if (!visible(fx.x, fx.y, Math.max(48, fx.r || 0))) continue;
+    if (drawIllustratedWorldFx(fx, denseBattle)) illustratedWorldFxDrawn.add(fx);
+  }
   for (const e of G.enemies) {
     if (e.warns && e.warns.length) {
       for (const w of e.warns) {
@@ -7993,20 +8139,21 @@ function renderFrame(alpha = 1) {
   for (const e of G.enemies) {
     if (!visible(e.x, e.y, 32)) continue;
     const jx = e.jit > 0 ? rand(-1.5, 1.5) : 0;
-    if (e.charmT > 0) friendMark(e.x, e.y, e.r * 0.9 + 1);
-    if (!denseBattle || e.boss || e.elite || e.mini) shadow(e.x, e.y, e.r * 0.9);
+    const sc = e.mini ? 2.2 : e.elite ? 1.5 : 1;
+    const illustratedEnemyEntity = typeof IllustratedArt !== 'undefined'
+      ? (IllustratedArt.entityForSprite(e.def.sprite) || ('enemy:' + e.type))
+      : ('enemy:' + e.type);
+    const enemyShadowR = illustratedGroundRadius(illustratedEnemyEntity, sc, e.r * 0.9);
+    if (e.charmT > 0) friendMark(e.x, e.y, e.r * 0.9 + 1, illustratedEnemyEntity, sc);
+    else if (!denseBattle || e.boss || e.elite || e.mini) shadow(e.x, e.y, enemyShadowR);
     // Boss 狂暴染色
     if (e.boss && e.enraged) blob(e.x, e.y, e.r + 4, 'rgba(255,40,20,0.2)');
-    const sc = e.mini ? 2.2 : e.elite ? 1.5 : 1;
     const al = e.ghost ? 0.75 : 1;
     // 程序化动画：受击压扁 / Boss呼吸 / 小怪走路弹跳
     const esy = e.jit > 0.05 ? 0.86
       : (e.boss || e.mini) ? 1 + Math.sin(G.time * 2.2 + e.bob) * 0.035
       : 1 + Math.sin(e.bob * 2) * 0.05;
     const artAction = enemyIllustratedPose(e, p);
-    const illustratedEnemyEntity = typeof IllustratedArt !== 'undefined'
-      ? (IllustratedArt.entityForSprite(e.def.sprite) || ('enemy:' + e.type))
-      : ('enemy:' + e.type);
     const denseFrame = denseBattle && !e.boss && !e.elite && !e.mini ? 0 : null;
     drawSprite(e.def.sprite, e.x + jx, e.y + Math.sin(e.bob) * 1.2, sc, e.face < 0, al, e.jit > 0.05, esy, illustratedEnemyEntity, artAction, denseFrame, e);
     const illustratedTop = typeof IllustratedArt !== 'undefined'
@@ -8106,8 +8253,8 @@ function renderFrame(alpha = 1) {
       const k = Math.max(0, s._evoScaleT / EC.bounceT);
       G._curSoloMul *= 1 + (EC.scaleMul - 1) * k;
     }
-    if (s.units) for (const u of s.units) friendMark(u.x, u.y, 5 * G._curSoloMul);
-    else if (s.x !== undefined && s.y !== undefined) friendMark(s.x, s.y, 7 * G._curSoloMul);
+    if (s.units) for (const u of s.units) friendMark(u.x, u.y, 5 * G._curSoloMul, 'summon:' + s.key, G._curSoloMul);
+    else if (s.x !== undefined && s.y !== undefined) friendMark(s.x, s.y, 7 * G._curSoloMul, 'summon:' + s.key, G._curSoloMul);
     s.draw();
   }
   G._curSoloMul = 1;
@@ -8126,7 +8273,7 @@ function renderFrame(alpha = 1) {
 
   // 玩家（受击时闪烁）
   if (!(p.iframes > 0 && ((G.time * 12) | 0) % 2 === 0)) {
-    shadow(p.x, p.y, 6);
+    shadow(p.x, p.y, illustratedGroundRadius('player:default', 1, 6));
     // 移动时步伐弹跳，静止时轻微呼吸
     const psy = p.moving ? 1 + Math.sin(G.time * 12) * 0.06 : 1 + Math.sin(G.time * 2) * 0.02;
     const playerAction = p.iframes > 0
@@ -8156,6 +8303,15 @@ function renderFrame(alpha = 1) {
   // 投射物 & 火焰
   for (const pr of G.projectiles) {
     if (!visible(pr.x, pr.y, 24)) continue;
+    const projectileEntity = illustratedProjectileEntity(pr);
+    const drewProjectile = typeof IllustratedArt !== 'undefined' && IllustratedArt.draw({
+      ctx, entity: projectileEntity, action: 'move', frame: denseBattle ? 0 : undefined,
+      ...illustratedAnimationState(pr, 'move'), stage: G.stageKey,
+      x: pr.x, y: pr.y, scale: illustratedProjectileScale(pr),
+      rotation: Math.atan2(pr.vy || 0, pr.vx || 1), anchor: { x: 0.5, y: 0.5 },
+      flip: false, alpha: 1, sy: 1,
+    });
+    if (drewProjectile) continue;
     if (pr.kind === 'bee') {
       const wing = ((G.time * 20) | 0) % 2 === 0;
       blob(pr.x, pr.y - 2, wing ? 2 : 1.4, 'rgba(223,234,255,0.8)');
@@ -8172,20 +8328,21 @@ function renderFrame(alpha = 1) {
       blob(pr.x, pr.y, 2.5, '#dff5ff');
     } else {
       if (!G.perf.reduceParticles && !denseBattle) glow(pr.x, pr.y, 9, '255,140,26', 0.5);
-      const drewProjectile = typeof IllustratedArt !== 'undefined' && IllustratedArt.draw({
-        ctx, entity: 'fx:spell_projectile', action: 'move', frame: denseBattle ? 0 : undefined,
-        ...illustratedAnimationState(pr, 'move'), stage: G.stageKey,
-        x: pr.x, y: pr.y + 7, scale: 0.55, flip: pr.vx < 0, alpha: 1, sy: 1,
-      });
-      if (!drewProjectile) {
-        blob(pr.x, pr.y, 3.5, '#ff8c1a');
-        blob(pr.x, pr.y, 2, '#ffd23f');
-      }
+      blob(pr.x, pr.y, 3.5, '#ff8c1a');
+      blob(pr.x, pr.y, 2, '#ffd23f');
     }
   }
   // 敌方弹丸
   for (const pr of G.eprojectiles) {
     if (!visible(pr.x, pr.y, 24)) continue;
+    const drewEnemyProjectile = typeof IllustratedArt !== 'undefined' && IllustratedArt.draw({
+      ctx, entity: 'fx:enemy_projectile', action: 'move', frame: denseBattle ? 0 : undefined,
+      ...illustratedAnimationState(pr, 'move'), stage: G.stageKey,
+      x: pr.x, y: pr.y, scale: 0.7,
+      rotation: Math.atan2(pr.vy || 0, pr.vx || 1), anchor: { x: 0.5, y: 0.5 },
+      flip: false, alpha: 1, sy: 1,
+    });
+    if (drewEnemyProjectile) continue;
     if (!G.perf.reduceParticles && !denseBattle) glow(pr.x, pr.y, pr.r + 6, '200,80,220', 0.5);
     else blob(pr.x, pr.y, pr.r + 1.5, 'rgba(180,60,200,0.35)');
     blob(pr.x, pr.y, pr.r, '#c84ad0');
@@ -8209,6 +8366,7 @@ function renderFrame(alpha = 1) {
   for (const fx of G.effects) {
     if (Number.isFinite(fx.x) && Number.isFinite(fx.y) && !visible(fx.x, fx.y, Math.max(48, fx.r || 0))) continue;
     const k = fx.t / fx.ttl;
+    const drewWorldFx = illustratedWorldFxDrawn.has(fx);
     if (fx.type === 'lightning') {
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
@@ -8229,30 +8387,32 @@ function renderFrame(alpha = 1) {
       ctx.lineTo(fx.x + rand(-6, 6), fx.y - 100);
       ctx.lineTo(fx.x, fx.y);
       ctx.stroke();
-      blob(fx.x, fx.y, 18 * (1 - k) + 4, `rgba(180,225,255,${k * 0.6})`);
+      if (!drewWorldFx) blob(fx.x, fx.y, 18 * (1 - k) + 4, `rgba(180,225,255,${k * 0.6})`);
       ctx.restore();
-    } else if (fx.type === 'slash') {
+    } else if (fx.type === 'slash' && !drewWorldFx) {
       ctx.strokeStyle = `rgba(255,255,255,${k})`;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.arc(fx.x, fx.y, 8, fx.a - 0.7, fx.a + 0.7);
       ctx.stroke();
     } else if (fx.type === 'boom') {
-      // 爆炸：柔光火球 + 扩散冲击波环 + 升腾烟尘
+      // 正式爆炸素材承担主体，细环继续提示实际作用范围。
       const er = fx.r * (1 - k);
-      glow(fx.x, fx.y, fx.r * 0.9 * (0.6 + k * 0.4), '255,140,40', k * 0.8);
-      blob(fx.x, fx.y, er * 0.55, `rgba(255,220,140,${k * 0.7})`);
+      if (!drewWorldFx) {
+        glow(fx.x, fx.y, fx.r * 0.9 * (0.6 + k * 0.4), '255,140,40', k * 0.8);
+        blob(fx.x, fx.y, er * 0.55, `rgba(255,220,140,${k * 0.7})`);
+        blob(fx.x, fx.y - (1 - k) * fx.r * 0.5, fx.r * 0.3 * (1.2 - k), `rgba(70,60,58,${k * 0.35})`);
+      }
       ctx.strokeStyle = `rgba(255,190,90,${k * 0.8})`;
       ctx.lineWidth = 1.5 + k * 1.5;
       ctx.beginPath(); ctx.arc(fx.x, fx.y, er, 0, Math.PI * 2); ctx.stroke();
-      blob(fx.x, fx.y - (1 - k) * fx.r * 0.5, fx.r * 0.3 * (1.2 - k), `rgba(70,60,58,${k * 0.35})`);
     } else if (fx.type === 'freeze') {
       ctx.strokeStyle = `rgba(160,220,255,${k})`;
       ctx.lineWidth = 3;
       ctx.beginPath(); ctx.arc(fx.x, fx.y, fx.r * (1 - k * 0.3), 0, Math.PI * 2); ctx.stroke();
-    } else if (fx.type === 'poof') {
+    } else if (fx.type === 'poof' && !drewWorldFx) {
       blob(fx.x, fx.y, fx.r * (1.6 - k), `rgba(200,200,220,${k * 0.5})`);
-    } else if (fx.type === 'spark') {
+    } else if (fx.type === 'spark' && !drewWorldFx) {
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
       const col = fx.col || '255,255,255';
@@ -8289,14 +8449,14 @@ function renderFrame(alpha = 1) {
       ctx.fillText('♥', fx.x - 4, fx.y - (1 - k) * 14);
       ctx.fillText('♥', fx.x + 5, fx.y - (1 - k) * 10 - 3);
       ctx.globalAlpha = 1;
-    } else if (fx.type === 'reapslash') {
+    } else if (fx.type === 'reapslash' && !drewWorldFx) {
       ctx.strokeStyle = `rgba(190,150,255,${k})`;
       ctx.lineWidth = 2;
       const sw = (1 - k) * Math.PI * 1.6;
       ctx.beginPath(); ctx.arc(fx.x, fx.y, fx.r, sw - 0.9, sw + 0.9); ctx.stroke();
-    } else if (fx.type === 'soul') {
+    } else if (fx.type === 'soul' && !drewWorldFx) {
       blob(fx.x, fx.y - (1 - k) * 16, 2.5, `rgba(190,140,255,${k * 0.8})`);
-    } else if (fx.type === 'holy') {
+    } else if (fx.type === 'holy' && !drewWorldFx) {
       glow(fx.x, fx.y, 60 * (1 - k) + 10, '255,240,180', k * 0.7);
       ctx.strokeStyle = `rgba(255,246,200,${k * 0.5})`;
       ctx.lineWidth = 1.5;
@@ -8313,7 +8473,7 @@ function renderFrame(alpha = 1) {
         ctx.lineTo(fx.x + Math.cos(a) * fx.r * (1 - k * 0.4), fx.y + Math.sin(a) * fx.r * (1 - k * 0.4));
         ctx.stroke();
       }
-    } else if (fx.type === 'shatter') {
+    } else if (fx.type === 'shatter' && !drewWorldFx) {
       ctx.fillStyle = fx.c;
       ctx.globalAlpha = k;
       for (const pt of fx.parts) ctx.fillRect(pt.x - 1, pt.y - 1, 2, 2);

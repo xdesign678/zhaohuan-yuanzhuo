@@ -100,8 +100,8 @@ test('every canonical source sheet matches its processed frames and promoted atl
   assert.equal(shared.manifest.sheets.length, 54);
   assert.equal(shared.report.sheets.flatMap((sheet) => sheet.cells).length, 864);
   assert.equal(shared.pack.animations.length, 189);
-  assert.equal(graveyard.manifest.sheets.length, 33);
-  assert.equal(graveyard.report.sheets.flatMap((sheet) => sheet.cells).length, 500);
+  assert.equal(graveyard.manifest.sheets.length, 38);
+  assert.equal(graveyard.report.sheets.flatMap((sheet) => sheet.cells).length, 580);
   assert.deepEqual(validatePackSet([shared.pack, graveyard.pack]), { ok: true, errors: [] });
 });
 

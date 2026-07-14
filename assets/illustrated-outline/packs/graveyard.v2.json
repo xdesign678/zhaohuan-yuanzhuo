@@ -6,7 +6,7 @@
   "pack": {
     "id": "graveyard",
     "stage": "graveyard",
-    "revision": "f6f77bc4a336347fa6a19d8eba8fc4863f0c26adf3942e972a503cb303ca61d2"
+    "revision": "0fd515ef83489307acbc400a5462002e1df583994f5d3ffdccfdd3c3f05dbf39"
   },
   "source": {
     "manifest": "assets/illustrated-outline/source-sheets/graveyard/source-manifest.json",
@@ -207,8 +207,8 @@
       "src": "runtime/graveyard/atlases/fx-a-sheet.webp",
       "width": 1024,
       "height": 1024,
-      "bytes": 222894,
-      "sha256": "3011a22a1ae4d8eea3293a4628c9d2997327022a4e62cb19ac2d3dbd26e2ab3a",
+      "bytes": 395302,
+      "sha256": "2603244c47131f58ebcbd540bab6cddede3b1eb42180cf0ea5bbd8c228601b09",
       "format": "webp",
       "qualityTier": "high"
     },
@@ -216,8 +216,53 @@
       "src": "runtime/graveyard/atlases/fx-b-sheet.webp",
       "width": 1024,
       "height": 1024,
-      "bytes": 170318,
-      "sha256": "0c015aa78eb000a350316f8caa1e1208999cf2fcffec710a642ba348826b6f72",
+      "bytes": 369652,
+      "sha256": "94bb8dc1f0aa63d22ca442a900e0b880a2d31af9ad088f336e38ae631529a3bf",
+      "format": "webp",
+      "qualityTier": "high"
+    },
+    "graveyard-fx-stage7-contact": {
+      "src": "runtime/graveyard/atlases/fx-stage7-contact.webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 337432,
+      "sha256": "22ae53ee58c34a8cd04563f04a23898e0fd9fd549f37eb9f59977f392b4a97a5",
+      "format": "webp",
+      "qualityTier": "high"
+    },
+    "graveyard-fx-stage7-projectiles-a": {
+      "src": "runtime/graveyard/atlases/fx-stage7-projectiles-a.webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 209772,
+      "sha256": "38694919506b1992c8f02e5acae512e6a6f3169c7fa656340cbff43b1ddb3abf",
+      "format": "webp",
+      "qualityTier": "high"
+    },
+    "graveyard-fx-stage7-projectiles-b": {
+      "src": "runtime/graveyard/atlases/fx-stage7-projectiles-b.webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 261898,
+      "sha256": "ab31ba71cbfa8eb656785998e0af7e5b396441edfc6566ac9ba8a55536b9a407",
+      "format": "webp",
+      "qualityTier": "high"
+    },
+    "graveyard-fx-stage7-zones-a": {
+      "src": "runtime/graveyard/atlases/fx-stage7-zones-a.webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 236352,
+      "sha256": "60970ac85c118cfcb23c20892e5ab7828c8229a7af8639c72652063089959501",
+      "format": "webp",
+      "qualityTier": "high"
+    },
+    "graveyard-fx-stage7-zones-b": {
+      "src": "runtime/graveyard/atlases/fx-stage7-zones-b.webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 289048,
+      "sha256": "6a6f33ee3f8306b3c4395eab54cc0a1f03cd1bf3b8d6e604e2d39068e785c248",
       "format": "webp",
       "qualityTier": "high"
     },
@@ -7452,6 +7497,1018 @@
       ]
     },
     {
+      "entity": "fx:bee_projectile",
+      "skin": "illustrated-outline",
+      "action": "move",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "fx:bee_projectile"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "fx-stage7-projectiles-a:r2c1,fx-stage7-projectiles-a:r2c2,fx-stage7-projectiles-a:r2c3,fx-stage7-projectiles-a:r2c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 100,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-projectiles-a",
+          "rect": {
+            "x": 0,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 77,
+            "y": 450,
+            "width": 102,
+            "height": 46
+          }
+        },
+        {
+          "frame": 1,
+          "duration": 100,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-projectiles-a",
+          "rect": {
+            "x": 256,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 326,
+            "y": 450,
+            "width": 117,
+            "height": 46
+          }
+        },
+        {
+          "frame": 2,
+          "duration": 100,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-projectiles-a",
+          "rect": {
+            "x": 512,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 579,
+            "y": 450,
+            "width": 123,
+            "height": 46
+          }
+        },
+        {
+          "frame": 3,
+          "duration": 100,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-projectiles-a",
+          "rect": {
+            "x": 768,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 843,
+            "y": 453,
+            "width": 106,
+            "height": 43
+          }
+        }
+      ]
+    },
+    {
+      "entity": "fx:blade_wave",
+      "skin": "illustrated-outline",
+      "action": "move",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "fx:blade_wave"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "fx-stage7-projectiles-b:r2c1,fx-stage7-projectiles-b:r2c2,fx-stage7-projectiles-b:r2c3,fx-stage7-projectiles-b:r2c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 100,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-projectiles-b",
+          "rect": {
+            "x": 0,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 29,
+            "y": 385,
+            "width": 199,
+            "height": 111
+          }
+        },
+        {
+          "frame": 1,
+          "duration": 100,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-projectiles-b",
+          "rect": {
+            "x": 256,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 285,
+            "y": 382,
+            "width": 198,
+            "height": 114
+          }
+        },
+        {
+          "frame": 2,
+          "duration": 100,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-projectiles-b",
+          "rect": {
+            "x": 512,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 543,
+            "y": 372,
+            "width": 194,
+            "height": 124
+          }
+        },
+        {
+          "frame": 3,
+          "duration": 100,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-projectiles-b",
+          "rect": {
+            "x": 768,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 790,
+            "y": 382,
+            "width": 213,
+            "height": 114
+          }
+        }
+      ]
+    },
+    {
+      "entity": "fx:bone_projectile",
+      "skin": "illustrated-outline",
+      "action": "move",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "fx:bone_projectile"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "fx-stage7-projectiles-b:r4c1,fx-stage7-projectiles-b:r4c2,fx-stage7-projectiles-b:r4c3,fx-stage7-projectiles-b:r4c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 100,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-projectiles-b",
+          "rect": {
+            "x": 0,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 34,
+            "y": 956,
+            "width": 188,
+            "height": 52
+          }
+        },
+        {
+          "frame": 1,
+          "duration": 100,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-projectiles-b",
+          "rect": {
+            "x": 256,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 288,
+            "y": 954,
+            "width": 193,
+            "height": 54
+          }
+        },
+        {
+          "frame": 2,
+          "duration": 100,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-projectiles-b",
+          "rect": {
+            "x": 512,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 549,
+            "y": 959,
+            "width": 183,
+            "height": 49
+          }
+        },
+        {
+          "frame": 3,
+          "duration": 100,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-projectiles-b",
+          "rect": {
+            "x": 768,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 797,
+            "y": 957,
+            "width": 198,
+            "height": 51
+          }
+        }
+      ]
+    },
+    {
+      "entity": "fx:death_burst",
+      "skin": "illustrated-outline",
+      "action": "hit",
+      "direction": "none",
+      "eventFrame": {
+        "impact": 3
+      },
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "fx:death_burst"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "fx-stage7-contact:r4c1,fx-stage7-contact:r4c2,fx-stage7-contact:r4c3,fx-stage7-contact:r4c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 120,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-contact",
+          "rect": {
+            "x": 0,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 81,
+            "y": 902,
+            "width": 94,
+            "height": 106
+          }
+        },
+        {
+          "frame": 1,
+          "duration": 120,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-contact",
+          "rect": {
+            "x": 256,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 311,
+            "y": 837,
+            "width": 146,
+            "height": 171
+          }
+        },
+        {
+          "frame": 2,
+          "duration": 120,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-contact",
+          "rect": {
+            "x": 512,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 566,
+            "y": 840,
+            "width": 149,
+            "height": 168
+          }
+        },
+        {
+          "frame": 3,
+          "duration": 120,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-contact",
+          "rect": {
+            "x": 768,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 858,
+            "y": 861,
+            "width": 77,
+            "height": 147
+          }
+        }
+      ]
+    },
+    {
+      "entity": "fx:enemy_projectile",
+      "skin": "illustrated-outline",
+      "action": "move",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "fx:enemy_projectile"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "fx-stage7-projectiles-a:r1c1,fx-stage7-projectiles-a:r1c2,fx-stage7-projectiles-a:r1c3,fx-stage7-projectiles-a:r1c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 100,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-projectiles-a",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 39,
+            "y": 145,
+            "width": 178,
+            "height": 95
+          }
+        },
+        {
+          "frame": 1,
+          "duration": 100,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-projectiles-a",
+          "rect": {
+            "x": 256,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 298,
+            "y": 144,
+            "width": 172,
+            "height": 96
+          }
+        },
+        {
+          "frame": 2,
+          "duration": 100,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-projectiles-a",
+          "rect": {
+            "x": 512,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 548,
+            "y": 137,
+            "width": 185,
+            "height": 103
+          }
+        },
+        {
+          "frame": 3,
+          "duration": 100,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-projectiles-a",
+          "rect": {
+            "x": 768,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 807,
+            "y": 152,
+            "width": 178,
+            "height": 88
+          }
+        }
+      ]
+    },
+    {
+      "entity": "fx:explosion",
+      "skin": "illustrated-outline",
+      "action": "hit",
+      "direction": "none",
+      "eventFrame": {
+        "impact": 3
+      },
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "fx:explosion"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "fx-stage7-zones-a:r3c1,fx-stage7-zones-a:r3c2,fx-stage7-zones-a:r3c3,fx-stage7-zones-a:r3c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 120,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-zones-a",
+          "rect": {
+            "x": 0,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 80,
+            "y": 669,
+            "width": 97,
+            "height": 83
+          }
+        },
+        {
+          "frame": 1,
+          "duration": 120,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-zones-a",
+          "rect": {
+            "x": 256,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 315,
+            "y": 631,
+            "width": 138,
+            "height": 121
+          }
+        },
+        {
+          "frame": 2,
+          "duration": 120,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-zones-a",
+          "rect": {
+            "x": 512,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 552,
+            "y": 590,
+            "width": 176,
+            "height": 162
+          }
+        },
+        {
+          "frame": 3,
+          "duration": 120,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-zones-a",
+          "rect": {
+            "x": 768,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 828,
+            "y": 640,
+            "width": 136,
+            "height": 112
+          }
+        }
+      ]
+    },
+    {
+      "entity": "fx:fire_pool",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "fx:fire_pool"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "fx-stage7-zones-a:r2c1,fx-stage7-zones-a:r2c2,fx-stage7-zones-a:r2c3,fx-stage7-zones-a:r2c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 200,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-zones-a",
+          "rect": {
+            "x": 0,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 60,
+            "y": 438,
+            "width": 137,
+            "height": 58
+          }
+        },
+        {
+          "frame": 1,
+          "duration": 200,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-zones-a",
+          "rect": {
+            "x": 256,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 306,
+            "y": 432,
+            "width": 156,
+            "height": 64
+          }
+        },
+        {
+          "frame": 2,
+          "duration": 200,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-zones-a",
+          "rect": {
+            "x": 512,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 563,
+            "y": 431,
+            "width": 154,
+            "height": 65
+          }
+        },
+        {
+          "frame": 3,
+          "duration": 200,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-zones-a",
+          "rect": {
+            "x": 768,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 823,
+            "y": 439,
+            "width": 147,
+            "height": 57
+          }
+        }
+      ]
+    },
+    {
+      "entity": "fx:firewall_segment",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "fx:firewall_segment"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "fx-stage7-zones-a:r1c1,fx-stage7-zones-a:r1c2,fx-stage7-zones-a:r1c3,fx-stage7-zones-a:r1c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 200,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-zones-a",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 61,
+            "y": 185,
+            "width": 135,
+            "height": 55
+          }
+        },
+        {
+          "frame": 1,
+          "duration": 200,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-zones-a",
+          "rect": {
+            "x": 256,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 318,
+            "y": 186,
+            "width": 133,
+            "height": 54
+          }
+        },
+        {
+          "frame": 2,
+          "duration": 200,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-zones-a",
+          "rect": {
+            "x": 512,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 572,
+            "y": 179,
+            "width": 136,
+            "height": 61
+          }
+        },
+        {
+          "frame": 3,
+          "duration": 200,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-zones-a",
+          "rect": {
+            "x": 768,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 829,
+            "y": 176,
+            "width": 134,
+            "height": 64
+          }
+        }
+      ]
+    },
+    {
       "entity": "fx:flame",
       "skin": "illustrated-outline",
       "action": "idle",
@@ -7488,10 +8545,10 @@
             "height": 256
           },
           "visualRect": {
-            "x": 80,
-            "y": 127,
-            "width": 96,
-            "height": 113
+            "x": 59,
+            "y": 163,
+            "width": 138,
+            "height": 77
           }
         },
         {
@@ -7515,10 +8572,10 @@
             "height": 256
           },
           "visualRect": {
-            "x": 334,
-            "y": 93,
-            "width": 100,
-            "height": 147
+            "x": 317,
+            "y": 106,
+            "width": 135,
+            "height": 134
           }
         },
         {
@@ -7542,10 +8599,10 @@
             "height": 256
           },
           "visualRect": {
-            "x": 570,
-            "y": 67,
-            "width": 140,
-            "height": 173
+            "x": 568,
+            "y": 58,
+            "width": 145,
+            "height": 182
           }
         },
         {
@@ -7569,10 +8626,10 @@
             "height": 256
           },
           "visualRect": {
-            "x": 838,
-            "y": 104,
-            "width": 116,
-            "height": 136
+            "x": 822,
+            "y": 45,
+            "width": 148,
+            "height": 195
           }
         },
         {
@@ -7596,10 +8653,10 @@
             "height": 256
           },
           "visualRect": {
-            "x": 73,
-            "y": 428,
-            "width": 111,
-            "height": 68
+            "x": 62,
+            "y": 333,
+            "width": 132,
+            "height": 163
           }
         },
         {
@@ -7623,10 +8680,774 @@
             "height": 256
           },
           "visualRect": {
-            "x": 336,
-            "y": 383,
-            "width": 96,
-            "height": 113
+            "x": 331,
+            "y": 418,
+            "width": 106,
+            "height": 78
+          }
+        }
+      ]
+    },
+    {
+      "entity": "fx:frost_burst",
+      "skin": "illustrated-outline",
+      "action": "hit",
+      "direction": "none",
+      "eventFrame": {
+        "impact": 3
+      },
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "fx:frost_burst"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "fx-stage7-zones-b:r2c1,fx-stage7-zones-b:r2c2,fx-stage7-zones-b:r2c3,fx-stage7-zones-b:r2c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 120,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-zones-b",
+          "rect": {
+            "x": 0,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 75,
+            "y": 414,
+            "width": 106,
+            "height": 82
+          }
+        },
+        {
+          "frame": 1,
+          "duration": 120,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-zones-b",
+          "rect": {
+            "x": 256,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 314,
+            "y": 408,
+            "width": 141,
+            "height": 88
+          }
+        },
+        {
+          "frame": 2,
+          "duration": 120,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-zones-b",
+          "rect": {
+            "x": 512,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 565,
+            "y": 368,
+            "width": 151,
+            "height": 128
+          }
+        },
+        {
+          "frame": 3,
+          "duration": 120,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-zones-b",
+          "rect": {
+            "x": 768,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 837,
+            "y": 408,
+            "width": 118,
+            "height": 88
+          }
+        }
+      ]
+    },
+    {
+      "entity": "fx:frost_shard",
+      "skin": "illustrated-outline",
+      "action": "move",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "fx:frost_shard"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "fx-stage7-projectiles-b:r1c1,fx-stage7-projectiles-b:r1c2,fx-stage7-projectiles-b:r1c3,fx-stage7-projectiles-b:r1c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 100,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-projectiles-b",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 41,
+            "y": 180,
+            "width": 174,
+            "height": 60
+          }
+        },
+        {
+          "frame": 1,
+          "duration": 100,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-projectiles-b",
+          "rect": {
+            "x": 256,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 298,
+            "y": 183,
+            "width": 172,
+            "height": 57
+          }
+        },
+        {
+          "frame": 2,
+          "duration": 100,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-projectiles-b",
+          "rect": {
+            "x": 512,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 551,
+            "y": 186,
+            "width": 179,
+            "height": 54
+          }
+        },
+        {
+          "frame": 3,
+          "duration": 100,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-projectiles-b",
+          "rect": {
+            "x": 768,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 808,
+            "y": 192,
+            "width": 177,
+            "height": 48
+          }
+        }
+      ]
+    },
+    {
+      "entity": "fx:heavy_impact",
+      "skin": "illustrated-outline",
+      "action": "hit",
+      "direction": "none",
+      "eventFrame": {
+        "impact": 3
+      },
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "fx:heavy_impact"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "fx-stage7-contact:r2c1,fx-stage7-contact:r2c2,fx-stage7-contact:r2c3,fx-stage7-contact:r2c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 120,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-contact",
+          "rect": {
+            "x": 0,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 69,
+            "y": 427,
+            "width": 118,
+            "height": 69
+          }
+        },
+        {
+          "frame": 1,
+          "duration": 120,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-contact",
+          "rect": {
+            "x": 256,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 306,
+            "y": 361,
+            "width": 157,
+            "height": 135
+          }
+        },
+        {
+          "frame": 2,
+          "duration": 120,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-contact",
+          "rect": {
+            "x": 512,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 531,
+            "y": 312,
+            "width": 219,
+            "height": 184
+          }
+        },
+        {
+          "frame": 3,
+          "duration": 120,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-contact",
+          "rect": {
+            "x": 768,
+            "y": 256,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 821,
+            "y": 380,
+            "width": 151,
+            "height": 116
+          }
+        }
+      ]
+    },
+    {
+      "entity": "fx:heavy_slash",
+      "skin": "illustrated-outline",
+      "action": "attack",
+      "direction": "none",
+      "eventFrame": {
+        "impact": 3
+      },
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "fx:heavy_slash"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "fx-stage7-contact:r1c1,fx-stage7-contact:r1c2,fx-stage7-contact:r1c3,fx-stage7-contact:r1c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 70,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-contact",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 71,
+            "y": 126,
+            "width": 115,
+            "height": 114
+          }
+        },
+        {
+          "frame": 1,
+          "duration": 70,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-contact",
+          "rect": {
+            "x": 256,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 287,
+            "y": 63,
+            "width": 194,
+            "height": 177
+          }
+        },
+        {
+          "frame": 2,
+          "duration": 70,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-contact",
+          "rect": {
+            "x": 512,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 522,
+            "y": 41,
+            "width": 237,
+            "height": 199
+          }
+        },
+        {
+          "frame": 3,
+          "duration": 70,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-contact",
+          "rect": {
+            "x": 768,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 825,
+            "y": 114,
+            "width": 143,
+            "height": 126
+          }
+        }
+      ]
+    },
+    {
+      "entity": "fx:holy_burst",
+      "skin": "illustrated-outline",
+      "action": "hit",
+      "direction": "none",
+      "eventFrame": {
+        "impact": 3
+      },
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "fx:holy_burst"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "fx-stage7-zones-b:r3c1,fx-stage7-zones-b:r3c2,fx-stage7-zones-b:r3c3,fx-stage7-zones-b:r3c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 120,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-zones-b",
+          "rect": {
+            "x": 0,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 76,
+            "y": 668,
+            "width": 105,
+            "height": 84
+          }
+        },
+        {
+          "frame": 1,
+          "duration": 120,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-zones-b",
+          "rect": {
+            "x": 256,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 317,
+            "y": 643,
+            "width": 135,
+            "height": 109
+          }
+        },
+        {
+          "frame": 2,
+          "duration": 120,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-zones-b",
+          "rect": {
+            "x": 512,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 565,
+            "y": 632,
+            "width": 151,
+            "height": 120
+          }
+        },
+        {
+          "frame": 3,
+          "duration": 120,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-zones-b",
+          "rect": {
+            "x": 768,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 832,
+            "y": 658,
+            "width": 129,
+            "height": 94
+          }
+        }
+      ]
+    },
+    {
+      "entity": "fx:holy_projectile",
+      "skin": "illustrated-outline",
+      "action": "move",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "fx:holy_projectile"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "fx-stage7-projectiles-b:r3c1,fx-stage7-projectiles-b:r3c2,fx-stage7-projectiles-b:r3c3,fx-stage7-projectiles-b:r3c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 100,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-projectiles-b",
+          "rect": {
+            "x": 0,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 38,
+            "y": 676,
+            "width": 180,
+            "height": 76
+          }
+        },
+        {
+          "frame": 1,
+          "duration": 100,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-projectiles-b",
+          "rect": {
+            "x": 256,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 294,
+            "y": 668,
+            "width": 180,
+            "height": 84
+          }
+        },
+        {
+          "frame": 2,
+          "duration": 100,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-projectiles-b",
+          "rect": {
+            "x": 512,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 541,
+            "y": 676,
+            "width": 198,
+            "height": 76
+          }
+        },
+        {
+          "frame": 3,
+          "duration": 100,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-projectiles-b",
+          "rect": {
+            "x": 768,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 795,
+            "y": 668,
+            "width": 202,
+            "height": 84
           }
         }
       ]
@@ -7670,10 +9491,10 @@
             "height": 256
           },
           "visualRect": {
-            "x": 72,
-            "y": 642,
-            "width": 113,
-            "height": 110
+            "x": 85,
+            "y": 647,
+            "width": 86,
+            "height": 105
           }
         },
         {
@@ -7697,10 +9518,10 @@
             "height": 256
           },
           "visualRect": {
-            "x": 307,
-            "y": 591,
-            "width": 155,
-            "height": 161
+            "x": 312,
+            "y": 595,
+            "width": 145,
+            "height": 157
           }
         },
         {
@@ -7724,10 +9545,10 @@
             "height": 256
           },
           "visualRect": {
-            "x": 536,
-            "y": 549,
-            "width": 208,
-            "height": 203
+            "x": 544,
+            "y": 559,
+            "width": 193,
+            "height": 193
           }
         },
         {
@@ -7751,10 +9572,138 @@
             "height": 256
           },
           "visualRect": {
-            "x": 838,
-            "y": 637,
-            "width": 116,
-            "height": 115
+            "x": 819,
+            "y": 643,
+            "width": 154,
+            "height": 109
+          }
+        }
+      ]
+    },
+    {
+      "entity": "fx:lightning_hit",
+      "skin": "illustrated-outline",
+      "action": "hit",
+      "direction": "none",
+      "eventFrame": {
+        "impact": 3
+      },
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "fx:lightning_hit"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "fx-stage7-zones-a:r4c1,fx-stage7-zones-a:r4c2,fx-stage7-zones-a:r4c3,fx-stage7-zones-a:r4c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 120,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-zones-a",
+          "rect": {
+            "x": 0,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 81,
+            "y": 922,
+            "width": 95,
+            "height": 86
+          }
+        },
+        {
+          "frame": 1,
+          "duration": 120,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-zones-a",
+          "rect": {
+            "x": 256,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 334,
+            "y": 918,
+            "width": 101,
+            "height": 90
+          }
+        },
+        {
+          "frame": 2,
+          "duration": 120,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-zones-a",
+          "rect": {
+            "x": 512,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 584,
+            "y": 907,
+            "width": 112,
+            "height": 101
+          }
+        },
+        {
+          "frame": 3,
+          "duration": 120,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-zones-a",
+          "rect": {
+            "x": 768,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 847,
+            "y": 930,
+            "width": 99,
+            "height": 78
           }
         }
       ]
@@ -7796,10 +9745,10 @@
             "height": 256
           },
           "visualRect": {
-            "x": 88,
-            "y": 919,
-            "width": 80,
-            "height": 89
+            "x": 73,
+            "y": 904,
+            "width": 110,
+            "height": 104
           }
         },
         {
@@ -7823,10 +9772,10 @@
             "height": 256
           },
           "visualRect": {
-            "x": 320,
-            "y": 865,
-            "width": 128,
-            "height": 143
+            "x": 309,
+            "y": 846,
+            "width": 151,
+            "height": 162
           }
         },
         {
@@ -7850,10 +9799,10 @@
             "height": 256
           },
           "visualRect": {
-            "x": 558,
-            "y": 816,
-            "width": 164,
-            "height": 192
+            "x": 536,
+            "y": 791,
+            "width": 208,
+            "height": 217
           }
         },
         {
@@ -7877,10 +9826,644 @@
             "height": 256
           },
           "visualRect": {
-            "x": 851,
-            "y": 910,
-            "width": 91,
-            "height": 98
+            "x": 828,
+            "y": 873,
+            "width": 137,
+            "height": 135
+          }
+        }
+      ]
+    },
+    {
+      "entity": "fx:player_hit",
+      "skin": "illustrated-outline",
+      "action": "hit",
+      "direction": "none",
+      "eventFrame": {
+        "impact": 3
+      },
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "fx:player_hit"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "fx-stage7-contact:r3c1,fx-stage7-contact:r3c2,fx-stage7-contact:r3c3,fx-stage7-contact:r3c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 120,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-contact",
+          "rect": {
+            "x": 0,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 91,
+            "y": 690,
+            "width": 74,
+            "height": 62
+          }
+        },
+        {
+          "frame": 1,
+          "duration": 120,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-contact",
+          "rect": {
+            "x": 256,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 306,
+            "y": 622,
+            "width": 156,
+            "height": 130
+          }
+        },
+        {
+          "frame": 2,
+          "duration": 120,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-contact",
+          "rect": {
+            "x": 512,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 549,
+            "y": 608,
+            "width": 182,
+            "height": 144
+          }
+        },
+        {
+          "frame": 3,
+          "duration": 120,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-contact",
+          "rect": {
+            "x": 768,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 840,
+            "y": 650,
+            "width": 112,
+            "height": 102
+          }
+        }
+      ]
+    },
+    {
+      "entity": "fx:poison_burst",
+      "skin": "illustrated-outline",
+      "action": "hit",
+      "direction": "none",
+      "eventFrame": {
+        "impact": 3
+      },
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "fx:poison_burst"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "fx-stage7-zones-b:r4c1,fx-stage7-zones-b:r4c2,fx-stage7-zones-b:r4c3,fx-stage7-zones-b:r4c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 120,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-zones-b",
+          "rect": {
+            "x": 0,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 73,
+            "y": 898,
+            "width": 110,
+            "height": 110
+          }
+        },
+        {
+          "frame": 1,
+          "duration": 120,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-zones-b",
+          "rect": {
+            "x": 256,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 309,
+            "y": 881,
+            "width": 150,
+            "height": 127
+          }
+        },
+        {
+          "frame": 2,
+          "duration": 120,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-zones-b",
+          "rect": {
+            "x": 512,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 568,
+            "y": 868,
+            "width": 144,
+            "height": 140
+          }
+        },
+        {
+          "frame": 3,
+          "duration": 120,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-zones-b",
+          "rect": {
+            "x": 768,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 840,
+            "y": 919,
+            "width": 112,
+            "height": 89
+          }
+        }
+      ]
+    },
+    {
+      "entity": "fx:poison_glob",
+      "skin": "illustrated-outline",
+      "action": "move",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "fx:poison_glob"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "fx-stage7-projectiles-a:r3c1,fx-stage7-projectiles-a:r3c2,fx-stage7-projectiles-a:r3c3,fx-stage7-projectiles-a:r3c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 100,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-projectiles-a",
+          "rect": {
+            "x": 0,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 46,
+            "y": 676,
+            "width": 165,
+            "height": 76
+          }
+        },
+        {
+          "frame": 1,
+          "duration": 100,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-projectiles-a",
+          "rect": {
+            "x": 256,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 303,
+            "y": 675,
+            "width": 163,
+            "height": 77
+          }
+        },
+        {
+          "frame": 2,
+          "duration": 100,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-projectiles-a",
+          "rect": {
+            "x": 512,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 556,
+            "y": 676,
+            "width": 168,
+            "height": 76
+          }
+        },
+        {
+          "frame": 3,
+          "duration": 100,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-projectiles-a",
+          "rect": {
+            "x": 768,
+            "y": 512,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 816,
+            "y": 675,
+            "width": 160,
+            "height": 77
+          }
+        }
+      ]
+    },
+    {
+      "entity": "fx:poison_pool",
+      "skin": "illustrated-outline",
+      "action": "idle",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "fx:poison_pool"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "fx-stage7-zones-b:r1c1,fx-stage7-zones-b:r1c2,fx-stage7-zones-b:r1c3,fx-stage7-zones-b:r1c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 200,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-zones-b",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 49,
+            "y": 174,
+            "width": 159,
+            "height": 66
+          }
+        },
+        {
+          "frame": 1,
+          "duration": 200,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-zones-b",
+          "rect": {
+            "x": 256,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 303,
+            "y": 169,
+            "width": 163,
+            "height": 71
+          }
+        },
+        {
+          "frame": 2,
+          "duration": 200,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-zones-b",
+          "rect": {
+            "x": 512,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 559,
+            "y": 166,
+            "width": 163,
+            "height": 74
+          }
+        },
+        {
+          "frame": 3,
+          "duration": 200,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-zones-b",
+          "rect": {
+            "x": 768,
+            "y": 0,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 814,
+            "y": 171,
+            "width": 164,
+            "height": 69
+          }
+        }
+      ]
+    },
+    {
+      "entity": "fx:rock_shard",
+      "skin": "illustrated-outline",
+      "action": "move",
+      "direction": "none",
+      "eventFrame": {},
+      "fallback": [
+        {
+          "renderer": "canvas",
+          "key": "fx:rock_shard"
+        }
+      ],
+      "qualityTier": "high",
+      "productionReady": true,
+      "sourceFrame": "fx-stage7-projectiles-a:r4c1,fx-stage7-projectiles-a:r4c2,fx-stage7-projectiles-a:r4c3,fx-stage7-projectiles-a:r4c4",
+      "frames": [
+        {
+          "frame": 0,
+          "duration": 100,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-projectiles-a",
+          "rect": {
+            "x": 0,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 56,
+            "y": 927,
+            "width": 144,
+            "height": 81
+          }
+        },
+        {
+          "frame": 1,
+          "duration": 100,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-projectiles-a",
+          "rect": {
+            "x": 256,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 309,
+            "y": 926,
+            "width": 150,
+            "height": 82
+          }
+        },
+        {
+          "frame": 2,
+          "duration": 100,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-projectiles-a",
+          "rect": {
+            "x": 512,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 563,
+            "y": 919,
+            "width": 154,
+            "height": 89
+          }
+        },
+        {
+          "frame": 3,
+          "duration": 100,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "hitbox": {
+            "x": 0.25,
+            "y": 0.16,
+            "width": 0.5,
+            "height": 0.76
+          },
+          "atlas": "graveyard-fx-stage7-projectiles-a",
+          "rect": {
+            "x": 768,
+            "y": 768,
+            "width": 256,
+            "height": 256
+          },
+          "visualRect": {
+            "x": 826,
+            "y": 925,
+            "width": 141,
+            "height": 83
           }
         }
       ]
@@ -7924,10 +10507,10 @@
             "height": 256
           },
           "visualRect": {
-            "x": 83,
-            "y": 907,
-            "width": 90,
-            "height": 101
+            "x": 72,
+            "y": 878,
+            "width": 112,
+            "height": 130
           }
         },
         {
@@ -7951,10 +10534,10 @@
             "height": 256
           },
           "visualRect": {
-            "x": 307,
-            "y": 848,
-            "width": 154,
-            "height": 160
+            "x": 291,
+            "y": 824,
+            "width": 187,
+            "height": 184
           }
         },
         {
@@ -7978,10 +10561,10 @@
             "height": 256
           },
           "visualRect": {
-            "x": 545,
-            "y": 815,
-            "width": 190,
-            "height": 193
+            "x": 522,
+            "y": 794,
+            "width": 236,
+            "height": 214
           }
         },
         {
@@ -8005,10 +10588,10 @@
             "height": 256
           },
           "visualRect": {
-            "x": 844,
-            "y": 895,
-            "width": 105,
-            "height": 113
+            "x": 829,
+            "y": 862,
+            "width": 134,
+            "height": 146
           }
         }
       ]
@@ -8050,10 +10633,10 @@
             "height": 256
           },
           "visualRect": {
-            "x": 61,
-            "y": 145,
-            "width": 134,
-            "height": 95
+            "x": 43,
+            "y": 138,
+            "width": 171,
+            "height": 102
           }
         },
         {
@@ -8077,10 +10660,10 @@
             "height": 256
           },
           "visualRect": {
-            "x": 332,
-            "y": 104,
-            "width": 105,
-            "height": 136
+            "x": 315,
+            "y": 83,
+            "width": 139,
+            "height": 157
           }
         },
         {
@@ -8104,10 +10687,10 @@
             "height": 256
           },
           "visualRect": {
-            "x": 572,
-            "y": 69,
-            "width": 136,
-            "height": 171
+            "x": 559,
+            "y": 32,
+            "width": 162,
+            "height": 208
           }
         },
         {
@@ -8131,10 +10714,10 @@
             "height": 256
           },
           "visualRect": {
-            "x": 835,
-            "y": 84,
-            "width": 122,
-            "height": 156
+            "x": 821,
+            "y": 5,
+            "width": 150,
+            "height": 235
           }
         },
         {
@@ -8158,10 +10741,10 @@
             "height": 256
           },
           "visualRect": {
-            "x": 89,
-            "y": 382,
-            "width": 78,
-            "height": 114
+            "x": 70,
+            "y": 320,
+            "width": 116,
+            "height": 176
           }
         },
         {
@@ -8185,10 +10768,10 @@
             "height": 256
           },
           "visualRect": {
-            "x": 364,
-            "y": 436,
-            "width": 41,
-            "height": 60
+            "x": 353,
+            "y": 361,
+            "width": 62,
+            "height": 135
           }
         }
       ]
@@ -8230,10 +10813,10 @@
             "height": 256
           },
           "visualRect": {
-            "x": 578,
-            "y": 376,
-            "width": 125,
-            "height": 120
+            "x": 547,
+            "y": 360,
+            "width": 187,
+            "height": 136
           }
         },
         {
@@ -8257,10 +10840,10 @@
             "height": 256
           },
           "visualRect": {
-            "x": 813,
-            "y": 327,
-            "width": 167,
-            "height": 169
+            "x": 802,
+            "y": 284,
+            "width": 188,
+            "height": 212
           }
         },
         {
@@ -8284,10 +10867,10 @@
             "height": 256
           },
           "visualRect": {
-            "x": 549,
-            "y": 332,
-            "width": 182,
-            "height": 164
+            "x": 552,
+            "y": 323,
+            "width": 177,
+            "height": 173
           }
         },
         {
@@ -8311,10 +10894,10 @@
             "height": 256
           },
           "visualRect": {
-            "x": 834,
-            "y": 377,
-            "width": 125,
-            "height": 119
+            "x": 841,
+            "y": 399,
+            "width": 111,
+            "height": 97
           }
         }
       ]
@@ -8356,10 +10939,10 @@
             "height": 256
           },
           "visualRect": {
-            "x": 83,
-            "y": 670,
-            "width": 91,
-            "height": 82
+            "x": 73,
+            "y": 695,
+            "width": 110,
+            "height": 57
           }
         },
         {
@@ -8383,10 +10966,10 @@
             "height": 256
           },
           "visualRect": {
-            "x": 320,
-            "y": 682,
-            "width": 128,
-            "height": 70
+            "x": 317,
+            "y": 684,
+            "width": 135,
+            "height": 68
           }
         },
         {
@@ -8410,10 +10993,10 @@
             "height": 256
           },
           "visualRect": {
-            "x": 560,
-            "y": 681,
-            "width": 161,
-            "height": 71
+            "x": 550,
+            "y": 673,
+            "width": 181,
+            "height": 79
           }
         },
         {
@@ -8437,10 +11020,10 @@
             "height": 256
           },
           "visualRect": {
-            "x": 842,
-            "y": 698,
-            "width": 109,
-            "height": 54
+            "x": 826,
+            "y": 685,
+            "width": 140,
+            "height": 67
           }
         }
       ]

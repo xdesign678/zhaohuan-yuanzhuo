@@ -330,6 +330,37 @@ test('illustrated mode loads a ready pack and draws a production frame', async (
   assert.equal(calls.filter(Array.isArray).length, 1);
 });
 
+test('illustrated actors consume manifest anchors, expose grounded shadow size, and allow oriented FX', async () => {
+  const pack = fixturePack();
+  pack.animations[0].frames[0] = {
+    ...pack.animations[0].frames[0],
+    anchor: { x: 0.3, y: 0.7 },
+    rect: { x: 0, y: 0, width: 100, height: 100 },
+    visualRect: { x: 20, y: 10, width: 50, height: 70 },
+  };
+  const { renderer } = loadRenderer('?art=illustrated', (url) => ({
+    ok: true,
+    json: async () => url.endsWith('manifest.v2.json')
+      ? { packs: [{ id: 'graveyard', status: 'ready', src: 'packs/graveyard.v2.json' }] }
+      : pack,
+  }));
+  assert.equal(await renderer.start(), true);
+
+  const snapshot = drawSnapshot(renderer, {
+    entity: 'player:default',
+    action: 'idle',
+    rotation: 0.5,
+  });
+  const destination = snapshot.draw.slice(-4);
+  assert.ok(Math.abs(destination[0] - (-38 / 7)) < 1e-9);
+  assert.ok(Math.abs(destination[1] - (-228 / 7)) < 1e-9);
+  assert.ok(Math.abs(destination[2] - (190 / 7)) < 1e-9);
+  assert.equal(destination[3], 38);
+  assert.equal(snapshot.rotations[0], 0.5);
+  assert.ok(renderer.groundRadius('player:default') > renderer.groundRadius('summon:hawk'));
+  assert.ok(renderer.groundRadius('enemy:boss', 1.5) > renderer.groundRadius('enemy:zombie'));
+});
+
 test('shared summon atlases load lazily and retry transient decode failures with bounded backoff', async () => {
   const graveyard = fixturePack();
   const shared = sharedFixturePack();

@@ -159,7 +159,8 @@ test('stage-four bitmap FX replace signature effects while preserving procedural
   assert.match(death, /spawnIllustratedFx\('fx:soulfire',\s*'idle'/);
   assert.match(skeleton, /spawnSmokeFx\(/);
   assert.match(skeleton, /spawnMeleeFx\(/);
-  assert.match(projectiles, /'fx:spell_projectile'/);
+  assert.match(GAME_SOURCE, /function illustratedProjectileEntity\([\s\S]*?return 'fx:spell_projectile'/);
+  assert.match(projectiles, /illustratedProjectileEntity\(pr\)/);
   assert.match(projectiles, /'fx:flame'/);
   assert.ok(layers.indexOf('IllustratedArt.drawFx') < layers.indexOf('for (const e of G.enemies)'));
   assert.match(GAME_SOURCE, /if \(!spawnIllustratedFx\('fx:slash'[\s\S]*?G\.effects\.push\(\{ type: 'slash'/);

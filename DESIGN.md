@@ -30,7 +30,7 @@ Scope：正式游戏的 `illustrated-outline` 画风。原像素版永久保留�
 | Danger | `--art-danger` | `#b43b2d` | 敌方危险圈和 Boss 技能 |
 | Crystal | `--art-crystal` | `#eaa42b` | 奖励、晶体与少量强调 |
 
-规则：位图保留手绘纹理、暖黑粗轮廓和左上光源。程序 Canvas 只画阴影、危险圈、轨迹、轻量粒子、命中反馈与 HUD；不得程序绘制正式角色、敌人、Boss 或关键场景道具。
+规则：位图保留手绘纹理、暖黑粗轮廓和左上光源。正式攻击主体（投射物、命中爆点、元素爆发、持续地面效果）使用位图序列；程序 Canvas 只画贴地阴影、危险预警、攻击范围细边界、轨迹、轻量粒子与 HUD。不得程序绘制正式角色、敌人、Boss、关键场景道具或以旧像素圆点代替正式攻击主体。
 
 ## 3. Typography
 
@@ -76,6 +76,13 @@ Scope：正式游戏的 `illustrated-outline` 画风。原像素版永久保留�
 - States：windup、active、cooldown。
 - Accessibility：危险不只依赖颜色；使用轮廓、节奏和形状区分。
 
+### CombatFx
+
+- Structure：`fx:*` Manifest sequence → atlas frame → 原 Canvas/像素 fallback。
+- Variants：projectile、impact、burst、wall、pool、death、pickup。
+- Rule：位图负责攻击视觉主体；Canvas 仅保留危险预警、实际作用范围细边界、轨迹和轻粒子，且不得改变伤害、碰撞、冷却、RNG 或存档。
+- Anchor：投射物和爆发使用中心锚点并允许按速度方向旋转；地面池使用中心锚点压扁贴地；角色仍使用底部脚点锚点。
+
 ### InkPanel / InkButton / HUDPlaque
 
 - Structure：暖黑粗边、骨色文字、低饱和石色表面。
@@ -101,7 +108,9 @@ Primitive Showcase Gate：G2 在接入正式第一关前，必须用独立 harne
 
 策略：手绘位图深度 + 暖墨轮廓 + 轻量程序阴影。
 
-层级从低到高：地面瓦片 → 地面装饰 → 危险预警底色 → 世界道具/实体 Y 排序 → 角色轮廓与受击反馈 → 敌方攻击边界 → HUD。友方粒子不得盖住敌方危险预警、玩家轮廓或 Boss 攻击。
+层级从低到高：地面瓦片 → 地面装饰/持续地面特效 → 危险预警底色 → 世界道具/实体 Y 排序 → 角色轮廓与位图受击反馈 → 敌方攻击边界 → HUD。友方粒子不得盖住敌方危险预警、玩家轮廓或 Boss 攻击。
+
+贴地阴影以角色 Manifest 逻辑尺寸计算接触椭圆；地面单位采用较宽的柔边接触影，飞行单位采用更小更淡的接触影。阴影中心必须落在角色脚点，不得沿用固定半径造成悬浮感，也不得反向修改实体碰撞半径。
 
 普通敌人、精英和 Boss 必须使用独立清晰轮廓；精英和 Boss 不能是普通敌人简单放大。性能降级依次减少装饰粒子、透明叠层、动画采样率、DPR、非关键光照，绝不削弱危险预警。
 
