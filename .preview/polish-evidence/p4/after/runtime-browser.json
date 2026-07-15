@@ -1,0 +1,55 @@
+{
+  "illustratedBench60s": {
+    "bench": 400,
+    "wallSeconds": 62,
+    "avgFrameMs": 8.15,
+    "p95FrameMs": 15,
+    "p99FrameMs": 23.7,
+    "peakEntities": 593,
+    "peakEnemies": 400,
+    "degradeEvents": [],
+    "panel": "P0 bench=400\navg=8.15ms  p95=15.00ms  p99=23.70ms\npeakEntities=593  peakEnemies=400\ndegrades=none",
+    "mode": "illustrated",
+    "artState": "ready",
+    "state": "paused",
+    "stage": "graveyard",
+    "perfStage": 0,
+    "expectedFallbackRequests": [
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/kills.webp",
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/gold.webp",
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/reaper.webp",
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/hyper.webp",
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/summons.webp",
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/pause.webp",
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/music-on.webp",
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/music-off.webp",
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/endless.webp",
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/shop.webp",
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/codex.webp",
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/quests.webp",
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/achievements.webp",
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/adventure.webp",
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/stats.webp",
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/daily.webp"
+    ],
+    "browserErrors": []
+  },
+  "pixel60s": {
+    "state": "playing",
+    "stage": "graveyard",
+    "mode": "pixel",
+    "artState": "pixel",
+    "simulationSeconds": 60.04999999999787,
+    "requests": 0,
+    "canvas": [
+      390,
+      844
+    ],
+    "wallSeconds": 60.1,
+    "illustratedRequestsBeforeRun": 0,
+    "illustratedRequestsAfterRun": 0,
+    "browserErrors": [],
+    "blackScreen": false
+  },
+  "stage2_30s": null
+}

@@ -1,0 +1,98 @@
+{
+  "fadeState": {
+    "gameState": "menu",
+    "menuStarting": true,
+    "transitionActive": true
+  },
+  "titleState": {
+    "gameState": "playing",
+    "title": "暗夜墓园",
+    "titleVisible": true
+  },
+  "playingState": {
+    "gameState": "playing",
+    "transitionExists": false,
+    "mode": "illustrated",
+    "artState": "ready"
+  },
+  "pauseState": {
+    "state": "paused",
+    "panel": true
+  },
+  "resumeState": {
+    "state": "playing"
+  },
+  "bossState": {
+    "entrance": 1200,
+    "zoomDuration": 1.2,
+    "trauma": 0.16
+  },
+  "endingStart": {
+    "state": "ending",
+    "ending": true,
+    "panelHidden": true
+  },
+  "endingDone": {
+    "state": "over",
+    "ending": false,
+    "panelHidden": false,
+    "outcome": "loss"
+  },
+  "victoryStart": {
+    "state": "ending",
+    "ending": true,
+    "panelHidden": true
+  },
+  "victoryDone": {
+    "state": "win",
+    "ending": false,
+    "panelHidden": false,
+    "outcome": "win"
+  },
+  "rituals": {
+    "evolution": "evolution",
+    "union": "union",
+    "awaken": "awaken"
+  },
+  "reducedMotion": {
+    "state": "playing",
+    "transitionExists": false,
+    "menuStarting": false,
+    "matches": true
+  },
+  "expectedFallbacks": [
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/kills.webp",
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/gold.webp",
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/reaper.webp",
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/music-off.webp",
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/summons.webp",
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/hyper.webp",
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/pause.webp",
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/music-on.webp",
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/codex.webp",
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/endless.webp",
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/quests.webp",
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/achievements.webp",
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/shop.webp",
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/adventure.webp",
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/daily.webp",
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/stats.webp",
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/kills.webp",
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/gold.webp",
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/summons.webp",
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/pause.webp",
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/hyper.webp",
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/music-on.webp",
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/music-off.webp",
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/reaper.webp",
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/endless.webp",
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/shop.webp",
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/codex.webp",
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/quests.webp",
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/achievements.webp",
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/adventure.webp",
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/stats.webp",
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/daily.webp"
+  ],
+  "errors": []
+}

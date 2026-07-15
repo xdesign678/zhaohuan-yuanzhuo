@@ -2,6 +2,7 @@
 const UI = (() => {
   const $ = id => document.getElementById(id);
   let lastHud = '';
+  let startTransitionSession = null;
   const pixelSpriteURL = window.spriteURL;
   const illustratedSummonIcons = new Map();
   for (const [key, definition] of Object.entries(SUMMON_DEFS)) {
@@ -35,6 +36,71 @@ const UI = (() => {
     if (cls) e.className = cls;
     if (html !== undefined) e.innerHTML = html;
     return e;
+  }
+
+  function reducedMotionRequested() {
+    return typeof window.matchMedia === 'function'
+      && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  function setRitualClass(id, ritualClass) {
+    const overlay = $(id);
+    if (!overlay) return;
+    overlay.classList.remove('ritual-evolution', 'ritual-union', 'ritual-awaken');
+    overlay.classList.add(ritualClass);
+    overlay.dataset.ritual = ritualClass.replace('ritual-', '');
+  }
+
+  function stopStartTransition(session) {
+    if (!session || startTransitionSession !== session) return;
+    session.cancelled = true;
+    for (const timer of session.timers) clearTimeout(timer);
+    session.layer.remove();
+    const menu = $('menu');
+    if (menu) menu.classList.remove('is-starting');
+    startTransitionSession = null;
+  }
+
+  // P4.1：UI 侧开局转场。回调只负责接线到现有 startRun，不改变玩法逻辑。
+  function playStartTransition(stageName, onStart) {
+    stopStartTransition(startTransitionSession);
+    const menu = $('menu');
+    const begin = typeof onStart === 'function' ? onStart : () => {};
+    if (!menu || reducedMotionRequested()) {
+      if (menu) menu.classList.remove('is-starting');
+      begin();
+      return null;
+    }
+
+    const layer = el('div', 'ui-start-transition');
+    layer.id = 'ui-start-transition';
+    layer.setAttribute('role', 'status');
+    layer.setAttribute('aria-live', 'polite');
+    const title = el('div', 'ui-start-title');
+    title.textContent = stageName || '荒庭';
+    layer.appendChild(title);
+    document.body.appendChild(layer);
+
+    const session = { layer, timers: [], cancelled: false };
+    startTransitionSession = session;
+    const schedule = (callback, delay) => {
+      const timer = setTimeout(() => {
+        if (!session.cancelled) callback();
+      }, delay);
+      session.timers.push(timer);
+    };
+    menu.classList.add('is-starting');
+    requestAnimationFrame(() => {
+      if (!session.cancelled) layer.classList.add('is-active');
+    });
+    schedule(() => {
+      layer.classList.add('is-title');
+      menu.classList.add('hidden');
+      begin();
+    }, 300);
+    schedule(() => layer.classList.add('is-revealing'), 1500);
+    schedule(() => stopStartTransition(session), 1860);
+    return session;
   }
 
   const UI_ICON_ROOT = 'assets/illustrated-outline/runtime/shared/ui/icons/';
@@ -340,6 +406,7 @@ const UI = (() => {
     wrap.appendChild(makeEvoCard(item, 'a', d.evoIcon, d.evoName, d.evoDesc, recA));
     // B 形态卡
     wrap.appendChild(makeEvoCard(item, 'b', d.evoBIcon, d.evoBName, d.evoBDesc, recB));
+    setRitualClass('evopick', 'ritual-evolution');
     $('evopick').classList.remove('hidden');
   }
   function hideEvoPick() {
@@ -410,6 +477,7 @@ const UI = (() => {
     noBtn.addEventListener('click', () => { Sfx.click(); resumeAfterUnionPick(); });
     btns.appendChild(noBtn);
     wrap.appendChild(btns);
+    setRitualClass('unionpick', 'ritual-union');
     $('unionpick').classList.remove('hidden');
   }
   function hideUnionPick() {
@@ -1075,6 +1143,7 @@ const UI = (() => {
     // 清理冒险/每日标记（返回菜单时）
     G._adventurePendingNext = false;
     G._dailyResult = null;
+    $('gameover').dataset.outcome = win ? 'win' : 'loss';
     $('gameover').classList.remove('hidden');
     $('hud').classList.add('hidden');
   }
@@ -1221,23 +1290,26 @@ const UI = (() => {
           return;
         }
         Sfx.unlock();
-        $('menu').classList.add('hidden');
-        $('hud').classList.remove('hidden');
-        lastHud = '';
-        // P4.0/P4.2：通过 G 预设变量传递诅咒等级和 Hyper 模式
-        G.presetCurse = selCurse;
-        G.presetHyper = hyperOn;
-        // P5.4/P5.5：普通开局清理冒险/每日挑战状态
-        G.adventure = null;
-        G.adventureStageIdx = 0;
-        G.adventureStarters = [];
-        G.dailyChallenge = false;
-        G.dailyChallengeData = null;
-        // P3.5 亲密度 1 级：选随从时 banner 显示专属台词
-        if (typeof BOND_QUOTES !== 'undefined' && BOND_QUOTES[key] && (Save.pet(key).bond || 0) >= 1) {
-          banner('「' + BOND_QUOTES[key] + '」', 2);
-        }
-        startRun(key, selStage, endlessOn, selSpell);
+        const stageName = STAGE_DEFS[selStage] ? STAGE_DEFS[selStage].name : selStage;
+        playStartTransition(stageName, () => {
+          $('menu').classList.add('hidden');
+          $('hud').classList.remove('hidden');
+          lastHud = '';
+          // P4.0/P4.2：通过 G 预设变量传递诅咒等级和 Hyper 模式
+          G.presetCurse = selCurse;
+          G.presetHyper = hyperOn;
+          // P5.4/P5.5：普通开局清理冒险/每日挑战状态
+          G.adventure = null;
+          G.adventureStageIdx = 0;
+          G.adventureStarters = [];
+          G.dailyChallenge = false;
+          G.dailyChallengeData = null;
+          // P3.5 亲密度 1 级：选随从时 banner 显示专属台词
+          if (typeof BOND_QUOTES !== 'undefined' && BOND_QUOTES[key] && (Save.pet(key).bond || 0) >= 1) {
+            banner('「' + BOND_QUOTES[key] + '」', 2);
+          }
+          startRun(key, selStage, endlessOn, selSpell);
+        });
       });
       mc.appendChild(c);
     }
@@ -1363,11 +1435,14 @@ const UI = (() => {
         c.appendChild(body);
         c.addEventListener('click', () => {
           Sfx.unlock();
-          $('adventureov').classList.add('hidden');
-          $('menu').classList.add('hidden');
-          $('hud').classList.remove('hidden');
-          lastHud = '';
-          startAdventure(adv.id);
+          const stageName = STAGE_DEFS[adv.stages[0]] ? STAGE_DEFS[adv.stages[0]].name : adv.stages[0];
+          playStartTransition(stageName, () => {
+            $('adventureov').classList.add('hidden');
+            $('menu').classList.add('hidden');
+            $('hud').classList.remove('hidden');
+            lastHud = '';
+            startAdventure(adv.id);
+          });
         });
       } else {
         c.appendChild(el('div', 'gateq', '???'));
@@ -1426,21 +1501,27 @@ const UI = (() => {
     if (!done) {
       btn.addEventListener('click', () => {
         Sfx.unlock();
-        $('dailyov').classList.add('hidden');
-        $('menu').classList.add('hidden');
-        $('hud').classList.remove('hidden');
-        lastHud = '';
-        startDailyChallenge();
+        const stageName = STAGE_DEFS[combo.stage] ? STAGE_DEFS[combo.stage].name : combo.stage;
+        playStartTransition(stageName, () => {
+          $('dailyov').classList.add('hidden');
+          $('menu').classList.add('hidden');
+          $('hud').classList.remove('hidden');
+          lastHud = '';
+          startDailyChallenge();
+        });
       });
     } else {
       btn.classList.add('dim');
       btn.addEventListener('click', () => {
         Sfx.unlock();
-        $('dailyov').classList.add('hidden');
-        $('menu').classList.add('hidden');
-        $('hud').classList.remove('hidden');
-        lastHud = '';
-        startDailyChallenge();
+        const stageName = STAGE_DEFS[combo.stage] ? STAGE_DEFS[combo.stage].name : combo.stage;
+        playStartTransition(stageName, () => {
+          $('dailyov').classList.add('hidden');
+          $('menu').classList.add('hidden');
+          $('hud').classList.remove('hidden');
+          lastHud = '';
+          startDailyChallenge();
+        });
       });
     }
     wrap.appendChild(btn);
@@ -1821,6 +1902,10 @@ const UI = (() => {
   }
 
   function backToMenu() {
+    stopStartTransition(startTransitionSession);
+    // 取消仍在等待结算面板的墙钟演出；其回调会因对象不再相等而安全退出。
+    G._endTransition = null;
+    G._bossEntrance = null;
     G.state = 'menu';
     if (typeof IllustratedArt !== 'undefined' && typeof IllustratedArt.setStage === 'function') {
       IllustratedArt.setStage(null);
@@ -1835,7 +1920,8 @@ const UI = (() => {
     G.dailyChallengeData = null;
     G._adventurePendingNext = false;
     G._dailyResult = null;
-    Music.stop();
+    if (typeof Music.startMenuIdle === 'function') Music.startMenuIdle();
+    else Music.stop();
     $('gameover').classList.add('hidden');
     $('pausemenu').classList.add('hidden');
     $('levelup').classList.add('hidden');
@@ -1858,14 +1944,16 @@ const UI = (() => {
     if (G.state !== 'playing') return;
     G.state = 'paused';
     Save.flush();
-    Music.stop();
+    if (typeof Music.pause === 'function') Music.pause();
+    else Music.stop();
     $('pausestats').innerHTML = statsHTML();
     $('pausemenu').classList.remove('hidden');
   }
   function resumeGame() {
     if (G.state !== 'paused') return;
     G.state = 'playing';
-    Music.start();
+    if (typeof Music.resume === 'function') Music.resume();
+    else Music.start();
     $('pausemenu').classList.add('hidden');
   }
   function togglePause() {
@@ -1881,6 +1969,15 @@ const UI = (() => {
     updateArtModeButton();
     ensureMutationBar();
     ensureBondsPanel();
+
+    // P4-5：浏览器允许播放音频后的首次交互，启动低强度菜单变奏。
+    const unlockMenuMusic = () => {
+      document.removeEventListener('pointerdown', unlockMenuMusic, true);
+      document.removeEventListener('keydown', unlockMenuMusic, true);
+      if (typeof Music.unlockMenu === 'function') Music.unlockMenu();
+    };
+    document.addEventListener('pointerdown', unlockMenuMusic, { once: true, capture: true });
+    document.addEventListener('keydown', unlockMenuMusic, { once: true, capture: true });
 
     $('endlessbtn').addEventListener('click', () => {
       Sfx.click();
@@ -2065,6 +2162,7 @@ const UI = (() => {
     _awakenKey = key;
     _awakenRerolled = false;
     renderAwakenCards();
+    setRitualClass('awakenov', 'ritual-awaken');
     $('awakenov').classList.remove('hidden');
   }
   function hideAwakenPick() {
@@ -2105,7 +2203,8 @@ const UI = (() => {
       c.appendChild(img);
       c.appendChild(body);
       c.addEventListener('click', () => {
-        Sfx.evolve();
+        if (typeof Sfx.awaken === 'function') Sfx.awaken();
+        else Sfx.evolve();
         Save.setAwaken(key, awN, def.id);
         banner(d.name + ' 觉醒【' + def.name + '】', 1);
         hideAwakenPick();
@@ -2607,5 +2706,5 @@ const UI = (() => {
     }
   }
 
-  return { init, refreshArtAssets, showLevelUp, showChest, showMerchant, updateSummonBar, updateHUD, updateMutationBar, updateBondsPanel, showOver, pauseGame, togglePause, optionInfo, showSkillPick, hideSkillPick, showEvoPick, hideEvoPick, showUnionPick, hideUnionPick, refreshCodex, refreshQuests, renderOverUnlocks, updateStanceBtn, showSacrifice, hideSacrifice, showSoloPick, hideSoloPick, showArcanaPick, hideArcanaPick, updateArcanaBar, showDeathPrompt, showAwakenPick, hideAwakenPick, showArchive, hideArchive, showSoulMarkPick, hideSoulMarkPick, showMutationPick, hideMutationPick };
+  return { init, refreshArtAssets, playStartTransition, showLevelUp, showChest, showMerchant, updateSummonBar, updateHUD, updateMutationBar, updateBondsPanel, showOver, pauseGame, togglePause, optionInfo, showSkillPick, hideSkillPick, showEvoPick, hideEvoPick, showUnionPick, hideUnionPick, refreshCodex, refreshQuests, renderOverUnlocks, updateStanceBtn, showSacrifice, hideSacrifice, showSoloPick, hideSoloPick, showArcanaPick, hideArcanaPick, updateArcanaBar, showDeathPrompt, showAwakenPick, hideAwakenPick, showArchive, hideArchive, showSoulMarkPick, hideSoulMarkPick, showMutationPick, hideMutationPick };
 })();

@@ -2,7 +2,7 @@
 let canvas, ctx, VW = 0, VH = 0, DPR = 1;
 
 const G = {
-  state: 'menu', // menu | playing | levelup | chest | paused | over | win
+  state: 'menu', // menu | playing | levelup | chest | paused | ending | over | win
   time: 0, kills: 0, goldRun: 0,
   player: null,
   enemies: [], summons: [], projectiles: [], flames: [], gems: [], items: [],
@@ -99,6 +99,9 @@ const G = {
   _guide: null,         // { steps:[{id,text,done}], active:boolean }
   // P6.6 死亡建议
   _deathTip: '',
+  // P4 表现层转场；只存墙钟演出状态，不进入玩法或存档。
+  _endTransition: null,
+  _bossEntrance: null,
 };
 
 let artAnimId = 0;
@@ -1359,8 +1362,15 @@ function killEnemy(e) {
 }
 
 function endRun(win) {
-  G.state = win ? 'win' : 'over';
-  Music.stop();
+  if (G._endTransition) return;
+  const transition = {
+    win: !!win,
+    startedAt: performance.now(),
+    slowMs: win ? 0 : 400,
+    durationMs: 1200,
+  };
+  G._endTransition = transition;
+  G.state = 'ending';
   // P6.6：死亡建议（totalRuns 由 Unlocks.onRunEnd 统一计数，此处不重复 bump）
   G._deathTip = win ? '' : computeDeathTip();
   Save.setBest(G.time, G.kills);
@@ -1510,8 +1520,16 @@ function endRun(win) {
       completeAdventure(G.adventure);
     }
   }
+  // 胜负音效会先 duck 音乐层；随后淡出必须覆盖该包络，避免 duck 恢复把 BGM 拉回全响。
   if (win) Sfx.win(); else Sfx.lose();
-  UI.showOver(win);
+  if (typeof Music.fadeOut === 'function') Music.fadeOut(win ? 0.8 : 0.4);
+  else Music.stop();
+  setTimeout(() => {
+    if (G._endTransition !== transition) return;
+    G._endTransition = null;
+    G.state = win ? 'win' : 'over';
+    UI.showOver(win);
+  }, transition.durationMs);
 }
 
 function damagePlayer(dmg, attacker) {
@@ -1891,11 +1909,16 @@ function applyEvoChoice(item, form) {
 }
 
 // P6.3：进化/合体仪式效果（静默→闪光→放大入场→光环扩散）
+function playCeremonySound(type) {
+  if (type === 'union' && typeof Sfx.union === 'function') Sfx.union();
+  else Sfx.evolve();
+}
+
 function triggerEvoCeremony(summon, type) {
   const P6 = BALANCE.p6;
   if (!P6) {
     // 回退：原有效果
-    Sfx.evolve();
+    playCeremonySound(type);
     G.effects.push({ type: 'holy', x: G.player.x, y: G.player.y, t: 0.8, ttl: 0.8 });
     return;
   }
@@ -1907,7 +1930,7 @@ function triggerEvoCeremony(summon, type) {
   G.cine = Math.max(G.cine, EC.silenceT + 0.1);
   hitStop(type === 'union' ? P6.hitstop.union : P6.hitstop.evo);
   // 仪式开始时先响一次音效
-  Sfx.evolve();
+  playCeremonySound(type);
 }
 
 // P6.3：仪式更新（在 update 中调用）
@@ -1925,7 +1948,7 @@ function updateEvoCeremony(dt) {
     G.effects.push({ type: 'flash', t: EC.flashT, ttl: EC.flashT });
     addTrauma(cer.type === 'union' ? P6.shake.union : P6.shake.evo);
     // 闪光时再响一次音效
-    Sfx.evolve();
+    playCeremonySound(cer.type);
     // 光环扩散
     G.effects.push({ type: 'holy', x: cer.anchor.x, y: cer.anchor.y, t: EC.haloT, ttl: EC.haloT });
     // 随从放大标记（在 render 时读取，做回弹动画）
@@ -5228,6 +5251,7 @@ function startRun(starterKey, stageKey = 'graveyard', endless = false, spellKey 
   G.rerolls = REROLLS_BASE; G.skips = SKIPS_BASE; G.banishes = BANISH_BASE; G.banned = new Set();
   G.hitstop = 0; G.levelupFreezeUntil = 0; G.cine = 0;
   G._evoCeremony = null; G._sfxThrottle = {}; G._deathTip = '';
+  G._endTransition = null; G._bossEntrance = null;
   G.goblinTimer = 42; G.shrineTimer = 26; G.curse = 0;
   G.merchant = null; G.merchantTimer = MERCHANT_FIRST; G.pacts = []; G.lastWaveIdx = 0;
   G.tameSpirit = null; G.tameSpawned = false;
@@ -5270,6 +5294,7 @@ function startRun(starterKey, stageKey = 'graveyard', endless = false, spellKey 
   G.ancientChests = [];
   if (G.stageKey === 'abyss') spawnAncientChests();
   G.camera.x = 0; G.camera.y = 0;
+  spawnIllustratedFx('fx:spawn_smoke', 'idle', { x: G.player.x, y: G.player.y + 2, scale: 0.9 });
   const starter = new SUMMON_CLASSES[starterKey]();
   G.summons.push(starter);
   prepareIllustratedSummon(starter);
@@ -5310,7 +5335,8 @@ function startRun(starterKey, stageKey = 'graveyard', endless = false, spellKey 
   }
   Save.unlockStarter(starterKey);
   UI.updateSummonBar();
-  Music.start();
+  if (typeof Music.startRun === 'function') Music.startRun();
+  else Music.start();
   // P6.6 新手引导：首局（totalRuns<=0）初始化 3 步引导
   guideInit();
 }
@@ -5613,9 +5639,11 @@ function spawnBoss() {
   const feel = BALANCE.p6?.feel;
   G.camZoom.value = feel?.bossZoomStart || 0.92;
   setCamZoom(1, feel?.bossZoomDuration || 1.2);
+  G._bossEntrance = { startedAt: performance.now(), durationMs: 1200 };
+  addTrauma(0.16);
   banner('⚠ ' + b.name + ' 现身 ⚠');
-  // P6.4：Boss 出现专属音效（用 slam 低频巨响，区别于其他事件）
-  Sfx.slam();
+  if (typeof Sfx.bossIntro === 'function') Sfx.bossIntro();
+  else Sfx.slam();
 }
 
 // P4.4 Boss 转阶段：切换技能组 + 全屏闪光 + 召唤一圈小怪 + 短暂无敌
@@ -8012,6 +8040,7 @@ function drawMenuDust(time) {
 
 // 暗角贴图（随尺寸重建）
 let VignetteTex = null, VignetteW = 0, VignetteH = 0, VignetteEdgeAlpha = 0;
+let BossVignetteTex = null, BossVignetteW = 0, BossVignetteH = 0;
 function drawVignette(edgeAlpha = 0.30) {
   if (!VignetteTex || VignetteW !== VW || VignetteH !== VH || VignetteEdgeAlpha !== edgeAlpha) {
     VignetteW = VW; VignetteH = VH; VignetteEdgeAlpha = edgeAlpha;
@@ -8031,6 +8060,58 @@ function drawVignette(edgeAlpha = 0.30) {
   ctx.imageSmoothingEnabled = true;
   ctx.drawImage(VignetteTex, 0, 0, VW, VH);
   ctx.imageSmoothingEnabled = smooth;
+}
+
+function drawBossEntranceVignette(alpha) {
+  if (!BossVignetteTex || BossVignetteW !== VW || BossVignetteH !== VH) {
+    BossVignetteW = VW; BossVignetteH = VH;
+    const c = document.createElement('canvas');
+    c.width = Math.max(2, (VW * 0.25) | 0); c.height = Math.max(2, (VH * 0.25) | 0);
+    const x = c.getContext('2d');
+    const g = x.createRadialGradient(c.width / 2, c.height / 2, Math.min(c.width, c.height) * 0.54,
+      c.width / 2, c.height / 2, Math.max(c.width, c.height) * 0.76);
+    g.addColorStop(0, 'rgba(0,0,0,0)');
+    g.addColorStop(1, 'rgba(0,0,0,0.32)');
+    x.fillStyle = g; x.fillRect(0, 0, c.width, c.height);
+    BossVignetteTex = c;
+  }
+  const smooth = ctx.imageSmoothingEnabled;
+  ctx.save();
+  ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(BossVignetteTex, 0, 0, VW, VH);
+  ctx.restore();
+  ctx.imageSmoothingEnabled = smooth;
+}
+
+function drawP4TransitionOverlay() {
+  if (G._bossEntrance) {
+    const elapsed = performance.now() - G._bossEntrance.startedAt;
+    const progress = Math.min(1, elapsed / G._bossEntrance.durationMs);
+    if (progress >= 1) G._bossEntrance = null;
+    else drawBossEntranceVignette(1 - progress);
+  }
+  const transition = G._endTransition;
+  if (!transition) return;
+  const elapsed = Math.max(0, performance.now() - transition.startedAt);
+  const progress = Math.min(1, elapsed / transition.durationMs);
+  ctx.save();
+  if (transition.win) {
+    const pulse = Math.sin(progress * Math.PI);
+    const radius = Math.max(VW, VH) * (0.35 + progress * 0.32);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.28 * pulse;
+    ctx.drawImage(glowTex('234,164,43'), VW / 2 - radius, VH / 2 - radius, radius * 2, radius * 2);
+  } else {
+    const slowProgress = Math.min(1, elapsed / Math.max(1, transition.slowMs));
+    ctx.globalCompositeOperation = 'saturation';
+    ctx.fillStyle = `rgba(128,128,128,${0.72 * slowProgress})`;
+    ctx.fillRect(0, 0, VW, VH);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = `rgba(12,13,11,${0.30 * progress})`;
+    ctx.fillRect(0, 0, VW, VH);
+  }
+  ctx.restore();
 }
 
 // 光洞贴图：径向白->透明，配合 destination-out 在黑暗层上挖光圈
@@ -8144,6 +8225,7 @@ function renderAtmosphere() {
     ctx.imageSmoothingEnabled = smooth;
   }
   drawVignette(illustratedGraveyard ? 0.20 : 0.30);
+  drawP4TransitionOverlay();
 }
 
 // P3-7/P4.1 死神程序化绘制：多层墨色斗篷、骨面、镰刀与雾化边缘。
@@ -8437,9 +8519,19 @@ function drawFriendlyFlames(visible, denseBattle) {
 
 function render(alpha = 1) {
   // F-001：渲染中途抛异常也必须恢复真实坐标，否则插值坐标会永久污染逻辑状态
-  beginInterpolatedRender(alpha);
-  try { renderFrame(alpha); } finally {
-    endInterpolatedRender();
+  const gameplayTime = G.time;
+  let interpolationStarted = false;
+  if (G.state === 'ending' && G._endTransition && G._endTransition.slowMs > 0) {
+    const elapsed = Math.min(G._endTransition.slowMs, Math.max(0, performance.now() - G._endTransition.startedAt));
+    G.time = gameplayTime + elapsed / 1000 * 0.3;
+  }
+  try {
+    beginInterpolatedRender(alpha);
+    interpolationStarted = true;
+    renderFrame(alpha);
+  } finally {
+    if (interpolationStarted) endInterpolatedRender();
+    G.time = gameplayTime;
     G.renderFrameId = (G.renderFrameId + 1) >>> 0;
   }
 }
@@ -8494,8 +8586,16 @@ function renderFrame(alpha = 1) {
       sy = Math.cos(shakeTime * (feel?.shakeTailFreqY || 137)) * amp;
     }
   }
-  const cx = menuIllustrated ? 0 : G.camera.x + sx + (G.camImpulse?.x || 0);
-  const cy = menuIllustrated ? 0 : G.camera.y + sy + (G.camImpulse?.y || 0);
+  let bossFocusX = 0, bossFocusY = 0;
+  if (G.state !== 'menu' && G._bossEntrance && G.bossRef) {
+    const introProgress = Math.min(1, Math.max(0,
+      (performance.now() - G._bossEntrance.startedAt) / G._bossEntrance.durationMs));
+    const focusAmount = Math.sin(introProgress * Math.PI) * (reducedMotionRequested() ? 0.18 : 0.55);
+    bossFocusX = (G.bossRef.x - G.camera.x) * focusAmount;
+    bossFocusY = (G.bossRef.y - G.camera.y) * focusAmount;
+  }
+  const cx = menuIllustrated ? 0 : G.camera.x + sx + (G.camImpulse?.x || 0) + bossFocusX;
+  const cy = menuIllustrated ? 0 : G.camera.y + sy + (G.camImpulse?.y || 0) + bossFocusY;
   const renderStage = menuIllustrated ? 'graveyard' : G.stageKey;
   const worldHalfWidth = VW / z / 2, worldHalfHeight = VH / z / 2;
   const viewLeft = cx - worldHalfWidth;
