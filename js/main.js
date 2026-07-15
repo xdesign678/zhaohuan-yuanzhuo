@@ -135,7 +135,7 @@ function frame(now) {
       FrameLoop.debt -= repay;
     }
     let steps = 0;
-    while (FrameLoop.acc >= FrameLoop.step && steps < 15) {
+    while (FrameLoop.acc >= FrameLoop.step && steps < 15 && G.state === 'playing') {
       fixedUpdateStep(FrameLoop.step);
       FrameLoop.acc -= FrameLoop.step;
       steps++;

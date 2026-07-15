@@ -2524,11 +2524,11 @@ const DAILY_STREAK_TARGET = 7;
 BALANCE.p6 = {
   // hitstop（秒）：击中冻结时长，按事件分量分档
   hitstop: {
-    crit:   0.030,   // 暴击：30ms
-    elite:  0.060,   // 精英击杀：60ms
-    boss:   0.120,   // Boss 击杀：120ms
+    crit:   0.040,   // 暴击：40ms
+    elite:  0.050,   // 精英击杀：50ms
+    boss:   0.110,   // Boss 击杀：110ms
     ult:    0.080,   // 大招：80ms
-    levelup:0.020,   // 升级：20ms
+    levelup:0.080,   // 升级：80ms
     chest:  0.040,   // 开箱：40ms
     evo:    0.500,   // 进化仪式静默：500ms
     union:  0.500,   // 合体仪式静默：500ms
@@ -2558,7 +2558,37 @@ BALANCE.p6 = {
   // 打击感表现参数：击退倍率影响敌人位移，其余纯视觉
   feel: {
     kbMul: 2.2,      // 击退倍率（作用于 damageEnemy 传入的击退向量）
-    shakeAmp: 22,    // 震屏最大幅度（世界像素，按 trauma 值线性缩放）
+    hitFlashT: 0.080,
+    hitSquashT: 1 / 60,
+    hitSquashY: 0.92,
+    hitFlinchX: 3.5,
+    hitFlinchY: 2,
+    hitJitterX: 2.5,
+    hitJitterY: 1.2,
+    shakeMaxAmp: 14,
+    shakeTailFreqX: 173,
+    shakeTailFreqY: 137,
+    traumaDecay: 3.2,
+    reducedMotionShakeMul: 0.5,
+    pickupBaseSpeed: 120,
+    pickupAccel: 720,
+    pickupMaxSpeed: 840,
+    pickupFlashT: 0.12,
+    pickupFlashR: 4,
+    levelupFlashAlpha: 0.18,
+    cameraImpulsePx: 3.5,
+    cameraImpulseDecay: 10,
+    bossZoomStart: 0.92,
+    bossZoomDuration: 1.2,
+    damageText: {
+      normal: { color: '#e4d5ab', size: 5.5 },
+      crit: { color: '#eaa42b', size: 8.25, overshoot: 1.18 },
+      dot: { color: '#b8a4d8', size: 5 },
+      heal: { color: '#74dcc4', size: 5.5 },
+      rise: 24,
+      popStart: 0.72,
+      popPeakAt: 0.35,
+    },
   },
   // P6.2 开箱 reel-spin
   reel: {

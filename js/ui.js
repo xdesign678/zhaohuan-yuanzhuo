@@ -175,9 +175,22 @@ const UI = (() => {
   }
 
   let banishMode = false;
+  let levelupCloseTimer = 0;
   function closeLevelUp() {
+    const remaining = Math.max(0, (G.levelupFreezeUntil || 0) - performance.now());
+    if (remaining > 0) {
+      if (!levelupCloseTimer) {
+        levelupCloseTimer = setTimeout(() => {
+          levelupCloseTimer = 0;
+          closeLevelUp();
+        }, remaining);
+      }
+      return;
+    }
     $('levelup').classList.add('hidden');
     banishMode = false;
+    G.levelupFreezeUntil = 0;
+    G.hitstop = 0;
     G.state = 'playing';
   }
   function nextLevelOrClose() {

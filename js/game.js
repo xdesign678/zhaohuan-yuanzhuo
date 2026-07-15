@@ -8,6 +8,9 @@ const G = {
   enemies: [], summons: [], projectiles: [], flames: [], gems: [], items: [],
   effects: [], texts: [], trails: [],
   camera: { x: 0, y: 0, zoom: 1 },
+  renderFrameId: 0,
+  camImpulse: { x: 0, y: 0 },
+  camZoom: { value: 1, from: 1, target: 1, t: 0, duration: 0 },
   passives: {},
   xp: 0, level: 1, pendingLv: 0,
   spawnAcc: 0, eliteTimer: ELITE_INTERVAL, bossSpawned: false, bossRef: null,
@@ -20,13 +23,13 @@ const G = {
   // P2.2 系别阶梯羁绊
   clanCounts: {}, clanTier: {}, clanNewT: {}, tempSkels: [], holyShieldT: 0,
   reviveReady: false,
-  shake: 0,
+  shake: 0, shakeRngT: 0,
   stageKey: 'graveyard', endless: false,
   frenzyOn: false, rageT: 0,
   endlessOn: false, endlessEventT: 0, endlessBossT: 0,
   ultCharge: 0,
   rerolls: 0, skips: 0, banishes: 0, banned: null,
-  hitstop: 0, cine: 0,
+  hitstop: 0, levelupFreezeUntil: 0, cine: 0,
   goblinTimer: 0, shrineTimer: 0, curse: 0,
   spell: DEFAULT_SPELL, spellCd: 0, spellMax: 0, eprojectiles: [],
   spellCasts: 0, goblinKills: 0, achUnlocked: [],
@@ -306,12 +309,62 @@ function spawnMeleeFx(x, y, angle) {
 
 function spawnPickupFlash(x, y) {
   if (!spawnIllustratedFx('fx:pickup_flash', 'spawn', { x, y, scale: 0.9, anchor: { x: 0.5, y: 0.5 } })) {
-    G.effects.push({ type: 'holy', x, y, t: 0.7, ttl: 0.7 });
+    const feel = BALANCE.p6?.feel;
+    const duration = feel?.pickupFlashT || 0.12;
+    G.effects.push({ type: 'spark', x, y, col: '255,216,102', r: feel?.pickupFlashR || 4, t: duration, ttl: duration });
   }
 }
 
 // 定帧：短暂冻结时间，强化打击感（主循环按此缩放 dt）
 function hitStop(s) { if (s > G.hitstop) G.hitstop = s; }
+
+function addTrauma(value) {
+  const trauma = Math.max(0, Math.min(1, Number(value) || 0));
+  G.shake = Math.max(G.shake, trauma);
+  // 基线把 G.shake 同时当线性秒数；单独保留这条预算，确保共享 RNG 总调用数不变。
+  G.shakeRngT = Math.max(G.shakeRngT || 0, trauma);
+}
+
+function setCamZoom(target, duration) {
+  const value = Number.isFinite(G.camZoom?.value) ? G.camZoom.value : 1;
+  G.camZoom = {
+    value,
+    from: value,
+    target: Number.isFinite(target) ? target : 1,
+    t: 0,
+    duration: Math.max(1 / 60, Number(duration) || 0),
+  };
+}
+
+function kickCameraFrom(attacker) {
+  if (!attacker || !G.player) return;
+  const dx = G.player.x - attacker.x;
+  const dy = G.player.y - attacker.y;
+  const distance = Math.hypot(dx, dy) || 1;
+  const amount = BALANCE.p6?.feel?.cameraImpulsePx || 3.5;
+  let nextX = G.camImpulse.x + dx / distance * amount;
+  let nextY = G.camImpulse.y + dy / distance * amount;
+  const magnitude = Math.hypot(nextX, nextY);
+  if (magnitude > amount) {
+    nextX = nextX / magnitude * amount;
+    nextY = nextY / magnitude * amount;
+  }
+  G.camImpulse.x = nextX;
+  G.camImpulse.y = nextY;
+}
+
+function upsertScreenEffect(type, duration, extra = {}) {
+  let effect = G.effects.find(item => item.type === type);
+  if (!effect) {
+    effect = { type, t: duration, ttl: duration, ...extra };
+    G.effects.push(effect);
+  } else {
+    effect.t = duration;
+    effect.ttl = duration;
+    Object.assign(effect, extra);
+  }
+  return effect;
+}
 
 // 手机振动反馈（不支持或被禁用时静默跳过）
 function hapticPulse(pattern) {
@@ -430,7 +483,7 @@ function castSpell() {
   } else if (G.spell === 'nova') {
     const R = 140;
     G.effects.push({ type: 'enova', x: p.x, y: p.y, t: 0.4, ttl: 0.4, r: R, col: '180,150,255' });
-    G.shake = Math.max(G.shake, 0.2);
+    addTrauma(0.2);
     hitStop(0.04);
     Grid.query(p.x, p.y, R, e => {
       if (e.boss) { damageEnemy(e, 30 * G.dmgMulV, 0, 0, '#c8a0ff', 'spell'); return; }
@@ -485,7 +538,7 @@ function castSpell() {
     const TP = BALANCE.spells.taunt;
     const R = TP.radius;
     G.effects.push({ type: 'enova', x: p.x, y: p.y, t: 0.5, ttl: 0.5, r: R, col: '255,200,80' });
-    G.shake = Math.max(G.shake, 0.15);
+    addTrauma(0.15);
     let cnt = 0;
     Grid.query(p.x, p.y, R, e => {
       if (!e.boss && !e.mini && !e.elite) { e.tauntT = TP.duration; cnt++; }
@@ -512,7 +565,7 @@ function castSpell() {
     }
     G.effects.push({ type: 'flash', t: 0.3, ttl: 0.3 });
     G.effects.push({ type: 'enova', x: p.x, y: p.y, t: 0.4, ttl: 0.4, r: 60, col: '255,80,40' });
-    G.shake = Math.max(G.shake, 0.2);
+    addTrauma(0.2);
     hitStop(0.04);
     pushText(p.x, p.y - 18, '-' + cost, 0.8, 0.8, '#ff5050', 6);
     banner('献祭引爆！全队下次攻击 ×' + DP.dmgMul, 1);
@@ -559,19 +612,28 @@ function perfTextLimit(base) {
 }
 
 const TextPool = [];
-function pushText(x, y, txt, t, ttl, color, size) {
+function pushText(x, y, txt, t, ttl, color, size, kind = 'label') {
   if (G.texts.length >= perfTextLimit(50)) return null;
   const o = TextPool.pop() || {};
+  const damageText = BALANCE.p6?.feel?.damageText;
+  const presentation = illustratedReady() && damageText ? damageText[kind] : null;
   // P6.5：伤害数字 ±5% 视觉随机（实际伤害确定，仅飘字偏移/大小微抖）
   const RD = BALANCE.p6 ? BALANCE.p6.readability : null;
   if (RD && (typeof txt === 'number' || (typeof txt === 'string' && /^\-?\d+$/.test(txt)))) {
     o.x = x + (RD ? rand(-RD.dmgJitterY, RD.dmgJitterY) : 0);
     o.y = y + (RD ? rand(-RD.dmgJitterY, RD.dmgJitterY) : 0);
-    o.size = size + (RD ? rand(-RD.dmgJitterSz, RD.dmgJitterSz) : 0);
+    const sizeJitter = RD ? rand(-RD.dmgJitterSz, RD.dmgJitterSz) : 0;
+    // 仍消费旧的字号随机值以保持 RNG 序列；绘本分档使用固定基础字号，确保 crit 精确 1.5x。
+    o.size = presentation?.size ?? (size + sizeJitter);
   } else {
-    o.x = x; o.y = y; o.size = size;
+    o.x = x; o.y = y; o.size = presentation?.size ?? size;
   }
-  o.txt = txt; o.t = t; o.ttl = ttl; o.color = color;
+  o.startY = o.y;
+  o.age = 0;
+  o.rise = presentation ? (damageText?.rise || 24) : 18;
+  o.kind = kind;
+  o.overshoot = presentation?.overshoot || 1;
+  o.txt = txt; o.t = t; o.ttl = ttl; o.color = presentation?.color || color;
   G.texts.push(o);
   return o;
 }
@@ -794,7 +856,7 @@ function triggerDamagePresentation(e, src) {
   triggerSummonAttackPresentation(src);
 }
 
-function damageEnemy(e, dmg, kx = 0, ky = 0, color = '#fff', src = null, grantCxp = true) {
+function damageEnemy(e, dmg, kx = 0, ky = 0, color = '#fff', src = null, grantCxp = true, presentationKind = 'normal') {
   if (e.dead || e.gone || e.charmT > 0) return;
   // P4.4 Boss 转阶段无敌
   if (e.boss && (e.phaseInvuln || 0) > 0) return;
@@ -827,7 +889,9 @@ function damageEnemy(e, dmg, kx = 0, ky = 0, color = '#fff', src = null, grantCx
     e.shieldHp -= ab;
     dmg -= ab;
     if (dmg <= 0.5) {
-      e.jit = 0.1;
+      e.jit = BALANCE.p6?.feel?.hitFlashT || 0.08;
+      e._hitFlashFrame = G.renderFrameId;
+      e._hitSquashFrame = (BALANCE.p6?.feel?.hitSquashT || 0) > 0 ? G.renderFrameId : -1;
       triggerDamagePresentation(e, src);
       pushText(e.x + rand(-4, 4), e.y - e.r - 4, '盾', 0.5, 0.5, '#7de4ff', 5.5);
       sfxThrottled('hit_shield');
@@ -836,7 +900,9 @@ function damageEnemy(e, dmg, kx = 0, ky = 0, color = '#fff', src = null, grantCx
   }
   const hpBefore = e.hp;
   e.hp -= dmg;
-  e.jit = 0.1;
+  e.jit = BALANCE.p6?.feel?.hitFlashT || 0.08;
+  e._hitFlashFrame = G.renderFrameId;
+  e._hitSquashFrame = (BALANCE.p6?.feel?.hitSquashT || 0) > 0 ? G.renderFrameId : -1;
   triggerDamagePresentation(e, src);
   if (src) G.dmgStats[src] = (G.dmgStats[src] || 0) + dmg;
   if (!e.boss && !e.mini) {
@@ -846,19 +912,27 @@ function damageEnemy(e, dmg, kx = 0, ky = 0, color = '#fff', src = null, grantCx
   }
   // 受击顿挫（纯视觉偏移，不改变实体真实坐标与碰撞）
   {
+    const feel = BALANCE.p6?.feel;
     const fkd = Math.hypot(kx, ky);
-    if (fkd > 0.1) { e._flinchX = kx / fkd * 3.5; e._flinchY = ky / fkd * 2; }
-    else { e._flinchX = rand(-2.5, 2.5); e._flinchY = rand(-1.2, 1.2); }
+    if (fkd > 0.1) {
+      e._flinchX = kx / fkd * (feel?.hitFlinchX || 3.5);
+      e._flinchY = ky / fkd * (feel?.hitFlinchY || 2);
+    } else {
+      e._flinchX = rand(-(feel?.hitJitterX || 2.5), feel?.hitJitterX || 2.5);
+      e._flinchY = rand(-(feel?.hitJitterY || 1.2), feel?.hitJitterY || 1.2);
+    }
   }
   if (isCrit) {
-    pushText(e.x + rand(-4, 4), e.y - e.r - 4, Math.round(dmg) + '!', 0.6, 0.6, '#ffd866', illustratedReady() ? 6.5 : 8);
+    pushText(e.x + rand(-4, 4), e.y - e.r - 4, Math.round(dmg) + '!', 0.6, 0.6, '#ffd866', illustratedReady() ? 6.5 : 8, 'crit');
   } else if (!illustratedReady()) {
-    pushText(e.x + rand(-4, 4), e.y - e.r - 4, Math.round(dmg), 0.6, 0.6, color, dmg >= 25 ? 7 : 5.5);
+    pushText(e.x + rand(-4, 4), e.y - e.r - 4, Math.round(dmg), 0.6, 0.6, color, dmg >= 25 ? 7 : 5.5, presentationKind);
   } else if (!G.perf.reduceText) {
     // 绘本模式：伤害数字按敌人 0.3s 窗口合并，保住反馈又不刷屏
     e._dmgAcc = (e._dmgAcc || 0) + dmg;
+    e._dmgTextKind = presentationKind;
+    e._dmgTextColor = color;
     if (!(e._dmgTextCd > 0)) {
-      pushText(e.x + rand(-4, 4), e.y - e.r - 4, Math.round(e._dmgAcc), 0.5, 0.5, color, 5.5);
+      pushText(e.x + rand(-4, 4), e.y - e.r - 4, Math.round(e._dmgAcc), 0.5, 0.5, color, 5.5, presentationKind);
       e._dmgAcc = 0;
       e._dmgTextCd = 0.3;
     }
@@ -866,7 +940,7 @@ function damageEnemy(e, dmg, kx = 0, ky = 0, color = '#fff', src = null, grantCx
   // P6.1：暴击反馈堆叠（hitstop 30ms + shake 0.08）
   if (isCrit && BALANCE.p6) {
     hitStop(BALANCE.p6.hitstop.crit);
-    G.shake = Math.max(G.shake, BALANCE.p6.shake.crit);
+    addTrauma(BALANCE.p6.shake.crit);
   }
   // P6.4：打击音效节流（同种 50ms 内只响一次，状态走 G 内存）
   if (isCrit) sfxThrottled('crit', () => Sfx.hitHeavy(), 90);
@@ -901,7 +975,7 @@ function damageEnemy(e, dmg, kx = 0, ky = 0, color = '#fff', src = null, grantCx
       if (s._awakenSet.has('aw_heal') && Math.random() < AW.healChance) {
         if (G.player && G.player.hp < G.player.maxhp) {
           G.player.hp = Math.min(G.player.maxhp, G.player.hp + AW.healAmt);
-          pushText(G.player.x, G.player.y - 14, '+' + AW.healAmt, 0.6, 0.6, '#7dff9a', 6);
+          pushText(G.player.x, G.player.y - 14, '+' + AW.healAmt, 0.6, 0.6, '#7dff9a', 6, 'heal');
         }
       }
       // aw_ult 大招蓄能：击杀给全队大招充能 +1（每 3 秒最多 1 次）
@@ -967,6 +1041,18 @@ function dropItem(x, y, type, v) {
   G.items.push({ x, y, type, v: v || 0, bob: Math.random() * Math.PI * 2 });
 }
 
+function pullPickup(item, dx, dy, distance, dt) {
+  const feel = BALANCE.p6?.feel;
+  item.pullAge = (item.pullAge || 0) + dt;
+  const speed = Math.min(
+    feel?.pickupMaxSpeed || 840,
+    (feel?.pickupBaseSpeed || 120) + (feel?.pickupAccel || 720) * item.pullAge * item.pullAge,
+  );
+  const step = Math.min(distance, speed * dt);
+  item.x += dx / distance * step;
+  item.y += dy / distance * step;
+}
+
 let infernalChainDepth = 0;
 let soulSplashDepth = 0;
 function killEnemy(e) {
@@ -979,7 +1065,8 @@ function killEnemy(e) {
     scale: e.boss ? 1.4 : e.elite ? 1.1 : 0.8 });
   // 绘本模式合并中的伤害数字在死亡时结清
   if ((e._dmgAcc || 0) > 0.5 && illustratedReady() && !G.perf.reduceText) {
-    pushText(e.x + rand(-4, 4), e.y - e.r - 4, Math.round(e._dmgAcc), 0.5, 0.5, '#fff', 5.5);
+    pushText(e.x + rand(-4, 4), e.y - e.r - 4, Math.round(e._dmgAcc), 0.5, 0.5,
+      e._dmgTextColor || '#fff', 5.5, e._dmgTextKind || 'normal');
     e._dmgAcc = 0;
   }
   e.dead = true;
@@ -1065,7 +1152,7 @@ function killEnemy(e) {
   if (e.boss) {
     // P6.1：Boss 击杀反馈堆叠（120ms hitstop + shake 0.4 + flash）
     hitStop(BALANCE.p6 ? BALANCE.p6.hitstop.boss : 0.12);
-    G.shake = Math.max(G.shake, BALANCE.p6 ? BALANCE.p6.shake.boss : 0.4);
+    addTrauma(BALANCE.p6 ? BALANCE.p6.shake.boss : 0.4);
     hapticPulse([20, 30, 70]);
     if (BALANCE.p6 && BALANCE.p6.flash.boss > 0) G.effects.push({ type: 'flash', t: BALANCE.p6.flash.boss, ttl: BALANCE.p6.flash.boss });
     for (let i = 0; i < 10; i++) G.gems.push({ x: e.x + rand(-30, 30), y: e.y + rand(-30, 30), v: 20 });
@@ -1089,7 +1176,7 @@ function killEnemy(e) {
   if (e.mini) {
     // P6.1：mini-boss 击杀反馈（60ms hitstop + shake 0.2）
     hitStop(BALANCE.p6 ? BALANCE.p6.hitstop.elite : 0.06);
-    G.shake = Math.max(G.shake, BALANCE.p6 ? BALANCE.p6.shake.elite : 0.2);
+    addTrauma(BALANCE.p6 ? BALANCE.p6.shake.elite : 0.2);
     for (let i = 0; i < 5; i++) G.gems.push({ x: e.x + rand(-20, 20), y: e.y + rand(-20, 20), v: 8 });
     dropItem(e.x, e.y, 'chest');
     return;
@@ -1097,7 +1184,7 @@ function killEnemy(e) {
   if (e.elite) {
     // P6.1：精英击杀反馈堆叠（60ms hitstop + shake 0.2）
     hitStop(BALANCE.p6 ? BALANCE.p6.hitstop.elite : 0.04);
-    G.shake = Math.max(G.shake, BALANCE.p6 ? BALANCE.p6.shake.elite : 0.2);
+    addTrauma(BALANCE.p6 ? BALANCE.p6.shake.elite : 0.2);
     G.elitesKilled = (G.elitesKilled || 0) + 1;
     G.gems.push({ x: e.x, y: e.y, v: 35 });
     dropItem(e.x + 10, e.y, 'chest');
@@ -1341,6 +1428,7 @@ function damagePlayer(dmg, attacker) {
       spawnIllustratedFx('fx:player_hit', 'hit', {
         x: p.x, y: p.y - 8, scale: 0.75, anchor: { x: 0.5, y: 0.5 },
       });
+      kickCameraFrom(attacker);
       p.iframes = 0.5; Sfx.hit(); return;
     }
   }
@@ -1363,8 +1451,9 @@ function damagePlayer(dmg, attacker) {
   spawnIllustratedFx('fx:player_hit', 'hit', {
     x: p.x, y: p.y - 8, scale: 0.85, anchor: { x: 0.5, y: 0.5 },
   });
+  kickCameraFrom(attacker);
   p.iframes = 0.6;
-  G.shake = Math.max(G.shake, 0.26);
+  addTrauma(0.26);
   hapticPulse(45);
   Sfx.hurt();
   // P3.3 aw_guard 守护本能：玩家受击后该随从 5 秒伤害 +25%
@@ -1708,7 +1797,7 @@ function updateEvoCeremony(dt) {
     const P6 = BALANCE.p6;
     // 闪光
     G.effects.push({ type: 'flash', t: EC.flashT, ttl: EC.flashT });
-    G.shake = Math.max(G.shake, cer.type === 'union' ? P6.shake.union : P6.shake.evo);
+    addTrauma(cer.type === 'union' ? P6.shake.union : P6.shake.evo);
     // 闪光时再响一次音效
     Sfx.evolve();
     // 光环扩散
@@ -2685,7 +2774,7 @@ class ButterflySummon extends BaseSummon {
         const toHp = Math.min(p.maxhp - p.hp, h);
         if (toHp > 0) {
           p.hp += toHp;
-          pushText(p.x, p.y - 14, '+' + toHp, 0.6, 0.6, '#7dff9a', 5.5);
+          pushText(p.x, p.y - 14, '+' + toHp, 0.6, 0.6, '#7dff9a', 5.5, 'heal');
         }
         // 圣光护盾：溢出治疗转护盾
         let toShield = 0;
@@ -2982,7 +3071,7 @@ class GolemSummon extends BaseSummon {
     // 地裂：留下减速灼伤裂地带
     if (this.has('gl_fissure')) spawnPool(this.x, this.y, R * 0.7, this.dmg() * 0.25, 3, 'golem', { noDot: true, hue: 'orange', slow: 0.3 });
     Sfx.slam();
-    if (this.isA()) G.shake = Math.max(G.shake, 0.12);
+    if (this.isA()) addTrauma(0.12);
   }
   update(dt) {
     const p = G.player;
@@ -3142,7 +3231,7 @@ class ReaperSummon extends BaseSummon {
     if (G.comboSet.has('salvation')) {
       const healAmt = 8 * healMul();
       G.player.hp = Math.min(G.player.maxhp, G.player.hp + healAmt);
-      pushText(G.player.x, G.player.y - 14, '+' + Math.round(healAmt), 0.6, 0.6, '#7dff9a', 6);
+      pushText(G.player.x, G.player.y - 14, '+' + Math.round(healAmt), 0.6, 0.6, '#7dff9a', 6, 'heal');
       G.effects.push({ type: 'holy', x: G.player.x, y: G.player.y, t: 0.4, ttl: 0.4 });
     }
     // 灵魂风暴：每处决 5 个爆发镰刃风暴
@@ -3351,7 +3440,7 @@ class FlameGuardSummon extends BaseSummon {
           const px = Math.max(-1, Math.min(1, proj)) * lx, py = Math.max(-1, Math.min(1, proj)) * ly;
           const dist = Math.hypot(ex - px, ey - py);
           if (dist < 22 + e.r) {
-            damageEnemy(e, this.wallDps() * 0.4, 0, 0, '#ff9040', 'flameguard');
+            damageEnemy(e, this.wallDps() * 0.4, 0, 0, '#ff9040', 'flameguard', true, 'dot');
             applyDot(e, this.wallDps() * 0.3, 2, '#ff9040', 'flameguard', 'burn');
             // 羁绊·冰火壁垒：火墙中的敌人受冰霜系攻击冻结
             if (G.comboSet.has('icefirewall')) e.bondSlowT = Math.max(e.bondSlowT || 0, 1.5);
@@ -3371,7 +3460,7 @@ class FlameGuardSummon extends BaseSummon {
       if (this.fieldTick <= 0) {
         this.fieldTick = 0.4;
         Grid.query(this.x, this.y, eb.wallR, e => {
-          damageEnemy(e, eb.wallDps * G.dmgMulV * 0.4, 0, 0, '#ff7030', 'flameguard');
+          damageEnemy(e, eb.wallDps * G.dmgMulV * 0.4, 0, 0, '#ff7030', 'flameguard', true, 'dot');
           applyDot(e, eb.wallDps * G.dmgMulV * 0.3, 2, '#ff7030', 'flameguard', 'burn');
         });
       }
@@ -3712,7 +3801,7 @@ class TemplarSummon extends BaseSummon {
       if (this.blessTick <= 0) {
         this.blessTick = 1.5;
         p.hp = Math.min(p.maxhp, p.hp + 4 * healMul());
-        pushText(p.x, p.y - 14, '+4', 0.5, 0.5, '#7dff9a', 5.5);
+        pushText(p.x, p.y - 14, '+4', 0.5, 0.5, '#7dff9a', 5.5, 'heal');
       }
     }
   }
@@ -3759,7 +3848,7 @@ class PlagueWitchSummon extends BaseSummon {
           e.plagueTick = (e.plagueTick || 0) - dt;
           if (e.plagueTick <= 0) {
             e.plagueTick = 0.5;
-            damageEnemy(e, rotDps * 0.5, 0, 0, '#9be84a', 'plaguewitch');
+            damageEnemy(e, rotDps * 0.5, 0, 0, '#9be84a', 'plaguewitch', true, 'dot');
           }
         }
       }
@@ -4202,7 +4291,7 @@ class DeathClericSummon extends BaseSummon {
       this.healAcc -= h;
       // 治疗玩家
       const toHp = Math.min(p.maxhp - p.hp, h);
-      if (toHp > 0) { p.hp += toHp; pushText(p.x, p.y - 14, '+' + toHp, 0.6, 0.6, '#a8c0d0', 5.5); }
+      if (toHp > 0) { p.hp += toHp; pushText(p.x, p.y - 14, '+' + toHp, 0.6, 0.6, '#a8c0d0', 5.5, 'heal'); }
       // 溢出转护盾
       let over = h - toHp;
       if (over > 0 && (this.has('dc_shield') || this.isA())) {
@@ -4284,7 +4373,7 @@ class EmberBoundSummon extends BaseSummon {
       if (burnDmg > 0 || this.isA()) {
         Grid.query(this.x, this.y, this.radius(), e => {
           if (e.dead || e.gone) return;
-          if (burnDmg > 0) damageEnemy(e, burnDmg, 0, 0, '#ff8c4a', 'emberbound');
+          if (burnDmg > 0) damageEnemy(e, burnDmg, 0, 0, '#ff8c4a', 'emberbound', true, 'dot');
           // B 形态：焰甲反伤标记
           if (this.isB()) e.emberWard = true;
           // 羁绊·焰缚引爆：光环内被标记的敌人引爆伤害 ×1.5
@@ -4435,7 +4524,7 @@ function castUlt() {
   const P6 = BALANCE.p6;
   const fT = P6 ? P6.flash.ult : 0.35;
   G.effects.push({ type: 'flash', t: fT, ttl: fT });
-  G.shake = Math.max(G.shake, P6 ? P6.shake.ult : 0.35);
+  addTrauma(P6 ? P6.shake.ult : 0.35);
   hitStop(P6 ? P6.hitstop.ult : 0.08);
   G.cine = 1.0;
   banner('★ 终 极 爆 发 ★');
@@ -4896,7 +4985,7 @@ function summonUlt(s) {
       const shieldAmt = uv && uv.shield ? uv.shield : 50;
       p.hp = Math.min(p.maxhp, p.hp + healAmt);
       p.shield = Math.max(p.shield, shieldAmt);
-      pushText(p.x, p.y - 14, '+' + healAmt, 0.8, 0.8, '#a8c0d0', 7);
+      pushText(p.x, p.y - 14, '+' + healAmt, 0.8, 0.8, '#a8c0d0', 7, 'heal');
       // 灌注全队攻速
       if (uv && uv.atkBoost) {
         G.auraAtk = Math.max(G.auraAtk, 1 + uv.atkBoost);
@@ -5005,9 +5094,11 @@ function startRun(starterKey, stageKey = 'graveyard', endless = false, spellKey 
   G.pendingEvos = [];
   // P2.2 系别阶梯羁绊
   G.clanCounts = {}; G.clanTier = {}; G.clanNewT = {}; G.tempSkels = []; G.holyShieldT = 0;
-  G.reviveReady = false; G.shake = 0; G.golemPos = null; G.golemVuln = false;
+  G.reviveReady = false; G.shake = 0; G.shakeRngT = 0; G.golemPos = null; G.golemVuln = false;
+  G.camImpulse.x = 0; G.camImpulse.y = 0;
+  G.camZoom = { value: 1, from: 1, target: 1, t: 0, duration: 0 };
   G.rerolls = REROLLS_BASE; G.skips = SKIPS_BASE; G.banishes = BANISH_BASE; G.banned = new Set();
-  G.hitstop = 0; G.cine = 0;
+  G.hitstop = 0; G.levelupFreezeUntil = 0; G.cine = 0;
   G._evoCeremony = null; G._sfxThrottle = {}; G._deathTip = '';
   G.goblinTimer = 42; G.shrineTimer = 26; G.curse = 0;
   G.merchant = null; G.merchantTimer = MERCHANT_FIRST; G.pacts = []; G.lastWaveIdx = 0;
@@ -5391,6 +5482,9 @@ function spawnBoss() {
   // 把 enrage 放回去（被动触发不占主动槽位）
   if (G.bossRef.allSkills.indexOf('enrage') >= 0) G.bossRef.skills.push('enrage');
   G.bossRef.phaseInvuln = 0;
+  const feel = BALANCE.p6?.feel;
+  G.camZoom.value = feel?.bossZoomStart || 0.92;
+  setCamZoom(1, feel?.bossZoomDuration || 1.2);
   banner('⚠ ' + b.name + ' 现身 ⚠');
   // P6.4：Boss 出现专属音效（用 slam 低频巨响，区别于其他事件）
   Sfx.slam();
@@ -5401,7 +5495,7 @@ function bossPhaseTransition(e, phase) {
   const cfg = BALANCE.p4.boss;
   // 全屏警示闪光
   G.effects.push({ type: 'flash', t: cfg.phaseFlashT, ttl: cfg.phaseFlashT });
-  G.shake = Math.max(G.shake, 0.3);
+  addTrauma(0.3);
   hitStop(0.08);
   // 短暂无敌
   e.phaseInvuln = cfg.phaseInvulnT;
@@ -5528,7 +5622,7 @@ function bossSkillUpdate(e, dt) {
     e.spd = e.baseSpd * Math.min(e.spdMul, 1.5);
     e.dmg *= 1.3;
     banner('⚠ ' + (e.name || nameOf(e.type)) + ' 进入狂暴状态！', 1);
-    G.shake = Math.max(G.shake, 0.2);
+    addTrauma(0.2);
     G.effects.push({ type: 'enova', x: e.x, y: e.y, t: 0.5, ttl: 0.5, r: 60, col: '255,80,40' });
   }
   // 预警 ticking：到期触发效果
@@ -5554,7 +5648,7 @@ function bossSkillUpdate(e, dt) {
           if (dist2(p.x, p.y, w.x, w.y) < BOSS_SKILLS.bombard.r * BOSS_SKILLS.bombard.r) {
             damagePlayer(e.dmg * 0.8, e);
           }
-          G.shake = Math.max(G.shake, 0.1);
+          addTrauma(0.1);
           Sfx.boom();
         } else if (w.kind === 'charge') {
           e.charging = BOSS_SKILLS.charge.dashTime;
@@ -5620,7 +5714,7 @@ function triggerShrine(cursed) {
     G.goldRun += g; Save.addGold(g);
     banner('诅咒祭坛！力量涌入，但怪潮更汹涌了…');
     Sfx.evolve();
-    G.shake = Math.max(G.shake, 0.25);
+    addTrauma(0.25);
     hitStop(0.05);
     return;
   }
@@ -5778,7 +5872,7 @@ function applyPact(pactId) {
     p.hp = Math.min(p.hp, p.maxhp);
   }
   G.effects.push({ type: 'holy', x: p.x, y: p.y, t: 0.8, ttl: 0.8, col: '255,80,80' });
-  G.shake = Math.max(G.shake, 0.2);
+  addTrauma(0.2);
   hitStop(0.04);
   banner('签订' + def.name + '！' + def.boon + ' / ' + def.cost, 0);
   Sfx.evolve();
@@ -5813,7 +5907,7 @@ function addMutation() {
   G.mutations.push(def.id);
   banner('⚠ 变异因子：' + def.name + '！' + def.desc);
   Sfx.evolve();
-  G.shake = Math.max(G.shake, 0.2);
+  addTrauma(0.2);
   G.effects.push({ type: 'enova', x: G.player.x, y: G.player.y, t: 0.6, ttl: 0.6, r: 80, col: '255,100,160' });
   // 熔岩之地：立即在玩家外围额外生成岩浆地形（复用 W2 地形系统）
   if (def.id === 'lavaland') spawnExtraLava();
@@ -5841,7 +5935,7 @@ function pickMutation(id) {
     G.mutations.push(def.id);
     banner('⚠ 变异因子：' + def.name + '！' + def.desc);
     Sfx.evolve();
-    G.shake = Math.max(G.shake, 0.2);
+    addTrauma(0.2);
     G.effects.push({ type: 'enova', x: G.player.x, y: G.player.y, t: 0.6, ttl: 0.6, r: 80, col: '255,100,160' });
     if (def.id === 'lavaland') spawnExtraLava();
     UI.updateMutationBar();
@@ -6242,7 +6336,7 @@ function applyChoice(opt) {
       break;
     case 'boom':
       G.effects.push({ type: 'flash', t: 0.35, ttl: 0.35 });
-      G.shake = Math.max(G.shake, 0.3);
+      addTrauma(0.3);
       hitStop(0.05);
       Grid.query(G.player.x, G.player.y, 380, e => damageEnemy(e, 180 * rmul * G.dmgMulV, 0, 0, '#ffd866', 'bomb'));
       Sfx.boom();
@@ -6381,7 +6475,7 @@ function terrainHazardPass(e, dt, isPlayer) {
           damagePlayer(dmg, null);
         }
       } else {
-        damageEnemy(e, dmg, 0, 0, '#ff7030', 'terrain');
+        damageEnemy(e, dmg, 0, 0, '#ff7030', 'terrain', true, 'dot');
       }
     }
   } else {
@@ -6470,7 +6564,7 @@ function update(dt) {
           for (const en of G.enemies) {
             if (en.dead || en.gone) continue;
             if (dist2(en.x, en.y, t.x, t.y) < t.def.pulseR * t.def.pulseR) {
-              damageEnemy(en, t.def.dmg, 0, 0, t.def.color, 'terrain');
+              damageEnemy(en, t.def.dmg, 0, 0, t.def.color, 'terrain', true, 'dot');
             }
           }
         }
@@ -6767,13 +6861,13 @@ function update(dt) {
           let poolDm = pl.dps * 0.5;
           // 羁绊·腐蚀毒沼：腐蚀的敌人在毒池中受伤害 ×2
           if (G.comboSet.has('corrospoison') && (e.corrodeT || 0) > 0 && pl.hue === 'green') poolDm *= 2;
-          damageEnemy(e, poolDm, 0, 0, col, pl.src);
+          damageEnemy(e, poolDm, 0, 0, col, pl.src, true, 'dot');
           if (!pl.noDot) applyDot(e, pl.dps * 0.4, 2, '#9be84a', pl.src, 'poison');
         });
         // 羁绊·腐生之愈：站在毒池里回血
         if (bloom && pl.hue === 'green' && p.hp < p.maxhp && dist2(p.x, p.y, pl.x, pl.y) < pl.r * pl.r) {
           p.hp = Math.min(p.maxhp, p.hp + 2);
-          pushText(p.x, p.y - 14, '+2', 0.5, 0.5, '#7dff9a', 5.5);
+          pushText(p.x, p.y - 14, '+2', 0.5, 0.5, '#7dff9a', 5.5, 'heal');
         }
       }
       const sl = Math.max(pl.slow || 0, (evoSlow && pl.hue === 'green') ? 0.25 : 0);
@@ -6788,7 +6882,7 @@ function update(dt) {
     Grid.query(f.x, f.y, 12, e => {
       if (f.hit.has(e)) return;
       f.hit.add(e);
-      damageEnemy(e, f.dmg, f.vx * 0.04, f.vy * 0.04, '#ff9040', 'firesprite');
+      damageEnemy(e, f.dmg, f.vx * 0.04, f.vy * 0.04, '#ff9040', 'firesprite', true, 'dot');
     });
   }
   compactTimed(G.flames);
@@ -6799,7 +6893,7 @@ function update(dt) {
     if (trailTick <= 0) {
       trailTick = 0.25;
       for (const tr of G.trails) {
-        Grid.query(tr.x, tr.y, 18, e => damageEnemy(e, 6 * G.dmgMulV, 0, 0, '#d8b0ff', 'wolf'));
+        Grid.query(tr.x, tr.y, 18, e => damageEnemy(e, 6 * G.dmgMulV, 0, 0, '#d8b0ff', 'wolf', true, 'dot'));
       }
     }
     for (const tr of G.trails) tr.t -= dt;
@@ -6809,13 +6903,15 @@ function update(dt) {
   // 敌人
   for (const e of G.enemies) {
     if (e.dead || e.gone) continue;
-    if (e.jit > 0) e.jit -= dt;
+    // 新命中的视觉计时至少跨过一次真实 render，避免同一 fixed update 内被提前消费。
+    if (e.jit > 0 && e._hitFlashFrame !== G.renderFrameId) e.jit -= dt;
     if (e._dmgTextCd > 0) {
       e._dmgTextCd -= dt;
       // 合并窗口到期主动结清累计伤害，避免"最后一击后不再命中"漏字
       if (e._dmgTextCd <= 0) {
         if ((e._dmgAcc || 0) > 0.5 && illustratedReady() && !G.perf.reduceText) {
-          pushText(e.x + rand(-4, 4), e.y - e.r - 4, Math.round(e._dmgAcc), 0.5, 0.5, '#fff', 5.5);
+          pushText(e.x + rand(-4, 4), e.y - e.r - 4, Math.round(e._dmgAcc), 0.5, 0.5,
+            e._dmgTextColor || '#fff', 5.5, e._dmgTextKind || 'normal');
         }
         e._dmgAcc = 0;
       }
@@ -6876,7 +6972,7 @@ function update(dt) {
         let dotDmg = e.dotDps * 0.4;
         // 羁绊·烈焰毒沼：毒池中被点燃的敌人灼烧伤害 ×1.5
         if (e.dotKind === 'burn' && G.comboSet.has('lavabog') && enemyInGreenPool(e)) dotDmg *= 1.5;
-        damageEnemy(e, dotDmg, 0, 0, e.dotColor, e.dotSrc);
+        damageEnemy(e, dotDmg, 0, 0, e.dotColor, e.dotSrc, true, 'dot');
       }
       if (e.dotT <= 0) e.dotKind = null;
       if (e.dead || e.gone) continue;
@@ -6957,7 +7053,7 @@ function update(dt) {
           const parts = [];
           for (let i = 0; i < 8; i++) { const a = Math.random() * Math.PI * 2, sp = rand(60, 150); parts.push({ x: e.x, y: e.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp }); }
           G.effects.push({ type: 'shatter', parts, c: '#ff8c3a', t: 0.45, ttl: 0.45 });
-          G.shake = Math.max(G.shake, 0.22);
+          addTrauma(0.22);
           hitStop(0.05);
           if (dist2(p.x, p.y, e.x, e.y) < R * R) damagePlayer(e.dmg, e);
           Sfx.boom();
@@ -7053,7 +7149,7 @@ function update(dt) {
         G.effects.push({ type: 'boom', x: b.x, y: b.y, t: 0.35, ttl: 0.35, r: b.r });
         G.effects.push({ type: 'enova', x: b.x, y: b.y, t: 0.3, ttl: 0.3, r: b.r + 6, col: '255,100,40' });
         if (dist2(p.x, p.y, b.x, b.y) < b.r * b.r) damagePlayer(b.dmg, null);
-        G.shake = Math.max(G.shake, 0.12);
+        addTrauma(0.12);
         Sfx.boom();
       }
     }
@@ -7069,10 +7165,11 @@ function update(dt) {
     const dx = p.x - g.x, dy = p.y - g.y, d = Math.hypot(dx, dy) || 1;
     if (d < magnetR || g.pull) {
       g.pull = true;
-      g.x += dx / d * 340 * dt; g.y += dy / d * 340 * dt;
+      pullPickup(g, dx, dy, d, dt);
     }
     if (d < 14) {
       g.got = true;
+      spawnPickupFlash(g.x, g.y);
       gainXP(g.v);
       Sfx.pickup();
     }
@@ -7084,12 +7181,13 @@ function update(dt) {
     const dx = p.x - it.x, dy = p.y - it.y, d = Math.hypot(dx, dy) || 1;
     if (it.type === 'coin' && (d < magnetR || it.pull)) {
       it.pull = true;
-      it.x += dx / d * 340 * dt; it.y += dy / d * 340 * dt;
+      pullPickup(it, dx, dy, d, dt);
     }
     const pickR = it.type === 'chest' ? 20 : (it.type === 'shrine' || it.type === 'cursedshrine' || it.type === 'union_token' || it.type === 'soulmark' || it.type === 'goldeneggs') ? 18 : 16;
     if (d < pickR) {
       it.got = true;
       if (it.type === 'coin') {
+        spawnPickupFlash(it.x, it.y);
         const g = Math.round(it.v * goldMul()) || 1;
         G.goldRun += g; Save.addGold(g);
         Sfx.coin();
@@ -7106,7 +7204,7 @@ function update(dt) {
       } else if (it.type === 'chicken') {
         p.hp = Math.min(p.maxhp, p.hp + 30);
         Sfx.heal();
-        pushText(p.x, p.y - 14, '+30', 0.8, 0.8, '#7dff9a', 7);
+        pushText(p.x, p.y - 14, '+30', 0.8, 0.8, '#7dff9a', 7, 'heal');
       } else if (it.type === 'magnet') {
         for (const g of G.gems) g.pull = true;
         for (const o of G.items) if (o.type === 'coin') o.pull = true;
@@ -7114,7 +7212,7 @@ function update(dt) {
         Sfx.chest();
       } else if (it.type === 'bomb') {
         G.effects.push({ type: 'flash', t: 0.35, ttl: 0.35 });
-        G.shake = Math.max(G.shake, 0.3);
+        addTrauma(0.3);
         Grid.query(p.x, p.y, 420, e => damageEnemy(e, 150 * G.dmgMulV, 0, 0, '#ffd866', 'bomb'));
         Sfx.boom();
       } else if (it.type === 'chest') {
@@ -7217,27 +7315,66 @@ function update(dt) {
     }
   }
   compactTimed(G.effects);
-  for (const t of G.texts) { t.t -= dt; t.y -= 18 * dt; }
+  for (const text of G.texts) {
+    text.t -= dt;
+    text.age = (text.age || 0) + dt;
+    const progress = Math.max(0, Math.min(1, 1 - text.t / Math.max(0.001, text.ttl)));
+    const eased = 1 - Math.pow(1 - progress, 3);
+    text.y = (Number.isFinite(text.startY) ? text.startY : text.y) - (text.rise || 18) * eased;
+  }
   compactTexts();
-  if (G.shake > 0) G.shake -= dt;
+  if (G.shake > 0) {
+    const decay = BALANCE.p6?.feel?.traumaDecay || 3.2;
+    G.shake *= Math.exp(-decay * dt);
+    if (G.shake < 0.001) G.shake = 0;
+  }
+  if (G.shakeRngT > 0) G.shakeRngT = Math.max(0, G.shakeRngT - dt);
 
   // 相机跟随
   G.camera.x += (p.x - G.camera.x) * Math.min(1, dt * 8);
   G.camera.y += (p.y - G.camera.y) * Math.min(1, dt * 8);
+  const cameraImpulseDecay = BALANCE.p6?.feel?.cameraImpulseDecay || 10;
+  const cameraImpulseMul = Math.exp(-cameraImpulseDecay * dt);
+  G.camImpulse.x *= cameraImpulseMul;
+  G.camImpulse.y *= cameraImpulseMul;
+  if (Math.abs(G.camImpulse.x) < 0.01) G.camImpulse.x = 0;
+  if (Math.abs(G.camImpulse.y) < 0.01) G.camImpulse.y = 0;
+  if (G.camZoom.duration > 0 && G.camZoom.t < G.camZoom.duration) {
+    G.camZoom.t = Math.min(G.camZoom.duration, G.camZoom.t + dt);
+    const progress = G.camZoom.t / G.camZoom.duration;
+    const eased = 1 - Math.pow(1 - progress, 3);
+    G.camZoom.value = G.camZoom.from + (G.camZoom.target - G.camZoom.from) * eased;
+  }
 
   // 升级触发
   if (G.pendingLv > 0 && G.state === 'playing') {
     G.state = 'levelup';
-    // P6.1：升级反馈（20ms hitstop + 轻闪）
+    Sfx.levelup();
+    // P2-5：levelup 状态本身从触发帧起暂停 fixed update；记录 80ms 仪式冻结窗口，
+    // 并清掉此前 hit-stop，避免玩家选完升级后才消费残留冻结。
     const P6 = BALANCE.p6;
     if (P6) {
-      hitStop(P6.hitstop.levelup);
-      if (P6.flash.levelup > 0) G.effects.push({ type: 'flash', t: P6.flash.levelup, ttl: P6.flash.levelup });
+      G.levelupFreezeUntil = performance.now() + P6.hitstop.levelup * 1000;
+      G.hitstop = 0;
+      if (P6.flash.levelup > 0) {
+        if (illustratedReady()) {
+          upsertScreenEffect('levelup_flash', P6.flash.levelup, {
+            maxAlpha: Math.min(0.18, P6.feel?.levelupFlashAlpha || 0.18),
+            wallClock: true,
+            startedAt: performance.now(),
+          });
+        } else {
+          upsertScreenEffect('levelup_flash_pixel', P6.flash.levelup, {
+            wallClock: true,
+            startedAt: performance.now(),
+          });
+        }
+      }
     }
-    Sfx.levelup();
     // P6.6：新手引导——完成"升级三选一"步骤
     if (G._guide) guideCompleteStep('levelup');
     UI.showLevelUp(buildOptions());
+    return;
   }
 
   // 召唤物技能二选一触发
@@ -7295,7 +7432,7 @@ function update(dt) {
       G.reaperTimer = BALANCE.p4.reaper.spawnInterval;
       spawnReaper();
       banner('☠ 死神降临！ ☠');
-      G.shake = Math.max(G.shake, 0.3);
+      addTrauma(0.3);
     }
   }
   // 死神更新：追击玩家 + 碰触即死
@@ -7360,14 +7497,16 @@ function update(dt) {
 // ===================== 渲染 =====================
 const DamageTextAtlases = Object.create(null);
 const FloatingTextCache = Object.create(null);
-const DamageGlyphs = '0123456789+-';
+const DamageGlyphs = '0123456789+-!';
 function bakeDamageTextAtlas(color, size) {
-  const px = Math.ceil(size + 5);
+  // 绘本档位把配置字号映射为 2x 字体像素，使 5.5→11、8.25→16.5，
+  // 暴击稳定态严格为普通的 1.5x；像素模式沿用旧映射，保持旧观感。
+  const px = illustratedReady() ? size * 2 : Math.ceil(size + 5);
   const key = color + '|' + px;
   let atlas = DamageTextAtlases[key];
   if (atlas) return atlas;
   const cellW = Math.ceil(px * 0.75) + 2;
-  const cellH = px + 4;
+  const cellH = Math.ceil(px + 4);
   const c = document.createElement('canvas');
   c.width = cellW * DamageGlyphs.length;
   c.height = cellH;
@@ -7384,6 +7523,8 @@ function bakeDamageTextAtlas(color, size) {
 }
 function drawDamageText(txt, x, y, color, size) {
   txt = String(txt);
+  // 像素模式的暴击整串沿用旧 FloatingTextCache，避免新增 ! 图元改变字距与宽度。
+  if (!illustratedReady() && txt.includes('!')) return false;
   for (let i = 0; i < txt.length; i++) {
     if (DamageGlyphs.indexOf(txt.charAt(i)) < 0) return false;
   }
@@ -7397,6 +7538,19 @@ function drawDamageText(txt, x, y, color, size) {
     dx += atlas.cellW;
   }
   return true;
+}
+function damageTextPopScale(text) {
+  if (!(text.overshoot > 1)) return 1;
+  const damageText = BALANCE.p6?.feel?.damageText;
+  const popStart = damageText?.popStart || 0.72;
+  const popPeakAt = damageText?.popPeakAt || 0.35;
+  const progress = Math.max(0, Math.min(1, 1 - text.t / Math.max(0.001, text.ttl)));
+  if (progress < popPeakAt) {
+    const phase = progress / popPeakAt;
+    return popStart + (text.overshoot - popStart) * (1 - Math.pow(1 - phase, 3));
+  }
+  const settle = (progress - popPeakAt) / (1 - popPeakAt);
+  return text.overshoot + (1 - text.overshoot) * (1 - Math.pow(1 - settle, 2));
 }
 function drawCachedFloatingText(txt, x, y, color, size) {
   txt = String(txt);
@@ -8032,11 +8186,14 @@ function renderTerrain() {
 function render(alpha = 1) {
   // F-001：渲染中途抛异常也必须恢复真实坐标，否则插值坐标会永久污染逻辑状态
   beginInterpolatedRender(alpha);
-  try { renderFrame(alpha); } finally { endInterpolatedRender(); }
+  try { renderFrame(alpha); } finally {
+    endInterpolatedRender();
+    G.renderFrameId = (G.renderFrameId + 1) >>> 0;
+  }
 }
 
 function enemyIllustratedPose(e, player) {
-  if (e.jit > 0.05) return 'hit';
+  if (e.jit > 0) return 'hit';
   if (e.boss && e.phaseInvuln > 0) return 'phase';
   if (e.boss && e.warns) {
     const warning = e.warns.find(w => !w.fired);
@@ -8067,15 +8224,26 @@ function renderFrame(alpha = 1) {
     drawJoystick();
     return;
   }
-  const z = menuIllustrated ? 1.035 : G.camera.zoom;
+  const z = menuIllustrated ? 1.035 : G.camera.zoom * (G.camZoom?.value || 1);
   let sx = 0, sy = 0;
   if (G.shake > 0) {
-    // 震屏幅度真正吃 trauma 值：大事件抖得重、随衰减自然收敛
-    const amp = Math.min(1, G.shake) * ((BALANCE.p6 && BALANCE.p6.feel) ? BALANCE.p6.feel.shakeAmp : 22);
-    sx = rand(-amp, amp); sy = rand(-amp, amp);
+    const feel = BALANCE.p6?.feel;
+    const trauma = Math.min(1, G.shake);
+    const motionMul = reducedMotionRequested() ? (feel?.reducedMotionShakeMul || 0.5) : 1;
+    const amp = trauma * trauma * (feel?.shakeMaxAmp || 14) * motionMul;
+    if (G.shakeRngT > 0) {
+      // 旧线性预算内仍恰好两次 rand()；总帧数与 dc11f0c 一致。
+      sx = rand(-amp, amp);
+      sy = rand(-amp, amp);
+    } else {
+      // 指数视觉尾部不再触碰共享玩法 RNG。
+      const shakeTime = performance.now() / 1000;
+      sx = Math.sin(shakeTime * (feel?.shakeTailFreqX || 173)) * amp;
+      sy = Math.cos(shakeTime * (feel?.shakeTailFreqY || 137)) * amp;
+    }
   }
-  const cx = menuIllustrated ? 0 : G.camera.x + sx;
-  const cy = menuIllustrated ? 0 : G.camera.y + sy;
+  const cx = menuIllustrated ? 0 : G.camera.x + sx + (G.camImpulse?.x || 0);
+  const cy = menuIllustrated ? 0 : G.camera.y + sy + (G.camImpulse?.y || 0);
   const renderStage = menuIllustrated ? 'graveyard' : G.stageKey;
   const worldHalfWidth = VW / z / 2, worldHalfHeight = VH / z / 2;
   const viewLeft = cx - worldHalfWidth;
@@ -8322,7 +8490,8 @@ function renderFrame(alpha = 1) {
   G.enemies.sort((a, b) => a.y - b.y);
   for (const e of G.enemies) {
     if (!visible(e.x, e.y, 32)) continue;
-    const jk = e.jit > 0 ? Math.min(1, e.jit / 0.1) : 0;
+    const hitFlashT = BALANCE.p6?.feel?.hitFlashT || 0.08;
+    const jk = e.jit > 0 ? Math.min(1, e.jit / hitFlashT) : 0;
     const jx = jk ? rand(-1.5, 1.5) + (e._flinchX || 0) * jk : 0;
     const jy = jk ? (e._flinchY || 0) * jk : 0;
     const sc = e.mini ? 2.2 : e.elite ? 1.5 : 1;
@@ -8336,12 +8505,12 @@ function renderFrame(alpha = 1) {
     if (e.boss && e.enraged) blob(e.x, e.y, e.r + 4, 'rgba(255,40,20,0.2)');
     const al = e.ghost ? 0.75 : 1;
     // 程序化动画：受击压扁 / Boss呼吸 / 小怪走路弹跳
-    const esy = e.jit > 0.05 ? 0.86
+    const esy = e._hitSquashFrame === G.renderFrameId ? (BALANCE.p6?.feel?.hitSquashY || 0.92)
       : (e.boss || e.mini) ? 1 + Math.sin(G.time * 2.2 + e.bob) * 0.035
       : 1 + Math.sin(e.bob * 2) * 0.05;
     const artAction = enemyIllustratedPose(e, p);
     const denseFrame = denseBattle && !e.boss && !e.elite && !e.mini ? 0 : null;
-    drawSprite(e.def.sprite, e.x + jx, e.y + Math.sin(e.bob) * 1.2 + jy, sc, e.face < 0, al, e.jit > 0.05, esy, illustratedEnemyEntity, artAction, denseFrame, e);
+    drawSprite(e.def.sprite, e.x + jx, e.y + Math.sin(e.bob) * 1.2 + jy, sc, e.face < 0, al, e.jit > 0, esy, illustratedEnemyEntity, artAction, denseFrame, e);
     const illustratedTop = typeof IllustratedArt !== 'undefined'
       ? IllustratedArt.topOffset(illustratedEnemyEntity, sc, G.stageKey)
       : 0;
@@ -8697,7 +8866,16 @@ function renderFrame(alpha = 1) {
   for (let textIndex = textStart; textIndex < G.texts.length; textIndex++) {
     const t = G.texts[textIndex];
     ctx.globalAlpha = Math.min(1, t.t / t.ttl * 2);
-    if (!drawDamageText(t.txt, t.x, t.y, t.color, t.size)) drawCachedFloatingText(t.txt, t.x, t.y, t.color, t.size);
+    const popScale = damageTextPopScale(t);
+    if (popScale !== 1) {
+      ctx.save();
+      ctx.translate(t.x, t.y);
+      ctx.scale(popScale, popScale);
+      if (!drawDamageText(t.txt, 0, 0, t.color, t.size)) drawCachedFloatingText(t.txt, 0, 0, t.color, t.size);
+      ctx.restore();
+    } else if (!drawDamageText(t.txt, t.x, t.y, t.color, t.size)) {
+      drawCachedFloatingText(t.txt, t.x, t.y, t.color, t.size);
+    }
   }
   ctx.globalAlpha = 1;
 
@@ -8746,8 +8924,28 @@ function renderFrame(alpha = 1) {
   // 炸弹白闪
   for (const fx of G.effects) {
     if (fx.type === 'flash') {
-      const flashAlpha = (fx.t / fx.ttl) * (illustratedReady() ? 0.12 : 0.55);
+      const remaining = fx.wallClock
+        ? Math.max(0, 1 - (performance.now() - fx.startedAt) / (fx.ttl * 1000))
+        : fx.t / fx.ttl;
+      const flashAlpha = remaining * (illustratedReady() ? 0.12 : 0.55);
       ctx.fillStyle = `rgba(255,255,240,${flashAlpha})`;
+      ctx.fillRect(0, 0, VW, VH);
+    } else if (fx.type === 'levelup_flash' || fx.type === 'levelup_flash_pixel') {
+      const remaining = fx.wallClock
+        ? Math.max(0, 1 - (performance.now() - fx.startedAt) / (fx.ttl * 1000))
+        : Math.max(0, fx.t / fx.ttl);
+      if (fx.type === 'levelup_flash_pixel') {
+        ctx.fillStyle = `rgba(255,255,240,${remaining * 0.55})`;
+        ctx.fillRect(0, 0, VW, VH);
+        continue;
+      }
+      const flashAlpha = Math.min(0.18, fx.maxAlpha || 0.18) * remaining;
+      const radius = Math.max(VW, VH) * 0.72;
+      const gradient = ctx.createRadialGradient(VW / 2, VH / 2, 0, VW / 2, VH / 2, radius);
+      gradient.addColorStop(0, `rgba(255,221,150,${flashAlpha})`);
+      gradient.addColorStop(0.55, `rgba(234,164,43,${flashAlpha * 0.5})`);
+      gradient.addColorStop(1, 'rgba(234,164,43,0)');
+      ctx.fillStyle = gradient;
       ctx.fillRect(0, 0, VW, VH);
     }
   }

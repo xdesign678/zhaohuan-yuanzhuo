@@ -1,0 +1,70 @@
+{
+  "baselineCommit": "dc11f0c",
+  "viewports": [
+    { "width": 390, "height": 844 },
+    { "width": 1280, "height": 900 }
+  ],
+  "combatPresentation": {
+    "normal": { "color": "#e4d5ab", "size": 5.5 },
+    "crit": { "color": "#eaa42b", "size": 8.25, "baseRatio": 1.5, "overshoot": 1.18 },
+    "dot": { "color": "#b8a4d8", "size": 5.0 },
+    "heal": { "color": "#74dcc4", "size": 5.5 },
+    "mergeWindowSeconds": 0.3,
+    "hitFlashSeconds": 0.08,
+    "hitSquashY": 0.92,
+    "firstRenderableFramePreserved": true,
+    "gameplayRngBudgetMatchesBaseline": true
+  },
+  "levelup": {
+    "freezeWindowSeconds": 0.08,
+    "maxIllustratedFlashAlpha": 0.18,
+    "currentUpdateStopsAfterOverlay": true,
+    "hitstopAfterClose": 0,
+    "deduplicated": true,
+    "pixelUsesDedicatedFlashType": true
+  },
+  "regressions": {
+    "illustratedBench60s": {
+      "mode": "illustrated",
+      "artState": "ready",
+      "wallSeconds": 60,
+      "bench": 400,
+      "avgFrameMs": 7.83,
+      "p95FrameMs": 13.60,
+      "p99FrameMs": 24.70,
+      "peakEntities": 596,
+      "peakEnemies": 400,
+      "degradeEvents": [],
+      "browserErrors": 0
+    },
+    "pixel": {
+      "mode": "pixel",
+      "artState": "pixel",
+      "wallSeconds": 110.3,
+      "simulationSeconds": 110.17,
+      "finalState": "playing",
+      "viewport": { "width": 390, "height": 844 },
+      "browserErrors": 0,
+      "blackScreen": false
+    }
+  },
+  "performanceBaseline": {
+    "avgFrameMs": 8.08,
+    "p95FrameMs": 14.50,
+    "p99FrameMs": 24.70,
+    "peakEntities": 593,
+    "peakEnemies": 400
+  },
+  "tests": {
+    "filesCovered": 28,
+    "passed": 216,
+    "failed": 0,
+    "finalLightAndMedium": "187/187",
+    "legacyAssetPipeline": "17/17",
+    "coordinator": "11/11",
+    "graveyardBuild": "1/1, 38 source sheets fresh/incremental deterministic",
+    "focused": "12/12",
+    "manifest": "passed",
+    "independentReview": "PASS after same-reviewer re-audit"
+  }
+}
