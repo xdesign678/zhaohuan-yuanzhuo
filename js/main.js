@@ -152,7 +152,8 @@ function frame(now) {
 
   const alpha = G.state === 'playing' ? FrameLoop.acc / FrameLoop.step : 1;
   if (G.state === 'menu') {
-    if (!FrameLoop.menuDrawn) { render(1); FrameLoop.menuDrawn = true; }
+    const animatedMenu = typeof menuBackgroundAnimated === 'function' && menuBackgroundAnimated();
+    if (!FrameLoop.menuDrawn || animatedMenu) { render(1); FrameLoop.menuDrawn = true; }
   } else {
     FrameLoop.menuDrawn = false;
     if (PerfScaler.shouldRender()) render(alpha);

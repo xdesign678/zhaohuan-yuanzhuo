@@ -38,8 +38,10 @@ test('generated decals use the deterministic 96px ground layer and required perf
 
   const ground = sourceBetween(GAME_SOURCE, 'function drawGroundDecor(', '// 暗角贴图');
   assert.ok(ground.indexOf('IllustratedArt.drawDecals') < ground.indexOf('IllustratedArt.drawDecor'));
+  assert.match(ground, /function drawGroundDecor\(cx, cy, hw, hh, stageKey = G\.stageKey\)/);
   assert.match(ground, /const perfStage = renderPerfStage\(\)/);
-  assert.match(ground, /stage: G\.stageKey, cx, cy, hw, hh, perfStage/);
+  assert.match(ground, /stage: stageKey, cx, cy, hw, hh, perfStage/);
+  assert.match(ground, /stage: stageKey, cx, cy, hw, hh, layer: 'back'/);
 });
 
 test('medium props and rare landmarks remain deterministic and expose stage-five diagnostics', () => {

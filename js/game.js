@@ -107,6 +107,25 @@ const ILLUSTRATED_ACTION_FALLBACK = Object.freeze({
   phase: { duration: 1.16, impact: 0.72 },
 });
 
+let illustratedHudPaletteCache = null;
+function illustratedHudPalette() {
+  const root = document.documentElement;
+  if (root.dataset.artMode !== 'illustrated' || root.dataset.artState !== 'ready') return null;
+  if (illustratedHudPaletteCache) return illustratedHudPaletteCache;
+  const styles = getComputedStyle(root);
+  const token = (name, fallback) => styles.getPropertyValue(name).trim() || fallback;
+  illustratedHudPaletteCache = Object.freeze({
+    ink: token('--art-ink', '#151611'),
+    bone: token('--art-bone-2', '#e4d5ab'),
+    spirit: token('--art-spirit', '#64d7bd'),
+    spiritLight: token('--art-spirit-light', '#baf5df'),
+    danger: token('--art-danger', '#b43b2d'),
+    crystal: token('--art-crystal', '#eaa42b'),
+    shield: token('--art-summoner-3', '#74dcc4'),
+  });
+  return illustratedHudPaletteCache;
+}
+
 function illustratedActionTiming(entity, action, event) {
   const timing = typeof IllustratedArt !== 'undefined' && typeof IllustratedArt.actionTiming === 'function'
     ? IllustratedArt.actionTiming(entity, action)
@@ -7602,14 +7621,14 @@ function glow(x, y, r, rgb, alpha = 1) {
 }
 
 // 地面装饰物层：按 64px 网格哈希摆放主题小物件（草/花/石/蘑菇/骨/水晶）
-function drawGroundDecor(cx, cy, hw, hh) {
+function drawGroundDecor(cx, cy, hw, hh, stageKey = G.stageKey) {
   const perfStage = renderPerfStage();
   if (typeof IllustratedArt !== 'undefined') {
     IllustratedArt.drawDecals({
-      ctx, stage: G.stageKey, cx, cy, hw, hh, perfStage,
+      ctx, stage: stageKey, cx, cy, hw, hh, perfStage,
     });
     if (IllustratedArt.drawDecor({
-      ctx, stage: G.stageKey, cx, cy, hw, hh, layer: 'back',
+      ctx, stage: stageKey, cx, cy, hw, hh, layer: 'back',
     })) return;
   }
   if (!DecorSprites || !DecorSprites.length) return;
@@ -7625,6 +7644,87 @@ function drawGroundDecor(cx, cy, hw, hh) {
     const ox = 8 + ((h >>> 8) % 48), oy = 8 + ((h >>> 16) % 48);
     ctx.drawImage(spr, i * C + ox, j * C + oy);
   }
+}
+
+const MENU_DUST_LAYERS = Object.freeze([
+  { count: 7, speed: 2.2, radius: 0.7, alpha: 0.08, drift: 5 },
+  { count: 6, speed: 4.0, radius: 1.0, alpha: 0.11, drift: 8 },
+  { count: 5, speed: 6.4, radius: 1.3, alpha: 0.14, drift: 12 },
+]);
+let MenuBackdropCache = null;
+
+function menuBackgroundAnimated() {
+  if (G.state !== 'menu') return false;
+  const root = document.documentElement;
+  return root.dataset.artMode === 'illustrated'
+    && root.dataset.artState === 'ready'
+    && !reducedMotionRequested();
+}
+
+function reducedMotionRequested() {
+  return typeof window.matchMedia === 'function'
+    && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function cacheMenuBackdrop() {
+  const cached = document.createElement('canvas');
+  cached.width = canvas.width;
+  cached.height = canvas.height;
+  const cachedContext = cached.getContext('2d');
+  if (!cachedContext) return;
+  cachedContext.drawImage(canvas, 0, 0);
+  MenuBackdropCache = cached;
+}
+
+function drawCachedMenuBackdrop(time) {
+  if (!MenuBackdropCache
+    || MenuBackdropCache.width !== canvas.width
+    || MenuBackdropCache.height !== canvas.height) return false;
+  const scale = 1.035 + Math.sin(time * 0.11) * 0.006;
+  const width = VW * scale;
+  const height = VH * scale;
+  const driftX = Math.sin(time * 0.09) * 9;
+  const driftY = Math.cos(time * 0.075) * 6;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(MenuBackdropCache,
+    (VW - width) / 2 + driftX,
+    (VH - height) / 2 + driftY,
+    width,
+    height);
+  return true;
+}
+
+function drawMenuGrade() {
+  const T = GroundTheme || {};
+  if (T.grade) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'soft-light';
+    ctx.globalAlpha = 0.14;
+    ctx.fillStyle = T.grade;
+    ctx.fillRect(0, 0, VW, VH);
+    ctx.restore();
+  }
+}
+
+function drawMenuDust(time) {
+  ctx.save();
+  ctx.fillStyle = '#e8dfc7';
+  for (let layerIndex = 0; layerIndex < MENU_DUST_LAYERS.length; layerIndex++) {
+    const layer = MENU_DUST_LAYERS[layerIndex];
+    ctx.globalAlpha = layer.alpha;
+    for (let index = 0; index < layer.count; index++) {
+      const seed = tileHash(index + layerIndex * 29, layerIndex * 47 + 11);
+      const x0 = (seed & 0xffff) / 0xffff * VW;
+      const y0 = ((seed >>> 16) & 0xffff) / 0xffff * VH;
+      const x = (x0 + Math.sin(time * 0.18 + index * 1.7) * layer.drift + VW) % VW;
+      const y = (y0 - time * layer.speed % (VH + 24) + VH + 24) % (VH + 24) - 12;
+      ctx.beginPath();
+      ctx.arc(x, y, layer.radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
 }
 
 // 暗角贴图（随尺寸重建）
@@ -7960,14 +8060,23 @@ function renderFrame(alpha = 1) {
   ctx.fillRect(0, 0, VW, VH);
   ctx.imageSmoothingEnabled = false;
 
-  const z = G.camera.zoom;
+  const menuIllustrated = menuBackgroundAnimated();
+  const menuTime = menuIllustrated && !reducedMotionRequested() ? performance.now() / 1000 : 0;
+  if (G.state === 'menu' && menuIllustrated && drawCachedMenuBackdrop(menuTime)) {
+    drawMenuDust(menuTime);
+    drawJoystick();
+    return;
+  }
+  const z = menuIllustrated ? 1.035 : G.camera.zoom;
   let sx = 0, sy = 0;
   if (G.shake > 0) {
     // 震屏幅度真正吃 trauma 值：大事件抖得重、随衰减自然收敛
     const amp = Math.min(1, G.shake) * ((BALANCE.p6 && BALANCE.p6.feel) ? BALANCE.p6.feel.shakeAmp : 22);
     sx = rand(-amp, amp); sy = rand(-amp, amp);
   }
-  const cx = G.camera.x + sx, cy = G.camera.y + sy;
+  const cx = menuIllustrated ? 0 : G.camera.x + sx;
+  const cy = menuIllustrated ? 0 : G.camera.y + sy;
+  const renderStage = menuIllustrated ? 'graveyard' : G.stageKey;
   const worldHalfWidth = VW / z / 2, worldHalfHeight = VH / z / 2;
   const viewLeft = cx - worldHalfWidth;
   const viewRight = cx + worldHalfWidth;
@@ -7988,16 +8097,22 @@ function renderFrame(alpha = 1) {
     for (let i = x0; i <= x1; i++) for (let j = y0; j <= y1; j++) {
       const variant = tileHash(i, j) % nv;
       const drewIllustrated = typeof IllustratedArt !== 'undefined' && IllustratedArt.drawFloor({
-        ctx, stage: G.stageKey, variant, x: i * T, y: j * T, size: T,
+        ctx, stage: renderStage, variant, x: i * T, y: j * T, size: T,
       });
       if (!drewIllustrated) ctx.drawImage(GroundTiles[variant] || GroundTile, i * T, j * T);
     }
-    drawGroundDecor(cx, cy, hw, hh);
+    drawGroundDecor(cx, cy, hw, hh, renderStage);
   }
 
   if (G.state === 'menu') {
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    drawVignette();
+    if (menuIllustrated) {
+      drawMenuGrade();
+      drawVignette(0.20);
+      cacheMenuBackdrop();
+      drawMenuDust(menuTime);
+    }
+    if (!menuIllustrated) drawVignette(0.30);
     drawJoystick();
     return;
   }
@@ -8281,10 +8396,15 @@ function renderFrame(alpha = 1) {
     if (e.dotT > 0) blob(e.x + Math.sin(e.bob * 1.7) * 3, e.y - e.r * 1.8, 1.4, e.dotColor);
     if (e.boss || e.elite || e.mini) {
       const w = e.boss ? 40 : e.mini ? 32 : 24;
-      ctx.fillStyle = '#300';
-      ctx.fillRect(e.x - w / 2, e.y - overhead, w, 3);
-      ctx.fillStyle = e.boss ? '#ff3050' : '#ffd866';
-      ctx.fillRect(e.x - w / 2, e.y - overhead, w * Math.max(0, e.hp / e.maxhp), 3);
+      const hudPalette = illustratedHudPalette();
+      const hpRatio = Math.max(0, e.hp / e.maxhp);
+      ctx.fillStyle = hudPalette ? hudPalette.ink : '#300';
+      ctx.fillRect(e.x - w / 2, e.y - overhead, w, hudPalette ? 4 : 3);
+      ctx.fillStyle = hudPalette
+        ? (e.boss ? hudPalette.danger : e.mini ? hudPalette.spirit : hudPalette.crystal)
+        : (e.boss ? '#ff3050' : '#ffd866');
+      if (hudPalette) ctx.fillRect(e.x - w / 2 + 1, e.y - overhead + 1, Math.max(0, (w - 2) * hpRatio), 2);
+      else ctx.fillRect(e.x - w / 2, e.y - overhead, w * hpRatio, 3);
     }
     // 精英词缀名（血条上方）
     if (e.elite && e.affixes && e.affixes.length) {
@@ -8357,13 +8477,18 @@ function renderFrame(alpha = 1) {
     ? IllustratedArt.topOffset('player:default', 1, G.stageKey)
     : 0;
   const playerBarY = p.y - (playerTop ? playerTop + 3 : 19);
-  ctx.fillStyle = '#300';
-  ctx.fillRect(p.x - 10, playerBarY, 20, 3);
-  ctx.fillStyle = p.hp / p.maxhp > 0.35 ? '#5dde5d' : '#ff5050';
-  ctx.fillRect(p.x - 10, playerBarY, 20 * Math.max(0, p.hp / p.maxhp), 3);
+  const hudPalette = illustratedHudPalette();
+  const playerHpRatio = Math.max(0, p.hp / p.maxhp);
+  ctx.fillStyle = hudPalette ? hudPalette.ink : '#300';
+  ctx.fillRect(p.x - 10, playerBarY, 20, hudPalette ? 4 : 3);
+  ctx.fillStyle = hudPalette
+    ? (playerHpRatio > 0.35 ? hudPalette.spiritLight : hudPalette.danger)
+    : (playerHpRatio > 0.35 ? '#5dde5d' : '#ff5050');
+  if (hudPalette) ctx.fillRect(p.x - 9, playerBarY + 1, Math.max(0, 18 * playerHpRatio), 2);
+  else ctx.fillRect(p.x - 10, playerBarY, 20 * playerHpRatio, 3);
   // 护盾条
   if (p.shield > 0) {
-    ctx.fillStyle = '#7de4ff';
+    ctx.fillStyle = hudPalette ? hudPalette.shield : '#7de4ff';
     ctx.fillRect(p.x - 10, playerBarY - 2.5, 20 * Math.min(1, p.shield / 25), 1.5);
   }
 

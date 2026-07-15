@@ -1,0 +1,57 @@
+{
+  "baselineCommit": "38f8a46c",
+  "viewports": [
+    { "width": 390, "height": 844 },
+    { "width": 1280, "height": 900 }
+  ],
+  "menu": {
+    "mode": "illustrated",
+    "artState": "ready",
+    "horizontalOverflow": 0,
+    "menuButtonMinHeight": 48,
+    "hudControlSize": 48,
+    "minimumTextSize": 14,
+    "idleFps": 59.0,
+    "fpsWindowSeconds": 3,
+    "uncachedIdleFps": 31.7,
+    "backdropCacheReady": true
+  },
+  "motion": {
+    "reducedMotionQuery": true,
+    "overlayAnimation": "none",
+    "panelAnimation": "none",
+    "animatedMenuLoop": false
+  },
+  "regressions": {
+    "illustrated60s": {
+      "stage": "graveyard",
+      "mode": "illustrated",
+      "artState": "ready",
+      "simulationSeconds": 60,
+      "browserErrors": 0
+    },
+    "pixel60s": {
+      "stage": "graveyard",
+      "mode": "pixel",
+      "artState": "pixel",
+      "simulationSeconds": 60,
+      "loadedUiIcons": 0,
+      "uiIconSources": 0,
+      "browserErrors": 0
+    }
+  },
+  "tests": {
+    "filesCovered": 26,
+    "passed": 204,
+    "failed": 0,
+    "focused": "15/15",
+    "manifest": "passed",
+    "coordinator": "11/11",
+    "graveyardBuild": "1/1, 38 source sheets fresh/incremental deterministic",
+    "recoveredChecks": [
+      "environment contract 3/3 after stageKey parameter assertion update",
+      "legacy 4x4 and 4x2 asset case 1/1 after isolated rerun"
+    ],
+    "fullSuiteGate": "passed via explicit 26-file inventory on Node 22"
+  }
+}

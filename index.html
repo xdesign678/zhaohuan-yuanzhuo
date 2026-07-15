@@ -22,16 +22,16 @@
     <div id="summonbar"></div>
     <div id="timer">00:00</div>
     <div id="rightcol">
-      <div id="kills">☠ 0</div>
-      <div id="goldhud">◆ 0</div>
-      <div id="cursemark" class="hudmark hidden"></div>
-      <div id="hypermark" class="hudmark hidden"></div>
+      <div id="kills"><img class="ui-icon" data-icon="kills" alt="" aria-hidden="true"><span class="ui-icon-fallback" aria-hidden="true">☠</span> <span class="ui-icon-label">0</span></div>
+      <div id="goldhud"><img class="ui-icon" data-icon="gold" alt="" aria-hidden="true"><span class="ui-icon-fallback" aria-hidden="true">◆</span> <span class="ui-icon-label">0</span></div>
+      <div id="cursemark" class="hudmark hidden"><img class="ui-icon" data-icon="reaper" alt="" aria-hidden="true"><span class="ui-icon-fallback" aria-hidden="true">☠</span><span class="ui-icon-label"></span></div>
+      <div id="hypermark" class="hudmark hidden"><img class="ui-icon" data-icon="hyper" alt="" aria-hidden="true"><span class="ui-icon-fallback" aria-hidden="true">⚡</span><span class="ui-icon-label">Hyper</span></div>
     </div>
   </div>
   <div id="hudbtns">
-    <button id="stancebtn" class="iconbtn hidden" title="随从指令（Tab）">➤</button>
-    <button id="mutebtn" class="iconbtn">♪</button>
-    <button id="pausebtn" class="iconbtn">▐▐</button>
+    <button id="stancebtn" class="iconbtn hidden" title="随从指令（Tab）"><img class="ui-icon" data-icon="summons" alt="" aria-hidden="true"><span class="ui-icon-fallback" aria-hidden="true">➤</span></button>
+    <button id="mutebtn" class="iconbtn" title="音乐开关"><span class="ui-icon-state" data-muted-state="false"><img class="ui-icon" data-icon="music-on" alt="" aria-hidden="true"><span class="ui-icon-fallback" aria-hidden="true">♪</span></span><span class="ui-icon-state" data-muted-state="true"><img class="ui-icon" data-icon="music-off" alt="" aria-hidden="true"><span class="ui-icon-fallback" aria-hidden="true">✕</span></span></button>
+    <button id="pausebtn" class="iconbtn" title="暂停"><img class="ui-icon" data-icon="pause" alt="" aria-hidden="true"><span class="ui-icon-fallback" aria-hidden="true">▐▐</span></button>
   </div>
   <div id="pactbar" class="hidden"></div>
   <div id="arcanabar" class="hidden"></div>
@@ -51,7 +51,7 @@
     <p class="hint">你是一名召唤师，本体不会攻击。<br>召唤随从、升级、进化，活过 15 分钟！</p>
     <p class="choose">选择关卡</p>
     <div id="stagerow"></div>
-    <button id="endlessbtn" class="endlessbtn hidden">∞ 无尽模式：关</button>
+    <button id="endlessbtn" class="endlessbtn hidden"><img class="ui-icon" data-icon="endless" alt="" aria-hidden="true"><span class="ui-icon-fallback" aria-hidden="true">∞</span> <span class="ui-icon-label">无尽模式：关</span></button>
     <button id="hyperbtn" class="hyperbtn hidden">⚡ Hyper：关</button>
     <div id="cursebar" class="cursebar hidden"></div>
     <p class="choose">选择初始召唤物</p>
@@ -59,13 +59,13 @@
     <p class="choose">选择召唤师法术</p>
     <div id="spellrow"></div>
     <div id="menubtns">
-      <button id="shopbtn" class="menubtn">⚒ 强化商店</button>
-      <button id="codexbtn" class="menubtn">📖 随从图鉴</button>
-      <button id="questbtn" class="menubtn">📋 任务</button>
-      <button id="achbtn" class="menubtn">🏅 成就</button>
-      <button id="adventurebtn" class="menubtn hidden">⚔ 冒险模式</button>
-      <button id="dailybtn" class="menubtn hidden">📅 每日挑战</button>
-      <button id="statsbtn" class="menubtn">📊 统计</button>
+      <button id="shopbtn" class="menubtn"><img class="ui-icon" data-icon="shop" alt="" aria-hidden="true"><span class="ui-icon-fallback" aria-hidden="true">⚒</span><span class="ui-icon-label">强化商店</span></button>
+      <button id="codexbtn" class="menubtn"><img class="ui-icon" data-icon="codex" alt="" aria-hidden="true"><span class="ui-icon-fallback" aria-hidden="true">📖</span><span class="ui-icon-label">随从图鉴</span></button>
+      <button id="questbtn" class="menubtn"><img class="ui-icon" data-icon="quests" alt="" aria-hidden="true"><span class="ui-icon-fallback" aria-hidden="true">📋</span><span class="ui-icon-label">任务</span></button>
+      <button id="achbtn" class="menubtn"><img class="ui-icon" data-icon="achievements" alt="" aria-hidden="true"><span class="ui-icon-fallback" aria-hidden="true">🏅</span><span class="ui-icon-label">成就</span></button>
+      <button id="adventurebtn" class="menubtn hidden"><img class="ui-icon" data-icon="adventure" alt="" aria-hidden="true"><span class="ui-icon-fallback" aria-hidden="true">⚔</span><span class="ui-icon-label">冒险模式</span></button>
+      <button id="dailybtn" class="menubtn hidden"><img class="ui-icon" data-icon="daily" alt="" aria-hidden="true"><span class="ui-icon-fallback" aria-hidden="true">📅</span><span class="ui-icon-label">每日挑战</span></button>
+      <button id="statsbtn" class="menubtn"><img class="ui-icon" data-icon="stats" alt="" aria-hidden="true"><span class="ui-icon-fallback" aria-hidden="true">📊</span><span class="ui-icon-label">统计</span></button>
     </div>
     <p class="hint small">手机：按住屏幕拖动摇杆移动 · 电脑：WASD / 方向键 · P 或 Esc 暂停</p>
   </div>
@@ -88,7 +88,7 @@
 
 <div id="evopick" class="overlay hidden">
   <div class="panel">
-    <h2 class="evotitle" id="evotitle">★ 进 化 仪 式 ★</h2>
+    <h2 class="evotitle" id="evotitle">进 化 仪 式</h2>
     <p class="hint small" id="evosub"></p>
     <div id="evocards" class="cards"></div>
   </div>
@@ -96,7 +96,7 @@
 
 <div id="unionpick" class="overlay hidden">
   <div class="panel">
-    <h2 class="evotitle" id="uniontitle">★ 合 体 仪 式 ★</h2>
+    <h2 class="evotitle" id="uniontitle">合 体 仪 式</h2>
     <p class="hint small" id="unionsub"></p>
     <div id="unioncards" class="cards"></div>
   </div>
@@ -104,7 +104,7 @@
 
 <div id="chestov" class="overlay hidden">
   <div class="panel">
-    <h2 class="chesttitle">✦ 宝 箱 ✦</h2>
+    <h2 id="chesttitle" class="chesttitle">宝 箱</h2>
     <div id="chestcards" class="cards"></div>
     <div id="chestgoldtxt"></div>
     <button id="chestok" class="bigbtn">收 下</button>
@@ -117,7 +117,7 @@
     <div id="mertgold"></div>
     <p class="hint small" style="margin:4px 0 10px">用本局金币购买商品，效果立即生效</p>
     <div id="mertgoods" class="cards"></div>
-    <h3 class="pacthead">☠ 恶魔契约</h3>
+    <h3 class="pacthead">恶魔契约</h3>
     <div id="mertpacts" class="cards"></div>
     <button id="mertclose" class="bigbtn dim">离开（继续战斗）</button>
   </div>
@@ -143,7 +143,7 @@
 
 <div id="arcanaov" class="overlay hidden">
   <div class="panel">
-    <h2 class="arcanatitle" id="arcanatitle">✦ 奥 义 卡 ✦</h2>
+    <h2 class="arcanatitle" id="arcanatitle">奥 义 卡</h2>
     <p class="hint small" id="arcanasub" style="margin:4px 0 10px"></p>
     <div id="arcanacards" class="cards"></div>
   </div>
@@ -159,7 +159,7 @@
 
 <div id="deathov" class="overlay hidden">
   <div class="panel">
-    <h2 class="evotitle">☠ 胜 利 在 望 ☠</h2>
+    <h2 id="deathtitle" class="evotitle">胜 利 在 望</h2>
     <p class="hint small" style="margin:4px 0 14px">Boss 已被击败，你可以带着战利品离开，或继续搜刮（死神将追猎你）</p>
     <div class="deathbtns">
       <button id="deathleave" class="bigbtn">离开战场（结算胜利）</button>
@@ -189,7 +189,7 @@
 
 <div id="awakenov" class="overlay hidden">
   <div class="panel">
-    <h2 id="awakentitle" class="evotitle">✦ 觉 醒 ✦</h2>
+    <h2 id="awakentitle" class="evotitle">觉 醒</h2>
     <p class="hint small" id="awakensub" style="margin:4px 0 10px"></p>
     <div id="awakencards" class="cards"></div>
     <button id="awakenclose" class="bigbtn dim">取消</button>
@@ -198,7 +198,7 @@
 
 <div id="soulmarkov" class="overlay hidden">
   <div class="panel">
-    <h2 id="soulmarktitle" class="evotitle">✦ 魂印镶嵌 ✦</h2>
+    <h2 id="soulmarktitle" class="evotitle">魂印镶嵌</h2>
     <p class="hint small" id="soulmarksub" style="margin:4px 0 10px">选择一枚魂印镶嵌到此随从（替换退回背包）</p>
     <div id="soulmarkcards" class="cards"></div>
     <button id="soulmarkclose" class="bigbtn dim">取消</button>
@@ -233,7 +233,7 @@
 
 <div id="adventureov" class="overlay hidden">
   <div class="panel">
-    <h2>⚔ 冒险模式</h2>
+    <h2 id="adventuretitle">冒险模式</h2>
     <p class="hint small" style="margin:4px 0 10px">脚本化战役：固定初始阵容 + 固定关卡序列 + 专属规则 + 一次性大奖励</p>
     <div id="adventurerows" class="cards"></div>
     <button id="adventureclose" class="bigbtn dim">返 回</button>
@@ -242,7 +242,7 @@
 
 <div id="dailyov" class="overlay hidden">
   <div class="panel">
-    <h2>📅 每日挑战</h2>
+    <h2 id="dailytitle">每日挑战</h2>
     <div id="dailycontent"></div>
     <button id="dailyclose" class="bigbtn dim">返 回</button>
   </div>
@@ -259,7 +259,7 @@
 
 <div id="statsov" class="overlay hidden">
   <div class="panel">
-    <h2>📊 生涯统计</h2>
+    <h2 id="statstitle">生涯统计</h2>
     <div id="statsrows"></div>
     <button id="statsclose" class="bigbtn dim">返 回</button>
   </div>

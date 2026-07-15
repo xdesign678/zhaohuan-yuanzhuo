@@ -37,6 +37,50 @@ const UI = (() => {
     return e;
   }
 
+  const UI_ICON_ROOT = 'assets/illustrated-outline/runtime/shared/ui/icons/';
+
+  function loadUIIcons() {
+    if (document.documentElement.dataset.artMode !== 'illustrated') return;
+    for (const img of document.querySelectorAll('img.ui-icon[data-icon]')) {
+      const icon = img.dataset.icon;
+      if (!/^[a-z0-9-]+$/.test(icon)) continue;
+      img.decoding = 'async';
+      img.addEventListener('load', () => {
+        img.classList.add('is-loaded');
+        img.dataset.iconState = 'ready';
+      }, { once: true });
+      img.addEventListener('error', () => {
+        img.classList.remove('is-loaded');
+        img.dataset.iconState = 'missing';
+        img.removeAttribute('src');
+      }, { once: true });
+      img.src = UI_ICON_ROOT + icon + '.webp';
+    }
+  }
+
+  function setIconLabel(id, text) {
+    const host = $(id);
+    if (!host) return;
+    const label = host.querySelector('.ui-icon-label');
+    if (label) label.textContent = text;
+    else host.textContent = text;
+  }
+
+  function setIconFallback(id, text) {
+    const host = $(id);
+    if (!host) return;
+    const fallback = host.querySelector('.ui-icon-fallback');
+    if (fallback) fallback.textContent = text;
+    else host.textContent = text;
+  }
+
+  function setMuteButton(muted) {
+    const button = $('mutebtn');
+    if (!button) return;
+    button.dataset.muted = String(muted);
+    button.setAttribute('aria-label', muted ? '开启音乐' : '关闭音乐');
+  }
+
   function makeCard({ icon, title, tag, desc, gold, rarity, clan, bondHint, onClick }) {
     const r = (!gold && rarity && rarity.id !== 'common') ? rarity : null;
     const c = el('button', 'card' + (gold ? ' gold' : (r ? ' rarity-' + r.id : '')));
@@ -273,7 +317,7 @@ const UI = (() => {
     const s = getSummon(item.key);
     const wrap = $('evocards');
     wrap.innerHTML = '';
-    $('evotitle').textContent = '★ 进 化 仪 式 ★';
+    $('evotitle').textContent = '进 化 仪 式';
     $('evosub').textContent = d.name + ' 已满足进化条件，选择永久形态（本局生效）';
     // 主修分支 → 推荐形态
     const dom = dominantBranch(s);
@@ -321,7 +365,7 @@ const UI = (() => {
     const dA = SUMMON_DEFS[recipe.a], dB = SUMMON_DEFS[recipe.b], dR = SUMMON_DEFS[recipe.result];
     const wrap = $('unioncards');
     wrap.innerHTML = '';
-    $('uniontitle').textContent = '★ 合 体 仪 式 ★';
+    $('uniontitle').textContent = '合 体 仪 式';
     $('unionsub').textContent = recipe.name + '：' + recipe.desc;
     // 配对展示卡
     const card = el('div', 'card unioncard');
@@ -567,7 +611,7 @@ const UI = (() => {
     if (G.stance === lastStance) return;
     lastStance = G.stance;
     const def = BALANCE.stance[G.stance];
-    btn.textContent = def.icon;
+    setIconFallback('stancebtn', def.icon);
     btn.title = '随从指令：' + def.label + '（Tab 切换）';
     btn.dataset.stance = G.stance;
   }
@@ -819,20 +863,20 @@ const UI = (() => {
     if (key === lastHud) return;
     lastHud = key;
     $('timer').textContent = fmtTime(G.time);
-    $('kills').textContent = '☠ ' + G.kills;
-    $('goldhud').textContent = '◆ ' + G.goldRun;
+    setIconLabel('kills', String(G.kills));
+    setIconLabel('goldhud', String(G.goldRun));
     $('lvltext').textContent = 'Lv ' + G.level;
     $('xpfill').style.width = Math.min(100, G.xp / xpNeed(G.level) * 100) + '%';
     // P4.0 诅咒等级 HUD 标记（含祭坛叠加后的总 G.curse）
     const cm = $('cursemark');
     if (cm) {
-      if (G.curse > 0) { cm.classList.remove('hidden'); cm.textContent = '☠' + G.curse; }
+      if (G.curse > 0) { cm.classList.remove('hidden'); setIconLabel('cursemark', String(G.curse)); }
       else cm.classList.add('hidden');
     }
     // P4.2 Hyper 档 HUD 标记
     const hm = $('hypermark');
     if (hm) {
-      if (G.hyper) { hm.classList.remove('hidden'); hm.textContent = '⚡Hyper'; }
+      if (G.hyper) { hm.classList.remove('hidden'); setIconLabel('hypermark', 'Hyper'); }
       else hm.classList.add('hidden');
     }
     // 大招按钮：任一随从战斗等级 10 级后出现，击杀攒怒气
@@ -1094,9 +1138,9 @@ const UI = (() => {
     btn.classList.remove('hidden');
     btn.classList.toggle('on', endlessOn);
     const best = Save.endlessBest(selStage);
-    btn.textContent = endlessOn
-      ? `∞ 无尽模式：开${best ? ' · 最佳 ' + fmtTime(best) : ''}`
-      : `∞ 无尽模式：关${best ? ' · 最佳 ' + fmtTime(best) : ''}`;
+    setIconLabel('endlessbtn', endlessOn
+      ? `无尽模式：开${best ? ' · 最佳 ' + fmtTime(best) : ''}`
+      : `无尽模式：关${best ? ' · 最佳 ' + fmtTime(best) : ''}`);
   }
 
   function refreshStages() {
@@ -1231,7 +1275,7 @@ const UI = (() => {
     if (qb) {
       let total = 0, done = 0;
       for (const q of Unlocks.QUEST_DEFS) { total++; if (Save.hasQuest(q.id)) done++; }
-      qb.textContent = `📋 任务 ${done}/${total}`;
+      setIconLabel('questbtn', `任务 ${done}/${total}`);
     }
   }
 
@@ -1279,7 +1323,7 @@ const UI = (() => {
     // 统计已解锁冒险数
     let unlocked = 0;
     for (const adv of ADVENTURE_DEFS) if (adventureUnlocked(adv)) unlocked++;
-    btn.textContent = '⚔ 冒险模式' + (unlocked > 0 ? ' (' + unlocked + '/' + ADVENTURE_DEFS.length + ')' : '');
+    setIconLabel('adventurebtn', '冒险模式' + (unlocked > 0 ? ' (' + unlocked + '/' + ADVENTURE_DEFS.length + ')' : ''));
   }
 
   function refreshAdventures() {
@@ -1333,7 +1377,7 @@ const UI = (() => {
     const dateStr = todayDateStr();
     const done = Save.dailyDone(dateStr);
     const streak = Save.dailyStreak();
-    btn.textContent = '📅 每日挑战' + (done ? ' ✓' : '') + (streak > 0 ? ' · 连续' + streak + '天' : '');
+    setIconLabel('dailybtn', '每日挑战' + (done ? ' ✓' : '') + (streak > 0 ? ' · 连续' + streak + '天' : ''));
   }
 
   function refreshDaily() {
@@ -1668,7 +1712,7 @@ const UI = (() => {
       allNew.push({ name: a.name, desc: a.desc, emoji: a.icon, tag: '成就' });
     }
     if (allNew.length) {
-      wrap.appendChild(el('div', 'unlocktitle', '✦ 本局解锁'));
+      wrap.appendChild(el('div', 'unlocktitle', '本局解锁'));
       for (const u of allNew) {
         const card = el('div', 'unlockcard');
         if (u.icon) {
@@ -1818,6 +1862,7 @@ const UI = (() => {
 
   function init() {
     // 开始菜单：初始随从（已解锁可选，未解锁灰显）
+    loadUIIcons();
     refreshMenu();
     updateArtModeBadge();
     updateArtModeButton();
@@ -1907,8 +1952,8 @@ const UI = (() => {
     $('restartbtn').addEventListener('click', () => { Sfx.click(); backToMenu(); });
 
     const mb = $('mutebtn');
-    mb.textContent = Sfx.muted ? '✕' : '♪';
-    mb.addEventListener('click', () => { mb.textContent = Sfx.toggleMute() ? '✕' : '♪'; });
+    setMuteButton(Sfx.muted);
+    mb.addEventListener('click', () => { setMuteButton(Sfx.toggleMute()); });
 
     // 切到后台自动暂停
     document.addEventListener('visibilitychange', () => {
@@ -1920,7 +1965,7 @@ const UI = (() => {
   function showArcanaPick(optIds) {
     const wrap = $('arcanacards');
     wrap.innerHTML = '';
-    $('arcanatitle').textContent = '✦ 奥 义 卡 ✦';
+    $('arcanatitle').textContent = '奥 义 卡';
     $('arcanasub').textContent = '选择一张奥义卡，改写本局规则！（单局最多 ' + ARCANUM_MAX_PER_RUN + ' 张）';
     $('arcanaov').classList.remove('hidden');
 
@@ -2034,7 +2079,7 @@ const UI = (() => {
     const picks = pool.slice(0, 3);
     const wrap = $('awakencards');
     wrap.innerHTML = '';
-    $('awakentitle').textContent = '✦ ' + d.name + ' · 觉醒 ' + (awN + 1) + '/' + aMax + ' ✦';
+    $('awakentitle').textContent = d.name + ' · 觉醒 ' + (awN + 1) + '/' + aMax;
     $('awakensub').textContent = '选择一条觉醒词条（小机制，非大数值）。词条永久绑定该随从。';
     for (const def of picks) {
       const c = el('button', 'card awakencard');
@@ -2094,7 +2139,7 @@ const UI = (() => {
     _soulMarkKey = key;
     _soulMarkSlot = slot;
     const d = SUMMON_DEFS[key];
-    $('soulmarktitle').textContent = '✦ ' + d.name + ' · 魂印槽 ' + (slot + 1) + ' ✦';
+    $('soulmarktitle').textContent = d.name + ' · 魂印槽 ' + (slot + 1);
     $('soulmarksub').textContent = '选择一枚魂印镶嵌（替换时旧魂印退回背包）。晋升 Lv3 解锁槽1，Lv6 解锁槽2。';
     const wrap = $('soulmarkcards');
     wrap.innerHTML = '';
