@@ -3,6 +3,7 @@ const UI = (() => {
   const $ = id => document.getElementById(id);
   let lastHud = '';
   let startTransitionSession = null;
+  let uiAudioFeedbackReady = false;
   const pixelSpriteURL = window.spriteURL;
   const illustratedSummonIcons = new Map();
   for (const [key, definition] of Object.entries(SUMMON_DEFS)) {
@@ -41,6 +42,20 @@ const UI = (() => {
   function reducedMotionRequested() {
     return typeof window.matchMedia === 'function'
       && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  // P5-5：hover 只委托一次；忽略触屏、禁用项及在同一控件子节点间移动造成的重复事件。
+  function installUIAudioFeedback() {
+    if (uiAudioFeedbackReady) return;
+    uiAudioFeedbackReady = true;
+    const selector = 'button, a[href], [role="button"], [tabindex]:not([tabindex="-1"]), .archivable, .archsoul-slot:not(.locked)';
+    document.addEventListener('pointerover', event => {
+      if (event.pointerType === 'touch' || !event.target || typeof event.target.closest !== 'function') return;
+      const target = event.target.closest(selector);
+      if (!target || target.disabled || target.classList.contains('disabled') || target.getAttribute('aria-disabled') === 'true') return;
+      if (event.relatedTarget && target.contains(event.relatedTarget)) return;
+      if (typeof Sfx.hover === 'function') Sfx.hover();
+    }, true);
   }
 
   function setRitualClass(id, ritualClass) {
@@ -474,7 +489,7 @@ const UI = (() => {
     okBtn.addEventListener('click', () => { Sfx.click(); applyUnionChoice(recipe); });
     btns.appendChild(okBtn);
     const noBtn = el('button', 'bigbtn dim', '取消');
-    noBtn.addEventListener('click', () => { Sfx.click(); resumeAfterUnionPick(); });
+    noBtn.addEventListener('click', () => { Sfx.back(); resumeAfterUnionPick(); });
     btns.appendChild(noBtn);
     wrap.appendChild(btns);
     setRitualClass('unionpick', 'ritual-union');
@@ -1750,7 +1765,7 @@ const UI = (() => {
       const dcnt = boards[t.id].filter(q => q.done).length;
       const c = el('button', 'questtab' + (t.id === questTab ? ' sel' : ''),
         `${t.name}<span class="qbadge">${dcnt}/${cnt}</span>`);
-      c.addEventListener('click', () => { Sfx.click(); questTab = t.id; refreshQuests(); });
+      c.addEventListener('click', () => { Sfx.page(); questTab = t.id; refreshQuests(); });
       tabs.appendChild(c);
     }
     const wrap = $('questrows');
@@ -1963,6 +1978,7 @@ const UI = (() => {
 
   function init() {
     // 开始菜单：初始随从（已解锁可选，未解锁灰显）
+    installUIAudioFeedback();
     loadUIIcons();
     refreshMenu();
     updateArtModeBadge();
@@ -2002,34 +2018,34 @@ const UI = (() => {
     });
 
     $('shopbtn').addEventListener('click', () => { Sfx.click(); refreshShop(); $('shopov').classList.remove('hidden'); });
-    $('shopclose').addEventListener('click', () => { Sfx.click(); $('shopov').classList.add('hidden'); refreshMenu(); });
+    $('shopclose').addEventListener('click', () => { Sfx.back(); $('shopov').classList.add('hidden'); refreshMenu(); });
     $('codexbtn').addEventListener('click', () => { Sfx.click(); refreshCodex(); $('codexov').classList.remove('hidden'); });
-    $('codexclose').addEventListener('click', () => { Sfx.click(); $('codexov').classList.add('hidden'); });
+    $('codexclose').addEventListener('click', () => { Sfx.back(); $('codexov').classList.add('hidden'); });
     // P3.3 觉醒浮层关闭按钮
     const awCloseBtn = $('awakenclose');
-    if (awCloseBtn) awCloseBtn.addEventListener('click', () => { Sfx.click(); hideAwakenPick(); });
+    if (awCloseBtn) awCloseBtn.addEventListener('click', () => { Sfx.back(); hideAwakenPick(); });
     $('achbtn').addEventListener('click', () => { Sfx.click(); refreshAch(); $('achov').classList.remove('hidden'); });
-    $('achclose').addEventListener('click', () => { Sfx.click(); $('achov').classList.add('hidden'); });
+    $('achclose').addEventListener('click', () => { Sfx.back(); $('achov').classList.add('hidden'); });
     $('questbtn').addEventListener('click', () => { Sfx.click(); refreshQuests(); $('questov').classList.remove('hidden'); });
-    $('questclose').addEventListener('click', () => { Sfx.click(); $('questov').classList.add('hidden'); refreshMenu(); });
+    $('questclose').addEventListener('click', () => { Sfx.back(); $('questov').classList.add('hidden'); refreshMenu(); });
 
     // P5.4 冒险模式
     const advBtn = $('adventurebtn');
     if (advBtn) advBtn.addEventListener('click', () => { Sfx.click(); refreshAdventures(); $('adventureov').classList.remove('hidden'); });
     const advClose = $('adventureclose');
-    if (advClose) advClose.addEventListener('click', () => { Sfx.click(); $('adventureov').classList.add('hidden'); });
+    if (advClose) advClose.addEventListener('click', () => { Sfx.back(); $('adventureov').classList.add('hidden'); });
 
     // P5.5 每日挑战
     const dlyBtn = $('dailybtn');
     if (dlyBtn) dlyBtn.addEventListener('click', () => { Sfx.click(); refreshDaily(); $('dailyov').classList.remove('hidden'); });
     const dlyClose = $('dailyclose');
-    if (dlyClose) dlyClose.addEventListener('click', () => { Sfx.click(); $('dailyov').classList.add('hidden'); });
+    if (dlyClose) dlyClose.addEventListener('click', () => { Sfx.back(); $('dailyov').classList.add('hidden'); });
 
     // P6.7 统计页签
     const statsBtn = $('statsbtn');
     if (statsBtn) statsBtn.addEventListener('click', () => { Sfx.click(); refreshStats(); $('statsov').classList.remove('hidden'); });
     const statsClose = $('statsclose');
-    if (statsClose) statsClose.addEventListener('click', () => { Sfx.click(); $('statsov').classList.add('hidden'); });
+    if (statsClose) statsClose.addEventListener('click', () => { Sfx.back(); $('statsov').classList.add('hidden'); });
 
     $('chestok').addEventListener('click', () => {
       Sfx.click();
@@ -2037,7 +2053,7 @@ const UI = (() => {
       if (G.state === 'chest') G.state = 'playing';
     });
 
-    $('mertclose').addEventListener('click', () => { Sfx.click(); closeMerchant(); });
+    $('mertclose').addEventListener('click', () => { Sfx.back(); closeMerchant(); });
 
     $('ultbtn').addEventListener('click', () => castUlt());
     $('spellbtn').addEventListener('click', () => castSpell());
@@ -2047,19 +2063,19 @@ const UI = (() => {
     if (sb) sb.addEventListener('click', () => { Sfx.click(); cycleStance(); });
     // P2.6：献祭面板关闭按钮
     const sacclose = $('sacclose');
-    if (sacclose) sacclose.addEventListener('click', () => { Sfx.click(); closeSacrificePanel(); });
+    if (sacclose) sacclose.addEventListener('click', () => { Sfx.back(); closeSacrificePanel(); });
     // P2.8：独宠面板取消按钮
     const soloclose = $('soloclose');
-    if (soloclose) soloclose.addEventListener('click', () => { Sfx.click(); closeSoloPick(); });
+    if (soloclose) soloclose.addEventListener('click', () => { Sfx.back(); closeSoloPick(); });
     // P3.4 魂印选择浮层关闭
     const smClose = $('soulmarkclose');
-    if (smClose) smClose.addEventListener('click', () => { Sfx.click(); hideSoulMarkPick(); });
+    if (smClose) smClose.addEventListener('click', () => { Sfx.back(); hideSoulMarkPick(); });
     // P3.6 档案馆关闭
     const arcClose = $('archiveclose');
-    if (arcClose) arcClose.addEventListener('click', () => { Sfx.click(); hideArchive(); });
+    if (arcClose) arcClose.addEventListener('click', () => { Sfx.back(); hideArchive(); });
     $('resumebtn').addEventListener('click', () => { Sfx.click(); resumeGame(); });
-    $('quitbtn').addEventListener('click', () => { Sfx.click(); backToMenu(); });
-    $('restartbtn').addEventListener('click', () => { Sfx.click(); backToMenu(); });
+    $('quitbtn').addEventListener('click', () => { Sfx.back(); backToMenu(); });
+    $('restartbtn').addEventListener('click', () => { Sfx.back(); backToMenu(); });
 
     const mb = $('mutebtn');
     setMuteButton(Sfx.muted);

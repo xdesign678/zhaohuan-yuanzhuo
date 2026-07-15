@@ -1,0 +1,37 @@
+{
+  "illustratedBench60s": {
+    "bench": 400,
+    "wallSeconds": 61.7,
+    "avgFrameMs": 8.27,
+    "p95FrameMs": 14.6,
+    "p99FrameMs": 25.3,
+    "peakEntities": 601,
+    "peakEnemies": 400,
+    "degradeEvents": [],
+    "panel": "P0 bench=400\navg=8.27ms  p95=14.60ms  p99=25.30ms\npeakEntities=601  peakEnemies=400\ndegrades=none",
+    "mode": "illustrated",
+    "artState": "ready",
+    "state": "paused",
+    "stage": "graveyard",
+    "perfStage": 0,
+    "expectedFallbackRequests": [
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/hyper.webp",
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/reaper.webp",
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/gold.webp",
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/kills.webp",
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/summons.webp",
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/music-on.webp",
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/pause.webp",
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/music-off.webp",
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/endless.webp",
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/quests.webp",
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/shop.webp",
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/codex.webp",
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/achievements.webp",
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/adventure.webp",
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/daily.webp",
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/stats.webp"
+    ],
+    "browserErrors": []
+  }
+}

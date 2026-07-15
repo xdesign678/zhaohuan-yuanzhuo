@@ -2614,9 +2614,10 @@ BALANCE.p6 = {
   },
   // P6.4 音效系统升级：分层/限声/duck/每关 BGM 变奏
   audio: {
-    layerVol: { hit: 1.0, pickup: 0.9, ui: 1.0, music: 1.0 },
-    maxVoices: { hit: 6, pickup: 4, ui: 5 }, // 每层同时发声上限，防爆音
+    layerVol: { hit: 1.0, pickup: 0.9, ui: 1.0, music: 1.0, ambient: 0.14 },
+    maxVoices: { hit: 6, pickup: 4, ui: 5, ambient: 4 }, // 每层同时发声上限，防爆音
     duck: { amount: 0.30, attack: 0.04, hold: 0.35, release: 0.60 }, // 关键时刻音乐压低
+    ambient: { windVol: 0.032, minDelay: 30000, maxDelay: 90000 },
     // 每关 BGM 程序化变奏：移调半音 / BPM / 旋律与低音波形
     variations: {
       graveyard: { transpose: 0,  bpm: 132, lead: 'triangle', bass: 'square' },

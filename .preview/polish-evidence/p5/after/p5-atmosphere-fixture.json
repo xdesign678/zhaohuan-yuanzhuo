@@ -1,0 +1,17 @@
+{
+  "fixture": {
+    "art": "ready",
+    "enemies": 2,
+    "decals": 1
+  },
+  "state": {
+    "state": "paused",
+    "paused": true,
+    "artMode": "illustrated",
+    "artState": "ready",
+    "stage": "graveyard",
+    "enemies": 2,
+    "browserErrors": 0
+  },
+  "errors": []
+}

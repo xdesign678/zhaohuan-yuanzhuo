@@ -1,0 +1,45 @@
+{
+  "uiAudio": {
+    "hover": 1,
+    "click": 2,
+    "back": 1,
+    "page": 1
+  },
+  "audioLifecycle": {
+    "before": false,
+    "muted": true,
+    "restored": false
+  },
+  "runtime": {
+    "state": "playing",
+    "mode": "illustrated",
+    "artState": "ready",
+    "audioState": "suspended",
+    "ambientGain": 0.14000000059604645,
+    "calls": {
+      "hover": 1,
+      "click": 2,
+      "back": 2,
+      "page": 1
+    }
+  },
+  "expectedFallbacks": [
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/kills.webp",
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/gold.webp",
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/reaper.webp",
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/hyper.webp",
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/music-off.webp",
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/endless.webp",
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/music-on.webp",
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/summons.webp",
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/pause.webp",
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/shop.webp",
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/achievements.webp",
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/codex.webp",
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/adventure.webp",
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/quests.webp",
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/daily.webp",
+    "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/stats.webp"
+  ],
+  "errors": []
+}

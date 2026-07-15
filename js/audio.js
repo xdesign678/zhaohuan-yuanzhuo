@@ -1,12 +1,21 @@
 // 轻量 WebAudio 合成音效，无需任何音频文件
 // P6.4：分层混音（打击/拾取/UI/音乐），每层独立限声防爆音，关键时刻音乐 duck
+// P5 音频随机只走模块私有 PRNG，不能扰动玩法共用的 Math.random 序列。
+let audioPrngState = 0x6d2b79f5;
+function audioRandom() {
+  let t = audioPrngState += 0x6d2b79f5;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+
 const Sfx = (() => {
   let ac = null;
   let muted = localStorage.getItem('ss_muted') === '1';
   const last = {};
   // 分层 gain 节点与每层当前发声数（BALANCE 在 data.js 加载后才可用，全部惰性读取）
-  const layers = {};   // { hit, pickup, ui, music } -> GainNode
-  const voices = { hit: 0, pickup: 0, ui: 0, music: 0 };
+  const layers = {};   // { hit, pickup, ui, music, ambient } -> GainNode
+  const voices = { hit: 0, pickup: 0, ui: 0, music: 0, ambient: 0 };
 
   function audioCfg() {
     return (typeof BALANCE !== 'undefined' && BALANCE.p6 && BALANCE.p6.audio) ? BALANCE.p6.audio : null;
@@ -113,31 +122,126 @@ const Sfx = (() => {
   // 音高随机 ±12%
   const jitter = () => 0.88 + Math.random() * 0.24;
 
-  // P6.4：关键时刻音乐 duck（压低音乐层，随后平滑恢复）
-  function duck() {
+  // P5-3：新命中族使用独立噪声缓存，生成与变体选择都不消耗共享 RNG。
+  let impactNoiseBuf = null;
+  function impactNoiseBuffer(ctx) {
+    if (!impactNoiseBuf) {
+      impactNoiseBuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.22), ctx.sampleRate);
+      const d = impactNoiseBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = audioRandom() * 2 - 1;
+    }
+    return impactNoiseBuf;
+  }
+
+  function impactNoise(dur, vol, filterFreq, filterType, q = 0.8) {
+    if (muted) return;
     const ctx = ensure();
     if (!ctx) return;
     const cfg = audioCfg();
-    const D = cfg ? cfg.duck : { amount: 0.30, attack: 0.04, hold: 0.35, release: 0.60 };
-    const ml = layerNode('music');
-    if (!ml) return;
-    const base = (cfg && cfg.layerVol.music !== undefined) ? cfg.layerVol.music : 1;
-    const t = ctx.currentTime;
-    // cancelAndHoldAtTime 保持当前包络值续接，避免连发 duck 时音量跳变
-    if (ml.gain.cancelAndHoldAtTime) {
-      ml.gain.cancelAndHoldAtTime(t);
-    } else {
-      ml.gain.cancelScheduledValues(t);
-      ml.gain.setValueAtTime(ml.gain.value, t);
+    const cap = cfg && cfg.maxVoices.hit;
+    if (cap && voices.hit >= cap) return;
+    voices.hit++;
+    const s = ctx.createBufferSource();
+    s.buffer = impactNoiseBuffer(ctx);
+    const f = ctx.createBiquadFilter();
+    f.type = filterType;
+    f.frequency.value = filterFreq;
+    f.Q.value = q;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(vol, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+    s.connect(f); f.connect(g); g.connect(layerNode('hit') || ctx.destination);
+    s.onended = () => { voices.hit = Math.max(0, voices.hit - 1); };
+    s.start(); s.stop(ctx.currentTime + dur);
+  }
+
+  const IMPACT_WEIGHTS = Object.freeze({
+    light:  Object.freeze({ freq: 1.08, dur: 0.055, vol: 0.065, noiseDur: 0.045, noiseVol: 0.055, sub: 0 }),
+    medium: Object.freeze({ freq: 0.94, dur: 0.085, vol: 0.09,  noiseDur: 0.075, noiseVol: 0.08,  sub: 78 }),
+    heavy:  Object.freeze({ freq: 0.78, dur: 0.13,  vol: 0.13,  noiseDur: 0.12,  noiseVol: 0.12,  sub: 58 }),
+  });
+  const IMPACT_FAMILIES = Object.freeze({
+    slash: Object.freeze({ freq: 180, type: 'triangle', slide: -105, filter: 'highpass', filterFreq: 1850,
+      variants: Object.freeze([{ pitch: 0.96, filter: 0.86, q: 0.65 }, { pitch: 1, filter: 1.08, q: 0.9 }, { pitch: 1.04, filter: 1.22, q: 1.15 }]) }),
+    pierce: Object.freeze({ freq: 310, type: 'sawtooth', slide: -190, filter: 'highpass', filterFreq: 2850,
+      variants: Object.freeze([{ pitch: 0.96, filter: 0.95, q: 1.25 }, { pitch: 1, filter: 1.12, q: 1.6 }, { pitch: 1.04, filter: 1.28, q: 1.9 }]) }),
+    blunt: Object.freeze({ freq: 135, type: 'triangle', slide: -58, filter: 'lowpass', filterFreq: 720,
+      variants: Object.freeze([{ pitch: 0.96, filter: 0.78, q: 0.55 }, { pitch: 1, filter: 1, q: 0.7 }, { pitch: 1.04, filter: 1.18, q: 0.85 }]) }),
+    magic: Object.freeze({ freq: 245, type: 'sine', slide: 95, filter: 'bandpass', filterFreq: 1320,
+      variants: Object.freeze([{ pitch: 0.96, filter: 0.84, q: 1.5 }, { pitch: 1, filter: 1.05, q: 2.1 }, { pitch: 1.04, filter: 1.24, q: 2.6 }]) }),
+  });
+
+  function playImpact(familyName, weightName, critical, preserveLegacyBudget = false, legacyNoise = false) {
+    const family = IMPACT_FAMILIES[familyName] || IMPACT_FAMILIES.blunt;
+    const weight = IMPACT_WEIGHTS[critical ? 'heavy' : weightName] || IMPACT_WEIGHTS.light;
+    if (preserveLegacyBudget) jitter();
+    const variant = family.variants[Math.floor(audioRandom() * family.variants.length)];
+    const pitch = (0.96 + audioRandom() * 0.08) * variant.pitch;
+    const criticalMul = critical ? 1.18 : 1;
+    if (critical) duck();
+    tone(family.freq * weight.freq * pitch, weight.dur, family.type, weight.vol * criticalMul,
+      family.slide * weight.freq, 'hit');
+    if (weight.sub) tone(weight.sub * pitch, weight.dur * 1.18, 'sine', weight.vol * 0.72 * criticalMul, -22, 'hit');
+    if (weight === IMPACT_WEIGHTS.heavy) {
+      tone(family.freq * 0.52 * pitch, weight.dur * 0.82, familyName === 'magic' ? 'sine' : 'square',
+        weight.vol * 0.48 * criticalMul, -35, 'hit');
     }
-    ml.gain.linearRampToValueAtTime(base * D.amount, t + D.attack);
-    ml.gain.setValueAtTime(base * D.amount, t + D.attack + D.hold);
-    ml.gain.linearRampToValueAtTime(base, t + D.attack + D.hold + D.release);
+    if (critical) tone(46 * pitch, 0.17, 'sine', 0.11, -14, 'hit');
+    const playNoise = legacyNoise
+      ? (dur, vol, freq, type) => noise(dur, vol, freq, 'hit', type)
+      : impactNoise;
+    playNoise(weight.noiseDur, weight.noiseVol * criticalMul,
+      family.filterFreq * variant.filter * pitch, family.filter, variant.q);
+  }
+
+  function reserveVoice(layer) {
+    const cfg = audioCfg();
+    const cap = cfg && cfg.maxVoices[layer];
+    if (cap && voices[layer] >= cap) return null;
+    voices[layer] = (voices[layer] || 0) + 1;
+    let released = false;
+    return () => {
+      if (released) return;
+      released = true;
+      voices[layer] = Math.max(0, (voices[layer] || 0) - 1);
+    };
+  }
+
+  // P6.4：关键时刻音乐 duck（压低音乐层，随后平滑恢复）
+  function duckLayer(ctx, name, node) {
+    if (!node) return;
+    const cfg = audioCfg();
+    const D = cfg ? cfg.duck : { amount: 0.30, attack: 0.04, hold: 0.35, release: 0.60 };
+    const base = (cfg && cfg.layerVol[name] !== undefined) ? cfg.layerVol[name] : 1;
+    const t = ctx.currentTime;
+    if (node.gain.cancelAndHoldAtTime) {
+      node.gain.cancelAndHoldAtTime(t);
+    } else {
+      node.gain.cancelScheduledValues(t);
+      node.gain.setValueAtTime(node.gain.value, t);
+    }
+    node.gain.linearRampToValueAtTime(base * D.amount, t + D.attack);
+    node.gain.setValueAtTime(base * D.amount, t + D.attack + D.hold);
+    node.gain.linearRampToValueAtTime(base, t + D.attack + D.hold + D.release);
+  }
+
+  function duck() {
+    const ctx = ensure();
+    if (!ctx) return;
+    const ml = layerNode('music');
+    // cancelAndHoldAtTime 保持当前包络值续接，避免连发 duck 时音量跳变。
+    duckLayer(ctx, 'music', ml);
+    duckLayer(ctx, 'ambient', layers.ambient);
+  }
+
+  function uiConfirm() {
+    tone(520, 0.055, 'triangle', 0.035, 70, 'ui');
   }
 
   return {
     _ctx: ensure,
     _layer: layerNode,
+    _reserveVoice: reserveVoice,
     duck,
     unlock() { ensure(); },
     get muted() { return muted; },
@@ -152,28 +256,32 @@ const Sfx = (() => {
       }
       return muted;
     },
-    click() { tone(660, 0.06, 'square', 0.08, 0, 'ui'); },
+    click() { uiConfirm(); },
+    confirm() { uiConfirm(); },
+    hover() { throttled('ui-hover', 35, () => tone(390, 0.035, 'sine', 0.014, 28, 'ui')); },
+    back() { tone(360, 0.07, 'triangle', 0.028, -95, 'ui'); },
+    page() { tone(455, 0.045, 'sine', 0.022, 85, 'ui'); },
     pickup() { throttled('pk', 60, () => tone(880, 0.07, 'sine', 0.09, 300, 'pickup')); },
-    hit() {
+    impact(family = 'blunt', weight = 'light', critical = false) {
+      playImpact(family, weight, critical);
+    },
+    hit(family = 'slash', weight = 'light') {
       throttled('ht', 45, () => {
-        const j = jitter();
-        tone(150 * j, 0.07, 'triangle', 0.1, -70, 'hit');
-        noise(0.045, 0.09, 1400 * j);
+        // 保留旧 hit 的一次 jitter 与首次 noiseBuffer 初始化预算；变体本身只走私有 PRNG。
+        playImpact(family, weight, false, true, true);
       });
     },
     // 暴击/重击：更低的砸击 + 更厚的噪声层
-    hitHeavy() {
-      const j = jitter();
-      tone(85 * j, 0.13, 'sine', 0.17, -30, 'hit');
-      tone(200 * j, 0.06, 'square', 0.07, -120, 'hit');
-      noise(0.09, 0.14, 700 * j, 'hit', 'lowpass');
+    hitHeavy(family = 'blunt') {
+      // 与旧 API 一样只同步消耗一次 jitter；首次噪声缓存预算也保持不变。
+      playImpact(family, 'heavy', true, true, true);
     },
     shoot() { throttled('sh', 80, () => { const j = jitter(); tone(420 * j, 0.07, 'triangle', 0.07, -180, 'hit'); noise(0.03, 0.04, 2400 * j, 'hit', 'highpass'); }); },
     arrow() { throttled('ar', 70, () => { const j = jitter(); tone(540 * j, 0.11, 'sawtooth', 0.06, -300, 'hit'); noise(0.05, 0.035, 3000 * j, 'hit', 'highpass'); }); },
-    arrowhit() { throttled('ah', 45, () => { const j = jitter(); tone(210 * j, 0.07, 'square', 0.07, -100, 'hit'); noise(0.04, 0.08, 1100 * j); }); },
+    arrowhit() { throttled('ah', 45, () => playImpact('pierce', 'light', false, true, true)); },
     fuse() { throttled('fz', 90, () => { tone(300, 0.18, 'square', 0.06, 260, 'hit'); setTimeout(() => tone(520, 0.1, 'square', 0.05, 200, 'hit'), 120); }); },
-    splat() { throttled('sp', 55, () => { const j = jitter(); tone(190 * j, 0.12, 'sawtooth', 0.08, -80, 'hit'); tone(90 * j, 0.1, 'sine', 0.07, -30, 'hit'); noise(0.07, 0.1, 500 * j, 'hit', 'lowpass'); }); },
-    zap() { throttled('zp', 120, () => tone(1200, 0.12, 'sawtooth', 0.06, -900, 'hit')); },
+    splat() { throttled('sp', 55, () => playImpact('blunt', 'medium', false, true, true)); },
+    zap() { throttled('zp', 120, () => playImpact('magic', 'light', false)); },
     hurt() { throttled('hr', 200, () => { tone(110, 0.18, 'sawtooth', 0.15, -50, 'hit'); noise(0.12, 0.12, 420, 'hit', 'lowpass'); }); },
     heal() { throttled('he', 400, () => tone(520, 0.15, 'sine', 0.08, 200, 'pickup')); },
     levelup() {
@@ -259,6 +367,185 @@ const Music = (() => {
   ];
   const menuLead = [69, 0, 72, 0, 76, 0, 72, 0, 69, 0, 67, 0, 69, 0, 0, 0];
   const freq = m => 440 * Math.pow(2, (m - 69) / 12);
+  let runStageKey = null;
+  let ambientTimer = null;
+  let ambientActive = false;
+  let ambientStageKey = null;
+  let ambientWind = null;
+  let ambientNoiseBuf = null;
+  const ambientSources = new Set();
+
+  function audioConfig() {
+    return (typeof BALANCE !== 'undefined' && BALANCE.p6 && BALANCE.p6.audio) ? BALANCE.p6.audio : null;
+  }
+
+  function resolveRunStage(stageKey) {
+    if (typeof stageKey === 'string' && stageKey) return stageKey;
+    return (typeof G !== 'undefined' && G && typeof G.stageKey === 'string') ? G.stageKey : null;
+  }
+
+  function ambientEligible(stageKey) {
+    if (mode !== 'run' || stageKey !== 'graveyard') return false;
+    const root = typeof document !== 'undefined' ? document.documentElement : null;
+    return !!(root && root.dataset
+      && root.dataset.artMode === 'illustrated'
+      && root.dataset.artState === 'ready');
+  }
+
+  function ambientBuffer(ctx) {
+    if (!ambientNoiseBuf) {
+      ambientNoiseBuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 2), ctx.sampleRate);
+      const data = ambientNoiseBuf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = audioRandom() * 2 - 1;
+    }
+    return ambientNoiseBuf;
+  }
+
+  function trackAmbientSource(source) {
+    const releaseVoice = Sfx._reserveVoice('ambient');
+    if (!releaseVoice) return null;
+    const record = { source, released: false, release: null };
+    record.release = () => {
+      if (record.released) return;
+      record.released = true;
+      ambientSources.delete(record);
+      if (ambientWind === record) ambientWind = null;
+      releaseVoice();
+    };
+    source.onended = record.release;
+    ambientSources.add(record);
+    return record;
+  }
+
+  function stopAmbientSource(record) {
+    if (!record || record.released) return;
+    try { record.source.stop(); } catch (_) {}
+    record.release();
+  }
+
+  function startWind(ctx) {
+    if (ambientWind && !ambientWind.released) return true;
+    const source = ctx.createBufferSource();
+    const record = trackAmbientSource(source);
+    if (!record) return false;
+    source.buffer = ambientBuffer(ctx);
+    source.loop = true;
+    const high = ctx.createBiquadFilter();
+    high.type = 'highpass';
+    high.frequency.value = 85;
+    high.Q.value = 0.35;
+    const low = ctx.createBiquadFilter();
+    low.type = 'lowpass';
+    low.frequency.value = 620;
+    low.Q.value = 0.45;
+    const gain = ctx.createGain();
+    const cfg = audioConfig();
+    const windVol = cfg && cfg.ambient && Number.isFinite(cfg.ambient.windVol) ? cfg.ambient.windVol : 0.032;
+    gain.gain.setValueAtTime(windVol, ctx.currentTime);
+    source.connect(high); high.connect(low); low.connect(gain);
+    gain.connect(Sfx._layer('ambient') || ctx.destination);
+    ambientWind = record;
+    source.start(ctx.currentTime);
+    return true;
+  }
+
+  function ambientOscillator(ctx, start, startFreq, endFreq, duration, type, volume) {
+    if (Sfx.muted) return false;
+    const oscillator = ctx.createOscillator();
+    const record = trackAmbientSource(oscillator);
+    if (!record) return false;
+    const gain = ctx.createGain();
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(startFreq, start);
+    oscillator.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), start + duration);
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.linearRampToValueAtTime(volume, start + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+    oscillator.connect(gain); gain.connect(Sfx._layer('ambient') || ctx.destination);
+    oscillator.start(start); oscillator.stop(start + duration + 0.01);
+    return true;
+  }
+
+  function playCrow(ctx) {
+    const t = ctx.currentTime;
+    const shift = 0.92 + audioRandom() * 0.16;
+    ambientOscillator(ctx, t, 410 * shift, 185 * shift, 0.24, 'sawtooth', 0.018);
+    ambientOscillator(ctx, t + 0.31, 350 * shift, 160 * shift, 0.2, 'sawtooth', 0.014);
+  }
+
+  function playWhisper(ctx) {
+    if (Sfx.muted) return;
+    const source = ctx.createBufferSource();
+    const record = trackAmbientSource(source);
+    if (!record) return;
+    source.buffer = ambientBuffer(ctx);
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 520 + audioRandom() * 240;
+    filter.Q.value = 3.2;
+    const gain = ctx.createGain();
+    const t = ctx.currentTime;
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.linearRampToValueAtTime(0.012, t + 0.28);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.35);
+    source.connect(filter); filter.connect(gain); gain.connect(Sfx._layer('ambient') || ctx.destination);
+    source.start(t); source.stop(t + 1.36);
+  }
+
+  function scheduleAmbientAccent() {
+    if (!ambientActive || ambientTimer) return;
+    const cfg = audioConfig();
+    const minDelay = cfg && cfg.ambient && Number.isFinite(cfg.ambient.minDelay) ? cfg.ambient.minDelay : 30000;
+    const maxDelay = cfg && cfg.ambient && Number.isFinite(cfg.ambient.maxDelay) ? cfg.ambient.maxDelay : 90000;
+    const delay = minDelay + audioRandom() * Math.max(0, maxDelay - minDelay);
+    ambientTimer = setTimeout(() => {
+      ambientTimer = null;
+      if (!ambientActive || !ambientEligible(ambientStageKey)) {
+        stopAmbient();
+        return;
+      }
+      const ctx = Sfx._ctx();
+      if (ctx) {
+        if (audioRandom() < 0.5) playCrow(ctx);
+        else playWhisper(ctx);
+      }
+      scheduleAmbientAccent();
+    }, delay);
+  }
+
+  function startAmbient(stageKey) {
+    if (!ambientEligible(stageKey)) {
+      stopAmbient();
+      return false;
+    }
+    if (ambientActive && ambientStageKey === stageKey && ambientWind && !ambientWind.released) {
+      scheduleAmbientAccent();
+      return true;
+    }
+    stopAmbient();
+    const ctx = Sfx._ctx();
+    if (!ctx) return false;
+    ambientActive = true;
+    ambientStageKey = stageKey;
+    if (!startWind(ctx)) {
+      ambientActive = false;
+      ambientStageKey = null;
+      return false;
+    }
+    scheduleAmbientAccent();
+    return true;
+  }
+
+  function stopAmbient() {
+    ambientActive = false;
+    ambientStageKey = null;
+    if (ambientTimer) {
+      clearTimeout(ambientTimer);
+      ambientTimer = null;
+    }
+    for (const record of Array.from(ambientSources)) stopAmbientSource(record);
+    ambientWind = null;
+  }
 
   function applyVariation() {
     const cfg = (typeof BALANCE !== 'undefined' && BALANCE.p6 && BALANCE.p6.audio) ? BALANCE.p6.audio : null;
@@ -339,6 +626,8 @@ const Music = (() => {
   function sched() {
     const ctx = Sfx._ctx();
     if (!ctx) return;
+    // 运行中素材若从 ready 退回 failed/pixel，ambient 最迟一个 60ms 调度周期内停止。
+    if (ambientActive && !ambientEligible(ambientStageKey)) stopAmbient();
     const idle = mode === 'menu';
     const level = idle ? 0.34 : 1;
     const pattern = idle ? menuLead : lead;
@@ -355,31 +644,44 @@ const Music = (() => {
 
   return {
     start() {
+      runStageKey = null;
+      stopAmbient();
       return startInternal('run', 0);
     },
     // P4-5：菜单 BGM 只允许在明确的首次用户交互后解锁。
     unlockMenu() {
+      runStageKey = null;
+      stopAmbient();
       menuUnlocked = true;
       return startInternal('menu', 0.35);
     },
     startMenuIdle() {
+      runStageKey = null;
+      stopAmbient();
       if (!menuUnlocked) return false;
       return startInternal('menu', 0.35);
     },
     // P4-5：开局立即排程 BGM，并在 0.8 秒内淡入。
-    startRun() {
-      return startInternal('run', 0.8);
+    startRun(stageKey) {
+      runStageKey = resolveRunStage(stageKey);
+      const started = startInternal('run', 0.8);
+      if (started) startAmbient(runStageKey);
+      else stopAmbient();
+      return started;
     },
     // P4-5：暂停只压低音乐层，不能停止排程；恢复时平滑回到基准音量。
     pause() {
+      stopAmbient();
       return rampMusic(0.3, 0.18);
     },
     resume() {
-      if (!timer) return startInternal('run', 0.18);
-      return rampMusic(1, 0.18);
+      const resumed = !timer ? startInternal('run', 0.18) : rampMusic(1, 0.18);
+      if (resumed) startAmbient(runStageKey);
+      return resumed;
     },
     // P4-2/P4-5：结束时停止后续排程，但让已排程尾音完成淡出。
     fadeOut(duration = 0.8) {
+      stopAmbient();
       const ctx = Sfx._ctx();
       if (!ctx) return false;
       clearFadeTimer();
@@ -396,6 +698,8 @@ const Music = (() => {
       return true;
     },
     stop() {
+      runStageKey = null;
+      stopAmbient();
       clearFadeTimer();
       if (timer) { clearInterval(timer); timer = null; }
     },

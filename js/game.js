@@ -8114,6 +8114,79 @@ function drawP4TransitionOverlay() {
   ctx.restore();
 }
 
+// P5-2 墓园墨雾：低分辨率缓存，只参与渲染，不消费玩法 RNG。
+const ATMOSPHERE_FOG_SCALE = 0.125;
+const ATMOSPHERE_FOG_LAYERS = Object.freeze([
+  Object.freeze({
+    alpha: 0.045, composite: 'multiply', speedX: 0.019, speedY: 0.014, phase: 0.4,
+    blobs: Object.freeze([
+      Object.freeze({ x: 0.18, y: 0.38, radius: 0.56, strength: 0.78 }),
+      Object.freeze({ x: 0.72, y: 0.64, radius: 0.62, strength: 0.64 }),
+    ]),
+  }),
+  Object.freeze({
+    alpha: 0.032, composite: 'soft-light', speedX: -0.013, speedY: 0.011, phase: 2.1,
+    blobs: Object.freeze([
+      Object.freeze({ x: 0.78, y: 0.28, radius: 0.52, strength: 0.68 }),
+      Object.freeze({ x: 0.32, y: 0.76, radius: 0.58, strength: 0.58 }),
+    ]),
+  }),
+]);
+let AtmosphereFogCache = null;
+
+function illustratedGraveyardAtmosphereReady() {
+  const artStatus = typeof IllustratedArt !== 'undefined' ? IllustratedArt.status() : null;
+  return G.stageKey === 'graveyard' && artStatus?.mode === 'illustrated' && artStatus.state === 'ready';
+}
+
+function atmosphereFogLayers() {
+  if (AtmosphereFogCache?.viewportWidth === VW && AtmosphereFogCache.viewportHeight === VH) {
+    return AtmosphereFogCache.layers;
+  }
+  const width = Math.max(8, Math.ceil(VW * ATMOSPHERE_FOG_SCALE));
+  const height = Math.max(8, Math.ceil(VH * ATMOSPHERE_FOG_SCALE));
+  const layers = [];
+  for (const definition of ATMOSPHERE_FOG_LAYERS) {
+    const layer = document.createElement('canvas');
+    layer.width = width; layer.height = height;
+    const layerCtx = layer.getContext('2d');
+    if (!layerCtx) return null;
+    for (const blob of definition.blobs) {
+      const radius = Math.max(width, height) * blob.radius;
+      const x = width * blob.x, y = height * blob.y;
+      const gradient = layerCtx.createRadialGradient(x, y, 0, x, y, radius);
+      gradient.addColorStop(0, `rgba(21,22,17,${blob.strength})`);
+      gradient.addColorStop(0.56, `rgba(21,22,17,${blob.strength * 0.34})`);
+      gradient.addColorStop(1, 'rgba(21,22,17,0)');
+      layerCtx.fillStyle = gradient;
+      layerCtx.fillRect(0, 0, width, height);
+    }
+    layers.push(layer);
+  }
+  AtmosphereFogCache = { viewportWidth: VW, viewportHeight: VH, layers };
+  return layers;
+}
+
+function renderAtmosphereFog() {
+  if (renderPerfStage() >= 2 || !illustratedGraveyardAtmosphereReady()) return;
+  const layers = atmosphereFogLayers();
+  if (!layers) return;
+  const time = G.time || 0;
+  const pad = 32;
+  ctx.save();
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  for (let i = 0; i < layers.length; i++) {
+    const definition = ATMOSPHERE_FOG_LAYERS[i];
+    const driftX = Math.sin(time * definition.speedX + definition.phase) * 14;
+    const driftY = Math.cos(time * definition.speedY + definition.phase) * 10;
+    ctx.globalCompositeOperation = definition.composite;
+    ctx.globalAlpha = definition.alpha;
+    ctx.drawImage(layers[i], -pad + driftX, -pad + driftY, VW + pad * 2, VH + pad * 2);
+  }
+  ctx.restore();
+}
+
 // 光洞贴图：径向白->透明，配合 destination-out 在黑暗层上挖光圈
 let LightHoleTex = null;
 function lightHoleTex() {
@@ -8144,8 +8217,7 @@ function atmosphereDarkness() {
 function renderAtmosphere() {
   const T = GroundTheme || {};
   const stage = renderPerfStage();
-  const artStatus = typeof IllustratedArt !== 'undefined' ? IllustratedArt.status() : null;
-  const illustratedGraveyard = G.stageKey === 'graveyard' && artStatus?.mode === 'illustrated' && artStatus.state === 'ready';
+  const illustratedGraveyard = illustratedGraveyardAtmosphereReady();
   // 主题色调层（soft-light 全屏一笔，低端档跳过）
   if (stage < 2 && T.grade) {
     ctx.save();
@@ -8191,16 +8263,19 @@ function renderAtmosphere() {
       if (t.type === 'lava') punch(t.x, t.y, t.r * 2.0, 0.9);
       else if (t.type === 'portal' || t.type === 'voidrift') punch(t.x, t.y, t.r * 1.8, 0.7);
     }
-    const maxSmall = stage >= 2 ? 12 : 40;
+    const maxSmall = stage >= 2 ? 12 : 48;
     let n = 0;
-    if (G.flames) for (const f of G.flames) { if (n++ > maxSmall) break; punch(f.x, f.y, 26, 0.55); }
-    if (n <= maxSmall && G.projectiles) for (const pr of G.projectiles) {
+    if (G.flames) for (const f of G.flames) {
+      if (n >= maxSmall) break;
+      n++; punch(f.x, f.y, 26, 0.55);
+    }
+    if (n < maxSmall && G.projectiles) for (const pr of G.projectiles) {
       if (pr.kind === 'frost' || pr.kind === 'rock') continue;
-      if (n++ > maxSmall) break;
-      punch(pr.x, pr.y, 20, 0.45);
+      if (n >= maxSmall) break;
+      n++; punch(pr.x, pr.y, 20, 0.45);
     }
     if (G.effects) for (const fx of G.effects) {
-      if (n > maxSmall) break;
+      if (n >= maxSmall) break;
       if (fx.type === 'boom') { n++; punch(fx.x, fx.y, fx.r * 1.6, 0.9); }
       else if (fx.type === 'bolt' || fx.type === 'holy' || fx.type === 'pillar') { n++; punch(fx.x, fx.y, 60, 0.8); }
     }
@@ -8791,6 +8866,9 @@ function renderFrame(alpha = 1) {
   drawFriendlyFlames(visible, denseBattle);
   const flameGuard = getSummon('flameguard');
   if (flameGuard?.drawGround) flameGuard.drawGround();
+
+  // P5-2 atmosphere world layer：危险预警在其后绘制，始终保持清晰。
+  renderAtmosphereFog();
 
   // Boss 技能预警 & 精英爆炸词缀预警（地面层，敌人之下）
   const artViewport = { cx, cy, hw: worldHalfWidth, hh: worldHalfHeight, margin: 64 };

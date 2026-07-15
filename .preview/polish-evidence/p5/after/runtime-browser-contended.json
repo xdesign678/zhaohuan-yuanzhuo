@@ -1,0 +1,68 @@
+{
+  "illustratedBench60s": {
+    "bench": 400,
+    "wallSeconds": 63.7,
+    "avgFrameMs": 17.75,
+    "p95FrameMs": 48.9,
+    "p99FrameMs": 112.6,
+    "peakEntities": 599,
+    "peakEnemies": 400,
+    "degradeEvents": [
+      {
+        "t": 8.2,
+        "stage": 1
+      },
+      {
+        "t": 11.3,
+        "stage": 2
+      },
+      {
+        "t": 14.3,
+        "stage": 3
+      }
+    ],
+    "panel": "P0 bench=400\navg=17.75ms  p95=48.90ms  p99=112.60ms\npeakEntities=599  peakEnemies=400\ndegrades=[{\"t\":8.2,\"stage\":1},{\"t\":11.3,\"stage\":2},{\"t\":14.3,\"stage\":3}]",
+    "mode": "illustrated",
+    "artState": "ready",
+    "state": "paused",
+    "stage": "graveyard",
+    "perfStage": 3,
+    "expectedFallbackRequests": [
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/kills.webp",
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/gold.webp",
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/hyper.webp",
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/reaper.webp",
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/music-on.webp",
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/summons.webp",
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/pause.webp",
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/music-off.webp",
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/endless.webp",
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/shop.webp",
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/codex.webp",
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/quests.webp",
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/achievements.webp",
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/adventure.webp",
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/daily.webp",
+      "404 http://127.0.0.1:8890/assets/illustrated-outline/runtime/shared/ui/icons/stats.webp"
+    ],
+    "browserErrors": []
+  },
+  "pixel60s": {
+    "state": "playing",
+    "stage": "graveyard",
+    "mode": "pixel",
+    "artState": "pixel",
+    "simulationSeconds": 60.06666666666454,
+    "requests": 0,
+    "canvas": [
+      390,
+      844
+    ],
+    "wallSeconds": 60.2,
+    "illustratedRequestsBeforeRun": 0,
+    "illustratedRequestsAfterRun": 0,
+    "browserErrors": [],
+    "blackScreen": false
+  },
+  "stage2_30s": null
+}
