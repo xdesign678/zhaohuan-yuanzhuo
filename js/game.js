@@ -6,7 +6,7 @@ const G = {
   time: 0, kills: 0, goldRun: 0,
   player: null,
   enemies: [], summons: [], projectiles: [], flames: [], gems: [], items: [],
-  effects: [], texts: [], trails: [],
+  effects: [], texts: [], trails: [], deathDecals: [],
   camera: { x: 0, y: 0, zoom: 1 },
   renderFrameId: 0,
   camImpulse: { x: 0, y: 0 },
@@ -127,6 +127,57 @@ function illustratedHudPalette() {
     shield: token('--art-summoner-3', '#74dcc4'),
   });
   return illustratedHudPaletteCache;
+}
+
+function roundedRectPath(x, y, width, height, radius) {
+  const r = Math.max(0, Math.min(radius, width / 2, height / 2));
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + width - r, y);
+  ctx.quadraticCurveTo(x + width, y, x + width, y + r);
+  ctx.lineTo(x + width, y + height - r);
+  ctx.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
+  ctx.lineTo(x + r, y + height);
+  ctx.quadraticCurveTo(x, y + height, x, y + height - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function drawHUDPlaqueBar(x, y, width, ratio, fillColor, segments = 4) {
+  const palette = illustratedHudPalette();
+  if (!palette) return false;
+  const height = width >= 36 ? 7 : 6;
+  const inset = 2;
+  const clamped = Math.max(0, Math.min(1, ratio));
+  ctx.save();
+  roundedRectPath(x, y, width, height, 2.5);
+  ctx.fillStyle = 'rgba(66,64,50,0.92)';
+  ctx.fill();
+  ctx.strokeStyle = palette.ink;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  roundedRectPath(x + inset, y + inset, width - inset * 2, height - inset * 2, 1);
+  ctx.save();
+  ctx.clip();
+  ctx.globalAlpha = 0.28;
+  ctx.fillStyle = palette.bone;
+  ctx.fillRect(x + inset, y + inset, width - inset * 2, height - inset * 2);
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = fillColor;
+  ctx.fillRect(x + inset, y + inset, (width - inset * 2) * clamped, height - inset * 2);
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(21,22,17,0.72)';
+  ctx.lineWidth = 0.75;
+  for (let i = 1; i < segments; i++) {
+    const tx = x + inset + (width - inset * 2) * i / segments;
+    ctx.beginPath();
+    ctx.moveTo(tx, y + inset);
+    ctx.lineTo(tx, y + height - inset);
+    ctx.stroke();
+  }
+  ctx.restore();
+  return true;
 }
 
 function illustratedActionTiming(entity, action, event) {
@@ -1055,12 +1106,87 @@ function pullPickup(item, dx, dy, distance, dt) {
 
 let infernalChainDepth = 0;
 let soulSplashDepth = 0;
+
+function deathDecalLimit() {
+  const stage = renderPerfStage();
+  return stage >= 3 ? 0 : stage >= 2 ? 12 : 24;
+}
+
+function queueDeathDecal(e, entity) {
+  if (!illustratedReady() || G.stageKey !== 'graveyard') return;
+  const limit = deathDecalLimit();
+  if (limit <= 0) return;
+  const timing = typeof IllustratedArt !== 'undefined' && typeof IllustratedArt.actionTiming === 'function'
+    ? IllustratedArt.actionTiming(entity, 'death')
+    : null;
+  const hash = tileHash(Math.floor(e.x / 12), Math.floor(e.y / 12));
+  const ttl = 1.5 + (hash % 150) / 100;
+  G.deathDecals.push({
+    x: e.x,
+    y: e.y + Math.min(6, e.r * 0.35),
+    delay: Math.max(0.2, timing?.duration || 0.8),
+    t: ttl,
+    ttl,
+    scale: e.boss ? 1.35 : e.elite || e.mini ? 1.05 : 0.76 + ((hash >>> 8) & 3) * 0.08,
+    flip: !!(hash & 1),
+    soulfire: !!(e.boss || e.elite || e.mini),
+  });
+  if (G.deathDecals.length > limit) G.deathDecals.splice(0, G.deathDecals.length - limit);
+}
+
+function updateDeathDecals(dt) {
+  const limit = deathDecalLimit();
+  if (limit <= 0) {
+    G.deathDecals.length = 0;
+    return;
+  }
+  if (G.deathDecals.length > limit) G.deathDecals.splice(0, G.deathDecals.length - limit);
+  let write = 0;
+  for (const decal of G.deathDecals) {
+    if (decal.delay > 0) decal.delay -= dt;
+    else decal.t -= dt;
+    if (decal.t > 0) G.deathDecals[write++] = decal;
+  }
+  G.deathDecals.length = write;
+}
+
+function drawDeathDecals(visible) {
+  if (!G.deathDecals.length || !illustratedReady() || deathDecalLimit() <= 0) return;
+  for (const decal of G.deathDecals) {
+    if (decal.delay > 0 || !visible(decal.x, decal.y, 48)) continue;
+    const alpha = Math.max(0, Math.min(1, decal.t / Math.min(0.5, decal.ttl)));
+    const drewAsh = typeof IllustratedArt !== 'undefined' && IllustratedArt.draw({
+      ctx, entity: 'prop:decal_ash_ring', action: 'idle', frame: 0, stage: G.stageKey,
+      x: decal.x, y: decal.y, scale: decal.scale, flip: decal.flip, alpha: 0.72 * alpha, sy: 0.62,
+    });
+    if (!drewAsh) {
+      ctx.save();
+      ctx.globalAlpha = 0.22 * alpha;
+      ctx.strokeStyle = '#776f5d';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(decal.x, decal.y, 13 * decal.scale, 5 * decal.scale, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+    if (decal.soulfire && typeof IllustratedArt !== 'undefined') {
+      IllustratedArt.draw({
+        ctx, entity: 'fx:soulfire', action: 'idle', frame: 5, stage: G.stageKey,
+        x: decal.x, y: decal.y - 2, scale: decal.scale * 0.52, flip: decal.flip,
+        alpha: 0.24 * alpha, sy: 0.72,
+      });
+    }
+  }
+}
+
 function killEnemy(e) {
+  let deathEntity = 'enemy:' + e.type;
   if (typeof IllustratedArt !== 'undefined') {
-    const entity = IllustratedArt.entityForSprite(e.def.sprite) || ('enemy:' + e.type);
-    IllustratedArt.spawnDeath({ entity, stage: G.stageKey, x: e.x, y: e.y,
+    deathEntity = IllustratedArt.entityForSprite(e.def.sprite) || deathEntity;
+    IllustratedArt.spawnDeath({ entity: deathEntity, stage: G.stageKey, x: e.x, y: e.y,
       scale: e.mini ? 2.2 : e.elite ? 1.5 : 1, flip: e.face < 0, time: G.time });
   }
+  queueDeathDecal(e, deathEntity);
   spawnIllustratedFx('fx:soulfire', 'idle', { x: e.x, y: e.y - 2,
     scale: e.boss ? 1.4 : e.elite ? 1.1 : 0.8 });
   // 绘本模式合并中的伤害数字在死亡时结清
@@ -3484,7 +3610,7 @@ class FlameGuardSummon extends BaseSummon {
       }
     }
   }
-  draw() {
+  drawGround() {
     // 火墙绘制
     for (const w of this.walls) {
       const k = Math.min(1, w.t / 0.6);
@@ -3532,6 +3658,8 @@ class FlameGuardSummon extends BaseSummon {
       ctx.strokeStyle = 'rgba(255,140,40,0.3)'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.arc(this.x, this.y, eb.wallR, 0, Math.PI * 2); ctx.stroke();
     }
+  }
+  draw() {
     drawAlly(this.isB() ? 'flamejudge' : (this.isA() ? 'lavawall' : 'flameguard'), this.x, this.y, 1, this.face < 0, 1, 'idle', null, this);
   }
 }
@@ -5084,7 +5212,7 @@ function startRun(starterKey, stageKey = 'graveyard', endless = false, spellKey 
   const hp = 100 + 10 * Save.shopLvl('hp');
   G.player = { x: 0, y: 0, hp, maxhp: hp, shield: 0, iframes: 0, face: 1, moving: false, vx: 0, vy: 0 };
   G.enemies = []; G.summons = []; G.projectiles = []; G.flames = []; G.pools = [];
-  G.gems = []; G.items = []; G.effects = []; G.texts = []; G.trails = [];
+  G.gems = []; G.items = []; G.effects = []; G.texts = []; G.trails = []; G.deathDecals = [];
   G.passives = {}; G.xp = 0; G.level = 1; G.pendingLv = 0; G.rnBonus = {};
   G.spawnAcc = 0; G.eliteTimer = ELITE_INTERVAL; G.bossSpawned = false; G.bossRef = null;
   G.eventIdx = 0; G.mileIdx = 0; G.dmgStats = {}; G.killStats = {};
@@ -7315,6 +7443,7 @@ function update(dt) {
     }
   }
   compactTimed(G.effects);
+  updateDeathDecals(dt);
   for (const text of G.texts) {
     text.t -= dt;
     text.age = (text.age || 0) + dt;
@@ -8017,48 +8146,111 @@ function renderAtmosphere() {
   drawVignette(illustratedGraveyard ? 0.20 : 0.30);
 }
 
-// P4.1 死神程序化绘制：镰刀 + 斗篷剪影 + 发光描边
+// P3-7/P4.1 死神程序化绘制：多层墨色斗篷、骨面、镰刀与雾化边缘。
 function drawReaper(rp) {
   const x = rp.x, y = rp.y + Math.sin(rp.bob) * 2;
   const r = rp.r;
-  // 发光底
-  glow(x, y, r + 12, '180,60,200', 0.5);
+  const pulse = 0.5 + Math.sin(G.time * 3.2 + rp.bob) * 0.12;
+  glow(x, y - r * 0.1, r + 14, '126,78,150', 0.34 + pulse * 0.16);
   shadow(x, y, r * 0.9);
-  // 斗篷剪影：深紫色椭圆 + 底部波浪
-  ctx.fillStyle = '#3a1a4a';
-  ctx.beginPath();
-  ctx.ellipse(x, y, r * 0.8, r * 1.1, 0, 0, Math.PI * 2);
-  ctx.fill();
-  // 斗篷底部波浪
-  ctx.fillStyle = '#2a0a3a';
-  ctx.beginPath();
-  ctx.moveTo(x - r * 0.8, y + r * 0.8);
-  for (let i = 0; i <= 4; i++) {
-    const wx = x - r * 0.8 + (i / 4) * r * 1.6;
-    const wy = y + r * 0.8 + Math.sin(G.time * 4 + i) * 2;
-    ctx.lineTo(wx, wy);
+
+  ctx.save();
+  // 边缘亡雾：固定曲线，不消费玩法 RNG。
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 3; i++) {
+    const side = i === 1 ? 1 : -1;
+    const drift = Math.sin(G.time * (1.3 + i * 0.2) + i * 2.1) * 3;
+    ctx.strokeStyle = `rgba(118,83,137,${0.18 - i * 0.025})`;
+    ctx.lineWidth = 4 - i * 0.7;
+    ctx.beginPath();
+    ctx.moveTo(x + side * r * (0.45 + i * 0.1), y + r * 0.55);
+    ctx.bezierCurveTo(
+      x + side * (r + 8), y + r * 0.3 + drift,
+      x + side * (r + 13), y - r * 0.5 - drift,
+      x + side * (r + 5), y - r * 0.85,
+    );
+    ctx.stroke();
   }
-  ctx.lineTo(x + r * 0.8, y + r * 0.8);
+
+  // 外斗篷：宽肩窄头、破碎下摆，暖黑粗描边。
+  ctx.fillStyle = '#30243a';
+  ctx.strokeStyle = '#151611';
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.moveTo(x, y - r * 1.05);
+  ctx.bezierCurveTo(x - r * 0.78, y - r * 0.72, x - r * 0.9, y + r * 0.35, x - r * 0.78, y + r * 0.82);
+  for (let i = 0; i <= 5; i++) {
+    const px = x - r * 0.78 + i / 5 * r * 1.56;
+    const py = y + r * (0.78 + (i % 2 ? 0.18 : 0.02)) + Math.sin(G.time * 3.5 + i) * 1.2;
+    ctx.lineTo(px, py);
+  }
+  ctx.bezierCurveTo(x + r * 0.9, y + r * 0.35, x + r * 0.78, y - r * 0.72, x, y - r * 1.05);
+  ctx.closePath();
   ctx.fill();
-  // 头部：暗色圆 + 红眼
-  ctx.fillStyle = '#1a0a2a';
-  ctx.beginPath(); ctx.arc(x, y - r * 0.4, r * 0.5, 0, Math.PI * 2); ctx.fill();
-  blob(x - r * 0.18, y - r * 0.4, 1.5, '#ff2040');
-  blob(x + r * 0.18, y - r * 0.4, 1.5, '#ff2040');
-  // 镰刀：弧形白色刀刃 + 棕色柄
-  ctx.strokeStyle = '#c0a060'; ctx.lineWidth = 1.8;
-  ctx.beginPath();
-  ctx.moveTo(x + r * 0.7, y + r * 0.2);
-  ctx.lineTo(x + r * 0.9, y - r * 0.6);
   ctx.stroke();
-  ctx.strokeStyle = '#e0e0f0'; ctx.lineWidth = 2;
+
+  // 内斗篷与布褶，避免单块色斑。
+  ctx.fillStyle = '#1f1a27';
   ctx.beginPath();
-  ctx.arc(x + r * 0.9, y - r * 0.6, r * 0.5, -Math.PI * 0.3, Math.PI * 0.4);
+  ctx.moveTo(x, y - r * 0.45);
+  ctx.bezierCurveTo(x - r * 0.34, y + r * 0.05, x - r * 0.38, y + r * 0.7, x - r * 0.16, y + r * 0.86);
+  ctx.lineTo(x + r * 0.1, y + r * 0.83);
+  ctx.bezierCurveTo(x + r * 0.32, y + r * 0.25, x + r * 0.24, y - r * 0.18, x, y - r * 0.45);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle = 'rgba(111,89,125,0.55)';
+  ctx.lineWidth = 1.1;
+  for (const offset of [-0.3, 0.32]) {
+    ctx.beginPath();
+    ctx.moveTo(x + r * offset, y - r * 0.2);
+    ctx.quadraticCurveTo(x + r * offset * 1.4, y + r * 0.35, x + r * offset * 0.8, y + r * 0.72);
+    ctx.stroke();
+  }
+
+  // 深兜帽包裹骨面。
+  ctx.fillStyle = '#15131a';
+  ctx.strokeStyle = '#151611';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.ellipse(x, y - r * 0.48, r * 0.5, r * 0.58, 0, 0, Math.PI * 2);
+  ctx.fill();
   ctx.stroke();
-  // 发光描边
-  ctx.strokeStyle = `rgba(200,80,220,${0.4 + Math.sin(G.time * 6) * 0.2})`;
-  ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.arc(x, y, r + 2, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = '#b8ad91';
+  ctx.beginPath();
+  ctx.moveTo(x - r * 0.23, y - r * 0.58);
+  ctx.quadraticCurveTo(x, y - r * 0.78, x + r * 0.23, y - r * 0.58);
+  ctx.lineTo(x + r * 0.17, y - r * 0.27);
+  ctx.quadraticCurveTo(x, y - r * 0.15, x - r * 0.17, y - r * 0.27);
+  ctx.closePath();
+  ctx.fill();
+  blob(x - r * 0.1, y - r * 0.5, 1.35, '#7d2338');
+  blob(x + r * 0.1, y - r * 0.5, 1.35, '#7d2338');
+
+  // 镰柄和实体刀刃。
+  ctx.strokeStyle = '#6f5736';
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.moveTo(x + r * 0.34, y + r * 0.68);
+  ctx.lineTo(x + r * 0.92, y - r * 0.72);
+  ctx.stroke();
+  ctx.fillStyle = '#c9c4b5';
+  ctx.strokeStyle = '#151611';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(x + r * 0.86, y - r * 0.75);
+  ctx.quadraticCurveTo(x + r * 1.5, y - r * 0.92, x + r * 1.45, y - r * 0.28);
+  ctx.quadraticCurveTo(x + r * 1.18, y - r * 0.62, x + r * 0.83, y - r * 0.57);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.strokeStyle = `rgba(150,102,167,${0.38 + pulse * 0.22})`;
+  ctx.lineWidth = 1.1;
+  ctx.beginPath();
+  ctx.ellipse(x, y - r * 0.04, r * 0.86, r * 1.04, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
 }
 
 // ===================== 地形渲染 =====================
@@ -8072,10 +8264,20 @@ function renderTerrain() {
     const r = t.r, tt = G.time + t.bob;
     if (t.type === 'lava') {
       const pulse = 0.85 + Math.sin(tt * 3) * 0.15;
-      glow(t.x, t.y, r * 1.5, '255,110,30', 0.35 * pulse);
-      blob(t.x, t.y, r, `rgba(180,50,20,${0.5 * pulse})`);
-      blob(t.x, t.y, r * 0.72, `rgba(255,110,40,${0.55 * pulse})`);
-      blob(t.x, t.y, r * 0.4, `rgba(255,180,60,${0.45 * pulse})`);
+      const drewLavaArt = illustratedReady() && G.stageKey === 'graveyard'
+        && typeof IllustratedArt !== 'undefined' && IllustratedArt.draw({
+          ctx, entity: 'fx:fire_pool', action: 'idle',
+          ...(renderPerfStage() >= 2 ? { frame: 0 } : illustratedAnimationState(t, 'idle')),
+          stage: G.stageKey, x: t.x, y: t.y, scale: r * 2 / 30,
+          anchor: { x: 0.5, y: 0.5 }, flip: false, alpha: 0.9, sy: 0.58,
+        });
+      if (!drewLavaArt) {
+        glow(t.x, t.y, r * 1.5, '255,110,30', 0.35 * pulse);
+        blob(t.x, t.y, r, `rgba(180,50,20,${0.5 * pulse})`);
+        blob(t.x, t.y, r * 0.72, `rgba(255,110,40,${0.55 * pulse})`);
+        blob(t.x, t.y, r * 0.4, `rgba(255,180,60,${0.45 * pulse})`);
+      }
+      // Canvas 仅保留玩法边界与轻量翻涌提示。
       ctx.strokeStyle = `rgba(255,140,50,${0.6 * pulse})`; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.arc(t.x, t.y, r, 0, Math.PI * 2); ctx.stroke();
       // 翻涌火星气泡
@@ -8183,6 +8385,56 @@ function renderTerrain() {
   }
 }
 
+function drawFriendlyProjectiles(visible, denseBattle) {
+  for (const pr of G.projectiles) {
+    if (!visible(pr.x, pr.y, 24)) continue;
+    const projectileEntity = illustratedProjectileEntity(pr);
+    const drewProjectile = typeof IllustratedArt !== 'undefined' && IllustratedArt.draw({
+      ctx, entity: projectileEntity, action: 'move', frame: denseBattle ? 0 : undefined,
+      ...illustratedAnimationState(pr, 'move'), stage: G.stageKey,
+      x: pr.x, y: pr.y, scale: illustratedProjectileScale(pr),
+      rotation: Math.atan2(pr.vy || 0, pr.vx || 1), anchor: { x: 0.5, y: 0.5 },
+      flip: false, alpha: 1, sy: 1,
+    });
+    if (drewProjectile) continue;
+    if (pr.kind === 'bee') {
+      const wing = ((G.time * 20) | 0) % 2 === 0;
+      blob(pr.x, pr.y - 2, wing ? 2 : 1.4, 'rgba(223,234,255,0.8)');
+      blob(pr.x, pr.y, 2.4, '#ffd23f');
+      blob(pr.x + 1, pr.y, 1.1, '#2a2118');
+    } else if (pr.kind === 'glob') {
+      blob(pr.x, pr.y, 3.5, '#6ec24a');
+      blob(pr.x, pr.y, 2, '#b8e86a');
+    } else if (pr.kind === 'rock') {
+      blob(pr.x, pr.y, 3, '#8a8a96');
+      blob(pr.x, pr.y, 1.5, '#a8a8b4');
+    } else if (pr.kind === 'frost') {
+      blob(pr.x, pr.y, 4, '#bfe6ff');
+      blob(pr.x, pr.y, 2.5, '#dff5ff');
+    } else {
+      if (!G.perf.reduceParticles && !denseBattle) glow(pr.x, pr.y, 9, '255,140,26', 0.5);
+      blob(pr.x, pr.y, 3.5, '#ff8c1a');
+      blob(pr.x, pr.y, 2, '#ffd23f');
+    }
+  }
+}
+
+function drawFriendlyFlames(visible, denseBattle) {
+  for (const f of G.flames) {
+    if (!visible(f.x, f.y, 24)) continue;
+    const fk = f.t / f.ttl;
+    if (!G.perf.reduceParticles && !denseBattle) glow(f.x, f.y, 10 * fk + 3, '255,120,30', 0.45 * fk);
+    const drewFlame = typeof IllustratedArt !== 'undefined' && IllustratedArt.draw({
+      ctx, entity: 'fx:flame', action: 'idle', frame: denseBattle ? 0 : undefined,
+      ...illustratedAnimationState(f, 'idle'), stage: G.stageKey,
+      x: f.x, y: f.y + 8, scale: 0.45 + fk * 0.25, flip: false, alpha: fk, sy: 1,
+    });
+    if (!drewFlame) {
+      blob(f.x, f.y, 4.5 * fk + 1.5, `rgba(255,${120 + (135 * fk) | 0},40,${0.8 * fk})`);
+    }
+  }
+}
+
 function render(alpha = 1) {
   // F-001：渲染中途抛异常也必须恢复真实坐标，否则插值坐标会永久污染逻辑状态
   beginInterpolatedRender(alpha);
@@ -8286,6 +8538,9 @@ function renderFrame(alpha = 1) {
   }
 
   const p = G.player;
+
+  // 敌人死亡余韵贴花：地面装饰之上、危险预警与实体之下。
+  drawDeathDecals(visible);
 
   // 地形（地面层之上、实体之下）
   renderTerrain();
@@ -8431,6 +8686,12 @@ function renderFrame(alpha = 1) {
     ctx.fillText('◆', m.x, m.y - 14 + Math.sin(G.time * 4) * 1);
   }
 
+  // 友方飞行物与持续火域属于低层战斗表现，不得覆盖危险预警或角色轮廓。
+  drawFriendlyProjectiles(visible, denseBattle);
+  drawFriendlyFlames(visible, denseBattle);
+  const flameGuard = getSummon('flameguard');
+  if (flameGuard?.drawGround) flameGuard.drawGround();
+
   // Boss 技能预警 & 精英爆炸词缀预警（地面层，敌人之下）
   const artViewport = { cx, cy, hw: worldHalfWidth, hh: worldHalfHeight, margin: 64 };
   if (typeof IllustratedArt !== 'undefined') IllustratedArt.drawDeaths(ctx, G.stageKey, G.time, artViewport);
@@ -8567,13 +8828,15 @@ function renderFrame(alpha = 1) {
       const w = e.boss ? 40 : e.mini ? 32 : 24;
       const hudPalette = illustratedHudPalette();
       const hpRatio = Math.max(0, e.hp / e.maxhp);
-      ctx.fillStyle = hudPalette ? hudPalette.ink : '#300';
-      ctx.fillRect(e.x - w / 2, e.y - overhead, w, hudPalette ? 4 : 3);
-      ctx.fillStyle = hudPalette
+      const fill = hudPalette
         ? (e.boss ? hudPalette.danger : e.mini ? hudPalette.spirit : hudPalette.crystal)
         : (e.boss ? '#ff3050' : '#ffd866');
-      if (hudPalette) ctx.fillRect(e.x - w / 2 + 1, e.y - overhead + 1, Math.max(0, (w - 2) * hpRatio), 2);
-      else ctx.fillRect(e.x - w / 2, e.y - overhead, w * hpRatio, 3);
+      if (!hudPalette || !drawHUDPlaqueBar(e.x - w / 2, e.y - overhead, w, hpRatio, fill, e.boss ? 5 : 3)) {
+        ctx.fillStyle = '#300';
+        ctx.fillRect(e.x - w / 2, e.y - overhead, w, 3);
+        ctx.fillStyle = fill;
+        ctx.fillRect(e.x - w / 2, e.y - overhead, w * hpRatio, 3);
+      }
     }
     // 精英词缀名（血条上方）
     if (e.elite && e.affixes && e.affixes.length) {
@@ -8648,13 +8911,15 @@ function renderFrame(alpha = 1) {
   const playerBarY = p.y - (playerTop ? playerTop + 3 : 19);
   const hudPalette = illustratedHudPalette();
   const playerHpRatio = Math.max(0, p.hp / p.maxhp);
-  ctx.fillStyle = hudPalette ? hudPalette.ink : '#300';
-  ctx.fillRect(p.x - 10, playerBarY, 20, hudPalette ? 4 : 3);
-  ctx.fillStyle = hudPalette
+  const playerHpColor = hudPalette
     ? (playerHpRatio > 0.35 ? hudPalette.spiritLight : hudPalette.danger)
     : (playerHpRatio > 0.35 ? '#5dde5d' : '#ff5050');
-  if (hudPalette) ctx.fillRect(p.x - 9, playerBarY + 1, Math.max(0, 18 * playerHpRatio), 2);
-  else ctx.fillRect(p.x - 10, playerBarY, 20 * playerHpRatio, 3);
+  if (!hudPalette || !drawHUDPlaqueBar(p.x - 11, playerBarY, 22, playerHpRatio, playerHpColor, 4)) {
+    ctx.fillStyle = '#300';
+    ctx.fillRect(p.x - 10, playerBarY, 20, 3);
+    ctx.fillStyle = playerHpColor;
+    ctx.fillRect(p.x - 10, playerBarY, 20 * playerHpRatio, 3);
+  }
   // 护盾条
   if (p.shield > 0) {
     ctx.fillStyle = hudPalette ? hudPalette.shield : '#7de4ff';
@@ -8665,38 +8930,6 @@ function renderFrame(alpha = 1) {
     ctx, stage: G.stageKey, cx, cy, hw: worldHalfWidth, hh: worldHalfHeight, layer: 'front',
   });
 
-  // 投射物 & 火焰
-  for (const pr of G.projectiles) {
-    if (!visible(pr.x, pr.y, 24)) continue;
-    const projectileEntity = illustratedProjectileEntity(pr);
-    const drewProjectile = typeof IllustratedArt !== 'undefined' && IllustratedArt.draw({
-      ctx, entity: projectileEntity, action: 'move', frame: denseBattle ? 0 : undefined,
-      ...illustratedAnimationState(pr, 'move'), stage: G.stageKey,
-      x: pr.x, y: pr.y, scale: illustratedProjectileScale(pr),
-      rotation: Math.atan2(pr.vy || 0, pr.vx || 1), anchor: { x: 0.5, y: 0.5 },
-      flip: false, alpha: 1, sy: 1,
-    });
-    if (drewProjectile) continue;
-    if (pr.kind === 'bee') {
-      const wing = ((G.time * 20) | 0) % 2 === 0;
-      blob(pr.x, pr.y - 2, wing ? 2 : 1.4, 'rgba(223,234,255,0.8)');
-      blob(pr.x, pr.y, 2.4, '#ffd23f');
-      blob(pr.x + 1, pr.y, 1.1, '#2a2118');
-    } else if (pr.kind === 'glob') {
-      blob(pr.x, pr.y, 3.5, '#6ec24a');
-      blob(pr.x, pr.y, 2, '#b8e86a');
-    } else if (pr.kind === 'rock') {
-      blob(pr.x, pr.y, 3, '#8a8a96');
-      blob(pr.x, pr.y, 1.5, '#a8a8b4');
-    } else if (pr.kind === 'frost') {
-      blob(pr.x, pr.y, 4, '#bfe6ff');
-      blob(pr.x, pr.y, 2.5, '#dff5ff');
-    } else {
-      if (!G.perf.reduceParticles && !denseBattle) glow(pr.x, pr.y, 9, '255,140,26', 0.5);
-      blob(pr.x, pr.y, 3.5, '#ff8c1a');
-      blob(pr.x, pr.y, 2, '#ffd23f');
-    }
-  }
   // 敌方弹丸
   for (const pr of G.eprojectiles) {
     if (!visible(pr.x, pr.y, 24)) continue;
@@ -8713,20 +8946,6 @@ function renderFrame(alpha = 1) {
     blob(pr.x, pr.y, pr.r, '#c84ad0');
     blob(pr.x, pr.y, pr.r * 0.5, '#ffd0ff');
   }
-  for (const f of G.flames) {
-    if (!visible(f.x, f.y, 24)) continue;
-    const fk = f.t / f.ttl;
-    if (!G.perf.reduceParticles && !denseBattle) glow(f.x, f.y, 10 * fk + 3, '255,120,30', 0.45 * fk);
-    const drewFlame = typeof IllustratedArt !== 'undefined' && IllustratedArt.draw({
-      ctx, entity: 'fx:flame', action: 'idle', frame: denseBattle ? 0 : undefined,
-      ...illustratedAnimationState(f, 'idle'), stage: G.stageKey,
-      x: f.x, y: f.y + 8, scale: 0.45 + fk * 0.25, flip: false, alpha: fk, sy: 1,
-    });
-    if (!drewFlame) {
-      blob(f.x, f.y, 4.5 * fk + 1.5, `rgba(255,${120 + (135 * fk) | 0},40,${0.8 * fk})`);
-    }
-  }
-
   // 特效
   for (const fx of G.effects) {
     if (Number.isFinite(fx.x) && Number.isFinite(fx.y) && !visible(fx.x, fx.y, Math.max(48, fx.r || 0))) continue;

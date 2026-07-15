@@ -102,7 +102,8 @@ test('canvas health and shield bars use illustrated tokens without changing pixe
   }
   assert.match(GAME, /function illustratedHudPalette\(\)/);
   assert.match(GAME, /root\.dataset\.artMode !== 'illustrated' \|\| root\.dataset\.artState !== 'ready'/);
-  assert.match(GAME, /hudPalette \? hudPalette\.ink : '#300'/);
+  assert.match(GAME, /function drawHUDPlaqueBar\([\s\S]*?ctx\.strokeStyle = palette\.ink/);
+  assert.match(GAME, /if \(!hudPalette \|\| !drawHUDPlaqueBar\([\s\S]*?ctx\.fillStyle = '#300'/);
   assert.match(GAME, /hudPalette \? hudPalette\.shield : '#7de4ff'/);
   assert.match(GAME, /: \(playerHpRatio > 0\.35 \? '#5dde5d' : '#ff5050'\)/);
 });

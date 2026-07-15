@@ -110,7 +110,7 @@ function atmosphereHarness() {
   };
   vm.runInNewContext([
     sourceBetween(GAME_SOURCE, 'function renderPerfStage()', 'function plv('),
-    sourceBetween(GAME_SOURCE, 'let VignetteTex = null', '// P4.1 死神程序化绘制'),
+    sourceBetween(GAME_SOURCE, 'let VignetteTex = null', 'function drawReaper('),
   ].join('\n'), context);
   return { canvases, context, mainEvents, status };
 }

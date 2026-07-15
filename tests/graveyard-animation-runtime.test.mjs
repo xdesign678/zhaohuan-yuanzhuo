@@ -153,7 +153,8 @@ test('stage-four bitmap FX replace signature effects while preserving procedural
   const startRun = sourceBetween(GAME_SOURCE, 'function startRun(', 'function guideInit(');
   const death = sourceBetween(GAME_SOURCE, 'function killEnemy(', 'function gainXP(');
   const skeleton = sourceBetween(GAME_SOURCE, 'class SkeletonSummon', 'class FireSpriteSummon');
-  const projectiles = sourceBetween(GAME_SOURCE, '// 投射物 & 火焰', '// 特效');
+  const projectiles = sourceBetween(GAME_SOURCE, 'function drawFriendlyProjectiles(', 'function render(');
+  const renderFrame = sourceBetween(GAME_SOURCE, 'function renderFrame(', 'function drawJoystick(');
   const layers = sourceBetween(GAME_SOURCE, '// Boss 技能预警', '// 敌人（按 y 排序');
 
   // When/Then: generated FX are wired to real events, reset per run, and keep the DESIGN danger layer above friendly FX.
@@ -165,6 +166,8 @@ test('stage-four bitmap FX replace signature effects while preserving procedural
   assert.match(GAME_SOURCE, /function illustratedProjectileEntity\([\s\S]*?return 'fx:spell_projectile'/);
   assert.match(projectiles, /illustratedProjectileEntity\(pr\)/);
   assert.match(projectiles, /'fx:flame'/);
+  assert.ok(renderFrame.indexOf('drawFriendlyProjectiles(visible, denseBattle)') < renderFrame.indexOf('// Boss 技能预警'));
+  assert.ok(renderFrame.indexOf('drawFriendlyFlames(visible, denseBattle)') < renderFrame.indexOf('// Boss 技能预警'));
   assert.ok(layers.indexOf('IllustratedArt.drawFx') < layers.indexOf('for (const e of G.enemies)'));
   assert.match(GAME_SOURCE, /if \(!spawnIllustratedFx\('fx:slash'[\s\S]*?G\.effects\.push\(\{ type: 'slash'/);
 });
