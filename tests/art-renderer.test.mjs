@@ -132,6 +132,7 @@ function loadRenderer(search, fetchImpl, options = {}) {
       ? options.performanceNow()
       : options.performanceNow ?? 0 },
     location: { search },
+    localStorage: options.localStorage,
     Image: FakeImage,
     CustomEvent: class CustomEvent { constructor(type, init) { this.type = type; this.detail = init.detail; } },
     dispatchEvent() {},
@@ -304,6 +305,56 @@ test('pixel mode performs no illustrated asset requests', async () => {
   assert.equal(renderer.mode, 'pixel');
   assert.equal(await renderer.start(), false);
   assert.deepEqual(requests, []);
+});
+
+test('art mode defaults to illustrated, honors saved preference, and lets URL override storage', () => {
+  const storage = artMode => ({ getItem: () => JSON.stringify({ artMode }) });
+  const defaultMode = loadRenderer('', () => { throw new Error('not started'); }).renderer;
+  const savedPixel = loadRenderer('', () => { throw new Error('not started'); }, {
+    localStorage: storage('pixel'),
+  }).renderer;
+  const forcedPixel = loadRenderer('?art=pixel', () => { throw new Error('not started'); }, {
+    localStorage: storage('illustrated'),
+  }).renderer;
+
+  assert.equal(defaultMode.mode, 'illustrated');
+  assert.equal(savedPixel.mode, 'pixel');
+  assert.equal(forcedPixel.mode, 'pixel');
+});
+
+test('non-graveyard stages publish pixel fallback without requesting another illustrated pack', async () => {
+  const root = { dataset: {} };
+  const pack = fixturePack();
+  const { renderer, requests } = loadRenderer('', (url) => ({
+    ok: true,
+    json: async () => url.endsWith('manifest.v2.json')
+      ? { packs: [{ id: 'graveyard', status: 'ready', src: 'packs/graveyard.v2.json' }] }
+      : pack,
+  }), { document: { documentElement: root } });
+  await renderer.start();
+  const loadedRequests = requests.length;
+
+  renderer.setStage('forest');
+  assert.deepEqual({ ...root.dataset }, { artMode: 'pixel', artState: 'pixel' });
+  assert.equal(renderer.mode, 'pixel');
+  assert.equal(renderer.status().activeStage, 'forest');
+  assert.equal(requests.length, loadedRequests);
+
+  renderer.setStage(null);
+  assert.deepEqual({ ...root.dataset }, { artMode: 'illustrated', artState: 'ready' });
+  assert.equal(renderer.mode, 'illustrated');
+});
+
+test('a non-graveyard stage selected before startup performs no illustrated requests', async () => {
+  const root = { dataset: {} };
+  const { renderer, requests } = loadRenderer('', () => {
+    throw new Error('non-graveyard startup must not fetch illustrated assets');
+  }, { document: { documentElement: root } });
+
+  renderer.setStage('lava');
+  assert.equal(await renderer.start(), false);
+  assert.deepEqual(requests, []);
+  assert.deepEqual({ ...root.dataset }, { artMode: 'pixel', artState: 'pixel' });
 });
 
 test('illustrated mode loads a ready pack and draws a production frame', async () => {

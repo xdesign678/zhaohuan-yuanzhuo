@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { normalizePngMetadata } from './coordinator.mjs';
 import { DETERMINISTIC_BUILD_ENV, runIncrementalBuild } from './incremental-build.mjs';
 import { loadPipelineConfig, parseJsonStrict } from './config.mjs';
+import { cellDescriptors, runtimeFramePath } from '../process-graveyard-assets.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const PIPELINE_ROOT = path.join(ROOT, 'assets/illustrated-outline/pipeline');
@@ -90,14 +91,19 @@ function declarations(sourceRoot, chromaProcessor) {
   const manifest = parseJsonStrict(fs.readFileSync(manifestPath, 'utf8'), manifestPath);
   const config = loadPipelineConfig(CONFIG);
   const fingerprints = toolFingerprints(chromaProcessor);
+  const outputOwners = new Map();
+  for (const sheet of manifest.sheets) {
+    for (const descriptor of cellDescriptors(sheet)) outputOwners.set(runtimeFramePath(descriptor), sheet.id);
+  }
   const sheetJobs = manifest.sheets.map((sheet) => {
     const frames = config.frames.filter(({ sourceCell }) => sourceCell.sheet === sheet.id);
-    if (frames.length === 0) fail('SHEET_WITHOUT_FRAMES', `No configured frames for source sheet ${sheet.id}`);
-    const frameOutputs = frames.map(({ outputPath }) => path.posix.join(RUNTIME_PREFIX, outputPath));
+    const frameOutputs = [...outputOwners]
+      .filter(([, owner]) => owner === sheet.id)
+      .map(([outputPath]) => path.posix.join(RUNTIME_PREFIX, outputPath));
     const fragment = `.pipeline/graveyard/${sheet.id}.json`;
     return {
       id: `sheet-${sheet.id}`,
-      config: { sheet, frames },
+      config: { sheet, frames, ownedOutputs: frameOutputs },
       sources: [manifestPath, path.join(sourceRoot, sheet.file)],
       outputs: [...frameOutputs, fragment],
       publicOutputs: frameOutputs,
@@ -128,6 +134,19 @@ function executeSheet(job, context, options) {
     '--output-root', runtimeRoot,
     '--sheet', sheetId,
   ], context.environment);
+  const owned = new Set(job.publicOutputs.map((output) => output.slice(`${RUNTIME_PREFIX}/`.length)));
+  const framesRoot = path.join(runtimeRoot, 'frames');
+  if (fs.existsSync(framesRoot)) {
+    const pending = [framesRoot];
+    while (pending.length) {
+      const directory = pending.pop();
+      for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+        const file = path.join(directory, entry.name);
+        if (entry.isDirectory()) pending.push(file);
+        else if (!owned.has(path.relative(runtimeRoot, file).split(path.sep).join('/'))) fs.rmSync(file);
+      }
+    }
+  }
   normalizePngMetadata(runtimeRoot);
   const report = path.join(runtimeRoot, 'pipeline-report.json');
   const fragment = path.join(context.outputRoot, `.pipeline/graveyard/${sheetId}.json`);

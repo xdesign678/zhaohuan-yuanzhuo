@@ -1,0 +1,59 @@
+{
+  "baselineCommit": "ead43df3aad011d95a9e7bcf08e8d5a07cf0b103",
+  "viewports": [
+    { "width": 390, "height": 844 },
+    { "width": 1280, "height": 900 }
+  ],
+  "toggle": {
+    "touchTargetHeight": 48,
+    "computedFontSize": 14,
+    "defaultMode": "illustrated",
+    "persistedPixelMode": "pixel",
+    "restoredIllustratedMode": "illustrated"
+  },
+  "loadingBadge": {
+    "loadingText": "画卷加载中…",
+    "visibleWhileLoading": true,
+    "hiddenWhenReady": true
+  },
+  "regressions": {
+    "illustrated60s": {
+      "stage": "graveyard",
+      "mode": "illustrated",
+      "artState": "ready",
+      "simulationSeconds": 60,
+      "browserErrors": 0
+    },
+    "pixel60s": {
+      "stage": "graveyard",
+      "mode": "pixel",
+      "artState": "pixel",
+      "simulationSeconds": 60,
+      "illustratedRequests": 0,
+      "browserErrors": 0
+    },
+    "stage2_30s": {
+      "stage": "lava",
+      "mode": "pixel",
+      "artState": "pixel",
+      "simulationSeconds": 30,
+      "illustratedRequestsBeforeRun": 37,
+      "illustratedRequestsAfterRun": 37,
+      "browserErrors": 0
+    }
+  },
+  "tests": {
+    "filesCovered": 23,
+    "passed": 192,
+    "failed": 0,
+    "batches": [21, 13, 19, 1, 138],
+    "graveyardBuild": "38 source sheets fresh/incremental deterministic",
+    "goldenInventory": {
+      "configuredFrames": 492,
+      "runtimeFrames": 501,
+      "productionAtlases": 32
+    },
+    "manifest": "passed",
+    "fullSuiteGate": "passed via explicit 23-file inventory on Node 22"
+  }
+}

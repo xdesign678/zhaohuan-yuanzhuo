@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { spawnSync } from 'node:child_process';
 
@@ -19,6 +20,8 @@ export const PIXEL_VALIDATION_ERROR_CODES = Object.freeze({
 });
 
 const PNG_SIGNATURE = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+const FRAME_DECODE_CACHE_MAX = 512;
+const frameDecodeCache = new Map();
 const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const sameBox = (left, right) => left.x === right.x && left.y === right.y
   && left.width === right.width && left.height === right.height;
@@ -43,17 +46,26 @@ function decodeFailure(file, reason) {
 
 export function decodeImageRgba8(file) {
   if (typeof file !== 'string' || file.length === 0) decodeFailure(String(file), 'image path is required');
-  let header;
+  let bytes;
   try {
-    header = fs.readFileSync(file).subarray(0, 12);
+    bytes = fs.readFileSync(file);
   } catch (error) {
     if (error instanceof Error) decodeFailure(file, error.message);
     throw error;
   }
+  const header = bytes.subarray(0, 12);
   const png = header.length >= 8 && header.subarray(0, 8).equals(PNG_SIGNATURE);
   const webp = header.length >= 12 && header.toString('ascii', 0, 4) === 'RIFF'
     && header.toString('ascii', 8, 12) === 'WEBP';
   if (!png && !webp) decodeFailure(file, 'file signature is neither PNG nor WebP');
+
+  const cacheKey = png ? crypto.createHash('sha256').update(bytes).digest('hex') : null;
+  const cached = cacheKey ? frameDecodeCache.get(cacheKey) : null;
+  if (cached) {
+    frameDecodeCache.delete(cacheKey);
+    frameDecodeCache.set(cacheKey, cached);
+    return { ...cached, file };
+  }
 
   const source = `${file}[0]`;
   const identified = spawnSync('identify', ['-quiet', '-format', '%m %w %h', source],
@@ -75,7 +87,12 @@ export function decodeImageRgba8(file) {
   if (!Buffer.isBuffer(converted.stdout) || converted.stdout.length !== expectedBytes) {
     decodeFailure(file, `expected ${expectedBytes} RGBA bytes, received ${converted.stdout?.length ?? 0}`);
   }
-  return { file, width, height, rgba: converted.stdout };
+  const decoded = { width, height, rgba: converted.stdout };
+  if (cacheKey && width <= 256 && height <= 256) {
+    frameDecodeCache.set(cacheKey, decoded);
+    if (frameDecodeCache.size > FRAME_DECODE_CACHE_MAX) frameDecodeCache.delete(frameDecodeCache.keys().next().value);
+  }
+  return { file, ...decoded };
 }
 
 function addError(errors, code, path, message, details) {
@@ -137,6 +154,10 @@ function alphaComponents(image, threshold) {
     components.push({ bounds: { x: minX, y: minY, width: maxX - minX + 1, height: maxY - minY + 1 }, pixels });
   }
   return components.sort((left, right) => right.pixels - left.pixels);
+}
+
+export function inspectAlphaComponents(file, threshold = 0) {
+  return alphaComponents(decodeImageRgba8(file), threshold);
 }
 
 function validateGutter(image, gutter, path, errors) {

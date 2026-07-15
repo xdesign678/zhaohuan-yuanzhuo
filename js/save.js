@@ -1,7 +1,7 @@
 // ===================== 本地存档（金币 / 商店 / 图鉴 / 纪录） =====================
 const Save = (() => {
   const KEY = 'ss_save_v1';
-  let data = { gold: 0, shop: {}, codex: [], bestTime: 0, bestKills: 0, mastery: {}, stageClear: [], endlessBest: {}, starters: ['skeleton', 'firesprite', 'wolf'], achievements: [], totalGoblins: 0, mutationBest: {}, version: 1, counters: {}, unlocks: [], quests: [], pets: {} };
+  let data = { gold: 0, shop: {}, codex: [], bestTime: 0, bestKills: 0, mastery: {}, stageClear: [], endlessBest: {}, starters: ['skeleton', 'firesprite', 'wolf'], achievements: [], totalGoblins: 0, mutationBest: {}, version: 1, counters: {}, unlocks: [], quests: [], pets: {}, artMode: null };
   let _rawSave = null;   // 保留原始 JSON 供 v1→v2 备份
   try {
     const raw = localStorage.getItem(KEY);
@@ -80,6 +80,15 @@ const Save = (() => {
 
   return {
     flush,
+    get artMode() {
+      return data.artMode === 'pixel' ? 'pixel' : 'illustrated';
+    },
+    setArtMode(mode) {
+      if (mode !== 'pixel' && mode !== 'illustrated') return false;
+      data.artMode = mode;
+      store();
+      return true;
+    },
     get gold() { return data.gold; },
     addGold(v) { data.gold += v; store(); },
     spend(v) {

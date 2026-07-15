@@ -38,8 +38,8 @@ test('Given the project config, when verified, then its normalized inventory is 
   const report = verifyConfig(CONFIG);
   assert.equal(report.ok, true);
   assert.equal(report.shard, 'graveyard');
-  assert.equal(report.atlasCount, 7);
-  assert.equal(report.frameCount, 96);
+  assert.equal(report.atlasCount, 32);
+  assert.equal(report.frameCount, 492);
 
   const cli = await runCli(['verify-config', '--config', CONFIG]);
   assert.equal(cli.status, 0, cli.stderr);
@@ -56,12 +56,17 @@ test('Given the exact G2 candidate, when verified twice, then one deterministic 
   assert.equal(first.imageContract.ok, true);
   assert.equal(first.pixelContract.ok, true);
   assert.equal(first.budget.ok, false);
-  assert.equal(first.compatibilityException?.id, 'g2-approved-budget-v1');
+  assert.equal(first.compatibilityException?.id, 'graveyard-maturity-approved-budget-v1');
   assert.deepEqual(first.compatibilityException?.errorCodes, [
     'FRAME_CACHE_BYTES_EXCEEDED',
+    'FRAME_CACHE_ENTRIES_EXCEEDED',
+    'PACK_BYTES_EXCEEDED',
+    'REQUEST_COUNT_EXCEEDED',
+    'RESIDENT_DECODED_BYTES_EXCEEDED',
     'SHARD_BYTES_EXCEEDED',
     'SHARD_DECODED_BYTES_EXCEEDED',
     'SHARD_FRAMES_EXCEEDED',
+    'TRANSITION_BYTES_EXCEEDED',
   ]);
 });
 
@@ -85,7 +90,8 @@ test('Given a candidate metadata mutation, when verified through the CLI, then i
   fs.cpSync(RUNTIME, candidate, { recursive: true });
   const packPath = path.join(candidate, 'graveyard.v2.json');
   const pack = JSON.parse(fs.readFileSync(PACK, 'utf8'));
-  pack.atlases['graveyard-heroes-actions'].sha256 = '0'.repeat(64);
+  const atlasId = Object.keys(pack.atlases).find((id) => id.startsWith('graveyard-'));
+  pack.atlases[atlasId].sha256 = '0'.repeat(64);
   fs.writeFileSync(packPath, `${JSON.stringify(pack)}\n`);
 
   const result = await runCli(['verify-candidate', '--config', CONFIG, '--candidate', candidate, '--pack', packPath]);
@@ -151,7 +157,10 @@ test('Given valid but false frame metadata, when verified, then the pack and rea
   const config = JSON.parse(fs.readFileSync(CONFIG, 'utf8'));
   config.frames[0].anchor.x = 0.49;
   config.frames[0].components[0].bounds.x += 1;
-  config.frames[0].gameplayProfile = 'graveyard.v2#false|illustrated-outline|idle|none|high';
+  const sequenceKey = config.frames[0].semanticKey.slice(0, config.frames[0].semanticKey.lastIndexOf('|'));
+  for (const frame of config.frames.filter(({ semanticKey }) => semanticKey.startsWith(`${sequenceKey}|`))) {
+    frame.gameplayProfile = 'graveyard.v2#false|illustrated-outline|attack|none|high';
+  }
   const eventFrame = config.frames.find(({ events }) => events.length > 0);
   eventFrame.events[0].name = 'false-event';
   fs.writeFileSync(configPath, `${JSON.stringify(config)}\n`);
@@ -205,7 +214,7 @@ test('Given the project registry and build command, when routed through the CLI,
   const project = await runCli(['verify-project']);
   assert.equal(project.status, 0, project.stderr);
   assert.deepEqual(JSON.parse(project.stdout), {
-    configs: [{ atlases: 7, frames: 96, id: 'graveyard' }],
+    configs: [{ atlases: 32, frames: 492, id: 'graveyard' }],
     ok: true,
     requiredShards: ['graveyard'],
     version: 1,

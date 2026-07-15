@@ -6,7 +6,17 @@
   const INDEX_URL = ASSET_ROOT + 'manifest.v2.json';
   const frameCache = global.IllustratedFrameCache;
   const requestedMode = new URLSearchParams(global.location.search).get('art');
-  const mode = requestedMode === 'illustrated' ? 'illustrated' : 'pixel';
+  function savedMode() {
+    try {
+      const saved = JSON.parse(global.localStorage?.getItem('ss_save_v1') || 'null');
+      return saved?.artMode === 'pixel' || saved?.artMode === 'illustrated' ? saved.artMode : null;
+    } catch (_) {
+      return null;
+    }
+  }
+  const preferredMode = requestedMode === 'pixel' || requestedMode === 'illustrated'
+    ? requestedMode
+    : savedMode() || 'illustrated';
   const sequences = new Map();
   const images = new Map();
   const atlasDescriptors = new Map();
@@ -16,7 +26,8 @@
   const requestedUrls = [];
   const deathEffects = [];
   const fxEffects = [];
-  let state = mode === 'pixel' ? 'pixel' : 'idle';
+  let state = preferredMode === 'pixel' ? 'pixel' : 'idle';
+  let activeStage = null;
   let error = null;
   let packStage = null;
   let startPromise = null;
@@ -25,6 +36,16 @@
   let landmarkCount = 0;
   const missingSequences = new Set();
   const unmappedSprites = new Set();
+
+  function mode() {
+    return preferredMode === 'illustrated' && (activeStage === null || activeStage === 'graveyard')
+      ? 'illustrated'
+      : 'pixel';
+  }
+
+  function publishedState() {
+    return mode() === 'pixel' ? 'pixel' : state;
+  }
 
   const decalEntities = Object.freeze([
     'prop:decal_bone_pile_a', 'prop:decal_bone_pile_b', 'prop:decal_skull', 'prop:decal_cracked_slab_a',
@@ -135,8 +156,8 @@
   function notify() {
     const root = global.document?.documentElement;
     if (root?.dataset) {
-      root.dataset.artMode = mode;
-      root.dataset.artState = state;
+      root.dataset.artMode = mode();
+      root.dataset.artState = publishedState();
     }
     if (typeof global.dispatchEvent !== 'function' || typeof global.CustomEvent !== 'function') return;
     global.dispatchEvent(new global.CustomEvent('illustrated-art-status', { detail: status() }));
@@ -210,7 +231,7 @@
   }
 
   async function preloadEntity(entity) {
-    if (mode !== 'illustrated' || !entity) return false;
+    if (mode() !== 'illustrated' || !entity) return false;
     const atlases = new Set();
     for (const sequence of sequences.values()) {
       if (sequence.entity !== entity) continue;
@@ -280,15 +301,23 @@
   }
 
   function start() {
-    if (mode !== 'illustrated') return Promise.resolve(false);
+    if (mode() !== 'illustrated') return Promise.resolve(false);
     if (!startPromise) startPromise = load();
     return startPromise;
   }
 
+  function setStage(stage) {
+    activeStage = stage || null;
+    if (activeStage && activeStage !== 'graveyard') resetEffects();
+    notify();
+  }
+
   function status() {
     return {
-      mode,
-      state,
+      mode: mode(),
+      state: publishedState(),
+      preferredMode,
+      activeStage,
       stage: packStage,
       error,
       requestedUrls: requestedUrls.slice(),
@@ -685,6 +714,6 @@
   }
 
   notify();
-  global.IllustratedArt = Object.freeze({ mode, start, status, preloadEntity, actionTiming, draw, drawFloor, drawDecals, drawDecor, topOffset, groundRadius,
+  global.IllustratedArt = Object.freeze({ get mode() { return mode(); }, start, setStage, status, preloadEntity, actionTiming, draw, drawFloor, drawDecals, drawDecor, topOffset, groundRadius,
     spawnDeath, drawDeaths, spawnFx, drawFx, resetEffects, entityForSprite });
 })(window);

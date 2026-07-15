@@ -4962,6 +4962,9 @@ function startRun(starterKey, stageKey = 'graveyard', endless = false, spellKey 
   }
   G.bench = null; // bench 模式在 startRun 之后才设置 G.bench，此处兜底清理上次残留
   G.stageKey = STAGE_DEFS[stageKey] ? stageKey : 'graveyard';
+  if (typeof IllustratedArt !== 'undefined' && typeof IllustratedArt.setStage === 'function') {
+    IllustratedArt.setStage(G.stageKey);
+  }
   G.endless = !!endless;
   G.frenzyOn = false; G.rageT = 0; G.ultCharge = 0;
   G.endlessOn = false; G.endlessEventT = 0; G.endlessBossT = 0;

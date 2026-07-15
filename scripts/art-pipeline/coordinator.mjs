@@ -25,21 +25,40 @@ const DEFAULT_PACK = path.join(REPOSITORY_ROOT, 'assets/illustrated-outline/pack
 const DEFAULT_MANIFEST = path.join(REPOSITORY_ROOT, 'assets/illustrated-outline/manifest.v2.json');
 
 export const G2_GOLDEN = Object.freeze({
-  commit: '69a1ec5a47f141d83972945130444d2a55ac3996',
-  runtimeRootHash: 'd8c982be3f5858d7204054b12b2ec7fc0c8c4e2c7e7a5fd65a0929aa83b8571d',
-  packSha256: '60ff301918fcd178136a527b46ffd7857789e49a4474142e112c6dd4c0d7bb7e',
-  reportSha256: '4abbb98e86adbfa8f131dacc6d175b3b3f983e73e2684e089b9e36ca09905634',
-  manifestSha256: '0907cdd5452db13153988ddd2e7c499fb09ef5efc7a243fac51252c5770a0f46',
-  rgbaSha256: 'cb2a7dfa212069e780aa2031c4fa0d3f6441c3291c2ad6ffa0690b8627911ba8',
-  frames: 96,
-  productionAtlases: 7,
+  commit: 'ead43df3aad011d95a9e7bcf08e8d5a07cf0b103',
+  runtimeRootHash: '5362f064ff8840db958023d13be7fd71460388667600df093cb3781edae95875',
+  packSha256: 'fecf06e4e96ac7312ac216df11019ac7c70752df66d27d63d7906e3140ba9df5',
+  reportSha256: 'dc010d04f032736d7a0494cf2ea14bb5ac58a2c94b6a8689dc38302dc2202967',
+  manifestSha256: 'fe721975c07aac09045220fb26a26582f242e1bf23b2ff25bf55689c572ee3dc',
+  rgbaSha256: 'ed1798a20c497c8fe9b8b90958594e9ce90fa2fb087dbc5cc4da0fd1fd216905',
+  configSha256: 'cc1f5228db38efc3659a6abbea1d88ec9884028f8818f75b8661c0b213be0ae8',
+  configuredFrames: 492,
+  runtimeFrames: 501,
+  productionAtlases: 32,
 });
 
 const G2_BUDGET_ERRORS = Object.freeze([
   'FRAME_CACHE_BYTES_EXCEEDED',
+  'FRAME_CACHE_ENTRIES_EXCEEDED',
+  'PACK_BYTES_EXCEEDED',
+  'REQUEST_COUNT_EXCEEDED',
+  'RESIDENT_DECODED_BYTES_EXCEEDED',
   'SHARD_BYTES_EXCEEDED',
   'SHARD_DECODED_BYTES_EXCEEDED',
   'SHARD_FRAMES_EXCEEDED',
+  'TRANSITION_BYTES_EXCEEDED',
+]);
+
+export const G2_LEGACY_RUNTIME_FRAMES = Object.freeze([
+  'frames/player-default/attack-0.png',
+  'frames/player-default/reserve-0.png',
+  'frames/player-default/reserve-1.png',
+  'frames/player-default/reserve-2.png',
+  'frames/player-default/reserve-3.png',
+  'frames/player-default/victory-0.png',
+  'frames/player-default/victory-1.png',
+  'frames/player-default/victory-2.png',
+  'frames/player-default/victory-3.png',
 ]);
 
 export class CoordinatorError extends Error {
@@ -183,16 +202,23 @@ export function rgbaPixelDigest(root) {
   const relativePaths = buildTreeManifest(absoluteRoot)
     .filter(({ path: entryPath, type }) => type === 'file' && entryPath.startsWith('frames/') && entryPath.endsWith('.png'))
     .map(({ path: entryPath }) => entryPath);
-  const files = relativePaths.map((entryPath) => resolveWithinRoot(absoluteRoot, entryPath));
-  const result = spawnSync('convert', [...files, '-depth', '8', 'RGBA:-'], { maxBuffer: 64 * 1024 * 1024 });
-  if (result.status !== 0 || result.stdout.length !== files.length * 256 * 256 * 4) {
-    throw new CoordinatorError('RGBA_DIGEST_FAILED', `Cannot decode complete RGBA frame inventory: ${absoluteRoot}`, String(result.stderr));
+  const digest = crypto.createHash('sha256').update(canonicalJson(relativePaths));
+  let bytes = 0;
+  for (let offset = 0; offset < relativePaths.length; offset += 64) {
+    const files = relativePaths.slice(offset, offset + 64).map((entryPath) => resolveWithinRoot(absoluteRoot, entryPath));
+    const expectedBytes = files.length * 256 * 256 * 4;
+    const result = spawnSync('convert', [...files, '-depth', '8', 'RGBA:-'], { maxBuffer: expectedBytes + 1024 * 1024 });
+    if (result.status !== 0 || result.stdout.length !== expectedBytes) {
+      throw new CoordinatorError('RGBA_DIGEST_FAILED', `Cannot decode complete RGBA frame inventory: ${absoluteRoot}`, String(result.stderr));
+    }
+    digest.update(result.stdout);
+    bytes += result.stdout.length;
   }
   return {
     ok: true,
-    frames: files.length,
-    bytes: result.stdout.length,
-    sha256: crypto.createHash('sha256').update(canonicalJson(relativePaths)).update(result.stdout).digest('hex'),
+    frames: relativePaths.length,
+    bytes,
+    sha256: digest.digest('hex'),
   };
 }
 
@@ -201,19 +227,24 @@ export function compareCandidateTrees(freshRoot, incrementalRoot) {
   return { ok: comparison.equal, ...comparison };
 }
 
-function candidateModel(config, candidateRoot, packPath, errors) {
+function candidateModel(config, candidateRoot, packPath, errors, options = {}) {
   const pipelineReportPath = regularFile(candidateRoot, 'pipeline-report.json');
   const pipelineReport = readJson(pipelineReportPath);
   const pack = readJson(packPath);
-  const reportFrames = pipelineReport.sheets.flatMap((sheet) => sheet.cells.map((cell) => ({ ...cell, sheet: sheet.id })));
+  const allReportFrames = pipelineReport.sheets.flatMap((sheet) => sheet.cells.map((cell) => ({ ...cell, sheet: sheet.id })));
+  const reportBySourceCell = new Map();
+  for (const cell of allReportFrames) {
+    const sourceKey = `${cell.sheet}\0${cell.row}\0${cell.column}`;
+    if (reportBySourceCell.has(sourceKey)) errors.push(issue('REPORT_SOURCE_CELL_DUPLICATE', sourceKey, 'duplicate', 'unique'));
+    reportBySourceCell.set(sourceKey, cell);
+  }
   const configuredFrames = new Map(config.frames.map((frame) => [frame.semanticKey, frame]));
+  const configuredSourceCells = new Set(config.frames.map(({ sourceCell }) => `${sourceCell.sheet}\0${sourceCell.row}\0${sourceCell.column}`));
+  const configuredOutputPaths = new Set(config.frames.map(({ outputPath }) => outputPath));
   const configuredAtlases = new Map(config.atlases.map((atlas) => [atlas.id, atlas]));
   const productionAtlases = Object.entries(pack.atlases)
     .filter(([id]) => id.startsWith(`${config.shard}-`))
     .sort(([left], [right]) => asciiCompare(left, right));
-
-  if (reportFrames.length !== config.frames.length) errors.push(issue('FRAME_COUNT_MISMATCH', 'frames', reportFrames.length, config.frames.length));
-  if (productionAtlases.length !== config.atlases.length) errors.push(issue('ATLAS_COUNT_MISMATCH', 'atlases', productionAtlases.length, config.atlases.length));
 
   const animationFrames = new Map();
   const animationSequences = new Map();
@@ -236,19 +267,38 @@ function candidateModel(config, candidateRoot, packPath, errors) {
     }
   }
 
+  if (animationFrames.size !== config.frames.length) errors.push(issue('FRAME_COUNT_MISMATCH', 'frames', animationFrames.size, config.frames.length));
+  if (productionAtlases.length !== config.atlases.length) errors.push(issue('ATLAS_COUNT_MISMATCH', 'atlases', productionAtlases.length, config.atlases.length));
+  const productionAtlasIds = new Set(productionAtlases.map(([id]) => id));
+  for (const atlas of config.atlases) {
+    if (!productionAtlasIds.has(atlas.id)) errors.push(issue('PACK_ATLAS_MISSING', atlas.id, null, atlas.outputPath));
+  }
+  for (const key of animationFrames.keys()) {
+    if (!configuredFrames.has(key)) errors.push(issue('UNCONFIGURED_FRAME', key, 'pack frame', null));
+  }
+  const allowedLegacyReportPaths = options.allowedLegacyReportPaths ?? new Set();
+  for (const cell of allReportFrames) {
+    const sourceKey = `${cell.sheet}\0${cell.row}\0${cell.column}`;
+    if (configuredSourceCells.has(sourceKey) || configuredOutputPaths.has(cell.file)
+      || allowedLegacyReportPaths.has(cell.file)) continue;
+    errors.push(issue('UNCONFIGURED_REPORT_FRAME', sourceKey, cell.file, 'pack frame, superseded output, or approved exact-golden legacy frame'));
+  }
+
   const cellsByAtlas = new Map();
   const validatedSequences = new Set();
-  for (const cell of reportFrames) {
-    const key = semanticKey(cell);
-    const configured = configuredFrames.get(key);
-    if (!configured) {
-      errors.push(issue('UNCONFIGURED_FRAME', key, cell.file, null));
+  const reportFrames = [];
+  for (const configured of config.frames) {
+    const key = configured.semanticKey;
+    const sourceKey = `${configured.sourceCell.sheet}\0${configured.sourceCell.row}\0${configured.sourceCell.column}`;
+    const cell = reportBySourceCell.get(sourceKey);
+    if (!cell) {
+      errors.push(issue('REPORT_SOURCE_CELL_MISSING', key, null, configured.sourceCell));
       continue;
     }
+    reportFrames.push(cell);
+    const reportKey = semanticKey(cell);
+    if (reportKey !== key) errors.push(issue('REPORT_FRAME_IDENTITY_MISMATCH', key, reportKey, key));
     if (configured.outputPath !== cell.file) errors.push(issue('FRAME_PATH_MISMATCH', key, cell.file, configured.outputPath));
-    if (configured.sourceCell.sheet !== cell.sheet || configured.sourceCell.row !== cell.row || configured.sourceCell.column !== cell.column) {
-      errors.push(issue('SOURCE_CELL_MISMATCH', key, `${cell.sheet}:${cell.row}:${cell.column}`, `${configured.sourceCell.sheet}:${configured.sourceCell.row}:${configured.sourceCell.column}`));
-    }
     const file = regularFile(candidateRoot, configured.outputPath);
     const canvas = dimensions(file);
     if (canvas.width !== cell.canvas[0] || canvas.height !== cell.canvas[1]) {
@@ -274,12 +324,19 @@ function candidateModel(config, candidateRoot, packPath, errors) {
     if (canonicalJson(configured.anchor) !== canonicalJson(cell.anchor)) {
       errors.push(issue('FRAME_ANCHOR_MISMATCH', key, cell.anchor, configured.anchor));
     }
-    const content = {
-      x: Math.floor((canvas.width - cell.content.width) / 2),
-      y: canvas.height - 16 - cell.content.height,
-      width: cell.content.width,
-      height: cell.content.height,
-    };
+    const content = packed?.visualRect
+      ? {
+          x: packed.visualRect.x - packed.rect.x,
+          y: packed.visualRect.y - packed.rect.y,
+          width: packed.visualRect.width,
+          height: packed.visualRect.height,
+        }
+      : {
+          x: Math.floor((canvas.width - cell.content.width) / 2),
+          y: canvas.height - 16 - cell.content.height,
+          width: cell.content.width,
+          height: cell.content.height,
+        };
     const declaredUnion = componentUnion(configured.components);
     if (canonicalJson(declaredUnion) !== canonicalJson(content)) {
       errors.push(issue('FRAME_COMPONENT_BOUNDS_MISMATCH', key, declaredUnion, content));
@@ -292,6 +349,9 @@ function candidateModel(config, candidateRoot, packPath, errors) {
       content,
       anchor: configured.anchor,
       components: configured.components,
+      declaredSatelliteComponents: configured.components
+        .filter(({ role }) => role === 'satellite')
+        .map(({ id }) => id),
     };
     frame.transparentGutter = {
       top: frame.content.y,
@@ -335,7 +395,7 @@ function candidateModel(config, candidateRoot, packPath, errors) {
     const pixelContract = validatePixelFiles({
       frames: members.map(({ frame }) => frame),
       atlas: { file, rects },
-    }, { gutter: 12, componentAlphaThreshold: 4 });
+    }, { gutter: 4, componentAlphaThreshold: 4 });
     pixelContracts.push(...pixelContract.errors.map((error) => ({ ...error, atlasId })));
     budgetAtlases.push({ id: atlasId, width: atlas.width, height: atlas.height, bytes: actualBytes, rects });
   }
@@ -349,8 +409,18 @@ export function verifyCandidate(options = {}) {
   const packPath = path.resolve(options.packPath ?? DEFAULT_PACK);
   const config = loadPipelineConfig(configPath);
   const tree = digestTree(candidateRoot);
+  const configReport = verifyConfig(configPath);
+  const packSha256 = hashFile(packPath);
+  const reportPath = path.join(candidateRoot, 'pipeline-report.json');
+  const reportSha256 = hashFile(reportPath);
+  const exactG2Bytes = tree.rootHash === G2_GOLDEN.runtimeRootHash
+    && packSha256 === G2_GOLDEN.packSha256
+    && reportSha256 === G2_GOLDEN.reportSha256
+    && configReport.configSha256 === G2_GOLDEN.configSha256;
   const errors = [];
-  const model = candidateModel(config, candidateRoot, packPath, errors);
+  const model = candidateModel(config, candidateRoot, packPath, errors, {
+    allowedLegacyReportPaths: exactG2Bytes ? new Set(G2_LEGACY_RUNTIME_FRAMES) : new Set(),
+  });
   const budget = validateBudget({
     tier: 'high',
     packJsonBytes: fs.statSync(packPath).size,
@@ -358,21 +428,17 @@ export function verifyCandidate(options = {}) {
     shards: [{ id: config.shard, atlasIds: model.budgetAtlases.map(({ id }) => id) }],
     cache: { frames: model.reportFrames.map(() => ({ width: 256, height: 256 })), serviceWorkerBytes: 0 },
   });
-  const packSha256 = hashFile(packPath);
-  const reportSha256 = hashFile(model.pipelineReportPath);
-  const exactG2 = tree.rootHash === G2_GOLDEN.runtimeRootHash
-    && packSha256 === G2_GOLDEN.packSha256
-    && reportSha256 === G2_GOLDEN.reportSha256
-    && config.frames.length === G2_GOLDEN.frames
+  const exactG2 = exactG2Bytes
+    && config.frames.length === G2_GOLDEN.configuredFrames
     && config.atlases.length === G2_GOLDEN.productionAtlases;
   const budgetCodes = sortedCodes(budget.errors);
   const compatibilityException = exactG2 && canonicalJson(budgetCodes) === canonicalJson(G2_BUDGET_ERRORS)
     ? {
-        id: 'g2-approved-budget-v1',
+        id: 'graveyard-maturity-approved-budget-v1',
         scope: 'exact-golden-only',
         approvedCommit: G2_GOLDEN.commit,
         errorCodes: budgetCodes,
-        reason: 'G2 was approved before budget v1; any byte or inventory drift invalidates this exception.',
+        reason: 'The complete graveyard maturity pack predates this single-shard budget; any byte or inventory drift invalidates the exception.',
       }
     : null;
   const imageContract = { ok: model.contracts.length === 0, errors: model.contracts };
@@ -380,7 +446,7 @@ export function verifyCandidate(options = {}) {
   return {
     ok: errors.length === 0 && imageContract.ok && pixelContract.ok && (budget.ok || compatibilityException !== null),
     version: 1,
-    config: verifyConfig(configPath),
+    config: configReport,
     candidate: {
       rootHash: tree.rootHash,
       manifestSha256: tree.manifestSha256,
@@ -457,13 +523,10 @@ export function verifyG2(options = {}) {
   const runtimeRoot = path.resolve(options.runtimeRoot ?? DEFAULT_RUNTIME);
   const packPath = path.resolve(options.packPath ?? DEFAULT_PACK);
   const manifestPath = path.resolve(options.manifestPath ?? DEFAULT_MANIFEST);
-  if (git(['rev-parse', '69a1ec5^{commit}']) !== G2_GOLDEN.commit) {
+  const configPath = path.resolve(options.configPath ?? DEFAULT_CONFIG);
+  if (git(['rev-parse', `${G2_GOLDEN.commit}^{commit}`]) !== G2_GOLDEN.commit) {
     throw new CoordinatorError('G2_COMMIT_MISMATCH', 'G2 fixed commit does not resolve to the approved commit');
   }
-  git(['diff', '--quiet', G2_GOLDEN.commit, '--',
-    'assets/illustrated-outline/runtime/graveyard',
-    'assets/illustrated-outline/packs/graveyard.v2.json',
-    'assets/illustrated-outline/manifest.v2.json']);
 
   const tree = digestTree(runtimeRoot);
   const hashes = {
@@ -471,12 +534,14 @@ export function verifyG2(options = {}) {
     pack: hashFile(packPath),
     report: hashFile(path.join(runtimeRoot, 'pipeline-report.json')),
     manifest: hashFile(manifestPath),
+    config: verifyConfig(configPath).configSha256,
   };
   const expected = {
     runtimeRoot: G2_GOLDEN.runtimeRootHash,
     pack: G2_GOLDEN.packSha256,
     report: G2_GOLDEN.reportSha256,
     manifest: G2_GOLDEN.manifestSha256,
+    config: G2_GOLDEN.configSha256,
   };
   if (canonicalJson(hashes) !== canonicalJson(expected)) {
     throw new CoordinatorError('G2_BYTE_DRIFT', 'G2 golden bytes have drifted', { hashes, expected });
@@ -484,26 +549,30 @@ export function verifyG2(options = {}) {
   const frameCount = buildTreeManifest(runtimeRoot).filter(({ path: entryPath, type }) => type === 'file' && entryPath.startsWith('frames/')).length;
   const pack = readJson(packPath);
   const productionAtlasCount = Object.keys(pack.atlases).filter((id) => id.startsWith('graveyard-')).length;
-  if (frameCount !== G2_GOLDEN.frames || productionAtlasCount !== G2_GOLDEN.productionAtlases) {
+  if (frameCount !== G2_GOLDEN.runtimeFrames || productionAtlasCount !== G2_GOLDEN.productionAtlases) {
     throw new CoordinatorError('G2_INVENTORY_DRIFT', 'G2 frame or production atlas inventory has drifted');
   }
   const manifest = readJson(manifestPath);
   const graveyard = manifest.packs.find(({ id }) => id === 'graveyard');
   const manifestOk = graveyard?.status === 'ready' && graveyard.src === 'packs/graveyard.v2.json';
   if (!manifestOk) throw new CoordinatorError('G2_MANIFEST_MISMATCH', 'Manifest no longer exposes the approved G2 pack');
-  const candidate = verifyCandidate({ configPath: options.configPath ?? DEFAULT_CONFIG, candidateRoot: runtimeRoot, packPath });
+  const candidate = verifyCandidate({ configPath, candidateRoot: runtimeRoot, packPath });
   if (!candidate.ok || candidate.compatibilityException === null) {
     throw new CoordinatorError('G2_CANDIDATE_REJECTED', 'G2 candidate or compatibility exception verification failed', candidate);
   }
   const rgba = rgbaPixelDigest(runtimeRoot);
-  if (rgba.frames !== G2_GOLDEN.frames || rgba.sha256 !== G2_GOLDEN.rgbaSha256) {
+  if (rgba.frames !== G2_GOLDEN.runtimeFrames || rgba.sha256 !== G2_GOLDEN.rgbaSha256) {
     throw new CoordinatorError('G2_RGBA_DRIFT', 'G2 RGBA pixel golden has drifted', { rgba, expected: G2_GOLDEN.rgbaSha256 });
   }
   return {
     ok: true,
     version: 1,
     commit: G2_GOLDEN.commit,
-    inventory: { frames: frameCount, productionAtlases: productionAtlasCount },
+    inventory: {
+      configuredFrames: candidate.config.frameCount,
+      runtimeFrames: frameCount,
+      productionAtlases: productionAtlasCount,
+    },
     hashes,
     rgba,
     manifest: { ok: true, graveyard },

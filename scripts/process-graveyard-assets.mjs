@@ -25,9 +25,15 @@ const BUILD_ENV = Object.freeze({
   MAGICK_THREAD_LIMIT: '1',
 });
 
+export class GraveyardAssetError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = 'GraveyardAssetError';
+  }
+}
+
 function fail(message) {
-  console.error(message);
-  process.exit(1);
+  throw new GraveyardAssetError(message);
 }
 
 function run(command, args) {
@@ -99,7 +105,7 @@ function measureFootpoint(mask, component, descriptor, sheet, tempRoot) {
   };
 }
 
-function cellDescriptors(sheet) {
+export function cellDescriptors(sheet) {
   if (Object.hasOwn(sheet, 'layout')) {
     if (!Array.isArray(sheet.layout)) fail(`${sheet.id} layout must be an array`);
     const [columns, rows] = sheet.grid ?? [];
@@ -156,6 +162,11 @@ function cellDescriptors(sheet) {
 
 function safeName(value) {
   return value.replaceAll(':', '-').replaceAll(/[^a-z0-9_-]/gi, '-');
+}
+
+export function runtimeFramePath(descriptor) {
+  return path.join('frames', safeName(descriptor.entity), `${descriptor.action}-${descriptor.frame}.png`)
+    .split(path.sep).join('/');
 }
 
 function imageSize(file) {
@@ -235,7 +246,7 @@ function processSheet(sheet, options, tempRoot) {
     }
     const [contentWidth, contentHeight] = imageSize(trimmed);
 
-    const relativeFile = path.join('frames', safeName(descriptor.entity), `${descriptor.action}-${descriptor.frame}.png`);
+    const relativeFile = runtimeFramePath(descriptor);
     const destination = path.join(options.outputRoot, relativeFile);
     fs.mkdirSync(path.dirname(destination), { recursive: true });
     let alignment;
@@ -344,44 +355,55 @@ function processSheet(sheet, options, tempRoot) {
   };
 }
 
-const options = parseArgs(process.argv.slice(2));
-if (!fs.existsSync(options.chromaProcessor)) fail(`Missing chroma processor: ${options.chromaProcessor}`);
-const sourceManifest = path.join(options.sourceRoot, 'source-manifest.json');
-const manifest = JSON.parse(fs.readFileSync(sourceManifest, 'utf8'));
-const selected = options.sheets.length
-  ? manifest.sheets.filter((sheet) => options.sheets.includes(sheet.id))
-  : manifest.sheets.filter((sheet) => fs.existsSync(path.join(options.sourceRoot, sheet.file)));
-if (selected.length !== (options.sheets.length || selected.length)) fail('One or more requested sheet ids are unknown');
-for (const sheet of selected) cellDescriptors(sheet);
-fs.mkdirSync(options.outputRoot, { recursive: true });
-const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), `${options.stage}-pipeline-`));
-try {
-  const reportPath = path.join(options.outputRoot, 'pipeline-report.json');
-  const processedSheets = selected.map((sheet) => processSheet(sheet, options, tempRoot));
-  let reportSheets = processedSheets;
-  if (options.sheets.length && fs.existsSync(reportPath)) {
-    const previous = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
-    const processedById = new Map(processedSheets.map((sheet) => [sheet.id, sheet]));
-    const previousById = new Map((previous.sheets ?? []).map((sheet) => [sheet.id, sheet]));
-    reportSheets = manifest.sheets.flatMap((sheet) => {
-      const entry = processedById.get(sheet.id) ?? previousById.get(sheet.id);
-      return entry ? [{
-        ...entry,
-        grid: entry.grid ?? sheet.grid,
-        layoutMode: entry.layoutMode ?? (Object.hasOwn(sheet, 'layout') ? 'explicit' : 'legacy'),
-      }] : [];
-    });
+function main() {
+  const options = parseArgs(process.argv.slice(2));
+  if (!fs.existsSync(options.chromaProcessor)) fail(`Missing chroma processor: ${options.chromaProcessor}`);
+  const sourceManifest = path.join(options.sourceRoot, 'source-manifest.json');
+  const manifest = JSON.parse(fs.readFileSync(sourceManifest, 'utf8'));
+  const selected = options.sheets.length
+    ? manifest.sheets.filter((sheet) => options.sheets.includes(sheet.id))
+    : manifest.sheets.filter((sheet) => fs.existsSync(path.join(options.sourceRoot, sheet.file)));
+  if (selected.length !== (options.sheets.length || selected.length)) fail('One or more requested sheet ids are unknown');
+  for (const sheet of selected) cellDescriptors(sheet);
+  fs.mkdirSync(options.outputRoot, { recursive: true });
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), `${options.stage}-pipeline-`));
+  try {
+    const reportPath = path.join(options.outputRoot, 'pipeline-report.json');
+    const processedSheets = selected.map((sheet) => processSheet(sheet, options, tempRoot));
+    let reportSheets = processedSheets;
+    if (options.sheets.length && fs.existsSync(reportPath)) {
+      const previous = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
+      const processedById = new Map(processedSheets.map((sheet) => [sheet.id, sheet]));
+      const previousById = new Map((previous.sheets ?? []).map((sheet) => [sheet.id, sheet]));
+      reportSheets = manifest.sheets.flatMap((sheet) => {
+        const entry = processedById.get(sheet.id) ?? previousById.get(sheet.id);
+        return entry ? [{
+          ...entry,
+          grid: entry.grid ?? sheet.grid,
+          layoutMode: entry.layoutMode ?? (Object.hasOwn(sheet, 'layout') ? 'explicit' : 'legacy'),
+        }] : [];
+      });
+    }
+    const report = {
+      version: 1,
+      stage: options.stage,
+      normalizedSheetSize: [1024, 1024],
+      cellSize: [CELL_SIZE, CELL_SIZE],
+      chromaProcessor: 'auto-border-soft-matte-despill-edge-contract-1',
+      sheets: reportSheets,
+    };
+    fs.writeFileSync(reportPath, `${JSON.stringify(report, null, 2)}\n`);
+    console.log(`Processed ${processedSheets.length} ${options.stage} source sheet(s); report contains ${report.sheets.length} sheet(s)`);
+  } finally {
+    fs.rmSync(tempRoot, { recursive: true, force: true });
   }
-  const report = {
-    version: 1,
-    stage: options.stage,
-    normalizedSheetSize: [1024, 1024],
-    cellSize: [CELL_SIZE, CELL_SIZE],
-    chromaProcessor: 'auto-border-soft-matte-despill-edge-contract-1',
-    sheets: reportSheets,
-  };
-  fs.writeFileSync(reportPath, `${JSON.stringify(report, null, 2)}\n`);
-  console.log(`Processed ${processedSheets.length} ${options.stage} source sheet(s); report contains ${report.sheets.length} sheet(s)`);
-} finally {
-  fs.rmSync(tempRoot, { recursive: true, force: true });
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try {
+    main();
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exitCode = 1;
+  }
 }

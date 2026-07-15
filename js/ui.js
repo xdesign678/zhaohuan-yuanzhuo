@@ -1239,19 +1239,29 @@ const UI = (() => {
     const badge = $('artmodebadge');
     if (!badge) return;
     const { artMode, artState } = document.documentElement.dataset;
-    const illustrated = artMode === 'illustrated';
-    badge.classList.toggle('hidden', !illustrated);
-    if (!illustrated) return;
+    const visible = artMode === 'illustrated' && artState !== 'ready';
+    badge.classList.toggle('hidden', !visible);
+    if (!visible) return;
     badge.dataset.state = artState || 'loading';
-    badge.textContent = artState === 'ready'
-      ? '绘本模式 · 素材已加载'
-      : artState === 'failed'
-        ? '绘本模式加载失败 · 已回退像素'
-        : '绘本模式 · 素材加载中';
+    badge.textContent = artState === 'failed'
+      ? '画卷加载失败 · 已安全回退像素'
+      : '画卷加载中…';
+  }
+
+  function updateArtModeButton() {
+    const button = $('artmodebtn');
+    if (!button) return;
+    const forcedMode = new URLSearchParams(location.search).get('art');
+    const forced = forcedMode === 'pixel' || forcedMode === 'illustrated';
+    const mode = forced ? forcedMode : Save.artMode;
+    button.textContent = `画风：${mode === 'pixel' ? '复古像素' : '绘本手绘'}${forced ? '（URL 强制）' : ''}`;
+    button.setAttribute('aria-pressed', String(mode === 'illustrated'));
+    button.disabled = forced;
   }
 
   function refreshArtAssets() {
     updateArtModeBadge();
+    updateArtModeButton();
     const menu = $('menu');
     if (menu && !menu.classList.contains('hidden')) {
       refreshMenu();
@@ -1755,6 +1765,9 @@ const UI = (() => {
 
   function backToMenu() {
     G.state = 'menu';
+    if (typeof IllustratedArt !== 'undefined' && typeof IllustratedArt.setStage === 'function') {
+      IllustratedArt.setStage(null);
+    }
     banishMode = false;
     G.unlockResult = null;
     // P5.4/P5.5：清理冒险/每日挑战状态
@@ -1781,6 +1794,7 @@ const UI = (() => {
     $('hud').classList.add('hidden');
     $('menu').classList.remove('hidden');
     refreshMenu();
+    updateArtModeBadge();
   }
 
   function pauseGame() {
@@ -1806,6 +1820,7 @@ const UI = (() => {
     // 开始菜单：初始随从（已解锁可选，未解锁灰显）
     refreshMenu();
     updateArtModeBadge();
+    updateArtModeButton();
     ensureMutationBar();
     ensureBondsPanel();
 
@@ -1813,6 +1828,14 @@ const UI = (() => {
       Sfx.click();
       endlessOn = !endlessOn;
       refreshEndlessBtn();
+    });
+
+    const artModeButton = $('artmodebtn');
+    if (artModeButton) artModeButton.addEventListener('click', () => {
+      Sfx.click();
+      Save.setArtMode(Save.artMode === 'illustrated' ? 'pixel' : 'illustrated');
+      Save.flush();
+      window.location.reload();
     });
 
     // P4.2 Hyper 档开关

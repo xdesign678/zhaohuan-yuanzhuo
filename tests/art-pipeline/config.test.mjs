@@ -219,26 +219,32 @@ test('Given a config file, when loaded, then strict parsing, schema validation, 
   assert.throws(() => loadPipelineConfig(configPath, SCHEMA_PATH), /duplicate JSON property/i);
 });
 
-test('Given the formal G2 project, when loaded, then all 96 frames carry report geometry and pack-owned action metadata', () => {
+test('Given the formal graveyard project, when loaded, then every final pack frame carries report geometry and pack-owned action metadata', () => {
   const project = loadPipelineConfig(PROJECT_PATH, SCHEMA_PATH);
   const report = JSON.parse(fs.readFileSync(REPORT_PATH, 'utf8'));
   const pack = JSON.parse(fs.readFileSync(PACK_PATH, 'utf8'));
-  const cells = new Map(report.sheets.flatMap((sheet) => sheet.cells.map((cell) => [cell.file, cell])));
+  const cells = new Map(report.sheets.flatMap((sheet) => sheet.cells.map((cell) => [
+    `${sheet.id}\0${cell.row}\0${cell.column}`,
+    cell,
+  ])));
   const animations = new Map(pack.animations.map((animation) => [`${animation.entity}|${animation.action}`, animation]));
-  assert.equal(project.frames.length, 96);
+  assert.equal(project.frames.length, 492);
 
   for (const frame of project.frames) {
     const [entity, , action, , , frameText] = frame.semanticKey.split('|');
-    const cell = cells.get(frame.outputPath);
+    const cell = cells.get(`${frame.sourceCell.sheet}\0${frame.sourceCell.row}\0${frame.sourceCell.column}`);
     const animation = animations.get(`${entity}|${action}`);
     const frameIndex = Number(frameText);
+    const packed = animation.frames.find((entry) => entry.frame === frameIndex && entry.atlas === frame.atlasId);
     assert.deepEqual(frame.anchor, cell.anchor);
-    assert.deepEqual(frame.components, [{ id: 'primary', role: 'primary', bounds: {
-      x: Math.floor((cell.canvas[0] - cell.content.width) / 2),
-      y: cell.canvas[1] - 16 - cell.content.height,
-      width: cell.content.width,
-      height: cell.content.height,
-    } }]);
+    assert.deepEqual(frame.components[0], { id: 'primary', role: 'primary', bounds: {
+      x: packed.visualRect.x - packed.rect.x,
+      y: packed.visualRect.y - packed.rect.y,
+      width: packed.visualRect.width,
+      height: packed.visualRect.height,
+    } });
+    assert.equal(frame.components.filter(({ role }) => role === 'primary').length, 1);
+    assert.ok(frame.components.slice(1).every(({ role }) => role === 'satellite'));
     assert.deepEqual(frame.events, Object.entries(animation.eventFrame)
       .filter(([, eventFrame]) => eventFrame === frameIndex)
       .map(([name, eventFrame]) => ({ frame: eventFrame, name })));
