@@ -1,0 +1,11 @@
+scan=claude-mobile-interaction
+sticky_nav=PASS
+mobile_nav=PASS
+safe_area=PASS
+touch_target=PASS
+reduced_motion=PASS
+focus_visible=PASS
+selectable_directions=PASS count=4
+intrinsic_images=PASS count=5
+live_summary=PASS
+pressed_states=PASS

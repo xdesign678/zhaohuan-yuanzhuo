@@ -2,7 +2,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import test from 'node:test';
+import nodeTest from 'node:test';
+
+// 慢测门控：本文件对 282MB 运行时图集做真实字节级校验（约 2 分钟），
+// 默认跳过；SLOW=1 时正常运行。
+const SLOW = !!process.env.SLOW;
+const test = SLOW ? nodeTest : nodeTest.skip;
 
 import { runCli as invokeCli } from '../../scripts/build-illustrated-assets.mjs';
 import {

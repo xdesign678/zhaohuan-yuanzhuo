@@ -1,0 +1,7 @@
+scan=claude-colors
+gradient=PASS none
+pure_white_black=PASS none
+undeclared_colors=PASS none
+12:    :root {
+23:    .dark {
+dark_override_after_root=PASS

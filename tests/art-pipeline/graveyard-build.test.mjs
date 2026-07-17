@@ -3,7 +3,12 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import test from 'node:test';
+import nodeTest from 'node:test';
+
+// 慢测门控：本文件全量重建 282MB 墓地图集（fresh + incremental，timeout 3600000），
+// 默认跳过；SLOW=1 时正常运行。
+const SLOW = !!process.env.SLOW;
+const test = SLOW ? nodeTest : nodeTest.skip;
 
 import { compareCandidateTrees } from '../../scripts/art-pipeline/coordinator.mjs';
 import { buildGraveyardAssets } from '../../scripts/art-pipeline/graveyard-build.mjs';

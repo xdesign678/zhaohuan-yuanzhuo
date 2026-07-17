@@ -3,7 +3,12 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import test from 'node:test';
+import nodeTest from 'node:test';
+
+// 慢测门控：本文件逐帧处理多张 1024x1024 图源并构建图集（约 2 分钟），
+// 默认跳过；SLOW=1 时正常运行。
+const SLOW = !!process.env.SLOW;
+const test = SLOW ? nodeTest : nodeTest.skip;
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const PROCESSOR = path.join(ROOT, 'scripts/process-graveyard-assets.mjs');

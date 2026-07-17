@@ -1,15 +1,22 @@
-// 缓存优先、后台静默更新：弱网也能秒开，新版本在后台拉取、下次启动生效
-const CACHE = 'ss-v15';
+// 缓存优先、后台静默更新：弱网也能秒开。
+// 新版本下载完成后不立即接管，由页面提示用户刷新；用户确认后页面发来
+// skipWaiting 消息才激活，避免旧页面内存与新版本资源混用。
+// 发布前运行 node scripts/bump-sw-version.mjs 递增版本号，否则旧缓存不会失效。
+const CACHE = 'ss-v17';
 const ASSETS = [
   './', './index.html', './style.css', './manifest.json',
   './icon-192.png', './icon-512.png',
   './js/sprites.js', './js/art-frame-cache.js', './js/art-renderer.js', './js/audio.js', './js/data.js', './js/save.js',
-  './js/unlocks.js', './js/input.js', './js/game.js', './js/ui.js', './js/main.js',
+  './js/unlocks.js', './js/input.js', './js/game.js', './js/game-summons.js', './js/game-director.js', './js/game-render.js', './js/ui.js', './js/main.js',
 ];
 
 self.addEventListener('install', e => {
-  self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));
+});
+
+// 页面确认更新后才跳过等待（配合 main.js 的更新提示与 controllerchange 刷新）
+self.addEventListener('message', e => {
+  if (e.data === 'skipWaiting') self.skipWaiting();
 });
 
 self.addEventListener('activate', e => {

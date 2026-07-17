@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 
+import { RENDER_SOURCE } from './helpers/sources.mjs';
+
 const UI_SOURCE = fs.readFileSync(new URL('../js/ui.js', import.meta.url), 'utf8');
 const CSS_SOURCE = fs.readFileSync(new URL('../style.css', import.meta.url), 'utf8');
 
@@ -18,7 +20,9 @@ test('P4-1 exposes a reduced-motion-safe start transition and wires the menu sta
   const startEntry = sourceBetween(UI_SOURCE, 'function refreshStarters()', 'let selSpell');
 
   assert.match(UI_SOURCE, /function playStartTransition\(stageName, onStart\)/);
-  assert.match(UI_SOURCE, /prefers-reduced-motion: reduce/);
+  // reduced-motion 判定收敛在 game-render.js 的全局 reducedMotionRequested，开场过渡经它降级
+  assert.match(RENDER_SOURCE, /prefers-reduced-motion: reduce/);
+  assert.match(transition, /reducedMotionRequested\(\)/);
   assert.match(transition, /setTimeout[\s\S]*?300/);
   assert.match(transition, /is-title/);
   assert.match(transition, /is-revealing/);

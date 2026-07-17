@@ -1,0 +1,5 @@
+scan=syntax-and-contract
+javascript_syntax=PASS
+html_parser=PASS
+duplicate_ids=PASS none
+html_bytes=50018

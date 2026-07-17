@@ -1,3 +1,6 @@
 .staging-*/
 .swarm/
 .art-build/
+.omo/
+.preview/
+.factory/

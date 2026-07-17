@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
 
-const GAME = fs.readFileSync(new URL('../js/game.js', import.meta.url), 'utf8');
+import { GAME_SOURCE as GAME } from './helpers/sources.mjs';
 
 function between(source, startMarker, endMarker) {
   const start = source.indexOf(startMarker);

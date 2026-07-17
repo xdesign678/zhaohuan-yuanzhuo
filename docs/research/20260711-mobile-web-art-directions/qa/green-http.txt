@@ -1,0 +1,427 @@
+HTTP/1.0 200 OK
+Server: SimpleHTTP/0.6 Python/3.12.3
+Date: Sat, 11 Jul 2026 15:56:30 GMT
+Content-type: text/html
+Content-Length: 50018
+Last-Modified: Sat, 11 Jul 2026 15:48:21 GMT
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f5f4ed">
+  <meta name="description" content="面向手机网页幸存者游戏的四套原创美术方向对比：画质、性能、可读性与独立制作可行性。">
+  <meta name="color-scheme" content="light dark">
+  <title>手机网页美术方向选择器｜召唤幸存者</title>
+  <link rel="icon" href="../icon-192.png">
+  <style>
+    :root {
+      --surface-primary:#f5f4ed;--surface-secondary:#eeece2;--surface-elevated:#faf9f5;--surface-inverse:#242421;
+      --text-primary:#171716;--text-secondary:#5e5d59;--text-tertiary:#7a7871;--text-on-inverse:#f1eee5;
+      --border-default:#d8d5ca;--border-subtle:#e8e5dc;--accent-primary:#b85b3c;--accent-hover:#98462e;--accent-soft:#f0ded4;
+      --status-success:#426549;--status-warning:#8a6422;--status-reject:#8c4039;--focus-ring:#2f6f91;
+      --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--space-8:32px;--space-10:40px;--space-12:48px;--space-16:64px;--space-20:80px;--space-24:96px;
+      --type-display:clamp(2.25rem,1.78rem + 2vw,3.75rem);--type-h2:clamp(1.75rem,1.52rem + .98vw,2.5rem);--type-h3:clamp(1.25rem,1.13rem + .5vw,1.625rem);
+      --type-lead:clamp(1.125rem,1.08rem + .2vw,1.25rem);--type-body:1.0625rem;--type-ui:.9375rem;--type-small:.875rem;--type-label:.75rem;
+      --font-reading:Georgia,"Songti SC","Noto Serif SC",serif;--font-ui:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+      --site-margin:clamp(16px,4vw,64px);--page-width:1200px;--reading-width:720px;--nav-height:68px;--nav-mobile:56px;
+    }
+    .dark {
+      --surface-primary:#171715;--surface-secondary:#20201e;--surface-elevated:#292925;--surface-inverse:#e9e6dc;
+      --text-primary:#f1eee5;--text-secondary:#bbb7ad;--text-tertiary:#96928a;--text-on-inverse:#171716;
+      --border-default:#3b3a36;--border-subtle:#31312e;--accent-primary:#df7b58;--accent-hover:#ef9575;--accent-soft:#4b2e25;
+      --status-success:#86b28d;--status-warning:#d5aa59;--status-reject:#dc8178;--focus-ring:#72b2d2;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;background:var(--surface-primary);color-scheme:light}
+    html.dark{color-scheme:dark}
+    body{margin:0;min-width:320px;padding-bottom:calc(112px + env(safe-area-inset-bottom));background:var(--surface-primary);color:var(--text-primary);font:var(--type-body)/1.65 var(--font-reading);text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+    img{max-width:100%;height:auto}
+    button,a{font:var(--type-ui)/1.5 var(--font-ui);min-width:44px;min-height:44px}
+    button{color:inherit}
+    a{color:inherit;text-underline-offset:.2em;text-decoration-color:var(--border-default)}
+    a:hover{text-decoration-color:var(--text-secondary)}
+    :focus-visible{outline:3px solid var(--focus-ring);outline-offset:3px}
+    .skip-link{position:fixed;z-index:1000;top:var(--space-2);left:var(--space-2);padding:var(--space-2) var(--space-4);background:var(--surface-inverse);color:var(--text-on-inverse);transform:translateY(-140%)}
+    .skip-link:focus{transform:translateY(0)}
+    .site-nav{position:sticky;z-index:200;top:0;height:var(--nav-height);display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);padding:0 max(var(--site-margin),env(safe-area-inset-left));padding-right:max(var(--site-margin),env(safe-area-inset-right));border-bottom:1px solid var(--border-subtle);background:var(--surface-elevated);font-family:var(--font-ui)}
+    .brand{display:flex;align-items:center;gap:var(--space-3);min-width:0;text-decoration:none;font-weight:650;letter-spacing:-.01em}
+    .brand-mark{width:32px;height:32px;display:grid;place-items:center;flex:0 0 auto;border:1px solid var(--border-default);border-radius:8px;background:var(--surface-secondary);color:var(--accent-primary)}
+    .brand-mark svg{width:18px;height:18px}
+    .nav-links,.nav-actions{display:flex;align-items:center;gap:var(--space-2)}
+    .nav-links a{display:inline-flex;align-items:center;padding:0 var(--space-3);color:var(--text-secondary);text-decoration:none}
+    .nav-links a:hover{color:var(--text-primary)}
+    .icon-button{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);min-width:44px;height:44px;padding:0 var(--space-3);border:1px solid var(--border-default);border-radius:8px;background:var(--surface-elevated);cursor:pointer}
+    .icon-button svg{width:18px;height:18px}.menu-button{display:none}.mobile-menu{display:none}
+    main{display:block}.page-shell{width:min(var(--page-width),100%);margin:0 auto;padding-inline:var(--site-margin)}
+    section{scroll-margin-top:calc(var(--nav-height) + var(--space-4))}
+    .hero{padding-block:var(--space-20) var(--space-16)}
+    .overline{margin:0 0 var(--space-3);color:var(--accent-primary);font:600 var(--type-label)/1.4 var(--font-ui);letter-spacing:.08em;text-transform:uppercase}
+    h1,h2,h3,h4{font-family:var(--font-ui);color:var(--text-primary);letter-spacing:-.02em}
+    h1{max-width:18ch;margin:0;font-size:var(--type-display);font-weight:650;line-height:1.08}
+    h2{margin:0 0 var(--space-4);font-size:var(--type-h2);font-weight:620;line-height:1.2}
+    h3{margin:0;font-size:var(--type-h3);font-weight:620;line-height:1.3}
+    h4{margin:0;font-size:1.0625rem;line-height:1.4}
+    .lead{max-width:var(--reading-width);margin:var(--space-6) 0 0;color:var(--text-secondary);font-size:var(--type-lead);line-height:1.65}
+    .recommendation-band{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:var(--space-8);margin-top:var(--space-10);padding:var(--space-8);border-radius:12px;background:var(--surface-inverse);color:var(--text-on-inverse)}
+    .recommendation-band h2{max-width:20ch;color:var(--text-on-inverse);font-size:clamp(1.75rem,1.48rem + 1.1vw,2.625rem)}
+    .recommendation-band p{max-width:62ch;margin:var(--space-4) 0 0;color:var(--text-on-inverse);opacity:.78}
+    .score-block{min-width:132px;text-align:right;font-family:var(--font-ui)}.score-block strong{display:block;font-size:clamp(2.5rem,2rem + 2vw,4rem);line-height:1}.score-block span{font-size:var(--type-small);opacity:.72}
+    .text-action{display:inline-flex;align-items:center;gap:var(--space-2);margin-top:var(--space-5);min-height:44px;color:var(--text-on-inverse);font-family:var(--font-ui);font-weight:600}
+    .text-action svg{width:18px;height:18px}
+    .diagnosis-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);gap:var(--space-8);margin-top:var(--space-10);align-items:stretch}
+    .media-frame{margin:0;overflow:hidden;border:1px solid var(--border-default);border-radius:12px;background:var(--surface-elevated)}
+    .media-frame img{display:block;width:100%;aspect-ratio:8/5;object-fit:cover}.media-frame figcaption{padding:var(--space-4);color:var(--text-secondary);font-size:var(--type-small)}
+    .diagnosis-note{display:flex;flex-direction:column;justify-content:center;padding:var(--space-8);border:1px solid var(--border-default);border-radius:12px;background:var(--surface-elevated)}
+    .diagnosis-note p{margin:var(--space-3) 0 0;color:var(--text-secondary)}
+    .fact-list{display:grid;gap:var(--space-4);margin:var(--space-6) 0 0;padding:0;list-style:none}.fact-list li{padding-top:var(--space-4);border-top:1px solid var(--border-subtle)}.fact-list strong{display:block;font-family:var(--font-ui)}
+    .chapter{padding-block:var(--space-16);border-top:1px solid var(--border-subtle);content-visibility:auto;contain-intrinsic-size:auto 1100px}
+    .section-intro{max-width:var(--reading-width);margin:0 0 var(--space-8);color:var(--text-secondary)}
+    .direction-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-6)}
+    .direction-card{position:relative;min-width:0;overflow:hidden;border:1px solid var(--border-default);border-radius:12px;background:var(--surface-elevated);transition:transform 150ms ease-out}
+    .direction-card:hover,.direction-card:focus-within{transform:translateY(-2px);box-shadow:0 0 0 1px var(--border-default)}
+    .direction-card.is-selected{border-color:var(--accent-primary);background:var(--accent-soft);box-shadow:0 8px 28px rgba(23,23,22,.08)}
+    .direction-card.is-selected::before{content:"";position:absolute;z-index:3;inset:0 auto 0 0;width:4px;background:var(--accent-primary)}
+    .direction-grid:has(.direction-card.is-selected) .direction-card:not(.is-selected) .art-image{opacity:.82}
+    .art-image{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;transition:opacity 150ms ease-out}
+    .card-body{padding:var(--space-6)}
+    .card-meta{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);margin-bottom:var(--space-2);color:var(--text-tertiary);font:600 var(--type-label)/1.4 var(--font-ui);letter-spacing:.05em;text-transform:uppercase}
+    .card-verdict{color:var(--status-success)}.card-summary{min-height:3.3em;margin:var(--space-4) 0;color:var(--text-secondary)}
+    .metric-list{display:grid;gap:var(--space-3);margin:var(--space-5) 0}.metric-head{display:flex;align-items:center;justify-content:space-between;font:var(--type-small)/1.5 var(--font-ui)}
+    .metric-track{height:8px;overflow:hidden;border-radius:4px;background:var(--surface-secondary)}.metric-fill{height:100%;background:var(--accent-primary)}
+    .evidence-note{margin:var(--space-4) 0 0;padding:var(--space-4);border-left:2px solid var(--border-default);background:var(--surface-secondary);color:var(--text-secondary);font-size:var(--type-small)}
+    .evidence-note strong{color:var(--text-primary);font-family:var(--font-ui)}
+    details.production-detail{margin-top:var(--space-5);border-top:1px solid var(--border-subtle)}
+    details.production-detail summary{display:flex;align-items:center;justify-content:space-between;min-height:48px;cursor:pointer;color:var(--text-primary);font-family:var(--font-ui);font-size:var(--type-ui);font-weight:600;list-style:none}
+    details.production-detail summary::-webkit-details-marker{display:none}.detail-mark{font-weight:400;color:var(--text-tertiary)}
+    .field-list{display:grid;grid-template-columns:132px minmax(0,1fr);gap:var(--space-3) var(--space-4);margin:0 0 var(--space-5);font-size:var(--type-small)}.field-list dt{font-family:var(--font-ui);font-weight:650}.field-list dd{margin:0;color:var(--text-secondary)}
+    .choose-button{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;padding:var(--space-3) var(--space-4);border:1px solid var(--border-default);border-radius:8px;background:var(--surface-elevated);color:var(--text-primary);cursor:pointer;font-weight:650;transition:transform 150ms ease-out}
+    .choose-button:hover{border-color:var(--accent-primary)}.choose-button:active{transform:scale(.985)}.is-selected .choose-button{border-color:var(--accent-primary);background:var(--accent-primary);color:var(--text-on-inverse)}
+    .table-wrap{overflow:auto;border:1px solid var(--border-default);border-radius:12px;background:var(--surface-elevated)}
+    table{width:100%;min-width:820px;border-collapse:collapse;font-family:var(--font-ui);font-size:var(--type-small)}th,td{padding:var(--space-4);border-bottom:1px solid var(--border-subtle);text-align:left;vertical-align:top}th{background:var(--surface-secondary);font-weight:650}tbody tr:last-child td{border-bottom:0}.rank-cell{font-weight:700;color:var(--accent-primary)}
+    .status-good{color:var(--status-success);font-weight:650}.status-warn{color:var(--status-warning);font-weight:650}.status-reject{color:var(--status-reject);font-weight:650}
+    .secondary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-4);margin-top:var(--space-8)}.secondary-card{padding:var(--space-6);border:1px solid var(--border-default);border-radius:12px;background:var(--surface-elevated)}.secondary-card p{margin:var(--space-3) 0 0;color:var(--text-secondary);font-size:var(--type-small)}
+    .rule-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-4);counter-reset:rules}.rule{padding:var(--space-6);border-top:2px solid var(--accent-primary);background:var(--surface-elevated)}.rule::before{counter-increment:rules;content:"0" counter(rules);display:block;margin-bottom:var(--space-4);color:var(--accent-primary);font:600 var(--type-label)/1.4 var(--font-ui);letter-spacing:.08em}.rule p{margin:var(--space-2) 0 0;color:var(--text-secondary);font-size:var(--type-small)}
+    .engine-note{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.45fr);gap:var(--space-8);margin-top:var(--space-8);padding:var(--space-8);border-radius:12px;background:var(--surface-inverse);color:var(--text-on-inverse)}.engine-note h3{color:var(--text-on-inverse)}.engine-note p{color:var(--text-on-inverse);opacity:.76}.engine-callout{align-self:center;padding-left:var(--space-6);border-left:1px solid currentColor;font-family:var(--font-ui)}
+    .pipeline{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:var(--space-8) 0;padding:0;list-style:none;border:1px solid var(--border-default);border-radius:12px;background:var(--surface-elevated)}.pipeline li{min-width:0;padding:var(--space-5);border-right:1px solid var(--border-subtle)}.pipeline li:last-child{border-right:0}.pipeline b{display:block;color:var(--accent-primary);font:600 var(--type-label)/1.4 var(--font-ui)}.pipeline span{display:block;margin-top:var(--space-2);font-family:var(--font-ui);font-size:var(--type-small)}
+    .scope-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-6)}.scope-card{padding:var(--space-6);border:1px solid var(--border-default);border-radius:12px;background:var(--surface-elevated)}.scope-card ul{margin:var(--space-4) 0 0;padding-left:1.2em;color:var(--text-secondary)}.scope-card li+li{margin-top:var(--space-2)}
+    .next-slice{margin-top:var(--space-8);padding:var(--space-8);border-left:4px solid var(--accent-primary);background:var(--accent-soft)}.next-slice p{margin:var(--space-3) 0 0;color:var(--text-secondary)}
+    .source-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-4)}.source-group{padding:var(--space-6);border:1px solid var(--border-default);border-radius:12px;background:var(--surface-elevated)}.source-group ul{margin:var(--space-4) 0 0;padding:0;list-style:none}.source-group li+li{margin-top:var(--space-3)}.source-group a{display:inline-flex;align-items:center;min-height:44px}.source-group small{display:block;color:var(--text-tertiary)}
+    .boundary{max-width:var(--reading-width);margin-top:var(--space-8);padding:var(--space-6);border-left:2px solid var(--border-default);background:var(--surface-secondary)}.boundary p{margin:0}.boundary p+p{margin-top:var(--space-3)}
+    footer{padding:var(--space-12) var(--site-margin);border-top:1px solid var(--border-subtle);color:var(--text-tertiary);font-size:var(--type-small)}.footer-inner{width:min(var(--page-width),100%);margin:auto;display:flex;justify-content:space-between;gap:var(--space-6)}
+    .selection-dock{position:fixed;z-index:300;left:50%;bottom:calc(var(--space-4) + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(760px,calc(100% - 32px));display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--space-4);padding:var(--space-3) var(--space-4);border:1px solid var(--border-default);border-radius:12px;background:var(--surface-elevated);box-shadow:0 8px 28px rgba(23,23,22,.08);font-family:var(--font-ui)}
+    .selection-dock small{display:block;color:var(--text-tertiary)}.selection-dock strong{display:block;font-size:var(--type-ui)}.selection-dock p{margin:0;color:var(--text-secondary);font-size:var(--type-small);white-space:nowrap}.selection-dock a{display:inline-flex;align-items:center;min-height:44px;font-weight:650}
+    @media(max-width:960px){.nav-links{display:none}.diagnosis-grid,.engine-note{grid-template-columns:1fr}.engine-callout{padding:var(--space-4) 0 0;border-left:0;border-top:1px solid currentColor}.rule-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pipeline{grid-template-columns:repeat(3,minmax(0,1fr))}.pipeline li:nth-child(3){border-right:0}.pipeline li:nth-child(-n+3){border-bottom:1px solid var(--border-subtle)}}
+    @media(max-width:767px){:root{--nav-height:56px}.site-nav{height:var(--nav-mobile)}.menu-button{display:inline-flex}.theme-label{display:none}.mobile-menu{position:fixed;z-index:190;top:var(--nav-mobile);inset-inline:0;padding:var(--space-3) var(--site-margin);border-bottom:1px solid var(--border-default);background:var(--surface-elevated);transform:translateY(-120%);opacity:0;pointer-events:none;transition:transform 180ms ease-out,opacity 180ms ease-out}.mobile-menu.is-open{transform:translateY(0);opacity:1;pointer-events:auto}.mobile-menu a{display:flex;align-items:center;border-bottom:1px solid var(--border-subtle);text-decoration:none}.mobile-menu a:last-child{border-bottom:0}.hero{padding-block:var(--space-12)}.recommendation-band{grid-template-columns:1fr;align-items:start;padding:var(--space-6)}.score-block{text-align:left}.diagnosis-grid,.direction-grid,.secondary-grid,.scope-grid,.source-grid{grid-template-columns:1fr}.field-list{grid-template-columns:1fr;gap:var(--space-1)}.field-list dd{margin-bottom:var(--space-3)}.rule-grid{grid-template-columns:1fr}.pipeline{grid-template-columns:repeat(2,minmax(0,1fr))}.pipeline li{border-bottom:1px solid var(--border-subtle)}.pipeline li:nth-child(3){border-right:1px solid var(--border-subtle)}.pipeline li:nth-child(even){border-right:0}.pipeline li:nth-last-child(-n+2){border-bottom:0}.selection-dock{grid-template-columns:1fr auto;gap:var(--space-2)}.selection-dock p{white-space:normal}.footer-inner{display:block}.footer-inner p+p{margin-top:var(--space-3)}}
+    @media(max-width:479px){body{font-size:16px;overflow-wrap:break-word}.page-shell{padding-inline:16px}.card-body,.diagnosis-note,.secondary-card,.scope-card,.source-group{padding:var(--space-5)}.selection-dock{width:calc(100% - 24px);padding:var(--space-3)}.selection-dock p{display:none}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.direction-card,.art-image,.choose-button,.mobile-menu{transition:none}}
+    @media(prefers-contrast:more){.direction-card,.media-frame,.secondary-card,.scope-card,.source-group,.table-wrap,.selection-dock{border-color:var(--text-secondary)}}
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+  <nav class="site-nav" aria-label="页面导航">
+    <a class="brand" href="#top" aria-label="返回页面顶部">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12h16M12 4v16M7 7l10 10M17 7 7 17"/></svg></span>
+      <span>召唤幸存者 · 美术方向</span>
+    </a>
+    <div class="nav-links">
+      <a href="#verdict">结论</a><a href="#directions">四套候选</a><a href="#matrix">推荐顺序</a><a href="#production">制作能力</a><a href="#sources">来源</a>
+    </div>
+    <div class="nav-actions">
+      <button class="icon-button" id="theme-toggle" type="button" aria-pressed="false" aria-label="切换深色模式"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg><span class="theme-label">深色</span></button>
+      <button class="icon-button menu-button" id="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="打开导航菜单"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
+  </nav>
+  <div class="mobile-menu" id="mobile-menu"><a href="#verdict">结论</a><a href="#directions">四套候选</a><a href="#matrix">推荐顺序</a><a href="#production">制作能力</a><a href="#sources">来源</a></div>
+
+  <main id="main-content">
+    <section class="hero" id="verdict">
+      <div class="page-shell" id="top">
+        <p class="overline">手机网页美术方向选择器 · 结论先行</p>
+        <h1>不是再换一次引擎，而是换一套真正能量产的画面语言</h1>
+        <p class="lead">你刚才觉得 Canvas 和 Pixi 版“没有太大区别”，判断是对的：两边仍在使用同一套像素精灵、同一轮廓和同一环境色。引擎提高了上限，但玩家第一眼看到的角色、材质和动画并没有换。</p>
+
+        <div class="recommendation-band">
+          <div>
+            <p class="overline">首选方向</p>
+            <h2>绘本粗描边 2D：最像一次真正的画质升级</h2>
+            <p>它保留 2D 图集在手机网页上的稳定性，同时把角色轮廓、材质、地面层次和技能语法全部重做。比“多一点辉光”更明显，也比完整实时 3D 更能由我和图像模型独立交付。</p>
+            <a class="text-action" href="#directions">看四套同构画面对比<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></a>
+          </div>
+          <div class="score-block" aria-label="综合评分 91 分"><strong>91</strong><span>综合平衡分 / 100</span></div>
+        </div>
+
+        <div class="diagnosis-grid">
+          <figure class="media-frame">
+            <img src="assets/art-direction-selection/00-current-baseline.webp" width="1200" height="750" alt="当前 Canvas 与 Pixi 战斗样板并排画面，两侧仍使用相同像素精灵" fetchpriority="high">
+            <figcaption><strong>观察：</strong>增强侧有光晕和雾，但单位轮廓、像素尺寸、地表和技能形状基本一致，所以感知差异自然有限。</figcaption>
+          </figure>
+          <aside class="diagnosis-note" aria-labelledby="diagnosis-title">
+            <p class="overline">为什么之前差别小</p>
+            <h3 id="diagnosis-title">渲染管线变了，资产系统没变</h3>
+            <ul class="fact-list">
+              <li><strong>角色没变</strong><span>同一套像素精灵决定了第一眼质感。</span></li>
+              <li><strong>动作没变</strong><span>动画帧、受击反馈和攻击前摇仍是原来的语言。</span></li>
+              <li><strong>特效只叠加</strong><span>辉光与雾能润色，不能替代新的轮廓与材质。</span></li>
+            </ul>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="directions">
+      <div class="page-shell">
+        <p class="overline">四套优先候选 · 图像模型原创概念</p>
+        <h2>同一场战斗，只换画面语言</h2>
+        <p class="section-intro">四张图都固定主角、三只召唤物、鹿角 Boss、敌群环、危险圈、攻击扇形和场景地标。这样你比较的是画风本身，不是构图谁更占便宜。概念图用于签方向，不冒充最终动画素材。</p>
+
+        <div class="direction-grid" id="direction-grid">
+          <article class="direction-card is-selected" data-direction="illustrated" data-feasibility="complete" data-choice-name="绘本粗描边 2D" data-choice-reason="质感、可读性和独立量产能力最平衡">
+            <img class="art-image" src="assets/art-direction-selection/01-illustrated-outline.webp" width="1200" height="800" alt="绘本粗描边 2D 战斗概念：深青召唤师、火狐、石魔与幽灵骑士被骨面敌群包围" loading="lazy">
+            <div class="card-body">
+              <div class="card-meta"><span>01 · 91 分</span><span class="card-verdict">首选</span></div>
+              <h3>绘本粗描边 2D</h3>
+              <p class="card-summary">手绘的不规则轮廓、哑光色块和烘焙接触阴影，让画面明显变高级，又不牺牲图集批处理。</p>
+              <div class="metric-list" aria-label="绘本粗描边评分">
+                <div><div class="metric-head"><span>移动性能</span><b>92</b></div><div class="metric-track" aria-hidden="true"><div class="metric-fill" style="width:92%"></div></div></div>
+                <div><div class="metric-head"><span>战斗可读性</span><b>94</b></div><div class="metric-track" aria-hidden="true"><div class="metric-fill" style="width:94%"></div></div></div>
+                <div><div class="metric-head"><span>图像模型量产</span><b>88</b></div><div class="metric-track" aria-hidden="true"><div class="metric-fill" style="width:88%"></div></div></div>
+              </div>
+              <p class="evidence-note"><strong>观察：</strong>Nordic Ashes 证明手绘轮廓可承载高密度怪潮；Brotato 证明粗轮廓和少量高亮色能保持清楚。</p>
+              <details class="production-detail" open><summary>制作与性能证据 <span class="detail-mark">收起 / 展开</span></summary><dl class="field-list"><dt>移动性能</dt><dd>不透明或紧边透明图集，统一正常混合；技能才短时加色。</dd><dt>战斗可读性</dt><dd>玩家最亮内色与双层轮廓；危险色独占朱红/琥珀。</dd><dt>素材工作流</dt><dd>角色母版 → 去底 → 统一脚底锚点/线宽/画布 → 图集。</dd><dt>Codex / 图像模型可行性</dt><dd>高；概念、批量变体、裁切、归一化、接入与浏览器验收均可独立完成。</dd><dt>主要风险</dt><dd>服装细节与描边宽度会漂移；需先锁定母版和色盘。</dd><dt>反转条件</dt><dd>若三轮批量生成的一致率低于 80%，收窄到限色暗黑线稿。</dd></dl></details>
+              <button class="choose-button" type="button" data-select-direction="illustrated" aria-pressed="true">已选择</button>
+            </div>
+          </article>
+
+          <article class="direction-card" data-direction="noir" data-feasibility="complete" data-choice-name="限色暗黑线稿" data-choice-reason="低端手机最稳，颜色语义最清楚">
+            <img class="art-image" src="assets/art-direction-selection/02-limited-noir.webp" width="1200" height="800" alt="限色暗黑线稿战斗概念：炭黑地面、骨白敌人、青绿色召唤物和朱红危险圈" loading="lazy">
+            <div class="card-body">
+              <div class="card-meta"><span>02 · 87 分</span><span class="card-verdict">性能优先</span></div>
+              <h3>限色暗黑线稿</h3>
+              <p class="card-summary">炭黑、骨白、墨青和朱红构成固定语义。小屏上最稳，气质克制，但场景丰富度更依赖构图。</p>
+              <div class="metric-list" aria-label="限色暗黑评分">
+                <div><div class="metric-head"><span>移动性能</span><b>96</b></div><div class="metric-track" aria-hidden="true"><div class="metric-fill" style="width:96%"></div></div></div>
+                <div><div class="metric-head"><span>战斗可读性</span><b>93</b></div><div class="metric-track" aria-hidden="true"><div class="metric-fill" style="width:93%"></div></div></div>
+                <div><div class="metric-head"><span>图像模型量产</span><b>94</b></div><div class="metric-track" aria-hidden="true"><div class="metric-fill" style="width:94%"></div></div></div>
+              </div>
+              <p class="evidence-note"><strong>观察：</strong>20 Minutes Till Dawn 用极少颜色把玩家、敌群、弹道与危险层级分开；这是可见的视觉规则，不是性能实测。</p>
+              <details class="production-detail"><summary>制作与性能证据 <span class="detail-mark">收起 / 展开</span></summary><dl class="field-list"><dt>移动性能</dt><dd>小贴图、少色盘、少透明；纯色精灵替代大面积实时辉光。</dd><dt>战斗可读性</dt><dd>象牙白玩家、墨青敌人、朱红危险、金黄奖励，语义不混用。</dd><dt>素材工作流</dt><dd>生成墨线母版，再离线压成 4–5 色索引图并批量重着色。</dd><dt>Codex / 图像模型可行性</dt><dd>很高；统一限色会吸收模型的小幅色差与材质漂移。</dd><dt>主要风险</dt><dd>容易显得单薄；伤害数字若也用红色会破坏危险色独占。</dd><dt>反转条件</dt><dd>若签样后认为“不够豪华”，转预渲染哥特，不堆更多 blur。</dd></dl></details>
+              <button class="choose-button" type="button" data-select-direction="noir" aria-pressed="false">选择这个方向</button>
+            </div>
+          </article>
+
+          <article class="direction-card" data-direction="gothic" data-feasibility="complete" data-choice-name="预渲染哥特 2.5D" data-choice-reason="不做实时 3D，也能获得最高材质上限">
+            <img class="art-image" src="assets/art-direction-selection/03-prerendered-gothic.webp" width="1200" height="800" alt="预渲染哥特 2.5D 战斗概念：烘焙石材与皮革体积、固定暖光和清晰法术边界" loading="lazy">
+            <div class="card-body">
+              <div class="card-meta"><span>03 · 82 分</span><span class="card-verdict">质感优先</span></div>
+              <h3>预渲染哥特 2.5D</h3>
+              <p class="card-summary">把材质、体积和接触阴影烘焙进 2D 精灵，得到成熟暗黑质感，但资产一致性与显存预算更严格。</p>
+              <div class="metric-list" aria-label="预渲染哥特评分">
+                <div><div class="metric-head"><span>质感上限</span><b>94</b></div><div class="metric-track" aria-hidden="true"><div class="metric-fill" style="width:94%"></div></div></div>
+                <div><div class="metric-head"><span>移动性能</span><b>78</b></div><div class="metric-track" aria-hidden="true"><div class="metric-fill" style="width:78%"></div></div></div>
+                <div><div class="metric-head"><span>图像模型量产</span><b>72</b></div><div class="metric-track" aria-hidden="true"><div class="metric-fill" style="width:72%"></div></div></div>
+              </div>
+              <p class="evidence-note"><strong>观察：</strong>Halls of Torment 官方明确称为 pre-rendered art style；其成熟感来自预烘焙资产，而不是实时 3D 负载。</p>
+              <details class="production-detail"><summary>制作与性能证据 <span class="detail-mark">收起 / 展开</span></summary><dl class="field-list"><dt>移动性能</dt><dd>运行时仍是 2D 精灵；用紧凑图集和分级分辨率控制显存与下载。</dd><dt>战斗可读性</dt><dd>背景降对比，单位保留浅轮廓，法术用几何硬边而非满屏烟雾。</dd><dt>素材工作流</dt><dd>固定俯角/光向母版 → 高质量生成 → 去底 → 4–6 帧伪动画。</dd><dt>Codex / 图像模型可行性</dt><dd>中高；静态与少帧动作可做，不承诺骨骼 3D 连续动画。</dd><dt>主要风险</dt><dd>光向、视角与体型一致性更难，图集更大，细节在 390px 会压缩。</dd><dt>反转条件</dt><dd>8 个单位仍无法同光向/同俯角，或超显存预算，则退回绘本粗描边。</dd></dl></details>
+              <button class="choose-button" type="button" data-select-direction="gothic" aria-pressed="false">选择这个方向</button>
+            </div>
+          </article>
+
+          <article class="direction-card" data-direction="paper" data-feasibility="complete" data-choice-name="东方剪纸水墨平涂" data-choice-reason="原创辨识度最高，仍沿用稳定 2D 图集">
+            <img class="art-image" src="assets/art-direction-selection/04-paper-cut-ink.webp" width="1200" height="800" alt="东方剪纸水墨平涂战斗概念：宣纸地面、墨青敌人、朱砂危险圈与古金拾取物" loading="lazy">
+            <div class="card-body">
+              <div class="card-meta"><span>04 · 80 分</span><span class="card-verdict">差异化</span></div>
+              <h3>东方剪纸水墨平涂</h3>
+              <p class="card-summary">宣纸底、硬边剪纸、墨青敌人与朱砂危险色，辨识度最高；它是原创合成方向，不是照搬某个现成游戏。</p>
+              <div class="metric-list" aria-label="东方剪纸水墨评分">
+                <div><div class="metric-head"><span>独立完成度</span><b>88</b></div><div class="metric-track" aria-hidden="true"><div class="metric-fill" style="width:88%"></div></div></div>
+                <div><div class="metric-head"><span>战斗可读性</span><b>86</b></div><div class="metric-track" aria-hidden="true"><div class="metric-fill" style="width:86%"></div></div></div>
+                <div><div class="metric-head"><span>质感上限</span><b>84</b></div><div class="metric-track" aria-hidden="true"><div class="metric-fill" style="width:84%"></div></div></div>
+              </div>
+              <p class="evidence-note"><strong>推断：</strong>把手绘粗线与限色层级转译成宣纸、硬边剪纸和朱砂语义，可形成可量产的东方原创语言；需要更早签样。</p>
+              <details class="production-detail"><summary>制作与性能证据 <span class="detail-mark">收起 / 展开</span></summary><dl class="field-list"><dt>移动性能</dt><dd>硬边平涂走少量图集；纸纹是低频底图，墨迹只做短序列帧。</dd><dt>战斗可读性</dt><dd>剪纸外形强调轮廓；朱砂只给危险，金色只给奖励。</dd><dt>素材工作流</dt><dd>纸雕母版 → 限色/去底 → 统一纸纹/锚点/投影 → 图集。</dd><dt>Codex / 图像模型可行性</dt><dd>高；原创静态和少帧动作可完成，也易生成阵营变体。</dd><dt>主要风险</dt><dd>没有单一成熟游戏可直接验证；墨纹太密会伤害小屏清晰度。</dd><dt>反转条件</dt><dd>本次选择排不到前二，就只保留为绘本方向的主题皮肤。</dd></dl></details>
+              <button class="choose-button" type="button" data-select-direction="paper" aria-pressed="false">选择这个方向</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="matrix">
+      <div class="page-shell">
+        <p class="overline">七方向决策矩阵</p>
+        <h2>推荐顺序：先保证量产与可读，再追求体积感</h2>
+        <p class="section-intro">评分权重：移动性能 25%、战斗可读性 20%、质感上限 20%、资产一致性 15%、独立完成度 15%、集成成本 5%。商店截图用于观察视觉语言，技术文档才用于性能推断。</p>
+        <div class="table-wrap" role="region" aria-label="美术方向评分表" tabindex="0">
+          <table>
+            <thead><tr><th>排名</th><th>方向</th><th>移动性能</th><th>可读性</th><th>质感</th><th>独立完成</th><th>总分</th><th>结论</th></tr></thead>
+            <tbody>
+              <tr><td class="rank-cell">01</td><td>绘本粗描边 2D</td><td>92</td><td>94</td><td>90</td><td>88</td><td><strong>91</strong></td><td class="status-good">首选</td></tr>
+              <tr><td class="rank-cell">02</td><td>限色暗黑线稿</td><td>96</td><td>93</td><td>78</td><td>94</td><td><strong>87</strong></td><td class="status-good">性能优先</td></tr>
+              <tr><td class="rank-cell">03</td><td>预渲染哥特 2.5D</td><td>78</td><td>83</td><td>94</td><td>72</td><td><strong>82</strong></td><td class="status-good">质感优先</td></tr>
+              <tr><td class="rank-cell">04</td><td>东方剪纸水墨</td><td>88</td><td>86</td><td>84</td><td>88</td><td><strong>80</strong></td><td class="status-good">差异化</td></tr>
+              <tr><td class="rank-cell">05</td><td>高对比抽象几何</td><td>98</td><td>95</td><td>62</td><td>96</td><td><strong>78</strong></td><td class="status-warn">观察</td></tr>
+              <tr><td class="rank-cell">06</td><td>高细节暗黑等距 2D</td><td>68</td><td>64</td><td>91</td><td>62</td><td><strong>70</strong></td><td class="status-warn">条件采用</td></tr>
+              <tr><td class="rank-cell">07</td><td>实时低多边形 3D</td><td>46</td><td>72</td><td>93</td><td>28</td><td><strong>48</strong></td><td class="status-reject">不建议</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="secondary-grid">
+          <article class="secondary-card"><p class="overline">05 · 性能保险</p><h3>高对比抽象几何</h3><p><strong>观察：</strong>Geometry Arena 2 证明极简线条和有限高亮色可承载高密度战斗。<strong>推断：</strong>很流畅，但需要更强的召唤符纹规则才能不像技术 Demo。</p></article>
+          <article class="secondary-card"><p class="overline">06 · 条件采用</p><h3>高细节暗黑等距 2D</h3><p><strong>观察：</strong>Death Must Die 的成熟感伴随细小单位与高遮挡。<strong>推断：</strong>更适合做哥特方向的材质上限，不适合直接搬到 390px 主战场。</p></article>
+          <article class="secondary-card"><p class="overline">07 · 不建议</p><h3>实时低多边形 3D</h3><p><strong>观察：</strong>Soulstone 的效果依赖模型、骨骼、立体地形、动态阴影和 LOD。<strong>推断：</strong>可以借预警和 Boss 轮廓，不能把完整 3D 生产链交给图片模型。</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="performance">
+      <div class="page-shell">
+        <p class="overline">手机网页性能底线</p>
+        <h2>画质来自烘焙与规则，不来自满屏透明特效</h2>
+        <p class="section-intro">这些规则来自 MDN WebGL、PixiJS 和 web.dev 的官方建议，也与当前项目已经具备的固定步长、精灵/文字缓存和对象压缩方向相容。</p>
+        <div class="rule-grid">
+          <article class="rule"><h3>世界分辨率单独限幅</h3><p>UI 保持清晰；世界画布不无上限跟随手机 DPR，默认 1.5，并按帧时降到 1.25 / 1.0。</p></article>
+          <article class="rule"><h3>少量图集统一批次</h3><p>单位、地面件和常用 VFX 合入图集，按纹理与混合模式排序，避免交错打断批处理。</p></article>
+          <article class="rule"><h3>复杂质感离线烘焙</h3><p>描边、纸纹、材质高光和接触阴影进入贴图；运行时不堆大量 blur、mask 或持续全屏雾。</p></article>
+          <article class="rule"><h3>伤害数字有预算</h3><p>位图字体、同屏上限和小伤害合并显示；Boss 与暴击才获得高优先反馈。</p></article>
+          <article class="rule"><h3>透明特效只短时出现</h3><p>粒子池化、紧边纹理、屏幕小范围透明；避免大面积 alpha overdraw 吃掉手机填充率。</p></article>
+          <article class="rule"><h3>先做有界战斗切片</h3><p>先验证 1 主角、3 召唤物、4 敌人、2 技能、1 地块包，再扩到全量资产。</p></article>
+        </div>
+        <aside class="engine-note">
+          <div><p class="overline">引擎结论</p><h3>优先 2D WebGL 图集管线；Three.js 不是默认答案</h3><p>PixiJS / WebGL 更适合大量精灵批处理、分层和有限特效；Canvas2D 仍可做低配后备。Three.js 只在确实需要少量 3D 场景物或独立展示时考虑，不用它把所有角色强行重做成实时 3D。</p></div>
+          <div class="engine-callout"><strong>真正决定画质的顺序</strong><br>轮廓 → 材质 → 动画 → 特效语法 → 渲染管线</div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="chapter" id="production">
+      <div class="page-shell">
+        <p class="overline">Codex + 图像模型生产边界</p>
+        <h2>这些内容我可以直接做，不需要你先找外部画师</h2>
+        <p class="section-intro">本页四套概念图已经由内置图像模型生成，并由我完成同构提示、检查、压缩、落盘和网页接入。选定方向后，可以继续走到真正能玩的战斗样板，而不是只停在效果图。</p>
+        <ol class="pipeline" aria-label="资产生产流程">
+          <li><b>01</b><span>锁定色盘、轮廓与视角</span></li><li><b>02</b><span>图像模型生成母版与变体</span></li><li><b>03</b><span>去底、裁切、锚点与尺寸归一</span></li><li><b>04</b><span>图集、位图字体和特效序列</span></li><li><b>05</b><span>接入战斗逻辑与降级档</span></li><li><b>06</b><span>手机浏览器性能与视觉 QA</span></li>
+        </ol>
+        <div class="scope-grid">
+          <article class="scope-card"><p class="overline">可以独立完成</p><h3>2D 与预渲染 2.5D 全链</h3><ul><li>美术规范、同角色母版与批量提示词</li><li>原创角色、怪物、道具、地块与 VFX 图像</li><li>透明背景处理、裁切、标准化、图集与资源校验</li><li>Canvas / WebGL 接入、对象池和自适应清晰度</li><li>桌面与手机浏览器功能、视觉和回归验收</li></ul></article>
+          <article class="scope-card"><p class="overline">不做虚假承诺</p><h3>图片模型不能替代完整实时 3D 团队</h3><ul><li>不能靠一张图自动得到可靠拓扑、UV 与骨骼</li><li>不能自动保证几十套连续动作无穿模、无漂移</li><li>不能跳过 LOD、碰撞、阴影和移动 GPU 调优</li><li>若未来真选全 3D，需要专门的模型/动画资产链</li><li>当前只借鉴 3D 游戏的预警、轮廓和色彩规则</li></ul></article>
+        </div>
+        <aside class="next-slice" id="next-slice"><p class="overline">你选完后的下一步</p><h3>做一个真实战斗切片，而不是继续做静态宣传图</h3><p>范围固定为 1 名主角、3 只召唤物、4 类敌人、2 个技能和 1 套地块。四项验收：同屏可读、动画一致、资源体积可控、390px 手机战斗流畅。只有这个切片通过，才扩产整套美术。</p></aside>
+      </div>
+    </section>
+
+    <section class="chapter" id="sources">
+      <div class="page-shell">
+        <p class="overline">来源与证据边界</p>
+        <h2>参考成熟游戏，但不复制它们的角色和素材</h2>
+        <p class="section-intro">最终页面只展示原创概念图。下面链接用于核对观察与技术约束；所有具体移动性能结论都标为推断，必须在选定方向的真实战斗切片里实测。</p>
+        <div class="source-grid">
+          <section class="source-group" aria-labelledby="game-sources"><h3 id="game-sources">官方游戏参考</h3><ul>
+            <li><a href="https://store.steampowered.com/app/1942280/Brotato/" target="_blank" rel="noreferrer">Brotato 官方 Steam 页</a><small>粗轮廓、有限高亮色与密集怪潮</small></li>
+            <li><a href="https://store.steampowered.com/app/2068280/Nordic_Ashes_Survivors_of_Ragnarok/" target="_blank" rel="noreferrer">Nordic Ashes 官方 Steam 页</a><small>手绘粗线、低饱和环境与明亮技能色</small></li>
+            <li><a href="https://store.steampowered.com/app/1966900/20_Minutes_Till_Dawn/" target="_blank" rel="noreferrer">20 Minutes Till Dawn 官方 Steam 页</a><small>暗底限色与保留危险色</small></li>
+            <li><a href="https://store.steampowered.com/app/2218750/Halls_of_Torment/" target="_blank" rel="noreferrer">Halls of Torment 官方 Steam 页</a><small>官方明确的预渲染复古美术</small></li>
+            <li><a href="https://store.steampowered.com/app/1667700/Geometry_Arena_2/" target="_blank" rel="noreferrer">Geometry Arena 2 官方 Steam 页</a><small>极简线条、有限高亮色和抽象战斗</small></li>
+            <li><a href="https://store.steampowered.com/app/2334730/Death_Must_Die/" target="_blank" rel="noreferrer">Death Must Die 官方 Steam 页</a><small>高细节暗黑等距画面的上限与遮挡风险</small></li>
+            <li><a href="https://store.steampowered.com/app/2066020/Soulstone_Survivors/" target="_blank" rel="noreferrer">Soulstone Survivors 官方 Steam 页</a><small>只借鉴预警、Boss 轮廓和色彩语法</small></li>
+          </ul></section>
+          <section class="source-group" aria-labelledby="tech-sources"><h3 id="tech-sources">官方技术约束</h3><ul>
+            <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices" target="_blank" rel="noreferrer">MDN · WebGL best practices</a><small>显存预算、后备缓冲、批处理与纹理图集</small></li>
+            <li><a href="https://pixijs.com/8.x/guides/concepts/performance-tips" target="_blank" rel="noreferrer">PixiJS · Performance Tips</a><small>spritesheet、BitmapText、filter/mask/blend 限制</small></li>
+            <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/devicePixelRatio" target="_blank" rel="noreferrer">MDN · devicePixelRatio</a><small>移动高 DPR 与实际像素成本</small></li>
+            <li><a href="https://web.dev/articles/canvas-performance" target="_blank" rel="noreferrer">web.dev · Canvas performance</a><small>预渲染、批量调用、状态切换与 shadowBlur 成本</small></li>
+          </ul></section>
+        </div>
+        <div class="boundary"><p><strong>观察</strong>：能从本地截图、官方页面文字或官方截图直接看到的视觉事实。</p><p><strong>推断</strong>：由视觉事实与官方性能文档共同推出的制作/移动 Web 判断。</p><p><strong>限制</strong>：概念图只验证方向与小屏层级；动画一致性、透明边缘、图集显存和真实帧率仍要在战斗切片中验证。</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer><div class="footer-inner"><p>方向研究、原创概念图与网页：Codex · 2026-07-11</p><p><a href="research/20260711-mobile-web-art-directions/decision-matrix.md">查看完整决策矩阵</a></p></div></footer>
+
+  <aside class="selection-dock" id="selection-summary" aria-live="polite" aria-atomic="true">
+    <div><small>当前选择</small><strong id="selection-name">绘本粗描边 2D</strong><p id="selection-reason">质感、可读性和独立量产能力最平衡</p></div>
+    <a href="#next-slice">下一步</a>
+  </aside>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const themeToggle = document.querySelector('#theme-toggle');
+      const themeLabel = themeToggle?.querySelector('.theme-label');
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      const menuToggle = document.querySelector('#menu-toggle');
+      const mobileMenu = document.querySelector('#mobile-menu');
+      const cards = [...document.querySelectorAll('[data-direction]')];
+      const selectionName = document.querySelector('#selection-name');
+      const selectionReason = document.querySelector('#selection-reason');
+
+      const safeStorage = {
+        get(key) {
+          try { return window.localStorage.getItem(key); } catch { return null; }
+        },
+        set(key, value) {
+          try { window.localStorage.setItem(key, value); } catch { /* private mode */ }
+        }
+      };
+
+      const applyTheme = (dark) => {
+        root.classList.toggle('dark', dark);
+        themeToggle?.setAttribute('aria-pressed', String(dark));
+        themeToggle?.setAttribute('aria-label', dark ? '切换浅色模式' : '切换深色模式');
+        if (themeLabel) themeLabel.textContent = dark ? '浅色' : '深色';
+        if (themeMeta) themeMeta.content = dark ? '#171715' : '#f5f4ed';
+      };
+
+      const storedTheme = safeStorage.get('art-direction-theme');
+      const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
+      applyTheme(storedTheme ? storedTheme === 'dark' : prefersDark);
+      themeToggle?.addEventListener('click', () => {
+        const nextDark = !root.classList.contains('dark');
+        applyTheme(nextDark);
+        safeStorage.set('art-direction-theme', nextDark ? 'dark' : 'light');
+      });
+
+      const closeMenu = () => {
+        mobileMenu?.classList.remove('is-open');
+        menuToggle?.setAttribute('aria-expanded', 'false');
+        menuToggle?.setAttribute('aria-label', '打开导航菜单');
+      };
+
+      menuToggle?.addEventListener('click', () => {
+        const open = !(mobileMenu?.classList.contains('is-open') ?? false);
+        mobileMenu?.classList.toggle('is-open', open);
+        menuToggle.setAttribute('aria-expanded', String(open));
+        menuToggle.setAttribute('aria-label', open ? '关闭导航菜单' : '打开导航菜单');
+      });
+      mobileMenu?.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') closeMenu();
+      });
+
+      const selectDirection = (id, persist = true) => {
+        const selected = cards.find((card) => card.dataset.direction === id) ?? cards[0];
+        if (!selected) return;
+        cards.forEach((card) => {
+          const active = card === selected;
+          card.classList.toggle('is-selected', active);
+          const button = card.querySelector('[data-select-direction]');
+          button?.setAttribute('aria-pressed', String(active));
+          if (button) button.textContent = active ? '已选择' : '选择这个方向';
+        });
+        if (selectionName) selectionName.textContent = selected.dataset.choiceName ?? '';
+        if (selectionReason) selectionReason.textContent = selected.dataset.choiceReason ?? '';
+        if (persist) safeStorage.set('art-direction-choice', selected.dataset.direction ?? 'illustrated');
+      };
+
+      document.querySelectorAll('[data-select-direction]').forEach((button) => {
+        button.addEventListener('click', () => selectDirection(button.dataset.selectDirection));
+      });
+
+      const storedChoice = safeStorage.get('art-direction-choice');
+      selectDirection(storedChoice ?? 'illustrated', false);
+    })();
+  </script>
+</body>
+</html>

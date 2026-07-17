@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
 
-const GAME_SOURCE = fs.readFileSync(new URL('../js/game.js', import.meta.url), 'utf8');
+import { GAME_SOURCE } from './helpers/sources.mjs';
 
 function sourceBetween(source, startMarker, endMarker) {
   const start = source.indexOf(startMarker);
@@ -16,6 +16,10 @@ function sourceBetween(source, startMarker, endMarker) {
 function animationStateHarness() {
   const context = {
     G: { time: 3 },
+    dist2(ax, ay, bx, by) {
+      const dx = ax - bx, dy = ay - by;
+      return dx * dx + dy * dy;
+    },
     IllustratedArt: {
       mode: 'illustrated',
       actionTiming(entity, action) {
@@ -27,36 +31,48 @@ function animationStateHarness() {
     },
   };
   const source = sourceBetween(GAME_SOURCE, 'let artAnimId = 0;', '// 定帧：');
-  vm.runInNewContext(`${source}\nthis.animationState = illustratedAnimationState; this.triggerAction = triggerIllustratedAction; this.presentationAction = illustratedPresentationAction; this.resetIds = () => { artAnimId = 0; };`, context);
+  vm.runInNewContext(`${source}\nthis.animationState = illustratedAnimationState; this.triggerAction = triggerIllustratedAction; this.presentationAction = illustratedPresentationAction; this.movementAction = illustratedMovementAction; this.resetIds = () => { artAnimId = 0; };`, context);
   return context;
 }
 
+test('summon movement presentation uses fixed-step intent instead of interpolated micro-distance', () => {
+  const harness = animationStateHarness();
+  const movingDuringHitstop = { x: 10.01, y: 20, _px: 10, _py: 20, _artMoving: true };
+  const stoppedWithStaleCoordinates = { x: 12, y: 20, _px: 10, _py: 20, _artMoving: false };
+
+  assert.equal(harness.movementAction(movingDuringHitstop, 'idle'), 'move');
+  assert.equal(harness.movementAction(stoppedWithStaleCoordinates, 'idle'), 'idle');
+  assert.equal(harness.movementAction(movingDuringHitstop, 'attack'), 'attack');
+});
+
 test('game presentation state is stable until action changes and its id sequence resets per run', () => {
   // Given: a fresh presentation runtime and an object that has never been drawn.
+  // 说明：illustratedAnimationState 返回模块级 scratch 对象（热路径零分配），
+  // 断言前必须在捕获时展开快照，否则后续调用会覆写同一对象。
   const harness = animationStateHarness();
   const target = {};
 
   // When: the same action is observed twice at different game times.
-  const initial = harness.animationState(target, 'idle');
+  const initial = { ...harness.animationState(target, 'idle') };
   harness.G.time = 5;
-  const unchanged = harness.animationState(target, 'idle');
+  const unchanged = { ...harness.animationState(target, 'idle') };
 
   // Then: first draw allocates all fields and an unchanged action preserves its start.
-  assert.deepEqual({ ...initial }, { animKey: 'art-1', actionStart: 3, speed: 1 });
-  assert.deepEqual({ ...unchanged }, { animKey: 'art-1', actionStart: 3, speed: 1 });
+  assert.deepEqual(initial, { animKey: 'art-1', actionStart: 3, speed: 1 });
+  assert.deepEqual(unchanged, { animKey: 'art-1', actionStart: 3, speed: 1 });
   assert.deepEqual(target, { _artAnimKey: 'art-1', _actionName: 'idle', _actionStart: 3 });
 
   // When: the action changes, then a new run resets only the presentation id sequence.
-  const changed = harness.animationState(target, 'move');
+  const changed = { ...harness.animationState(target, 'move') };
   const nextTarget = {};
-  const next = harness.animationState(nextTarget, 'idle');
+  const next = { ...harness.animationState(nextTarget, 'idle') };
   harness.resetIds();
-  const afterReset = harness.animationState({}, 'idle');
+  const afterReset = { ...harness.animationState({}, 'idle') };
 
   // Then: actionStart tracks G.time and reset makes the next fresh object start at id one.
-  assert.deepEqual({ ...changed }, { animKey: 'art-1', actionStart: 5, speed: 1 });
-  assert.deepEqual({ ...next }, { animKey: 'art-2', actionStart: 5, speed: 1 });
-  assert.deepEqual({ ...afterReset }, { animKey: 'art-1', actionStart: 5, speed: 1 });
+  assert.deepEqual(changed, { animKey: 'art-1', actionStart: 5, speed: 1 });
+  assert.deepEqual(next, { animKey: 'art-2', actionStart: 5, speed: 1 });
+  assert.deepEqual(afterReset, { animKey: 'art-1', actionStart: 5, speed: 1 });
 });
 
 test('same-name combat presentation retriggers and aligns its impact frame without changing gameplay time', () => {

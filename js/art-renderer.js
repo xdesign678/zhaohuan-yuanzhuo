@@ -153,6 +153,24 @@
     'prop:stone_arch': 92,
   });
 
+  // —— 图集分级加载的 Tier-1 核心集：ready 前必须就绪，其余图集 ready 后空闲分批预热 ——
+  // 圈定原则：首帧必画 + 开局约 90 秒内必现，宁可多不可少。
+  // - floor:/prop:/pickup: 第一帧就绘制的地面、墓园装饰与掉落物（它们若缺席，draw 会立即
+  //   热加载对应图集，分级就失去了意义）；
+  // - player:default 与三个可选初始召唤物（data.js STARTER_KEYS = skeleton/firesprite/wolf，开局即上阵）；
+  // - enemy:bat/zombie/slime：data.js 墓园 WAVES 前 90 秒波次（t=0/30/90），并覆盖 180s 史莱姆小 Boss；
+  // - 基础 fx：斩击/命中/魂火/召唤烟雾/投射物/拾取闪光（fx-a/fx-b 图集）与死亡爆点/玩家受击（stage7-contact）。
+  // 其余（ghost 起的中后期敌、Boss、财宝哥布林、stage7 投射物/区域 fx）开局一分钟内不会出现，
+  // 放入 Tier-2；即便提前遭遇，也有单图集像素兜底 + 解码完成后热替换，不会黑屏或缺帧。
+  const CORE_ENTITIES = new Set([
+    'player:default',
+    'summon:skeleton', 'summon:firesprite', 'summon:wolf',
+    'enemy:bat', 'enemy:zombie', 'enemy:slime',
+    'fx:impact', 'fx:slash', 'fx:soulfire', 'fx:spawn_smoke', 'fx:flame',
+    'fx:pickup_flash', 'fx:spell_projectile', 'fx:death_burst', 'fx:player_hit',
+  ]);
+  const CORE_ENTITY_PREFIXES = Object.freeze(['floor:', 'prop:', 'pickup:']);
+
   function notify() {
     const root = global.document?.documentElement;
     if (root?.dataset) {
@@ -194,6 +212,12 @@
       if (!animation.productionReady) continue;
       const key = `${animation.entity}|${animation.action}`;
       if (sequences.has(key)) throw new Error(`Duplicate illustrated sequence: ${key}`);
+      // 注册时预计算热路径常量：序列总时长与帧缓存 key，draw 热路径零求和零拼接
+      animation.totalDuration = animation.frames.reduce((total, frame) => total + frame.duration, 0);
+      for (const frame of animation.frames) {
+        frame.cacheKey = `${key}|${frame.atlas}|${frame.frame}`;
+        frame.cacheKeyWhite = `${frame.cacheKey}|white`;
+      }
       sequences.set(key, animation);
     }
   }
@@ -253,9 +277,49 @@
         .reduce((total, frame) => total + frame.duration, 0) / 1000;
     }
     return Object.freeze({
-      duration: sequence.frames.reduce((total, frame) => total + frame.duration, 0) / 1000,
+      duration: sequence.totalDuration / 1000,
       events: Object.freeze(events),
     });
+  }
+
+  // 当前关图集按核心实体归属分为两级：核心集在 ready 前加载完，延迟集 ready 后空闲预热。
+  // 只分流当前关包的图集；shared 包保持完全懒加载（preloadEntity / draw 按需），符合分关契约。
+  function stageAtlasTiers(stagePack) {
+    const coreIds = new Set();
+    for (const sequence of sequences.values()) {
+      const isCore = CORE_ENTITIES.has(sequence.entity)
+        || CORE_ENTITY_PREFIXES.some((prefix) => sequence.entity.startsWith(prefix));
+      if (!isCore) continue;
+      for (const frame of sequence.frames) coreIds.add(frame.atlas);
+    }
+    const core = [];
+    const deferred = [];
+    for (const id of Object.keys(stagePack.atlases ?? {})) {
+      (coreIds.has(id) ? core : deferred).push(id);
+    }
+    return { core, deferred };
+  }
+
+  // Tier-2 空闲预热：每批最多 3 张，串行批次，避免解码尖峰与首屏/战斗争抢主线程。
+  // 失败不翻转全局状态：记入 failedAtlases 由既有退避重试接管，单图集仍有像素兜底。
+  // 无调度 API 的环境（如测试 vm）退化为纯懒加载，draw 缺失时同样会按需 ensureAtlas。
+  function scheduleDeferredAtlases(ids) {
+    if (!ids.length) return;
+    const pending = ids.slice();
+    const schedule = typeof global.requestIdleCallback === 'function'
+      ? (fn) => global.requestIdleCallback(fn, { timeout: 1500 })
+      : typeof global.setTimeout === 'function'
+        ? (fn) => global.setTimeout(fn, 32)
+        : null;
+    if (!schedule) return;
+    const pump = () => {
+      if (state !== 'ready' || !pending.length) return;
+      const batch = pending.splice(0, 3);
+      Promise.all(batch.map((id) => ensureAtlas(id))).then(() => {
+        if (pending.length) schedule(pump);
+      });
+    };
+    schedule(pump);
   }
 
   async function load() {
@@ -275,13 +339,15 @@
         : null;
       if (sharedPack) registerPack(sharedPack, 'shared');
       registerPack(stagePack, 'graveyard');
-      await Promise.all(Object.keys(stagePack.atlases ?? {}).map((id) => ensureAtlas(id)));
-      if (Object.keys(stagePack.atlases ?? {}).some((id) => !images.has(id))) {
-        throw new Error('One or more graveyard atlases failed to decode');
+      const tiers = stageAtlasTiers(stagePack);
+      await Promise.all(tiers.core.map((id) => ensureAtlas(id)));
+      if (tiers.core.some((id) => !images.has(id))) {
+        throw new Error('One or more graveyard core atlases failed to decode');
       }
       packStage = stagePack.pack.stage;
       state = 'ready';
       notify();
+      scheduleDeferredAtlases(tiers.deferred);
       return true;
     } catch (cause) {
       images.clear();
@@ -364,7 +430,7 @@
   function pickFrame(sequence, requestedFrame, options) {
     if (Number.isInteger(requestedFrame)) return sequence.frames[Math.max(0, Math.min(sequence.frames.length - 1, requestedFrame))];
     if (sequence.frames.length === 1) return sequence.frames[0];
-    const duration = sequence.frames.reduce((total, frame) => total + frame.duration, 0);
+    const duration = sequence.totalDuration;
     const time = animationTime(options);
     const looping = sequence.action === 'idle' || sequence.action === 'move';
     const actionStart = Number.isFinite(options.actionStart) ? options.actionStart : time;
@@ -380,10 +446,71 @@
     return sequence.frames.at(-1);
   }
 
-  function singleFrameMotion(options, sequence) {
-    if (sequence.frames.length !== 1) {
-      return { bob: 0, rotate: 0, scaleX: 1, scaleY: 1 };
+  // 模块级 scratch：draw 每帧数百次调用，返回值只在 draw 内立即消费，不得跨调用持有或存储
+  const motionScratch = { bob: 0, rotate: 0, scaleX: 1, scaleY: 1 };
+  const MULTI_FRAME_MOTION_ENTITY = /^(player|summon|enemy):/;
+
+  function identityMotion() {
+    motionScratch.bob = 0;
+    motionScratch.rotate = 0;
+    motionScratch.scaleX = 1;
+    motionScratch.scaleY = 1;
+    return motionScratch;
+  }
+
+  function oneShotProgress(options, sequence) {
+    const time = animationTime(options);
+    const actionStart = Number.isFinite(options.actionStart) ? options.actionStart : time;
+    const speed = options.speed > 0 ? options.speed : 1;
+    if (!(sequence.totalDuration > 0)) return 1;
+    return Math.max(0, Math.min(1, (time - actionStart) * 1000 * speed / sequence.totalDuration));
+  }
+
+  // 多帧烘焙动画只有约 10–14fps，叠加连续 60fps 的变换曲线补足丝滑感；
+  // 一次性动作的曲线在 p=0 和 p=1 处回到恒等变换，动作首尾不产生跳变
+  function multiFrameMotion(options, sequence) {
+    if (!MULTI_FRAME_MOTION_ENTITY.test(options.entity)) return identityMotion();
+    const now = animationTime(options);
+    const phase = stableHash(options.animKey ?? options.entity) * 0.0000017;
+    let bob = 0;
+    let rotate = 0;
+    let scaleX = 1;
+    let scaleY = 1;
+    if (sequence.action === 'move') {
+      bob = Math.abs(Math.sin(now * 7.2 + phase)) * 0.6;
+      rotate = 0.02 + Math.sin(now * 7.2 + phase) * 0.014;
+    } else if (sequence.action === 'idle') {
+      bob = Math.sin(now * 3.1 + phase) * 0.35;
+      scaleY = 1 - Math.sin(now * 3.1 + phase) * 0.008;
+    } else if (sequence.action === 'attack') {
+      const lunge = Math.sin(oneShotProgress(options, sequence) * Math.PI);
+      rotate = -lunge * 0.05;
+      scaleX = 1 + lunge * 0.055;
+      scaleY = 1 - lunge * 0.045;
+    } else if (sequence.action === 'hit') {
+      const p = oneShotProgress(options, sequence);
+      const k = (1 - p) * (1 - p);
+      scaleX = 1 + k * 0.09;
+      scaleY = 1 - k * 0.12;
+      rotate = Math.sin(p * 26 + phase) * 0.028 * (1 - p);
+    } else {
+      return identityMotion();
     }
+    if (options.entity.startsWith('enemy:')) {
+      bob *= 0.4;
+      rotate *= 0.4;
+      scaleX = 1 + (scaleX - 1) * 0.4;
+      scaleY = 1 + (scaleY - 1) * 0.4;
+    }
+    motionScratch.bob = bob;
+    motionScratch.rotate = rotate;
+    motionScratch.scaleX = scaleX;
+    motionScratch.scaleY = scaleY;
+    return motionScratch;
+  }
+
+  function sequenceMotion(options, sequence) {
+    if (sequence.frames.length !== 1) return multiFrameMotion(options, sequence);
     const now = animationTime(options);
     const phase = stableHash(options.animKey ?? options.entity) * 0.0000017;
     const flying = /hawk|butterfly|bee|windsong|storm|firesprite/.test(options.entity);
@@ -410,7 +537,11 @@
       scaleX = 1 + (scaleX - 1) * 0.4;
       scaleY = 1 + (scaleY - 1) * 0.4;
     }
-    return { bob, rotate, scaleX, scaleY };
+    motionScratch.bob = bob;
+    motionScratch.rotate = rotate;
+    motionScratch.scaleX = scaleX;
+    motionScratch.scaleY = scaleY;
+    return motionScratch;
   }
 
   function cacheFrame(ctx, request) {
@@ -462,14 +593,14 @@
     const dx = -anchorX * visualScale;
     const dy = -anchorY * visualScale * (options.sy ?? 1);
     const cached = cacheFrame(ctx, {
-      key: `${options.entity}|${options.action}|${frame.atlas}|${frame.frame}`,
+      key: frame.cacheKey,
       image,
       rect,
       logicalWidth: width * (options.rasterScale ?? 1),
       logicalHeight: height * (options.rasterScale ?? 1),
     });
     ctx.save();
-    const motion = singleFrameMotion(options, sequence);
+    const motion = sequenceMotion(options, sequence);
     ctx.translate(options.x, options.y + motion.bob);
     if (Number.isFinite(options.rotation) && options.rotation !== 0 && typeof ctx.rotate === 'function') {
       ctx.rotate(options.rotation);
@@ -485,7 +616,7 @@
     const flash = options.flash > 0 ? Math.min(1, options.flash) : 0;
     if (flash) {
       const white = cacheFrame(ctx, {
-        key: `${options.entity}|${options.action}|${frame.atlas}|${frame.frame}|white`,
+        key: frame.cacheKeyWhite,
         image,
         rect,
         logicalWidth: width * (options.rasterScale ?? 1),
@@ -510,7 +641,7 @@
     if (!image) return false;
     const ctx = options.ctx;
     const cached = cacheFrame(ctx, {
-      key: `floor|${frame.atlas}|${frame.frame}`,
+      key: frame.cacheKey,
       image,
       rect: frame.visualRect || frame.rect,
       logicalWidth: options.size,
@@ -645,7 +776,7 @@
     let write = 0;
     for (const effect of deathEffects) {
       const sequence = sequences.get(`${effect.entity}|death`);
-      const total = sequence.frames.reduce((sum, frame) => sum + frame.duration, 0) / 1000;
+      const total = sequence.totalDuration / 1000;
       const elapsed = time - effect.time;
       if (elapsed < 0 || elapsed > total) continue;
       if (!insideViewport(effect, viewport)) {
@@ -681,7 +812,7 @@
     for (const effect of fxEffects) {
       const sequence = sequences.get(`${effect.entity}|${effect.action}`);
       if (!sequence) continue;
-      const total = sequence.frames.reduce((sum, frame) => sum + frame.duration, 0) / 1000;
+      const total = sequence.totalDuration / 1000;
       const elapsed = time - effect.time;
       if (elapsed < 0) {
         fxEffects[write++] = effect;

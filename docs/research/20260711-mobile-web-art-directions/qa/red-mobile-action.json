@@ -1,0 +1,16 @@
+{
+  "url": "http://127.0.0.1:43117/docs/art-direction-selection.html",
+  "title": "Error response",
+  "configuredViewport": {
+    "width": 390,
+    "height": 844
+  },
+  "actualViewport": {
+    "width": 390,
+    "height": 844
+  },
+  "directionSelectorExists": false,
+  "selectionSummaryExists": false,
+  "pageReports404": true,
+  "redPass": true
+}

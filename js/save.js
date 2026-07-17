@@ -41,7 +41,9 @@ const Save = (() => {
   // v1→v2：个体资质档案 + 晋升/觉醒持久化
   // 迁移前先把 v1 原始 JSON 备份到 localStorage（只备份一次），之后新增 pets 字段
   if (data.version < 2) {
-    if (_rawSave && !localStorage.getItem(KEY + '_bak_v1')) {
+    let bakExists = true; // 存储不可用时跳过备份，不能让存档模块初始化整个崩掉
+    try { bakExists = !!localStorage.getItem(KEY + '_bak_v1'); } catch (e) {}
+    if (_rawSave && !bakExists) {
       try { localStorage.setItem(KEY + '_bak_v1', _rawSave); } catch (e) {}
     }
     if (!data.pets) data.pets = {};
@@ -58,10 +60,19 @@ const Save = (() => {
   }
 
   // 延迟合并写入：捡金币等高频改动 1 秒内只落盘一次，避免手机上频繁同步写卡顿
-  let dirty = false, timer = null;
+  let dirty = false, timer = null, writeWarned = false;
   function write() {
     timer = null; dirty = false;
-    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
+    try {
+      localStorage.setItem(KEY, JSON.stringify(data));
+    } catch (e) {
+      // 配额满/隐私模式导致写失败：提示一次，游戏继续（进度只留内存）
+      if (!writeWarned) {
+        writeWarned = true;
+        console.warn('[Save] 存档写入失败，本次进度可能无法保存', e);
+        if (typeof banner === 'function') banner('⚠ 存档不可用，本次进度不会被保存', 1);
+      }
+    }
   }
   function store() {
     dirty = true;

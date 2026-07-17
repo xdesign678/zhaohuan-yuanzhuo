@@ -1,3 +1,4 @@
+// 【已归档】手工浏览器 QA 脚本（需 agent-browser 手动执行，2026-07 起不再维护）：迁移备份/资质/晋升/觉醒等覆盖点已由 tests/storage-robustness.test.mjs（存档迁移与兜底）等 node 自动化测试取代，保留仅供历史参考。
 // ===================== W4-A QA eval 断言片段（agent-browser eval 执行） =====================
 // 在浏览器控制台执行此脚本，输出 [PASS]/[FAIL] 结果。
 // 覆盖：迁移备份、资质乘子、晋升等级、觉醒词条效果 x2（aw_start / aw_crit）

@@ -1,0 +1,3 @@
+PASS: browser QA reveals lazy images before awaiting their completion
+PASS: browser QA limits non-full screenshots to the configured viewport
+PASS: browser QA paints every content-visibility chapter before full-page capture

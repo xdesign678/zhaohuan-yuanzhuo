@@ -1,0 +1,11 @@
+scan=claude-typography-surface
+generic_type_or_copy=PASS none
+emoji=PASS none
+pill_surface=PASS none
+external_runtime_asset=PASS none
+gpu_motion_only=PASS
+lang=PASS
+description=PASS
+viewport=PASS
+favicon=PASS
+two_font_system=PASS

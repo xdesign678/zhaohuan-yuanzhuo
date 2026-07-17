@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
 
-const GAME_SOURCE = fs.readFileSync(new URL('../js/game.js', import.meta.url), 'utf8');
+import { GAME_SOURCE } from './helpers/sources.mjs';
 const UI_SOURCE = fs.readFileSync(new URL('../js/ui.js', import.meta.url), 'utf8');
 const MAIN_SOURCE = fs.readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
 const INDEX_SOURCE = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
@@ -236,5 +236,6 @@ test('illustrated startup refreshes the visible menu and PWA keeps the art mode'
   assert.match(UI_SOURCE, /return \{ init, refreshArtAssets,/);
   assert.match(MAIN_SOURCE, /Promise\.resolve\(illustratedStart\)\.then\(\(\) => UI\.refreshArtAssets\(\)\)/);
   assert.equal(MANIFEST.start_url, './?art=illustrated');
-  assert.match(SERVICE_WORKER_SOURCE, /const CACHE = 'ss-v15';/);
+  // 版本号由 scripts/bump-sw-version.mjs 递增，这里只锁定格式，不锁死具体数字
+  assert.match(SERVICE_WORKER_SOURCE, /const CACHE = 'ss-v\d+';/);
 });

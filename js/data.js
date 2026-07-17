@@ -1713,68 +1713,57 @@ function shopCost(key, lvl) { return SHOP_DEFS[key].base * (lvl + 1); }
 
 // ===================== 敌人定义 =====================
 const ENEMY_DEFS = {
-  bat:    { hp: 8,    spd: 72, dmg: 5,  xp: 1, r: 6,  sprite: 'bat',    color: '#6a4ba0' },
-  zombie: { hp: 22,   spd: 34, dmg: 9,  xp: 2, r: 7,  sprite: 'zombie', color: '#6f9a4a' },
-  slime:  { hp: 16,   spd: 46, dmg: 7,  xp: 2, r: 7,  sprite: 'slime',  color: '#4ad0a0' },
-  ghost:  { hp: 26,   spd: 55, dmg: 11, xp: 3, r: 7,  sprite: 'ghost',  color: '#cfd6ee', ghost: true },
-  brute:  { hp: 110,  spd: 28, dmg: 20, xp: 7, r: 11, sprite: 'brute',  color: '#b06a3a' },
-  demon:  { hp: 70,   spd: 60, dmg: 14, xp: 6, r: 9,  sprite: 'demon',  color: '#a02828' },
-  boss:   { hp: 4200, spd: 42, dmg: 30, xp: 0, r: 16, sprite: 'boss',   color: '#6a5acd', boss: true },
+  bat:    { name: '蝙蝠', hp: 8,    spd: 72, dmg: 5,  xp: 1, r: 6,  sprite: 'bat',    color: '#6a4ba0' },
+  zombie: { name: '僵尸', hp: 22,   spd: 34, dmg: 9,  xp: 2, r: 7,  sprite: 'zombie', color: '#6f9a4a' },
+  slime:  { name: '史莱姆', hp: 16,   spd: 46, dmg: 7,  xp: 2, r: 7,  sprite: 'slime',  color: '#4ad0a0' },
+  ghost:  { name: '幽灵', hp: 26,   spd: 55, dmg: 11, xp: 3, r: 7,  sprite: 'ghost',  color: '#cfd6ee', ghost: true },
+  brute:  { name: '蛮兽', hp: 110,  spd: 28, dmg: 20, xp: 7, r: 11, sprite: 'brute',  color: '#b06a3a' },
+  demon:  { name: '恶魔', hp: 70,   spd: 60, dmg: 14, xp: 6, r: 9,  sprite: 'demon',  color: '#a02828' },
+  boss:   { name: '死亡骑士', hp: 4200, spd: 42, dmg: 30, xp: 0, r: 16, sprite: 'boss',   color: '#6a5acd', boss: true },
   // —— 财宝哥布林：不攻击，会逃跑，击杀爆大量金币 ——
-  goblin: { hp: 55,   spd: 104, dmg: 0,  xp: 0, r: 8,  sprite: 'goblin', color: '#4ec07a', flee: true },
+  goblin: { name: '财宝哥布林', hp: 55,   spd: 104, dmg: 0,  xp: 0, r: 8,  sprite: 'goblin', color: '#4ec07a', flee: true },
   // —— 行为型敌人（三关通用，2.5 分钟后混入）——
-  archer:    { hp: 30, spd: 42, dmg: 12, xp: 3, r: 7, sprite: 'archer',   color: '#8a6ad0', ranged: true },
-  bomber:    { hp: 26, spd: 66, dmg: 22, xp: 3, r: 8, sprite: 'bomber',   color: '#d05a3a', bomber: true },
-  splitter:  { hp: 44, spd: 42, dmg: 9,  xp: 2, r: 8, sprite: 'splitter', color: '#3ec0a0', splits: 2 },
-  splitling: { hp: 12, spd: 62, dmg: 6,  xp: 1, r: 5, sprite: 'slime',    color: '#7ae0c0' },
+  archer:    { name: '暗影弓手', hp: 30, spd: 42, dmg: 12, xp: 3, r: 7, sprite: 'archer',   color: '#8a6ad0', ranged: true },
+  bomber:    { name: '自爆魔', hp: 26, spd: 66, dmg: 22, xp: 3, r: 8, sprite: 'bomber',   color: '#d05a3a', bomber: true },
+  splitter:  { name: '分裂史莱姆', hp: 44, spd: 42, dmg: 9,  xp: 2, r: 8, sprite: 'splitter', color: '#3ec0a0', splits: 2 },
+  splitling: { name: '小史莱姆', hp: 12, spd: 62, dmg: 6,  xp: 1, r: 5, sprite: 'slime',    color: '#7ae0c0' },
   // —— 第 2 关 熔岩洞窟（炎系变体）——
-  bat_l:    { hp: 11,   spd: 78, dmg: 6,  xp: 1, r: 6,  sprite: 'bat_l',    color: '#c0502a' },
-  slime_l:  { hp: 22,   spd: 50, dmg: 9,  xp: 2, r: 7,  sprite: 'slime_l',  color: '#ff7a30' },
-  zombie_l: { hp: 30,   spd: 37, dmg: 12, xp: 3, r: 7,  sprite: 'zombie_l', color: '#9a6a3a' },
-  ghost_l:  { hp: 34,   spd: 58, dmg: 14, xp: 4, r: 7,  sprite: 'ghost_l',  color: '#ffc890', ghost: true },
-  brute_l:  { hp: 150,  spd: 30, dmg: 25, xp: 8, r: 11, sprite: 'brute_l',  color: '#8a3a2a' },
-  boss_l:   { hp: 5800, spd: 46, dmg: 36, xp: 0, r: 16, sprite: 'boss_l',   color: '#cd5a2a', boss: true },
+  bat_l:    { name: '炎蝠', hp: 11,   spd: 78, dmg: 6,  xp: 1, r: 6,  sprite: 'bat_l',    color: '#c0502a' },
+  slime_l:  { name: '熔岩史莱姆', hp: 22,   spd: 50, dmg: 9,  xp: 2, r: 7,  sprite: 'slime_l',  color: '#ff7a30' },
+  zombie_l: { name: '灰烬行尸', hp: 30,   spd: 37, dmg: 12, xp: 3, r: 7,  sprite: 'zombie_l', color: '#9a6a3a' },
+  ghost_l:  { name: '焰魂', hp: 34,   spd: 58, dmg: 14, xp: 4, r: 7,  sprite: 'ghost_l',  color: '#ffc890', ghost: true },
+  brute_l:  { name: '熔岩巨兽', hp: 150,  spd: 30, dmg: 25, xp: 8, r: 11, sprite: 'brute_l',  color: '#8a3a2a' },
+  boss_l:   { name: '炎狱魔君', hp: 5800, spd: 46, dmg: 36, xp: 0, r: 16, sprite: 'boss_l',   color: '#cd5a2a', boss: true },
   // —— 第 3 关 冰封王座（冰系变体）——
-  bat_i:    { hp: 14,   spd: 84, dmg: 8,  xp: 2, r: 6,  sprite: 'bat_i',    color: '#4a7ac0' },
-  slime_i:  { hp: 30,   spd: 54, dmg: 11, xp: 3, r: 7,  sprite: 'slime_i',  color: '#5ab8e8' },
-  zombie_i: { hp: 40,   spd: 40, dmg: 15, xp: 4, r: 7,  sprite: 'zombie_i', color: '#6a8aa8' },
-  ghost_i:  { hp: 46,   spd: 62, dmg: 17, xp: 5, r: 7,  sprite: 'ghost_i',  color: '#dff2ff', ghost: true },
-  brute_i:  { hp: 200,  spd: 32, dmg: 30, xp: 10, r: 11, sprite: 'brute_i', color: '#5a7a9a' },
-  boss_i:   { hp: 7800, spd: 50, dmg: 42, xp: 0, r: 16, sprite: 'boss_i',   color: '#5a8acd', boss: true },
+  bat_i:    { name: '冰蝠', hp: 14,   spd: 84, dmg: 8,  xp: 2, r: 6,  sprite: 'bat_i',    color: '#4a7ac0' },
+  slime_i:  { name: '寒冰史莱姆', hp: 30,   spd: 54, dmg: 11, xp: 3, r: 7,  sprite: 'slime_i',  color: '#5ab8e8' },
+  zombie_i: { name: '冻尸', hp: 40,   spd: 40, dmg: 15, xp: 4, r: 7,  sprite: 'zombie_i', color: '#6a8aa8' },
+  ghost_i:  { name: '雪魄', hp: 46,   spd: 62, dmg: 17, xp: 5, r: 7,  sprite: 'ghost_i',  color: '#dff2ff', ghost: true },
+  brute_i:  { name: '霜原巨兽', hp: 200,  spd: 32, dmg: 30, xp: 10, r: 11, sprite: 'brute_i', color: '#5a7a9a' },
+  boss_i:   { name: '寒冰君王', hp: 7800, spd: 50, dmg: 42, xp: 0, r: 16, sprite: 'boss_i',   color: '#5a8acd', boss: true },
   // —— 第 4 关 毒沼禁地（毒系变体）——
-  bat_p:    { hp: 18,    spd: 80, dmg: 9,  xp: 2,  r: 6,  sprite: 'bat_p',    color: '#5a8a3a' },
-  slime_p:  { hp: 38,    spd: 52, dmg: 13, xp: 3,  r: 7,  sprite: 'slime_p',  color: '#7ab83a' },
-  zombie_p: { hp: 50,    spd: 40, dmg: 17, xp: 4,  r: 7,  sprite: 'zombie_p', color: '#6a8a4a' },
-  ghost_p:  { hp: 56,    spd: 64, dmg: 19, xp: 5,  r: 7,  sprite: 'ghost_p',  color: '#b8e89a', ghost: true },
-  brute_p:  { hp: 240,   spd: 32, dmg: 33, xp: 11, r: 11, sprite: 'brute_p',  color: '#4a6a2a' },
-  boss_p:   { hp: 9000,  spd: 50, dmg: 46, xp: 0,  r: 16, sprite: 'boss_p',   color: '#9aff5a', boss: true },
+  bat_p:    { name: '瘴蚊', hp: 18,    spd: 80, dmg: 9,  xp: 2,  r: 6,  sprite: 'bat_p',    color: '#5a8a3a' },
+  slime_p:  { name: '毒沼史莱姆', hp: 38,    spd: 52, dmg: 13, xp: 3,  r: 7,  sprite: 'slime_p',  color: '#7ab83a' },
+  zombie_p: { name: '腐沼行尸', hp: 50,    spd: 40, dmg: 17, xp: 4,  r: 7,  sprite: 'zombie_p', color: '#6a8a4a' },
+  ghost_p:  { name: '瘴魂', hp: 56,    spd: 64, dmg: 19, xp: 5,  r: 7,  sprite: 'ghost_p',  color: '#b8e89a', ghost: true },
+  brute_p:  { name: '沼泽巨蟾', hp: 240,   spd: 32, dmg: 33, xp: 11, r: 11, sprite: 'brute_p',  color: '#4a6a2a' },
+  boss_p:   { name: '毒瘴魔王', hp: 9000,  spd: 50, dmg: 46, xp: 0,  r: 16, sprite: 'boss_p',   color: '#9aff5a', boss: true },
   // —— 第 5 关 黄沙战场（沙系变体）——
-  bat_d:    { hp: 22,    spd: 86, dmg: 11, xp: 2,  r: 6,  sprite: 'bat_d',    color: '#d8a850' },
-  slime_d:  { hp: 46,    spd: 56, dmg: 15, xp: 3,  r: 7,  sprite: 'slime_d',  color: '#e0b860' },
-  zombie_d: { hp: 60,    spd: 42, dmg: 19, xp: 4,  r: 7,  sprite: 'zombie_d', color: '#c0a060' },
-  ghost_d:  { hp: 66,    spd: 66, dmg: 21, xp: 5,  r: 7,  sprite: 'ghost_d',  color: '#f0e0b0', ghost: true },
-  brute_d:  { hp: 290,   spd: 34, dmg: 36, xp: 12, r: 11, sprite: 'brute_d',  color: '#b08840' },
-  boss_d:   { hp: 11000, spd: 54, dmg: 50, xp: 0,  r: 16, sprite: 'boss_d',   color: '#ffd23f', boss: true },
+  bat_d:    { name: '黄沙蝠', hp: 22,    spd: 86, dmg: 11, xp: 2,  r: 6,  sprite: 'bat_d',    color: '#d8a850' },
+  slime_d:  { name: '流沙怪', hp: 46,    spd: 56, dmg: 15, xp: 3,  r: 7,  sprite: 'slime_d',  color: '#e0b860' },
+  zombie_d: { name: '古墓干尸', hp: 60,    spd: 42, dmg: 19, xp: 4,  r: 7,  sprite: 'zombie_d', color: '#c0a060' },
+  ghost_d:  { name: '沙魅', hp: 66,    spd: 66, dmg: 21, xp: 5,  r: 7,  sprite: 'ghost_d',  color: '#f0e0b0', ghost: true },
+  brute_d:  { name: '沙石巨像', hp: 290,   spd: 34, dmg: 36, xp: 12, r: 11, sprite: 'brute_d',  color: '#b08840' },
+  boss_d:   { name: '沙暴领主', hp: 11000, spd: 54, dmg: 50, xp: 0,  r: 16, sprite: 'boss_d',   color: '#ffd23f', boss: true },
   // —— 第 6 关 虚空深渊（虚空变体）——
-  bat_v:    { hp: 28,    spd: 92, dmg: 13, xp: 3,  r: 6,  sprite: 'bat_v',    color: '#9a4ad0' },
-  slime_v:  { hp: 56,    spd: 60, dmg: 17, xp: 4,  r: 7,  sprite: 'slime_v',  color: '#a85ae8' },
-  zombie_v: { hp: 72,    spd: 44, dmg: 22, xp: 5,  r: 7,  sprite: 'zombie_v', color: '#7a5aa8' },
-  ghost_v:  { hp: 80,    spd: 70, dmg: 24, xp: 6,  r: 7,  sprite: 'ghost_v',  color: '#e0c0ff', ghost: true },
-  brute_v:  { hp: 360,   spd: 36, dmg: 40, xp: 14, r: 11, sprite: 'brute_v',  color: '#6a3a9a' },
-  boss_v:   { hp: 13000, spd: 58, dmg: 56, xp: 0,  r: 16, sprite: 'boss_v',   color: '#ff6ee7', boss: true },
+  bat_v:    { name: '虚空蝠', hp: 28,    spd: 92, dmg: 13, xp: 3,  r: 6,  sprite: 'bat_v',    color: '#9a4ad0' },
+  slime_v:  { name: '虚空泥', hp: 56,    spd: 60, dmg: 17, xp: 4,  r: 7,  sprite: 'slime_v',  color: '#a85ae8' },
+  zombie_v: { name: '虚空行尸', hp: 72,    spd: 44, dmg: 22, xp: 5,  r: 7,  sprite: 'zombie_v', color: '#7a5aa8' },
+  ghost_v:  { name: '虚空怨魂', hp: 80,    spd: 70, dmg: 24, xp: 6,  r: 7,  sprite: 'ghost_v',  color: '#e0c0ff', ghost: true },
+  brute_v:  { name: '虚空巨魔', hp: 360,   spd: 36, dmg: 40, xp: 14, r: 11, sprite: 'brute_v',  color: '#6a3a9a' },
+  boss_v:   { name: '虚空君主', hp: 13000, spd: 58, dmg: 56, xp: 0,  r: 16, sprite: 'boss_v',   color: '#ff6ee7', boss: true },
   // —— 第 7 关 无底深渊（深渊变体，复用虚空系敌人 + 专属 Boss）——
-  boss_abyss: { hp: 22000, spd: 56, dmg: 62, xp: 0, r: 18, sprite: 'boss_v', color: '#9a4ad0', boss: true },
-};
-
-const ENEMY_NAMES = {
-  bat: '蝙蝠', zombie: '僵尸', slime: '史莱姆', ghost: '幽灵', brute: '蛮兽', demon: '恶魔', boss: '死亡骑士', goblin: '财宝哥布林',
-  archer: '暗影弓手', bomber: '自爆魔', splitter: '分裂史莱姆', splitling: '小史莱姆',
-  bat_l: '炎蝠', slime_l: '熔岩史莱姆', zombie_l: '灰烬行尸', ghost_l: '焰魂', brute_l: '熔岩巨兽', boss_l: '炎狱魔君',
-  bat_i: '冰蝠', slime_i: '寒冰史莱姆', zombie_i: '冻尸', ghost_i: '雪魄', brute_i: '霜原巨兽', boss_i: '寒冰君王',
-  bat_p: '瘴蚊', slime_p: '毒沼史莱姆', zombie_p: '腐沼行尸', ghost_p: '瘴魂', brute_p: '沼泽巨蟾', boss_p: '毒瘴魔王',
-  bat_d: '黄沙蝠', slime_d: '流沙怪', zombie_d: '古墓干尸', ghost_d: '沙魅', brute_d: '沙石巨像', boss_d: '沙暴领主',
-  bat_v: '虚空蝠', slime_v: '虚空泥', zombie_v: '虚空行尸', ghost_v: '虚空怨魂', brute_v: '虚空巨魔', boss_v: '虚空君主',
-  boss_abyss: '深渊君主',
+  boss_abyss: { name: '深渊君主', hp: 22000, spd: 56, dmg: 62, xp: 0, r: 18, sprite: 'boss_v', color: '#9a4ad0', boss: true },
 };
 
 // 波次表：t 秒之后使用该波配置
@@ -2045,9 +2034,7 @@ const GOBLIN_COINS = 12;        // 财宝哥布林死亡爆出的金币堆数量
 const SHRINE_INTERVAL = 55;     // 约每 55 秒在玩家附近生成一座祭坛
 
 const GAME_DURATION = 900;      // 15 分钟胜利
-const BOSS_TIME = 780;          // 13 分钟 Boss 现身
 const ELITE_INTERVAL = 120;     // 每 2 分钟一只精英
-const FRENZY_TIME = 720;        // 12 分钟起进入最终狂暴期
 const ELITE_INTERVAL_FRENZY = 60;       // 狂暴期精英刷新加快
 const ENDLESS_EVENT_INTERVAL = 45;      // 无尽模式：周期性重放事件
 const ENDLESS_BOSS_INTERVAL = 150;      // 无尽模式：周期性再战 Boss
@@ -2525,6 +2512,7 @@ BALANCE.p6 = {
   // hitstop（秒）：击中冻结时长，按事件分量分档
   hitstop: {
     crit:   0.040,   // 暴击：40ms
+    lightCooldown: 0.180, // 50ms 以下轻反馈共用窗口；重反馈不受影响
     elite:  0.050,   // 精英击杀：50ms
     boss:   0.110,   // Boss 击杀：110ms
     ult:    0.080,   // 大招：80ms

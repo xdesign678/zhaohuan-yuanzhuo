@@ -1,0 +1,150 @@
+{
+  "url": "http://127.0.0.1:43117/docs/art-direction-selection.html",
+  "responsive": {
+    "375": {
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "documentWidth": 360,
+      "noHorizontalOverflow": true,
+      "selectedCount": 1,
+      "selectedDirection": "illustrated",
+      "selectionSummary": "当前选择\n绘本粗描边 2D\n下一步",
+      "directionCount": 4,
+      "buttonsWithPressed": 4,
+      "imagesLoaded": true,
+      "imageCount": 5,
+      "title": "手机网页美术方向选择器｜召唤幸存者",
+      "lang": "zh-CN",
+      "errors": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "networkErrors": [],
+        "httpErrors": []
+      }
+    },
+    "768": {
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "documentWidth": 753,
+      "noHorizontalOverflow": true,
+      "selectedCount": 1,
+      "selectedDirection": "illustrated",
+      "selectionSummary": "当前选择\n绘本粗描边 2D\n\n质感、可读性和独立量产能力最平衡\n\n下一步",
+      "directionCount": 4,
+      "buttonsWithPressed": 4,
+      "imagesLoaded": true,
+      "imageCount": 5,
+      "title": "手机网页美术方向选择器｜召唤幸存者",
+      "lang": "zh-CN",
+      "errors": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "networkErrors": [],
+        "httpErrors": []
+      }
+    },
+    "1280": {
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "documentWidth": 1265,
+      "noHorizontalOverflow": true,
+      "selectedCount": 1,
+      "selectedDirection": "illustrated",
+      "selectionSummary": "当前选择\n绘本粗描边 2D\n\n质感、可读性和独立量产能力最平衡\n\n下一步",
+      "directionCount": 4,
+      "buttonsWithPressed": 4,
+      "imagesLoaded": true,
+      "imageCount": 5,
+      "title": "手机网页美术方向选择器｜召唤幸存者",
+      "lang": "zh-CN",
+      "errors": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "networkErrors": [],
+        "httpErrors": []
+      }
+    }
+  },
+  "desktop": {
+    "darkMode": {
+      "rootDark": true,
+      "ariaPressed": "true",
+      "label": "切换浅色模式"
+    }
+  },
+  "mobile": {
+    "before": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "documentWidth": 375,
+      "noHorizontalOverflow": true,
+      "selectedCount": 1,
+      "selectedDirection": "illustrated",
+      "selectionSummary": "当前选择\n绘本粗描边 2D\n下一步",
+      "directionCount": 4,
+      "buttonsWithPressed": 4,
+      "imagesLoaded": true,
+      "imageCount": 5,
+      "title": "手机网页美术方向选择器｜召唤幸存者",
+      "lang": "zh-CN"
+    },
+    "afterSelection": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "documentWidth": 375,
+      "noHorizontalOverflow": true,
+      "selectedCount": 1,
+      "selectedDirection": "noir",
+      "selectionSummary": "当前选择\n限色暗黑线稿\n下一步",
+      "directionCount": 4,
+      "buttonsWithPressed": 4,
+      "imagesLoaded": true,
+      "imageCount": 5,
+      "title": "手机网页美术方向选择器｜召唤幸存者",
+      "lang": "zh-CN",
+      "pressedCount": 1,
+      "secondPressed": "true"
+    },
+    "details": {
+      "open": true,
+      "summary": "制作与性能证据\n收起 / 展开"
+    },
+    "menuOpen": {
+      "expanded": "true",
+      "openClass": true
+    },
+    "menuClosedByEscape": {
+      "expanded": "false",
+      "openClass": false
+    },
+    "errors": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "networkErrors": [],
+      "httpErrors": []
+    }
+  },
+  "captures": [
+    "final-375-full.png",
+    "final-768-full.png",
+    "final-1280-full.png",
+    "desktop-dark.png",
+    "mobile-rest.png",
+    "mobile-focus.png",
+    "mobile-selection-mid.png",
+    "mobile-selection.png",
+    "mobile-menu-mid.png",
+    "mobile-menu-open.png"
+  ],
+  "pass": true
+}

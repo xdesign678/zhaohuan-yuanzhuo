@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>召唤幸存者·墓园绘本模式终局验收</title>
+  <meta name="description" content="多名 Luna xhigh 独立试玩、修复、回归与素材完整性验收报告。">
+  <style>
+    :root {
+      --paper: #faf9f5;
+      --paper-deep: #f1eee6;
+      --ink: #2f2b26;
+      --ink-soft: #6c645b;
+      --line: #d9d2c7;
+      --accent: #9f4f3d;
+      --accent-soft: #efe0da;
+      --success: #496b50;
+      --success-soft: #e3ebe1;
+      --warn: #8a672f;
+      --warn-soft: #efe6d3;
+      --shadow: rgba(55, 45, 35, 0.09);
+      --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", Georgia, serif;
+      --sans: Inter, "Noto Sans SC", "Source Han Sans SC", system-ui, sans-serif;
+    }
+    .dark {
+      --paper: #1f1d1a;
+      --paper-deep: #29251f;
+      --ink: #eee8dd;
+      --ink-soft: #bdb4a8;
+      --line: #4a4339;
+      --accent: #d7967f;
+      --accent-soft: #432f29;
+      --success: #9bbc9c;
+      --success-soft: #29382b;
+      --warn: #d5b57a;
+      --warn-soft: #3d3423;
+      --shadow: rgba(0, 0, 0, 0.28);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: 17px;
+      line-height: 1.66;
+      text-rendering: optimizeLegibility;
+    }
+    ::selection { background: rgba(204, 120, 92, 0.5); }
+    a { color: var(--accent); text-underline-offset: 0.2em; }
+    .dark a { text-decoration: underline; }
+    button { font: inherit; }
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: 68px;
+      border-bottom: 1px solid var(--line);
+      background: color-mix(in srgb, var(--paper) 93%, transparent);
+      backdrop-filter: blur(12px);
+    }
+    .nav-inner {
+      width: min(1120px, calc(100% - 36px));
+      height: 100%;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .brand {
+      font-family: var(--sans);
+      font-weight: 720;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    .nav-links { display: flex; align-items: center; gap: 22px; }
+    .nav-links a {
+      color: var(--ink-soft);
+      font-family: var(--sans);
+      font-size: 14px;
+      text-decoration: none;
+    }
+    .nav-links a:hover { color: var(--ink); }
+    .icon-button {
+      min-width: 44px;
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 7.5px;
+      color: var(--ink);
+      background: var(--paper);
+      cursor: pointer;
+    }
+    .menu-button { display: none; }
+    main { overflow: hidden; }
+    .hero {
+      width: min(1120px, calc(100% - 36px));
+      margin: auto;
+      padding: 92px 0 68px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(280px, 0.7fr);
+      gap: 64px;
+      align-items: end;
+    }
+    .eyebrow {
+      margin: 0 0 18px;
+      color: var(--accent);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 740;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    h1, h2, h3 { font-family: var(--sans); }
+    h1 {
+      margin: 0;
+      max-width: 800px;
+      font-size: clamp(42px, 6.3vw, 70px);
+      line-height: 1.03;
+      letter-spacing: -0.055em;
+      text-wrap: balance;
+    }
+    h1 span { display: block; }
+    .lead {
+      max-width: 720px;
+      margin: 26px 0 0;
+      color: var(--ink-soft);
+      font-size: clamp(19px, 2.2vw, 24px);
+      line-height: 1.55;
+    }
+    .verdict {
+      padding: 25px;
+      border: 1px solid color-mix(in srgb, var(--success) 55%, var(--line));
+      border-radius: 12px;
+      background: var(--success-soft);
+      box-shadow: 0 18px 46px var(--shadow);
+    }
+    .verdict strong {
+      display: block;
+      color: var(--success);
+      font-family: var(--sans);
+      font-size: 30px;
+      letter-spacing: -0.03em;
+    }
+    .verdict p { margin: 8px 0 0; color: var(--ink-soft); }
+    .metric-strip {
+      border-block: 1px solid var(--line);
+      background: var(--paper-deep);
+    }
+    .metrics {
+      width: min(1120px, calc(100% - 36px));
+      margin: auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+    }
+    .metric { padding: 26px 18px; border-right: 1px solid var(--line); }
+    .metric:first-child { border-left: 1px solid var(--line); }
+    .metric strong {
+      display: block;
+      font-family: var(--sans);
+      font-size: clamp(25px, 3vw, 36px);
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+    }
+    .metric span { color: var(--ink-soft); font-size: 14px; }
+    section {
+      width: min(840px, calc(100% - 36px));
+      margin: auto;
+      padding: 76px 0;
+    }
+    section.wide { width: min(1120px, calc(100% - 36px)); }
+    section + section { border-top: 1px solid var(--line); }
+    h2 {
+      margin: 0 0 20px;
+      font-size: clamp(30px, 4.5vw, 48px);
+      line-height: 1.12;
+      letter-spacing: -0.01em;
+    }
+    h3 { margin: 0 0 8px; font-size: 21px; letter-spacing: -0.01em; }
+    .section-intro { max-width: 720px; margin: 0 0 34px; color: var(--ink-soft); }
+    .callout {
+      margin: 34px 0 0;
+      padding: 22px 24px;
+      border-left: 3px solid var(--accent);
+      background: var(--accent-soft);
+    }
+    .callout p { margin: 0; }
+    .fix-grid, .evidence-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .card {
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--paper);
+      transition: opacity 160ms ease, border-color 160ms ease;
+    }
+    .fix-grid:hover .card:not(:hover), .evidence-grid:hover .card:not(:hover) { opacity: 0.62; }
+    .card p { margin: 0; color: var(--ink-soft); }
+    .card code, details code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84em;
+      color: var(--accent);
+    }
+    .timeline { display: grid; gap: 0; }
+    .round {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 24px;
+      padding: 24px 0;
+      border-top: 1px solid var(--line);
+    }
+    .round:last-child { border-bottom: 1px solid var(--line); }
+    .round-label {
+      color: var(--accent);
+      font-family: var(--sans);
+      font-size: 14px;
+      font-weight: 740;
+    }
+    .round p { margin: 4px 0 0; color: var(--ink-soft); }
+    .gallery {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 18px;
+      margin-top: 34px;
+    }
+    figure {
+      margin: 0;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--paper-deep);
+      box-shadow: 0 16px 42px var(--shadow);
+    }
+    figure img { display: block; width: 100%; height: auto; }
+    figure.mobile img { max-height: 620px; object-fit: contain; }
+    figcaption { padding: 13px 16px; color: var(--ink-soft); font-size: 14px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; min-width: 680px; }
+    th, td { padding: 15px 17px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { font-family: var(--sans); font-size: 13px; color: var(--ink-soft); background: var(--paper-deep); }
+    tr:last-child td { border-bottom: 0; }
+    .pass { color: var(--success); font-family: var(--sans); font-weight: 720; }
+    .note { color: var(--warn); font-family: var(--sans); font-weight: 720; }
+    details { border-top: 1px solid var(--line); padding: 18px 0; }
+    details:last-child { border-bottom: 1px solid var(--line); }
+    summary { min-height: 44px; cursor: pointer; font-family: var(--sans); font-weight: 690; }
+    details p, details ul { color: var(--ink-soft); }
+    footer {
+      width: min(1120px, calc(100% - 36px));
+      margin: auto;
+      padding: 36px 0 56px;
+      border-top: 1px solid var(--line);
+      color: var(--ink-soft);
+      font-size: 14px;
+    }
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; gap: 34px; padding-top: 62px; }
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+      .metric:nth-child(odd) { border-left: 1px solid var(--line); }
+      .metric:last-child { grid-column: 1 / -1; }
+      .gallery { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 767px) {
+      body { font-size: 16px; }
+      .menu-button { display: inline-grid; place-items: center; }
+      .nav-links {
+        display: none;
+        position: absolute;
+        inset: 68px 0 auto 0;
+        padding: 18px;
+        border-bottom: 1px solid var(--line);
+        background: var(--paper);
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .nav-links.open { display: flex; }
+      .nav-links a { min-height: 44px; display: flex; align-items: center; }
+      .hero, section { padding-block: 60px; }
+      .fix-grid, .evidence-grid { grid-template-columns: 1fr; }
+      .round { grid-template-columns: 1fr; gap: 5px; }
+      .metrics { grid-template-columns: 1fr 1fr; }
+      .metric { padding: 21px 14px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav" aria-label="报告导航">
+    <div class="nav-inner">
+      <div class="brand">召唤幸存者·终局验收</div>
+      <div class="nav-links" id="navLinks">
+        <a href="#outcome">结论</a><a href="#fixes">修复</a><a href="#rounds">迭代</a><a href="#proof">证据</a><a href="#limits">边界</a>
+      </div>
+      <div>
+        <button class="icon-button" id="themeButton" aria-label="切换深浅主题">明暗</button>
+        <button class="icon-button menu-button" id="menuButton" aria-label="打开导航" aria-expanded="false">目录</button>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <header class="hero" id="outcome">
+      <div>
+        <p class="eyebrow">GoalSwarm · Luna xhigh · 2026-07-14</p>
+        <h1><span>素材已接入，</span><span>性能已收敛，</span><span>四轮试玩已通过</span></h1>
+        <p class="lead">墓园绘本模式的 30 个运行时召唤物已完整接入。经过桌面、移动/PWA、素材回退和 400 敌人压力试玩，最终一轮未发现新增产品 P0/P1/P2。</p>
+      </div>
+      <aside class="verdict" aria-label="终局结论">
+        <strong>PASS</strong>
+        <p>已覆盖的本地 Chromium 范围内完整通过；无高优先级阻塞项。</p>
+      </aside>
+    </header>
+
+    <div class="metric-strip" aria-label="核心数据">
+      <div class="metrics">
+        <div class="metric"><strong>30</strong><span>运行时召唤物</span></div>
+        <div class="metric"><strong>83</strong><span>最终 atlas / descriptor</span></div>
+        <div class="metric"><strong>864/864</strong><span>共享帧绘制通过</span></div>
+        <div class="metric"><strong>19.9 ms</strong><span>400 敌人 p95</span></div>
+        <div class="metric"><strong>84/84</strong><span>Node 测试通过</span></div>
+      </div>
+    </div>
+
+    <section>
+      <h2>为什么这次不只是“补图”</h2>
+      <p class="section-intro">素材完整只是第一层。真正的验收还要回答：资源失败后能否自愈、数百敌人时是否可玩、移动端是否溢出、PWA 是否拿到最新代码，以及 pixel 回退是否保持纯净。</p>
+      <div class="callout"><p><strong>本次不引入新的第三方运行时依赖。</strong>修复与优化均在现有 Canvas、manifest、测试和资源管线内完成。</p></div>
+    </section>
+
+    <section class="wide" id="fixes">
+      <h2>真正修了什么</h2>
+      <p class="section-intro">主控只修复可复现问题，保留玩法平衡、存档格式、pixel 回退与未来关卡边界。</p>
+      <div class="fix-grid">
+        <article class="card"><h3>资源失败可同页恢复</h3><p><code>art-renderer.js</code> 新增 1/2/4/8…30 秒有界指数退避。首次 atlas 失败时继续 pixel 回退，到期按需重试，成功后清理失败状态。</p></article>
+        <article class="card"><h3>400 敌人绘制路径收敛</h3><p><code>game.js</code> 对屏幕外轨迹、掉落物、敌人、投射物、火焰和 FX 做 viewport culling；密集局只降低普通敌人的视觉成本。</p></article>
+        <article class="card"><h3>压测回到稳定工作负载</h3><p><code>bench.js</code> 在压测期间固定等级状态，清理掉落宝石和道具，防止实体从约 600 无限膨胀到 2300+，再影响量测。</p></article>
+        <article class="card"><h3>自动性能策略不再误判</h3><p><code>main.js</code> 在绘本素材 ready 后启动 bench；新局重置 PerfScaler 样本并给 5 秒暖机窗口，避免冷启动误降级。</p></article>
+        <article class="card"><h3>视觉 LOD 与 PerfScaler 解耦</h3><p><code>renderPerfStage()</code> 只在敌人超过 300 时把视觉层提到 stage3，不修改真实 <code>G.perf.stage</code>，普通局画质不变。</p></article>
+        <article class="card"><h3>测试契约同步</h3><p>新增同页 retry、防请求风暴、物理像素缓存、FX 裁剪与视觉 LOD 不篡改 PerfScaler 等回归覆盖。</p></article>
+      </div>
+    </section>
+
+    <section id="rounds">
+      <h2>四轮是怎么收敛的</h2>
+      <div class="timeline">
+        <div class="round"><div class="round-label">ROUND 1</div><div><h3>发现问题</h3><p>回退代理发现 atlas 失败后同页不自愈；性能与桌面代理在并发压力下观察到 p95 超标和过早降级。</p></div></div>
+        <div class="round"><div class="round-label">ROUND 2</div><div><h3>修复后回归</h3><p>同页 retry、稳定 bench、viewport culling 和暖机修复通过；独立 Luna bench p95 16.9ms，桌面普通局 stage0。</p></div></div>
+        <div class="round"><div class="round-label">ROUND 3</div><div><h3>终局覆盖与证据拦截</h3><p>素材、桌面通过。移动代理因没有持久化证据而拒绝宣布 PASS，重跑后才完成触控、resize、PWA 和 pixel 证据。</p></div></div>
+        <div class="round"><div class="round-label">ROUND 4</div><div><h3>排除机器竞争</h3><p>一次性能复测被另一项目的 35–40% CPU 与遗留 Chromium 污染。等外部任务自然结束并清理本项目浏览器后，干净复测 p95 19.9ms，无降级。</p></div></div>
+      </div>
+    </section>
+
+    <section class="wide" id="proof">
+      <h2>证据不只是一个数字</h2>
+      <p class="section-intro">截图来自真实 Chromium/CDP 试玩。数据门禁、网络失败、console/runtime 与素材状态同时落盘。</p>
+      <div class="gallery">
+        <figure><img src="assets/zhaohuan-goalswarm-playtest/desktop-combat.png" alt="桌面绘本墓园战斗截图"><figcaption>桌面普通局：绘本 renderer ready，战斗、HUD 与环境同时正常。</figcaption></figure>
+        <figure class="mobile"><img src="assets/zhaohuan-goalswarm-playtest/mobile-touch-pause.png" alt="390 乘 844 移动端触控与暂停截图"><figcaption>390×844：真实 touch drag、暂停/恢复与无横向溢出。</figcaption></figure>
+        <figure><img src="assets/zhaohuan-goalswarm-playtest/all-summons.png" alt="共享召唤物素材完整性截图"><figcaption>27 个 shared entity、54 个 shared atlas、864 帧二次绘制全部成功。</figcaption></figure>
+        <figure><img src="assets/zhaohuan-goalswarm-playtest/bench-400.png" alt="400 敌人绘本压测截图"><figcaption>干净机器 400 敌人：avg 9.89ms，p95 19.9ms，stage0，degrades none。</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="wide">
+      <h2>终局门禁</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>范围</th><th>门禁</th><th>结果</th><th>关键证据</th></tr></thead>
+          <tbody>
+            <tr><td>素材</td><td>30 召唤物、54 shared atlas、864 帧</td><td class="pass">PASS</td><td>83 atlas/descriptor，失败、缺帧、未映射均为 0</td></tr>
+            <tr><td>回退</td><td>失败 → 解除阻断 → 同页恢复</td><td class="pass">PASS</td><td>9 次持续失败 draw 只产生 2 个请求</td></tr>
+            <tr><td>桌面</td><td>移动、升级、法术、暂停、死亡、pixel</td><td class="pass">PASS</td><td>stage0，console/runtime/network 均为 0</td></tr>
+            <tr><td>移动/PWA</td><td>390×844 ⇄ 768×900，touch，SW reload</td><td class="pass">PASS</td><td>4 份 art-renderer hash 一致；pixel 绘本请求 0</td></tr>
+            <tr><td>性能</td><td>60s / 400 敌人 / p95 ≤25ms</td><td class="pass">PASS</td><td>p95 19.9ms，60/60 有效，stage0，无 degrade</td></tr>
+            <tr><td>自动化</td><td>全量 Node、manifest、语法、diff</td><td class="pass">PASS</td><td>84/84；manifest 全部 true；差异检查无错</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="limits">
+      <h2>风险与边界</h2>
+      <p class="section-intro">本次可以说“已覆盖范围通过”，但不应将 headless 实验室结果扩大成所有真机认证。</p>
+      <details open><summary>仍需真机验证的项目</summary><p>未做物理手机安全区/刘海、安装后 PWA shell、硬件触摸、真实扬声器和 WebAudio 输出认证。</p></details>
+      <details><summary>为什么不声称显示器 FPS</summary><p>headless rAF 受 Chromium 调度和虚拟显示限制。本次使用游戏内部 frame-time p95 作性能门禁，不把 24.62Hz headless rAF 说成真实显示器 FPS。</p></details>
+      <details><summary>为什么曾出现一次 P1</summary><p>当时两个逻辑 CPU 上还有另一项目占用 35–40% CPU，并存在旧 Chromium 进程。该轮结果作为“竞争下的失败”保留；清理本项目残留、等外部任务自然结束后，第四轮干净复测通过。</p></details>
+      <details><summary>代码与素材的安全边界</summary><p>没有改玩法平衡、存档 schema、随机数、碰撞和冷却。没有清理或重置 dirty worktree 中的其他用户文件，也没有自动提交。</p></details>
+    </section>
+
+    <section>
+      <h2>下一步</h2>
+      <div class="evidence-grid">
+        <article class="card"><h3>1. 真机移动验收</h3><p>在 iOS Safari 和 Android Chrome 各跑一次安全区、安装 PWA、真触控和音频。</p></article>
+        <article class="card"><h3>2. 带玩家设备分层</h3><p>保留现在 p95 门禁，再补中低端真机画质档位记录。</p></article>
+        <article class="card"><h3>3. 继续关卡素材时复用管线</h3><p>按现有“生成 → 机检 → 视觉检 → 运行时覆盖”链路接入未来六阶段素材。</p></article>
+        <article class="card"><h3>4. 上线前在空闲机器重跑 bench</h3><p>这可防止 CI 或共享主机的并发 CPU 任务误报性能回归。</p></article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    报告来自 14 份 Luna 独立代理报告、四轮浏览器证据与主控终验。本页为本地静态文档，不依赖第三方脚本。
+  </footer>
+
+  <script>
+    const root = document.documentElement;
+    const storedTheme = localStorage.getItem('report-theme');
+    if (storedTheme === 'dark' || (!storedTheme && matchMedia('(prefers-color-scheme: dark)').matches)) root.classList.add('dark');
+    document.getElementById('themeButton').addEventListener('click', () => {
+      root.classList.toggle('dark');
+      localStorage.setItem('report-theme', root.classList.contains('dark') ? 'dark' : 'light');
+    });
+    const menuButton = document.getElementById('menuButton');
+    const navLinks = document.getElementById('navLinks');
+    menuButton.addEventListener('click', () => {
+      const open = navLinks.classList.toggle('open');
+      menuButton.setAttribute('aria-expanded', String(open));
+    });
+    navLinks.addEventListener('click', event => {
+      if (event.target.matches('a')) {
+        navLinks.classList.remove('open');
+        menuButton.setAttribute('aria-expanded', 'false');
+      }
+    });
+  </script>
+</body>
+</html>

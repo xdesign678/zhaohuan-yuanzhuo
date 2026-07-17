@@ -1,0 +1,10 @@
+AssertionError [ERR_ASSERTION]: mobile menu stays display:none after the open action
+    at run (/root/zhaohuan/docs/research/20260711-mobile-web-art-directions/qa/test-mobile-menu-visible.cjs:45:12) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 'none',
+  expected: 'none',
+  operator: 'notStrictEqual',
+  diff: 'simple'
+}
+EXIT_STATUS=1

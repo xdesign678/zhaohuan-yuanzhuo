@@ -1,3 +1,4 @@
+// 【已归档】手工浏览器 QA 脚本（需 agent-browser 手动执行，2026-07 起不再维护）：金蛋/突破/无尽相关回归由 tests/game-run-state.test.mjs 等 node 测试部分覆盖（无完全等价自动化），保留仅供历史参考。
 // ===================== W4-C QA eval 断言（agent-browser 可执行） =====================
 // 用法：在 agent-browser 中打开 http://127.0.0.1:5177/ 后，在 page.evaluate 中执行以下断言。
 // 每条断言返回 { id, pass, detail }。

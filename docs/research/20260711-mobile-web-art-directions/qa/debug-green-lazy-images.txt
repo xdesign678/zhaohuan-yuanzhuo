@@ -1,0 +1,1 @@
+PASS: browser QA reveals lazy images before awaiting their completion

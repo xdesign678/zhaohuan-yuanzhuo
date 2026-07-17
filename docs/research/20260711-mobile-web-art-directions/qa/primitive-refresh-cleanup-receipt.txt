@@ -1,0 +1,5 @@
+primitive_refresh_session=92563 exit=0
+port_43119=CLOSED
+capture_docs/research/20260711-mobile-web-art-directions/qa/primitive-375.png_mtime=2026-07-11 23:50:31.169092581 +0800
+capture_docs/research/20260711-mobile-web-art-directions/qa/primitive-768.png_mtime=2026-07-11 23:50:32.411079540 +0800
+capture_docs/research/20260711-mobile-web-art-directions/qa/primitive-1280.png_mtime=2026-07-11 23:50:33.873064189 +0800

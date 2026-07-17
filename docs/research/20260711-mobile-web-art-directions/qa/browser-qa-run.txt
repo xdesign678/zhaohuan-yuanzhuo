@@ -1,0 +1,1 @@
+PASS: 10 fresh captures; mobile selection, menu, theme, details, overflow and error gates cleared

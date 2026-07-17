@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 
-const GAME_SOURCE = fs.readFileSync(new URL('../js/game.js', import.meta.url), 'utf8');
+import { GAME_SOURCE } from './helpers/sources.mjs';
 const RENDERER_SOURCE = fs.readFileSync(new URL('../js/art-renderer.js', import.meta.url), 'utf8');
 
 function sourceBetween(source, startMarker, endMarker) {

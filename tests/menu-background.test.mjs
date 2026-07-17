@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 
-const GAME = fs.readFileSync(new URL('../js/game.js', import.meta.url), 'utf8');
+import { GAME_SOURCE as GAME } from './helpers/sources.mjs';
 const MAIN = fs.readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
 
 test('illustrated menu background is graveyard-only, animated, and reduced-motion safe', () => {

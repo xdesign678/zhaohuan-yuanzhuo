@@ -2,7 +2,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import test from 'node:test';
+import nodeTest from 'node:test';
+
+// 慢测门控：本文件校验整份墓地成熟期字节并复制完整运行时目录（约 30s），
+// 默认跳过；SLOW=1 时正常运行。
+const SLOW = !!process.env.SLOW;
+const test = SLOW ? nodeTest : nodeTest.skip;
 
 import {
   G2_GOLDEN,

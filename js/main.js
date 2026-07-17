@@ -20,7 +20,10 @@ const PerfScaler = {
   lockMs: 0,
   graceMs: 0,
   renderFlip: false,
-  dprScales: [1, 0.75, 0.5, 0.5],
+  // 降级梯度拉开 stage2/3 差距：stage3 在 dpr≥2 设备上有效像素仅为原始的 40%，
+  // 低端机（dpr=1）受 resize() 的 0.5 下限钳制仍落在 0.5。dprScale 是全局渲染缩放，
+  // 不涉及危险预警开关，符合 DESIGN “性能降级绝不削弱危险预警”。
+  dprScales: [1, 0.75, 0.55, 0.4],
   beginRun() {
     this.samples.fill(0);
     this.idx = 0;
@@ -111,8 +114,10 @@ function resize() {
 
 function fixedUpdateStep(dt) {
   capturePrevPositions();
+  if (G.lightHitstopCd > 0) G.lightHitstopCd = Math.max(0, G.lightHitstopCd - dt);
   if (G.hitstop > 0) { G.hitstop -= dt; update(dt * 0.05); }
   else update(dt);
+  captureSummonMovementStates();
 }
 
 function frame(now) {
@@ -179,6 +184,24 @@ function loadBenchScript(done) {
   document.body.appendChild(s);
 }
 
+// SW 更新提示：新版本就绪时底部 toast，点击后新 SW 接管并刷新一次
+let swUpdateAccepted = false;
+function showSwUpdateToast(onAccept) {
+  if (document.getElementById('swUpdateToast')) return;
+  const toast = document.createElement('div');
+  toast.id = 'swUpdateToast';
+  toast.className = 'sw-update-toast';
+  const label = document.createElement('span');
+  label.textContent = '新版本已就绪';
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.textContent = '立即刷新';
+  btn.addEventListener('click', onAccept);
+  toast.appendChild(label);
+  toast.appendChild(btn);
+  document.body.appendChild(toast);
+}
+
 window.addEventListener('load', () => {
   canvas = document.getElementById('game');
   ctx = canvas.getContext('2d', { alpha: false, desynchronized: true }) || canvas.getContext('2d');
@@ -204,8 +227,30 @@ window.addEventListener('load', () => {
     if (benchRequested()) Promise.resolve(illustratedStart).finally(startLoop);
     else startLoop();
   });
-  // PWA：离线缓存
+  // PWA：离线缓存；新版本下载完成后提示用户刷新，确认后才接管（避免新旧资源混用）
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    navigator.serviceWorker.register('sw.js').then(reg => {
+      if (!reg) return;
+      // 新 SW 安装完成且页面正受旧 SW 控制 → 提示更新；首次安装静默缓存，不打扰
+      const onUpdateReady = worker => showSwUpdateToast(() => {
+        swUpdateAccepted = true;
+        worker.postMessage('skipWaiting');
+      });
+      if (reg.waiting && navigator.serviceWorker.controller) onUpdateReady(reg.waiting);
+      reg.addEventListener('updatefound', () => {
+        const worker = reg.installing;
+        if (!worker) return;
+        worker.addEventListener('statechange', () => {
+          if (worker.state === 'installed' && navigator.serviceWorker.controller) onUpdateReady(worker);
+        });
+      });
+    }).catch(() => {});
+    // 仅用户确认更新后的接管才触发刷新；首次安装接管不刷新
+    let swReloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!swUpdateAccepted || swReloaded) return;
+      swReloaded = true;
+      location.reload();
+    });
   }
 });

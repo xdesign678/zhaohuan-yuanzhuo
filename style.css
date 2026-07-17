@@ -1303,3 +1303,18 @@ html[data-art-mode="illustrated"] .iconbtn {
     transition-duration:.01ms !important;
   }
 }
+
+/* SW 更新提示 toast：新版本就绪时底部浮现，点击刷新启用 */
+.sw-update-toast {
+  position:fixed; left:50%; bottom:calc(16px + env(safe-area-inset-bottom)); transform:translateX(-50%);
+  z-index:30; display:flex; align-items:center; gap:12px; padding:10px 14px;
+  background:var(--art-ground-1); color:var(--art-bone-2);
+  border:2px solid var(--art-ink); border-radius:10px; box-shadow:0 4px 16px rgba(0,0,0,.45);
+  font-size:14px;
+}
+.sw-update-toast button {
+  min-width:48px; min-height:36px; padding:0 14px;
+  background:var(--art-summoner-2); color:#fff;
+  border:2px solid var(--art-ink); border-radius:8px; font-size:14px; cursor:pointer;
+}
+.sw-update-toast button:focus-visible { outline:2px solid var(--art-spirit-light); outline-offset:2px; }

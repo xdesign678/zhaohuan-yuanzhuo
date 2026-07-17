@@ -16,7 +16,8 @@
 dev: "python3 -m http.server 5177 --directory /root/zhaohuan"
 lint: null
 typecheck: null
-test: "for f in js/*.js; do node --check \"$f\" || exit 1; done"
+test: "for f in js/*.js sw.js; do node --check \"$f\" || exit 1; done && node scripts/test.mjs"
+test-slow: "SLOW=1 node scripts/test.mjs"
 
 # === Recommended keys ===
 

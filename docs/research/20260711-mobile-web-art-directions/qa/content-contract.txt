@@ -1,0 +1,14 @@
+http_status=200
+phrase_手机网页美术方向选择器=PASS
+phrase_推荐顺序=PASS
+phrase_性能=PASS
+phrase_图像模型=PASS
+phrase_观察=PASS
+phrase_推断=PASS
+phrase_反转条件=PASS
+selectable_directions=4
+asset_00-current-baseline.webp=200
+asset_01-illustrated-outline.webp=200
+asset_02-limited-noir.webp=200
+asset_03-prerendered-gothic.webp=200
+asset_04-paper-cut-ink.webp=200

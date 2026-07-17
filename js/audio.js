@@ -11,7 +11,9 @@ function audioRandom() {
 
 const Sfx = (() => {
   let ac = null;
-  let muted = localStorage.getItem('ss_muted') === '1';
+  // 存储不可用（隐私模式/禁用 Cookie）时按未静音处理，不能让音频模块整个崩掉
+  let muted = false;
+  try { muted = localStorage.getItem('ss_muted') === '1'; } catch (e) {}
   const last = {};
   // 分层 gain 节点与每层当前发声数（BALANCE 在 data.js 加载后才可用，全部惰性读取）
   const layers = {};   // { hit, pickup, ui, music, ambient } -> GainNode
@@ -247,7 +249,7 @@ const Sfx = (() => {
     get muted() { return muted; },
     toggleMute() {
       muted = !muted;
-      localStorage.setItem('ss_muted', muted ? '1' : '0');
+      try { localStorage.setItem('ss_muted', muted ? '1' : '0'); } catch (e) { /* 存储不可用时静音仅本次会话有效 */ }
       const m = masterNode();
       if (m) {
         const t = ac.currentTime;

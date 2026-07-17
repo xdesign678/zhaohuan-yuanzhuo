@@ -3,8 +3,9 @@ import fs from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
 
-const GAME = fs.readFileSync(new URL('../js/game.js', import.meta.url), 'utf8');
+import { GAME_SOURCE as GAME } from './helpers/sources.mjs';
 const DATA = fs.readFileSync(new URL('../js/data.js', import.meta.url), 'utf8');
+const MAIN = fs.readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
 const UI = fs.readFileSync(new URL('../js/ui.js', import.meta.url), 'utf8');
 
 function between(source, start, end) {
@@ -80,8 +81,50 @@ test('P2 hit feedback config keeps an 80ms flash and one-frame 0.92 render squas
   assert.match(DATA, /hitSquashT: 1 \/ 60/);
   assert.match(DATA, /hitSquashY: 0\.92/);
   assert.match(DATA, /crit:\s+0\.040/);
+  assert.match(DATA, /lightCooldown:\s+0\.180/);
   assert.match(DATA, /elite:\s+0\.050/);
   assert.match(DATA, /boss:\s+0\.110/);
+});
+
+test('light hitstops share one gate while heavy rituals can still override immediately', () => {
+  const source = between(GAME, 'function hitStop(s)', 'function addTrauma(');
+  const context = {
+    G: { hitstop: 0, lightHitstopCd: 0 },
+    BALANCE: { p6: { hitstop: { elite: 0.05, lightCooldown: 0.18 } } },
+  };
+  vm.runInNewContext(`${source}; this.hitStop = hitStop;`, context);
+
+  assert.equal(context.hitStop(0.04), true);
+  assert.equal(context.G.hitstop, 0.04);
+  assert.equal(context.G.lightHitstopCd, 0.18);
+  assert.equal(context.hitStop(0.05), false);
+  assert.equal(context.G.hitstop, 0.04);
+  assert.equal(context.hitStop(0.08), true);
+  assert.equal(context.G.hitstop, 0.08);
+});
+
+test('critical feedback reuses the shared light-hitstop gate and its unscaled fixed time', () => {
+  const trigger = between(GAME, 'function triggerCritFeedback()', 'function setCamZoom(');
+  const calls = [];
+  const context = {
+    BALANCE: { p6: { hitstop: { crit: 0.04 }, shake: { crit: 0.08 } } },
+    hitStop: value => { calls.push(['hitstop', value]); return calls.length === 1; },
+    addTrauma: value => calls.push(['trauma', value]),
+  };
+  vm.runInNewContext(`${trigger}; this.trigger = triggerCritFeedback;`, context);
+
+  context.trigger();
+  context.trigger();
+  assert.deepEqual(calls, [['hitstop', 0.04], ['trauma', 0.08], ['hitstop', 0.04]]);
+
+  const fixedStep = between(MAIN, 'function fixedUpdateStep(dt)', 'function frame(now)');
+  assert.match(fixedStep, /G\.lightHitstopCd - dt/);
+  assert.ok(fixedStep.indexOf('G.lightHitstopCd - dt') < fixedStep.indexOf('update(dt * 0.05)'),
+    'the feedback gate must expire in real fixed-step time, not hitstop-scaled gameplay time');
+  assert.match(fixedStep, /captureSummonMovementStates\(\)/);
+  // hitstop 默认值收在 freshRunState，startRun 通过 Object.assign 整体重置
+  const fresh = between(GAME, 'function freshRunState()', 'const G = Object.assign(');
+  assert.match(fresh, /hitstop: 0, lightHitstopCd: 0,/);
 });
 
 test('P2 trauma shake is squared, exponential, clamped, and motion-safe', () => {

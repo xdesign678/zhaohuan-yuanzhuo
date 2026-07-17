@@ -142,6 +142,7 @@ function loadRenderer(search, fetchImpl, options = {}) {
       requests.push(url);
       return fetchImpl(url);
     },
+    ...(options.globals || {}),
   };
   context.window = context;
   if (options.realFrameCache) vm.runInNewContext(CACHE_SOURCE, context);
@@ -224,6 +225,7 @@ test('single-frame motion covers allies and enemies at reduced enemy amplitude, 
     animation('summon:skeleton', 'idle', [1000]),
     animation('enemy:zombie', 'idle', [1000]),
     animation('player:default', 'move', [100, 100]),
+    animation('fx:impact', 'move', [100, 100]),
   );
   const { renderer } = loadRenderer('?art=illustrated', (url) => ({
     ok: true,
@@ -250,14 +252,74 @@ test('single-frame motion covers allies and enemies at reduced enemy amplitude, 
   const playerMotion = transform(player);
   const enemyMotion = transform(enemy);
 
-  // Then: player and summon move; enemies retain exactly 40% deviation; multi-frame motion is disabled.
+  // Then: player and summon move; enemies retain exactly 40% deviation; multi-frame actors get a
+  // continuous gait overlay while non-actor entities (fx/prop) stay identity.
   assert.notDeepEqual(playerMotion, { bob: 0, rotate: 0, scaleX: 1, scaleY: 1 });
   assert.notDeepEqual(transform(summon), { bob: 0, rotate: 0, scaleX: 1, scaleY: 1 });
   assert.ok(Math.abs(enemyMotion.bob - playerMotion.bob * 0.4) < 1e-9);
   assert.ok(Math.abs(enemyMotion.rotate - playerMotion.rotate * 0.4) < 1e-9);
   assert.ok(Math.abs((enemyMotion.scaleX - 1) - (playerMotion.scaleX - 1) * 0.4) < 1e-9);
   assert.ok(Math.abs((enemyMotion.scaleY - 1) - (playerMotion.scaleY - 1) * 0.4) < 1e-9);
-  assert.deepEqual(transform(multi), { bob: 0, rotate: 0, scaleX: 1, scaleY: 1 });
+  const multiMotion = transform(multi);
+  assert.ok(multiMotion.bob > 0);
+  assert.ok(multiMotion.rotate !== 0);
+  assert.deepEqual(transform(render('fx:impact', 'move')), { bob: 0, rotate: 0, scaleX: 1, scaleY: 1 });
+});
+
+test('multi-frame one-shot overlays start and end at identity and peak mid-action', async () => {
+  // Given: a three-frame attack and hit on a summon plus the same actions on an enemy.
+  const pack = fixturePack();
+  pack.animations.push(
+    animation('summon:skeleton', 'attack', [100, 100, 100]),
+    animation('summon:skeleton', 'hit', [100, 100, 100]),
+    animation('enemy:zombie', 'attack', [100, 100, 100]),
+  );
+  const { renderer } = loadRenderer('?art=illustrated', (url) => ({
+    ok: true,
+    json: async () => url.endsWith('manifest.v2.json')
+      ? { packs: [{ id: 'graveyard', status: 'ready', src: 'packs/graveyard.v2.json' }] }
+      : pack,
+  }), { performanceNow: 0 });
+  assert.equal(await renderer.start(), true);
+
+  const transform = snapshot => ({
+    bob: snapshot.translate[1] - 20,
+    rotate: snapshot.rotations[0] ?? 0,
+    scaleX: snapshot.scales[0]?.[0] ?? 1,
+    scaleY: snapshot.scales[0]?.[1] ?? 1,
+  });
+  const assertIdentity = (motion, label) => {
+    assert.ok(Math.abs(motion.bob) < 1e-9, `${label} bob`);
+    assert.ok(Math.abs(motion.rotate) < 1e-9, `${label} rotate`);
+    assert.ok(Math.abs(motion.scaleX - 1) < 1e-9, `${label} scaleX`);
+    assert.ok(Math.abs(motion.scaleY - 1) < 1e-9, `${label} scaleY`);
+  };
+  const attackAt = (entity, time) => transform(drawSnapshot(renderer, {
+    entity, action: 'attack', animKey: 'one-shot', actionStart: 10, time,
+  }));
+
+  // Then: the lunge is identity at start and end, and peaks at the midpoint without gameplay effect.
+  assertIdentity(attackAt('summon:skeleton', 10), 'attack start');
+  const peak = attackAt('summon:skeleton', 10.15);
+  assert.ok(peak.rotate < -0.04);
+  assert.ok(peak.scaleX > 1.05);
+  assert.ok(peak.scaleY < 0.96);
+  assertIdentity(attackAt('summon:skeleton', 10.3), 'attack end');
+  assertIdentity(attackAt('summon:skeleton', 99), 'attack clamp');
+
+  // Then: enemies keep the 40% amplitude contract on the same curve.
+  const enemyPeak = attackAt('enemy:zombie', 10.15);
+  assert.ok(Math.abs(enemyPeak.rotate - peak.rotate * 0.4) < 1e-9);
+  assert.ok(Math.abs((enemyPeak.scaleX - 1) - (peak.scaleX - 1) * 0.4) < 1e-9);
+
+  // Then: hit squash pops immediately after impact and settles back to identity.
+  const hitAt = time => transform(drawSnapshot(renderer, {
+    entity: 'summon:skeleton', action: 'hit', animKey: 'one-shot', actionStart: 10, time,
+  }));
+  const hitStart = hitAt(10);
+  assert.ok(hitStart.scaleX > 1.08);
+  assert.ok(hitStart.scaleY < 0.89);
+  assertIdentity(hitAt(10.3), 'hit end');
 });
 
 async function drawFloorScenario({ transformScale, sourceRect, logicalSize, cacheAvailable }) {
@@ -762,4 +824,98 @@ test('illustrated FX queue caps at 96, draws generated frames, expires, and reje
     x: 0, y: 0, time: 0 }), false);
   renderer.drawFx(ctx, 'graveyard', 1);
   assert.equal(renderer.status().fxCount, 0);
+});
+
+function tieredFixturePack() {
+  const frame = (atlas) => ({
+    frame: 0, duration: 1000, anchor: { x: 0.5, y: 0.9375 },
+    atlas, rect: { x: 0, y: 0, width: 256, height: 256 },
+  });
+  return {
+    releaseStatus: 'production',
+    pack: { stage: 'graveyard' },
+    atlases: {
+      'graveyard-core': { src: 'runtime/graveyard/atlases/core.webp' },
+      'graveyard-late': { src: 'runtime/graveyard/atlases/late.webp' },
+    },
+    animations: [
+      { entity: 'player:default', action: 'idle', productionReady: true, frames: [frame('graveyard-core')] },
+      { entity: 'enemy:boss', action: 'idle', productionReady: true, frames: [frame('graveyard-late')] },
+    ],
+  };
+}
+
+test('stage atlases load in two tiers: core before ready, the rest in idle background batches', async () => {
+  // Given: a stage pack with one core (player) and one deferred (boss) atlas.
+  const pack = tieredFixturePack();
+  const index = { packs: [{ id: 'graveyard', status: 'ready', src: 'packs/graveyard.v2.json' }] };
+  const response = (url) => ({ ok: true, json: async () => url.endsWith('manifest.v2.json') ? index : pack });
+  const ctx = {
+    imageSmoothingEnabled: false, globalAlpha: 1,
+    save() {}, restore() {}, translate() {}, scale() {}, drawImage() {},
+  };
+
+  // When: no idle scheduler exists (browser-less fallback), ready only requires the core tier.
+  const lazy = loadRenderer('?art=illustrated', response);
+  assert.equal(await lazy.renderer.start(), true);
+  assert.equal(lazy.renderer.status().state, 'ready');
+  assert.equal(lazy.renderer.status().atlasCount, 1);
+  assert.equal(lazy.renderer.status().atlasDescriptorCount, 2);
+  assert.equal(lazy.requests.some((url) => url.endsWith('/core.webp')), true);
+  assert.equal(lazy.requests.some((url) => url.endsWith('/late.webp')), false);
+
+  // Then: the deferred atlas still hot-loads on demand behind the per-atlas pixel fallback.
+  assert.equal(lazy.renderer.draw({ ctx, entity: 'enemy:boss', action: 'idle', stage: 'graveyard', x: 0, y: 0 }), false);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(lazy.requests.filter((url) => url.endsWith('/late.webp')).length, 1);
+  assert.equal(lazy.renderer.draw({ ctx, entity: 'enemy:boss', action: 'idle', stage: 'graveyard', x: 0, y: 0 }), true);
+
+  // When: an idle scheduler exists, the deferred tier preloads in background batches after ready.
+  const scheduled = [];
+  const warm = loadRenderer('?art=illustrated', response, {
+    globals: { setTimeout: (fn) => { scheduled.push(fn); return scheduled.length; } },
+  });
+  assert.equal(await warm.renderer.start(), true);
+  assert.equal(warm.requests.some((url) => url.endsWith('/late.webp')), false);
+  while (scheduled.length) {
+    scheduled.shift()();
+    await new Promise((resolve) => setImmediate(resolve));
+  }
+  assert.equal(warm.requests.filter((url) => url.endsWith('/late.webp')).length, 1);
+  assert.equal(warm.renderer.status().state, 'ready');
+  assert.equal(warm.renderer.status().atlasCount, 2);
+});
+
+test('a failed core atlas fails startup while a failed deferred atlas keeps ready with per-atlas fallback', async () => {
+  // Given: the same two-tier pack, failing either the core or the deferred atlas decode.
+  const pack = tieredFixturePack();
+  const index = { packs: [{ id: 'graveyard', status: 'ready', src: 'packs/graveyard.v2.json' }] };
+  const response = (url) => ({ ok: true, json: async () => url.endsWith('manifest.v2.json') ? index : pack });
+
+  // Then: core failure keeps the whole-renderer failed contract (pixel fallback for everything).
+  const coreFailure = loadRenderer('?art=illustrated', response, {
+    imageDecode: (url) => url.endsWith('/core.webp')
+      ? Promise.reject(new Error('core decode failed'))
+      : Promise.resolve(),
+  });
+  assert.equal(await coreFailure.renderer.start(), false);
+  assert.equal(coreFailure.renderer.status().state, 'failed');
+  assert.equal(coreFailure.requests.some((url) => url.endsWith('/late.webp')), false);
+
+  // Then: deferred failure stays ready, records the atlas, and lets backoff retry take over.
+  const scheduled = [];
+  const lateFailure = loadRenderer('?art=illustrated', response, {
+    imageDecode: (url) => url.endsWith('/late.webp')
+      ? Promise.reject(new Error('late decode failed'))
+      : Promise.resolve(),
+    globals: { setTimeout: (fn) => { scheduled.push(fn); return scheduled.length; } },
+  });
+  assert.equal(await lateFailure.renderer.start(), true);
+  assert.equal(lateFailure.renderer.status().state, 'ready');
+  while (scheduled.length) {
+    scheduled.shift()();
+    await new Promise((resolve) => setImmediate(resolve));
+  }
+  assert.equal(lateFailure.renderer.status().state, 'ready');
+  assert.deepEqual(Array.from(lateFailure.renderer.status().failedAtlases), ['graveyard-late']);
 });

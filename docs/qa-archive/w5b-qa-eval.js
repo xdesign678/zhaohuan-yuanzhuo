@@ -1,3 +1,4 @@
+// 【已归档】手工浏览器 QA 脚本（需 agent-browser 手动执行，2026-07 起不再维护）：暴击反馈/进化仪式等覆盖点已由 tests/p2-combat-feel.test.mjs、tests/p4-ui-rituals.test.mjs 等 node 自动化测试取代，保留仅供历史参考。
 // ===================== W5-B P6 QA Eval 断言（agent-browser 用） =====================
 // 用法：在 agent-browser 中加载 http://127.0.0.1:5177/ 后执行以下断言。
 // 每条断言返回 true/false + 描述。所有断言应在游戏运行时通过。

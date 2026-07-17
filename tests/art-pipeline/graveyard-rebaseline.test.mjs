@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import test from 'node:test';
+import nodeTest from 'node:test';
+
+// 慢测门控：本文件解析整包 pack/report JSON 并全量比对（约 40s），
+// 默认跳过；SLOW=1 时正常运行。
+const SLOW = !!process.env.SLOW;
+const test = SLOW ? nodeTest : nodeTest.skip;
 
 import { buildGraveyardPipelineConfig } from '../../scripts/art-pipeline/graveyard-rebaseline.mjs';
 import { loadPipelineConfig } from '../../scripts/art-pipeline/config.mjs';

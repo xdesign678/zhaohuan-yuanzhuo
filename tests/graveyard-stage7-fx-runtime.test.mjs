@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
 
-const GAME_SOURCE = fs.readFileSync(new URL('../js/game.js', import.meta.url), 'utf8');
+import { GAME_SOURCE } from './helpers/sources.mjs';
 const SOURCE_MANIFEST = JSON.parse(fs.readFileSync(
   new URL('../assets/illustrated-outline/source-sheets/graveyard/source-manifest.json', import.meta.url), 'utf8'));
 const GRAVEYARD_PACK = JSON.parse(fs.readFileSync(

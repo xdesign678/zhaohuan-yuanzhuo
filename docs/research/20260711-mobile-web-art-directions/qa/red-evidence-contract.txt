@@ -1,0 +1,2 @@
+FAIL: missing page: /root/zhaohuan/docs/art-direction-selection.html
+EXIT_STATUS=1

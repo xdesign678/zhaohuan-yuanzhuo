@@ -39,11 +39,6 @@ const UI = (() => {
     return e;
   }
 
-  function reducedMotionRequested() {
-    return typeof window.matchMedia === 'function'
-      && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  }
-
   // P5-5：hover 只委托一次；忽略触屏、禁用项及在同一控件子节点间移动造成的重复事件。
   function installUIAudioFeedback() {
     if (uiAudioFeedbackReady) return;

@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
 
-const GAME = fs.readFileSync(new URL('../js/game.js', import.meta.url), 'utf8');
+import { GAME_SOURCE as GAME } from './helpers/sources.mjs';
 
 function between(source, start, end) {
   const from = source.indexOf(start);
@@ -15,7 +14,11 @@ function between(source, start, end) {
 
 test('P4 start run resets presentation transitions and spawns illustrated smoke at the player feet', () => {
   const startRun = between(GAME, 'function startRun(', 'function guideInit(');
-  assert.match(startRun, /G\._endTransition = null; G\._bossEntrance = null/);
+  // 转场状态默认值收在 freshRunState，startRun 通过 Object.assign 整体重置
+  const fresh = between(GAME, 'function freshRunState()', 'const G = Object.assign(');
+  assert.match(fresh, /_endTransition: null,/);
+  assert.match(fresh, /_bossEntrance: null,/);
+  assert.match(startRun, /Object\.assign\(G, freshRunState\(\)\)/);
   assert.match(startRun, /spawnIllustratedFx\('fx:spawn_smoke', 'idle', \{ x: G\.player\.x, y: G\.player\.y \+ 2, scale: 0\.9 \}\)/);
   assert.match(startRun, /Music\.startRun\(\)/);
   assert.ok(startRun.indexOf("spawnIllustratedFx('fx:spawn_smoke'") < startRun.indexOf('const starter = new SUMMON_CLASSES'));

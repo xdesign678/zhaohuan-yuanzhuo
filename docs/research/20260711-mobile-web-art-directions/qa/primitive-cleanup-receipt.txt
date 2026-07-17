@@ -1,0 +1,5 @@
+primitive_server_session=1219 exit=0
+port_43119=CLOSED
+capture_375=PRESENT
+capture_768=PRESENT
+capture_1280=PRESENT

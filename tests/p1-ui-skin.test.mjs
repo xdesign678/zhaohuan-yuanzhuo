@@ -7,7 +7,7 @@ import { UI_ICON_NAMES } from '../scripts/build-ui-icons.mjs';
 const INDEX = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const STYLE = fs.readFileSync(new URL('../style.css', import.meta.url), 'utf8');
 const UI = fs.readFileSync(new URL('../js/ui.js', import.meta.url), 'utf8');
-const GAME = fs.readFileSync(new URL('../js/game.js', import.meta.url), 'utf8');
+import { GAME_SOURCE as GAME } from './helpers/sources.mjs';
 
 const MENU_ICONS = ['shop', 'codex', 'quests', 'achievements', 'adventure', 'daily', 'stats'];
 const HUD_ICONS = ['kills', 'gold', 'reaper', 'hyper', 'summons', 'music-on', 'music-off', 'pause', 'endless'];
