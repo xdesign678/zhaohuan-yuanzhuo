@@ -2,7 +2,7 @@
 // 新版本下载完成后不立即接管，由页面提示用户刷新；用户确认后页面发来
 // skipWaiting 消息才激活，避免旧页面内存与新版本资源混用。
 // 发布前运行 node scripts/bump-sw-version.mjs 递增版本号，否则旧缓存不会失效。
-const CACHE = 'ss-v17';
+const CACHE = 'ss-v18';
 const ASSETS = [
   './', './index.html', './style.css', './manifest.json',
   './icon-192.png', './icon-512.png',
